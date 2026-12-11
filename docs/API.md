@@ -1,659 +1,1248 @@
-# Jawroam Mobile API Reference (`/api/v1/mobile`)
+# Jawroam Mobile API v1: Target Contract (MVP)
 
-Taken from the Laravel code at `~/esim`, branch **`mobile-api`** (local commit `9dc1d90`, 2026-11-02). Sources: `routes/api.php`, `app/Http/Controllers/Api/Mobile/*`, `app/Http/Resources/Mobile/*`, `app/Http/Middleware/{ResolveMobileDevice,AuthenticateCustomer,ThrottleOtpSends}.php`, `app/Traits/HandlesOtpErrors.php`, `app/Services/OtpService.php` and `config/mobile.php`. Validation is inline (`$request->validate`) in the controllers; there are no FormRequest classes for these routes.
+**Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from **`getroamify-integration`**, under **`/api/v1/mobile`**.
 
-> ⚠️ **Branch status.** None of this is on the backend's current branch (`whatsapp-delivery-ui`), and `mobile-api` isn't merged into `main`. The orders, checkout and destination-packages endpoints exist **only in the local commit `9dc1d90`, which isn't pushed** (`origin/mobile-api` is one commit behind). A server deployed from `origin` doesn't have them.
+**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**. These are Post-MVP (§9): card payment, saved cards, top-up, notifications, the native device check, invoices, and order cancellation by the customer. **Usage is in the MVP** (§2.4).
+
+**Sources:**
+- Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line, at **`origin/getroamify-integration` `edebae9`** (2026-12-08): its models, migrations, enums and services. The local branch in `~/esim` is 14 commits behind `origin`; create `mobile-v1` from the remote branch after a fetch.
+- That branch sells packages from **two eSIM providers**: eSIM Access and **Roamify**. Each location picks one provider in `countries.supplier`, and `EsimPackage::fromSelectedSupplier()` applies that choice. The contract hides the provider from the app; where the providers behave differently, this document says so.
+- The old `mobile-api` branch was read only to understand the business logic. Nothing in this contract depends on it.
+
+**Markers used in this document:**
+
+| Marker | Meaning |
+|---|---|
+| 🗄️ **new column / table** | Needs a migration on `getroamify-integration`. All migrations are listed in §7. |
+| 🛰️ **needs provider check** | The value comes from an eSIM provider. §8 lists what the backend code shows each provider supports, and what still needs a test with real eSIMs. |
+| ❓ **decide** | An open choice for the backend. A default is proposed. |
+| ✅ **Decided** | A choice that was open and has been made. |
+
+---
+
+## Contents
+
+1. [Conventions](#1-conventions)
+2. [Shared objects](#2-shared-objects)
+3. [Config and catalogue](#3-config-and-catalogue)
+4. [Auth](#4-auth)
+5. [Account](#5-account)
+6. [Checkout and eSIMs](#6-checkout-and-esims)
+7. [Database changes](#7-database-changes)
+8. [Provider-dependent data](#8-provider-dependent-data-needs-provider-check)
+9. [Out of scope (Post-MVP)](#9-out-of-scope-post-mvp)
+10. [Screen → endpoint map](#10-screen--endpoint-map)
+11. [Build order for Laravel](#11-build-order-for-laravel)
 
 ---
 
 ## 1. Conventions
 
-### 1.1 Headers (every `/mobile/*` request, checked by `ResolveMobileDevice`)
+### 1.1 Base URL and headers
 
-| Header | Rule | Notes |
+`{BASE_URL}/api/v1/mobile`
+
+| Header | Required | Value |
 |---|---|---|
-| `X-Platform` | **required**, `android` \| `ios` | Missing or invalid → 422 (validation envelope, key `X-Platform`) |
-| `X-App-Version` | **required**, semver, max 50 | e.g. `1.0.0`, `1.2.0-beta.1`, `1.2.0+42` |
-| `X-Device-Model` | optional, max 100 | e.g. `SM-S918B`, `iPhone15,2` |
-| `X-Device-Manufacturer` | optional, max 100 | Android only (ignored on iOS). Picks brand-specific install videos |
-| `X-Device-Locale` | optional, max 35 | The phone's **system** language (`ar_JO`, `en-US`). Picks install videos. Falls back to `Accept-Language` |
-| `Accept-Language` | optional | `ar` \| `en`. Default and fallback `ar`. The **only** language source on `/mobile` |
-| `Authorization` | `Bearer <token>` | Required where marked 🔒. Optional on `/home` and `GET /settings`, where it personalises the response and a bad token counts as a guest |
-| `X-Currency` | optional | Only read by `GET /settings` |
+| `Accept` | yes | `application/json` |
+| `Accept-Language` | no | `ar` (default) or `en`. Sets the language of `message` and of localised fields such as `name`. |
+| `X-Platform` | yes | `ios` or `android`. If it's missing or invalid, the server returns 422 `invalid_client`. |
+| `X-App-Version` | yes | Semver, for example `1.0.0`. If it's missing or invalid, the server returns 422 `invalid_client`. |
+| `X-Device-Model` | no | For example `iPhone15,2`. Stored with the token, and on login in `user_devices.device_model` (a column the base branch added, with `os_version`). |
+| `Authorization` | for 🔒 endpoints | `Bearer <token>` |
 
-### 1.2 Envelopes
+🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
 
-```jsonc
-// success (most endpoints)
-{ "status": true, "message": "…", "data": { … } }
-// handled error
-{ "status": false, "message": "…", "error_code": "…", "data": { … } }      // data only on some errors
-// validation (422)
-{ "status": false, "message": "Please check the submitted data", "errors": { "field": ["…"] } }
-// generic (no error_code): 404 not found, 429 from a plain throttle, 500
-{ "status": false, "message": "…" }
+### 1.2 Response envelope
+
+**Every** endpoint, including lists, uses the same envelope.
+
+**Success:**
+
+```json
+{ "status": true, "message": "OK", "data": { } }
 ```
 
-⚠️ **`GET /home`, `GET /destinations`, `GET /destinations/{slug}/packages` and `GET /tutorial` return `{ "data": …, "meta": … }` with no `status` or `message`.** The client must parse both envelope shapes.
+- `data` is always an object, never a bare array. Lists go under a named key, such as `data.items`.
+- `message` is a short localised text. The app may show it in a toast but must not parse it.
 
-`message` is already translated: show it as is. Branch on `error_code`, never on `message`.
+**Error:**
 
-### 1.3 Auth errors (any 🔒 endpoint, from `AuthenticateCustomer`)
+```json
+{
+  "status": false,
+  "message": "Localised text the app can show",
+  "error_code": "otp_cooldown",
+  "errors": { "phone": ["…"] },
+  "data": { "resend_cooldown": 42, "blocked_until": null }
+}
+```
+
+- `error_code` is **always present** on errors and is in `snake_case`. The app branches on `error_code`, never on `message`.
+- `errors` appears **only with 422 `validation_failed`**. It maps each field name to a list of localised messages, in the same format as Laravel's validator.
+- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid`, `phone_not_verified` and lockouts.
+
+✅ **Decided:** errors may carry an optional `data` object. It's the only key added to the error shape `{status, message, error_code, errors?}`, and OTP errors need it to carry `resend_cooldown` and `blocked_until`.
+
+### 1.3 Money
+
+Every price is an object:
+
+```json
+{ "amount": 9.5, "currency": "JOD" }
+```
+
+- `amount` is a JSON **number**, rounded the same way the backend stores it (`PriceQuote::amount()`). The app does all formatting: decimals, symbol and Western digits.
+- `currency` is an ISO 4217 code from `currencies.code`.
+- In the MVP every price is in **JOD**, because CliQ is paid in JOD (`CliqCheckoutService::CURRENCY`). There's no currency parameter and no `users.currency_code` column. Multi-currency is Post-MVP.
+- Prices use the existing `PackagePriceService::b2c($package, 'JOD', $store)`. At checkout they also use `DiscountService::forQuote(..., 'cliq')`. This gives the same CliQ price as the website.
+
+### 1.4 Other formats
+
+| Kind | Format |
+|---|---|
+| Timestamps | ISO 8601 in UTC with an offset, for example `2026-12-11T09:30:00+00:00`. `null` when unknown. |
+| IDs | Integers (database ids). |
+| Phones | E.164, for example `+962791234567`. Requests may instead send local digits plus `country_code` (§4). |
+| Booleans | Real JSON booleans. |
+| Missing values | Keys are always present. A value that isn't known is `null`; keys are never left out. |
+
+### 1.5 Pagination
+
+Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The response looks like this:
+
+```json
+"data": {
+  "items": [ ],
+  "pagination": { "page": 1, "per_page": 20, "total": 37, "has_more": true }
+}
+```
+
+### 1.6 Auth tokens
+
+- These endpoints return `data.token`, a random 64-character string:
+  - `POST /auth/login`
+  - `POST /auth/otp/verify` with purpose `register`
+  - `POST /auth/reset-password`
+- Tokens are **Laravel Sanctum personal access tokens**, stored in `personal_access_tokens`. Each device gets its own token.
+  - The token the app receives has Sanctum's format, `{id}|{random}`. The app stores it as an opaque string and sends it as `Bearer <token>`.
+  - Sanctum stores only `sha256` of the random part, as `users.api_token` does today.
+  - `name` holds the device name from `device_name` (or `"{platform} app"`). Platform, app version and device model are recorded in `user_devices` by `UserDeviceRecorder`, not on the token.
+  - Sanctum updates `last_used_at` on every request.
+  - `users.api_token` stays as it is. The website's `auth.customer` middleware uses it, so a mobile login never signs the user out of the website, and the reverse is also true.
+- **Sanctum on the base branch:** it **isn't installed**. `laravel/sanctum` is in neither `composer.json` nor `composer.lock`, `User` doesn't use `HasApiTokens`, and the Sanctum line in `app/Http/Kernel.php` is commented out. It can be added:
+  - Laravel 10 / PHP 8.1 support `laravel/sanctum` `^3.3`.
+  - The `personal_access_tokens` migration (`2019_12_14_000001_create_personal_access_tokens_table.php`) has been in the repo since the initial commit, so no new migration is needed. Check `php artisan migrate:status` on each environment to confirm the table exists.
+  - Only token auth is used. `EnsureFrontendRequestsAreStateful` stays commented out, so Sanctum's cookie/SPA mode never touches the website.
+  - `config('sanctum.expiration')` stays `null`: tokens don't expire on a timer.
+- A user can hold at most **5** mobile tokens. Creating a sixth deletes the token with the oldest `last_used_at`.
+- Tokens don't expire on a timer. They're deleted in these cases:
+  - Logout deletes the current token.
+  - A password change deletes all tokens except the current one.
+  - A password reset deletes all tokens.
+  - Account deletion deletes all tokens.
+- The new `auth.mobile` middleware runs Sanctum's `auth:sanctum` guard, then accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`. Anything else gives 401 `unauthenticated`.
+
+### 1.7 Status codes and common error codes
 
 | HTTP | `error_code` | When |
 |---|---|---|
-| 401 | `UNAUTHENTICATED` | No bearer token |
-| 401 | `SESSION_EXPIRED` | Token unknown, signed out, password reset elsewhere, or account deleted or suspended |
-| 401 | `SESSION_EXPIRED_OTHER_DEVICE` | Signed out because a 6th device signed in (**max 5 app devices**). The website doesn't count |
+| 401 | `unauthenticated` | There's no token, the token is unknown, or it was revoked. The app clears the token and goes to Login. |
+| 403 | `account_suspended` | `users.status = suspended`. |
+| 404 | `not_found` | Unknown route or record. Some endpoints use a more specific code, listed with the endpoint. |
+| 409 | (per endpoint) | A business rule refused the request, for example `cliq_jordan_only`. |
+| 422 | `validation_failed` | The form request failed. The response includes `errors`. |
+| 422 | `invalid_client` | `X-Platform` or `X-App-Version` is missing or invalid. |
+| 426 | `update_required` | `X-App-Version` is below `min_app_version` for the platform. Every endpoint returns this except `GET /app-config`. |
+| 429 | `too_many_requests` | A plain rate limit. `data.retry_after` gives the seconds to wait. |
+| 500 | `server_error` | Anything unexpected. The message is generic. |
+| 503 | `maintenance` | Laravel maintenance mode. |
 
-On any of these, clear the token and go to Login.
+Codes specific to an endpoint are listed with that endpoint.
 
-### 1.4 Rate limits
+### 1.8 Rate limits
 
-| Limiter | Applies to | Limit | 429 body |
-|---|---|---|---|
-| `mobile-auth` | all `/auth/*`, `/profile/*`, `PATCH /settings` | 20 / min / IP | `error_code: too_many_requests`, `data.retry_after` |
-| `mobile-register` | `POST /auth/register` | 5 / hour / IP | same |
-| `throttle.otp` | `verify-phone/send`, `forgot-password` | 1 / min / phone | `error_code: otp_cooldown`, `data.retry_after` |
-| login lockout | `POST /auth/login` | 5 failures / phone → 15 min | `error_code: too_many_attempts`, `data.retry_after` |
-| current-password lockout | `PUT /profile`, `PUT /profile/password`, `POST /auth/delete-account` | 5 failures / user → 15 min | `error_code: too_many_attempts`, `data.retry_after` |
-| `throttle:60,1` | `GET /checkout/options`, `GET /orders/{id}/cliq` | 60 / min | generic, **no `error_code`** |
-| `customer-checkout` | `POST /orders` | 10 / min / token | generic, **no `error_code`** |
-| `customer-payment-verify` | `POST /orders/{id}/verify` | 30 / min / token | generic, **no `error_code`** |
+These named limiters are defined in `RouteServiceProvider`:
 
-### 1.5 Shared shapes
-
-```jsonc
-// Price (PriceResource): /home, /destinations/{slug}/packages
-{ "amount": "9.5000", "formatted": "JD9.50" }          // formatted is always symbol + number, in every language
-// Destination-list price (DestinationListItemResource): /destinations
-{ "amount": "9.5000", "formatted": "9.50 د.أ" }        // localised: Arabic "9.50 د.أ", English "JD9.50"
-// Badge (destination level)
-{ "type": "popular" | "best_value" | "new", "label": "…translated…" }   // or null
-// Package feature tag
-{ "key": "fast_coverage" | "whatsapp_support" | "quick_qr", "label": "…", "style": "primary" | "secondary" }
-// Currency (meta.currency)
-{ "code": "JOD", "symbol": "JD", "name": "Jordanian Dinar" }
-// Settings currency (adds is_default)
-{ "code": "JOD", "symbol": "JD", "name": "…", "is_default": true }
-```
-
-`amount` values are decimal **strings**: never parse them to `double`.
-
-**User** (`User::customerPayload()`, returned by verify-phone, login, reset-password and profile updates):
-
-```json
-{
-  "id": 1, "name": "…", "email": "…", "phone": "+962791234567", "role": "customer",
-  "locale": "ar", "currency": "JOD",
-  "phone_verified": true, "phone_verification_method": "whatsapp", "phone_verified_at": "2026-11-02T10:00:00+00:00"
-}
-```
-
-**eSIM list item** (`EsimResource`):
-
-```json
-{
-  "id": 1002, "country_code": "TR", "package_name": "تركيا • 5 GB • 15 يوم",
-  "order_number": "ORD-…", "purchased_at": "2026-11-02T10:00:00+00:00",
-  "status": "pending | processing | completed | active | expired | failed",
-  "status_label": "…translated…",
-  "is_active": true, "awaiting_payment": false,
-  "expires_at": "…ISO8601… | null",
-  "amount_paid": "9.15", "amount_formatted": "9.15 د.أ",
-  "currency": { "code": "JOD", "symbol": "JD" }
-}
-```
-
-What each status means:
-- `pending` / `processing`: the order is being prepared, or the eSIM hasn't been delivered yet.
-- `completed`: delivered but not installed.
-- `active`: installed and within its validity.
-- `expired`: past its validity (top-ups included).
-- `failed`: failed or cancelled.
-
-`is_active` is true for `completed` and `active`. `awaiting_payment` is true for a CliQ order that still waits for the transfer.
+| Limiter | Limit | Applies to |
+|---|---|---|
+| `mobile` | 120 / min per token or IP | Every endpoint, by default |
+| `mobile-auth` | 20 / min per IP | login, register, `otp/*`, reset-password |
+| `mobile-register` | 5 / hour per IP | register |
+| `mobile-otp` | 1 / min per phone | `otp/send`. This is in addition to `OtpService`'s own rules. |
+| `mobile-checkout` | 10 / min per user | `POST /orders` |
 
 ---
 
-## 2. Public endpoints
+## 2. Shared objects
 
-### `GET /app-config`
-Auth: none. Query: none.
+### 2.1 `User`
+
+Comes from `users`.
+
 ```json
-{ "status": true, "message": "…", "data": {
-  "support": { "whatsapp_number": "+9627…|null", "whatsapp_url": "https://wa.me/9627…|null", "hours": "متاح 24/7" },
-  "legal":   { "privacy_url": "https://…/ar/privacy", "terms_url": "https://…/ar/terms" },
-  "min_app_version": { "ios": "1.0.0", "android": "1.0.0" }
-} }
+{
+  "id": 42,
+  "name": "Omar Ali",
+  "initials": "OA",
+  "email": "omar@example.com",
+  "phone": "+962791234567",
+  "phone_verified": true,
+  "locale": "ar",
+  "created_at": "2026-11-01T10:00:00+00:00"
+}
 ```
-There is **no `features` block** (see §6).
 
-### `GET /home`
-Auth: optional bearer token. Logged-in customers with a Jordanian phone get the CliQ promo card.
-
-| Query | Rule |
+| Field | Source |
 |---|---|
-| `currency` | nullable, active currency code (case-insensitive) |
+| `id`, `name`, `email`, `phone`, `locale`, `created_at` | The columns with the same names. `email` may be `null`, since the column is nullable on the base branch. |
+| `initials` | Derived from `name`: the first letter of each of the first two words, in upper case. |
+| `phone_verified` | `phone_verified_at !== null`. |
 
-```jsonc
-{ "data": {
-  "hero_banners": [ { "id": 1, "title": "…", "image_url": "…|null",
-                      "link": { "type": "url|package|country|region|none", "value": "…|int|slug|null" } } ],
-  "quick_actions": { "tutorial": { "id": 1, "slug": "…", "title": "…", "youtube_id": "…", "thumbnail_url": "…" } },  // tutorial can be null
-  "popular_destinations": [ { "code": "TR", "name": "تركيا", "name_en": "Turkey", "slug": "…",
-                              "from_price": Price|null, "badge": Badge|null } ],
-  "payment_promo": { "method": "cliq", "enabled": false }
-                // or { "method": "cliq", "enabled": true, "logo_url": "…",
-                //      "text": { "badge": "…", "title": "…", "subtitle": "…", "button": "…", "note": "…" } }
-  "regional_packages": [ { "id": 5, "name": "أوروبا", "slug": "…", "countries_count": 34,
-                           "countries": ["…up to 6 names…"], "price_from": Price,
-                           "package": { "id": 99, "data_volume": "5GB", "duration_days": 30,
-                                        "price": Price, "features": [Feature] } } ],
-  "inspire_trips": { "title": "…", "items": [ { "id": 1, "title": "…", "subtitle": "…", "image_url": "…",
-                     "country_code": "TR", "slug": "…",
-                     "package": { "id": 1, "data_volume": "…", "duration_days": 7, "is_unlimited": false,
-                                  "price": Price, "price_unit": "package|day", "features": [Feature] } } ] },
-  "why_us": { "title": "…", "items": [ { "icon": "activation|price|support", "title": "…", "description": "…" } ] }
-}, "meta": { "currency": Currency, "lang": "ar" } }
+### 2.2 `Destination`
+
+Comes from `countries`. It's used in the lists on 01 and 01.1 and in the header of 02 and 03.
+
+```json
+{
+  "id": 7,
+  "type": "country",
+  "code": "TR",
+  "slug": "turkey",
+  "name": "تركيا",
+  "flag_url": "https://…/flags/tr.svg",
+  "image_url": "https://…/countries/turkey.jpg",
+  "countries_count": null,
+  "from_price": { "amount": 4.5, "currency": "JOD" },
+  "is_popular": true
+}
 ```
-Errors: 422 for an invalid `currency`. `data_volume` here is the **raw stored value**, for example `"5GB"` or a bare number of MB.
 
-### `GET /destinations`
-Auth: none.
-
-| Query | Rule |
+| Field | Source |
 |---|---|
-| `type` | nullable, `country` \| `regional` \| `global` (default `country`) |
-| `search` | nullable, string, max 100. Matches Arabic and English names with Arabic spelling folding |
-| `currency` | nullable, active currency code |
+| `type` | `country`, `region` or `global`. A row with `countries.type = 'REGION'` (`Country::isRegion()`) is a `region`; every other row is a `country`. ✅ **Decided:** a region is `global` when its packages have `esim_packages.region = 'global'`. (The base branch has no global flag on `countries`; `PublicStoreController` uses the same column, plus a name match that the mobile API doesn't use.) |
+| `code` | `countries.code`. For a region this is the region code, for example `EU-42`. |
+| `slug` | `countries.slug`. The English slug is used in both languages, so routes stay the same when the user switches language. |
+| `name` | `name_ar` for `ar`, `name` for `en`. |
+| `flag_url` | Built from `code` for countries. `null` for regions. |
+| `image_url` | `countries.banner_image` as an absolute URL, or `null`. |
+| `countries_count` | For regions, `count(sub_locations)`. `null` for countries. |
+| `from_price` | The lowest `Package.price` among the destination's purchasable packages (§2.3). A destination with **no purchasable package isn't returned** in any list. |
+| `is_popular` | `countries.is_featured`. |
 
-```jsonc
-{ "data": {
-  "type": "country", "search": null, "total": 120,
-  "popular": [ Item ],          // admin-featured, admin order; always [] while searching
-  "destinations": [ Item ]      // alphabetical
-}, "meta": { "currency": Currency, "lang": "ar" } }
-// Item
-{ "id": 12, "type": "country|regional|global", "code": "JO|null", "name": "…", "name_ar": "…", "name_en": "…",
-  "slug": "…", "countries_count": 1, "from_price": { "amount": "3.7600", "formatted": "3.76 د.أ" }, "badge": Badge|null }
+Only destinations whose `countries.status` is active are returned.
+
+### 2.3 `Package` (a purchasable offer)
+
+Comes from `esim_packages`. **Only purchasable packages are returned.** A package is purchasable when all of the following are true:
+- `is_active = true`.
+- `data_type` is `1` (fixed data) or `2` (unlimited). **Daily packages (`data_type = 3`) are never returned.** This matches `CliqCheckoutService::unavailableReason()` and the card checkout.
+- `PackagePriceService::b2c()` gives a price above 0.
+- The package comes from its location's chosen provider: the query uses **`EsimPackage::fromSelectedSupplier()`**, as the website and both checkouts do on the base branch. A package from the other provider is never listed or sold.
+- `requires_travel_date = false`. ✅ **Decided:** packages that need a travel start date are left out of the mobile API for now. Some Roamify packages need one when the eSIM is generated (`requirements.travelDate`, saved in `esim_packages.requires_travel_date`), but `RoamifyService::applyEsim()` sends only `esimId`. The website still sells them. Checkout (6.1, 6.2) refuses them too, with 404 `package_not_found`.
+
+**There are two kinds of unlimited package, one per provider:**
+
+| Provider | How it's stored | How the API lists it |
+|---|---|---|
+| eSIM Access | `data_type = 2`. The price is **per day**. | **One offer per period.** The package appears once for each value in `StoreCheckoutService::UNLIMITED_DAYS` (3, 7, 14 and 30), each with its own `days` and its own price, `b2c()->times(days)`. Checkout needs `days`. |
+| Roamify | `is_unlimited = true`, `data_type = null`, `data_volume = 'Unlimited'`. The price covers the **whole** `duration` (`RoamifyPackageSyncService` never uses `data_type 2` for this reason). | **One offer**, with `days = duration`. Checkout doesn't take `days`. |
+
+As a result, the app can show and buy every list item the same way, and the duration chips on 02 and 03 count items by `days`.
+
+```json
+{
+  "offer_id": "318:7",
+  "package_id": 318,
+  "type": "unlimited",
+  "name": "Turkey Unlimited",
+  "days": 7,
+  "data_gb": null,
+  "data_mb": null,
+  "daily_cap": { "data_gb": 1, "data_mb": 1024, "after_cap": "512 Kbps", "period": "day" },
+  "price": { "amount": 21.0, "currency": "JOD" },
+  "original_price": null,
+  "best_value": false,
+  "popular": true,
+  "speed": "4G/5G",
+  "operators": ["Turkcell", "Vodafone"],
+  "topup_supported": false,
+  "validity_starts": "on_first_use",
+  "covered_countries_count": 1
+}
 ```
-Errors: 422 for an invalid `type` or `currency`. `code` is null for regional and global items. Navigate by `slug`, never by `code`.
 
-### `GET /destinations/{slug}/packages`
-Auth: none. `{slug}` is `slug` or `slug_ar`.
-
-| Query | Rule |
+| Field | Source and rule |
 |---|---|
-| `currency` | nullable, active currency code |
+| `offer_id` | `"{package_id}"` for data packages and `"{package_id}:{days}"` for unlimited ones. The app uses it only as a list key. |
+| `package_id` | `esim_packages.id`. Checkout receives it together with `days`. |
+| `type` | `unlimited` when `data_type = 2` (eSIM Access) or `is_unlimited = true` (Roamify); otherwise `data` (`data_type = 1`). |
+| `name` | `esim_packages.name`. ❓ **decide:** there's no Arabic name column. The app builds its own title from `type`, `data_gb` and `days`, and uses `name` only as a fallback. |
+| `days` | `esim_packages.duration`, except for eSIM Access unlimited offers, where it's the offer's period (3, 7, 14 or 30). |
+| `data_gb`, `data_mb` | `data` only; both are `null` for `unlimited`. They're parsed from `esim_packages.data_volume`, which both providers store as text such as `"5GB"` or `"500MB"` using base 1024 (`EsimPackageData::formatVolume` and `RoamifyPackageSyncService::formatMb`). `data_mb` is the exact value in MB, as an integer. `data_gb` is `data_mb / 1024`, rounded to 2 decimals. The app shows MB when `data_gb < 1`. |
+| `daily_cap` | `unlimited` only; `null` for `data`. An object `{data_gb, data_mb, after_cap, period}`, or `null` when the provider gives no cap. It comes from a different place for each provider:<br>• **Roamify:** `data_gb` / `data_mb` are parsed from `esim_packages.fup_threshold` (for example `"1GB"`, from Roamify's `throttle.throttleThreshold`). `after_cap` is `fup_policy` (for example `"384 Kbps"`, from `throttle.throttleSpeed`). Both are filled by the package sync. `period` is `null`: 🛰️ the code doesn't show whether the threshold is per day or for the whole plan, and the website shows it without a period ("1GB high speed, then 384 Kbps").<br>• **eSIM Access:** `data_gb` / `data_mb` are parsed from `data_volume`, which for `dataType 2` is the high-speed allowance. `period = "day"`. `after_cap` is `fup_policy` if it's set. 🛰️ Confirm on a real package that the volume is per day, and the `fupPolicy` text format.<br>The app shows "per day" only when `period = "day"`. |
+| `price` | `PackagePriceService::b2c($package, 'JOD', $store)`, multiplied by `days` for unlimited. This is the price **after** the package discount and **before** any payment-method discount. |
+| `original_price` | The price before the package discount when one applies, otherwise `null`. The card uses it to show a struck-through price. |
+| `best_value` | `esim_packages.badge = 'best_value'`. |
+| `popular` | `esim_packages.badge = 'popular'`. |
+| `speed` | `esim_packages.speed`, or `null`. |
+| `operators` | `EsimPackage::operatorNames()`, a list of strings. It already handles both providers: eSIM Access `operatorList` objects (`operatorName`) and Roamify carrier names (`signals[0].carriers`). Resolved, no provider check needed. |
+| `topup_supported` | Roamify: `esim_packages.with_top_up` (Roamify's `withTopUp`; `null` is treated as `false`). eSIM Access: `support_topup_type` is set and isn't `1`. 🛰️ The eSIM Access values still need checking. No MVP screen uses this field; it's included so Post-MVP top-up won't need a contract change. |
+| `validity_starts` | `on_install` when `active_type = 1`, `on_first_use` when `active_type = 2` (`EsimPackage::validityFromFirstUse()`), otherwise `null`. Roamify fills `active_type` from its `activation` field (`installation` or `first-use`). Lets 02 / 03 say when the days start counting. |
+| `covered_countries_count` | The number of ISO codes in `location_code`. It's 1 for a single country. |
 
-No `type`, `duration` or pagination: **every** package is returned, and the app builds its own tabs and duration chips.
+### 2.4 `Order` (an eSIM order, as the app sees it)
 
-```jsonc
-{ "data": {
-  "destination": {
-    "id": 7, "type": "country|regional|global", "code": "TR|null", "flag": "🇹🇷|null",
-    "name": "…", "name_ar": "…", "name_en": "…", "slug": "…", "countries_count": 1, "badge": Badge|null,
-    "banner_url": "https://…", "banner_source": "country|region|default",
-    "covered_countries": null      // regions: [ { "code": "FR", "name_ar": "…", "name_en": "…", "slug": "…|null" } ]
+Comes from `orders`, limited to rows where `customer_user_id` is the current user. It's used by `GET /esims`, `GET /esims/{id}` and the order screens 06 and 06a.
+
+```json
+{
+  "id": 1201,
+  "order_number": "JW-20261211-0042",
+  "status": "awaiting_payment",
+  "cancel_reason": null,
+  "payment_method": "cliq",
+  "price": { "amount": 9.5, "currency": "JOD" },
+  "created_at": "2026-12-11T09:30:00+00:00",
+  "paid_at": null,
+  "package": {
+    "package_id": 318,
+    "type": "data",
+    "name": "Turkey 5GB 7 Days",
+    "data_gb": 5,
+    "data_mb": 5120,
+    "days": 7,
+    "daily_cap": null,
+    "destination": { "code": "TR", "slug": "turkey", "name": "تركيا", "flag_url": "https://…/flags/tr.svg", "type": "country" }
   },
-  "packages": [ {
-    "id": 123, "package_code": "…", "name": "Turkey 5GB 15Days", "is_premium": false,
-    "network_operators": ["Turkcell", "…"] | null,
-    "data_volume": "5GB", "is_unlimited": false, "duration_days": 15,
-    "price": Price, "price_unit": "package|day", "currency": "JOD",
-    "speed": "4G/5G|null", "badge": null, "features": [Feature] | null,
-    "period_prices": [],            // unlimited only: [ { "days": 3|7|14|30, "price": "…",
-                                    //   "original_price": "…", "discount": { "percentage": "10", "ends_at": "…" } } ]
-                                    //   (original_price and discount only when discounted)
-    "country_codes": ["TR"]
-  } ],
-  "regions": [ {                     // regions that include this country; [] for a region
-    "id": 5, "type": "regional|global", "name": "…", "name_ar": "…", "name_en": "…", "slug": "…",
-    "countries_count": 34, "country_codes": ["TR","FR","DE","IT"], "packages_count": 12, "from_price": Price|null
-  } ]
-}, "meta": { "currency": Currency, "lang": "ar" } }
+  "cliq": {
+    "payment_ref": "482913",
+    "alias": "JAWROAM",
+    "amount": { "amount": 9.5, "currency": "JOD" },
+    "status": "pending"
+  },
+  "esim": null
+}
 ```
 
-Ordering and other notes:
-- Packages are sorted fixed-GB first, then per-day ones, then by price, then by validity.
-- Packages with `price_unit: "day"` (unlimited and daily) are priced **per day**.
-- Package `badge` is **always `null`**.
+**`status`** is worked out on the server, so the app never has to combine raw columns. The rules are checked in order, and the first one that matches wins:
 
-Errors: 404 `{status:false, message}` (no `error_code`) for an unknown slug; 422 for an invalid currency.
+| `status` | Rule |
+|---|---|
+| `cancelled` | `orders.status` is `cancelled` or `force_cancelled`. |
+| `failed` | `orders.status = failed`. |
+| `awaiting_payment` | `customer_status = pending` and `orders.status = pending`. |
+| `processing` | `orders.status` is `pending` or `processing`, for example a CliQ order that's approved but that the provider hasn't finished. |
+| `expired` | `orders.status = success` and `Order::isExpired()` is true. On the base branch `Order::expiresAt()` also stops at `orders.provider_expired_at`, which the Roamify `EXPIRED` event sets. 🛰️ |
+| `active` | `orders.status = success` and `activated_at !== null`. Both providers fill `activated_at` automatically (§8). |
+| `ready` | `orders.status = success` and the eSIM isn't activated yet, so it's ready to install (11.1.1b). |
 
-### `GET /tutorial`
-Auth: none. Uses the device headers to pick the install guide for this phone.
-```jsonc
-{ "data": {
-  "tutorial": { "id": 1, "slug": "…", "title": "…", "description": "…markdown…", "platform": "ios|android",
-                "brand": { "slug": "samsung", "name": "…" } | null, "phone_language": "ar|en",
-                "video": { "youtube_id": "…", "watch_url": "…", "thumbnail_url": "…" } } | null,
-  "alternatives": [ { "id": 2, "slug": "…", "title": "…", "youtube_id": "…", "thumbnail_url": "…" } ]
-}, "meta": { "lang": "ar", "platform": "ios", "brand": "samsung|null", "phone_lang": "ar" } }
+`ready` vs `active` is **in the MVP**: 11.1.1b shows the install card and 11.1.1c shows the active state with usage.
+
+A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn't a separate status: the webhook only flags the order for an admin (`needs_review`), and the order keeps its status.
+
+**`cancel_reason`** is set only when `status = cancelled`. It has one of these values:
+- `rejected`: `customer_status = rejected`, meaning an admin cancelled the CliQ order (`CliqOrderService::reject()`), for example because the transfer never arrived.
+- `cancelled`: any other cancellation.
+
+**`payment_method`** is always `cliq` in the MVP. CliQ orders are identified by `customer_status !== null` (`Order::isCliq()`), **not** by `orders.payment_method`, which is `wallet` for CliQ orders on the base branch. Post-MVP, card orders will return `card`.
+
+**`price`** is what the customer pays: `display_price` and `display_currency`, both set from `PriceQuote::snapshot()` at checkout. `orders.price` is the USD amount charged to the store's wallet and is **never** shown.
+
+**`paid_at`** is `orders.paid_at`, the time an admin marked the CliQ transfer as received (`CliqOrderService::markPaid`).
+
+**`package`** comes from `orders.package_snapshot`, which is saved at checkout and doesn't change afterwards. If the snapshot is missing, the server falls back to the related `esim_packages` row.
+- `days` is `period_num` for eSIM Access unlimited orders (`data_type = 2`), and the snapshot's `duration` for every other order, including Roamify unlimited.
+- `destination` is found from the snapshot's `country` and `location_code`.
+
+**`cliq`** is present for CliQ orders and `null` for others:
+
+| Field | Source |
+|---|---|
+| `payment_ref` | `orders.payment_ref`, 6 digits. The customer writes it in the transfer note. |
+| `alias` | `Setting::getValue('contact.cliq_number')` (`CliqCheckoutService::alias()`). This is where the customer sends the money. |
+| `amount` | The same as `price`. |
+| `status` | `customer_status`: `pending`, `approved` or `rejected`. |
+
+**CliQ orders have no expiry.** A CliQ order stays `pending` until an admin approves it or cancels it manually; there's no payment window, no countdown and no scheduled job (§6.3).
+
+**`esim`** is `null` until `orders.status = success`. After that it looks like this:
+
+```json
+"esim": {
+  "iccid": "8985200001234567890",
+  "activated_at": "2026-12-12T07:15:00+00:00",
+  "expires_at": "2026-12-19T07:15:00+00:00",
+  "install": {
+    "available": true,
+    "lpa": "LPA:1$smdp.example.com$ABCD-1234",
+    "ios_install_url": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$…",
+    "android_install_url": "https://…",
+    "qr_image_url": "https://…/orders/1201/qr.png",
+    "share_url": "https://jawroam.com/i/Xk3…"
+  },
+  "usage": {
+    "used_bytes": 1288490188,
+    "total_bytes": 5368709120,
+    "remaining_bytes": 4080218932,
+    "unlimited": false,
+    "updated_at": "2026-12-13T09:00:00+00:00"
+  }
+}
 ```
 
-### `GET /settings`
-Auth: optional bearer token. Header `X-Currency` is optional.
-```jsonc
-{ "status": true, "message": "…", "data": {
-  "options": { "languages": [ { "code": "ar", "name": "العربية" }, { "code": "en", "name": "English" } ],
-               "currencies": [ SettingsCurrency ] },          // default currency first
-  "current": { "language": "ar", "saved_language": "ar|null", "currency": SettingsCurrency, "default_currency": "JOD" }
-} }
-```
+| Field | Source |
+|---|---|
+| `iccid` | `orders.iccid`. 🛰️ |
+| `activated_at` | `orders.activated_at`. It's filled automatically by both providers (§8): the eSIM Access `ESIM_STATUS` webhook (`IN_USE`), and for Roamify the `esim.status` `ACTIVATED` webhook and the usage sync (`startedAt`). It's the activation (first use), not the installation, so an eSIM that's installed but not used yet still reads as `ready`. |
+| `expires_at` | **`null` until the eSIM is activated.** After activation it's `Order::expiresAt()`: activation + the package's `duration`, extended by any top-ups and capped by `provider_expired_at`. The app shows "days left" from this value on 11.1.1c. ✅ **Decided:** the backend's pre-activation expiry (`created_at` + 6 months, `Order::UNACTIVATED_VALID_MONTHS`) isn't shown in the app for now. It still drives `status = expired` for an eSIM that was never activated. |
+| `install.lpa` | `Order::lpaActivationCode()`, which reads `ac` or `activation_url`. For Roamify, `ac` holds the `lpaCode` (written by `Order::storeActivationCode()`). |
+| `install.ios_install_url`, `install.android_install_url` | `Order::installUrls()`. For Roamify it returns the provider's own one-tap links (`activation_url` = `iosQuickInstall`, `android_quick_install`) when both are https; otherwise, and for eSIM Access, links are built from the LPA code (`EsimSetupUrl::all`). |
+| `install.qr_image_url` | `Order::qr_code_url` (`getQrCodeUrlAttribute`). For Roamify this is the provider's `qrCodeUrl`. |
+| `install.share_url` | `Order::installLink()`: the website's short install page `{FRONTEND_URL}/i/{token}`, or `null` when the order has no install page. The token is random and never contains the ICCID or LPA, so the app can share or open it safely. |
+| `install.available` | `lpa !== null`. When it's `false`, the app shows "being prepared" and refreshes. Roamify can deliver late: if the instant order returns no profile yet, `RoamifyProvisionOrderJob` calls `/api/esim/apply` and polls until it's ready. |
+| `usage` | **In the MVP** (11.1.1c usage bar). Both providers fill the same `orders` columns (§8): the eSIM Access and Roamify usage syncs every 3 hours, plus their usage webhooks. `null` until the first reading arrives (`data_usage_bytes = null`); the app then shows "usage not available yet". Fields:<br>• `used_bytes` = `data_usage_bytes`.<br>• `total_bytes` = `total_data_bytes`, or `null` for unlimited.<br>• `remaining_bytes` = `max(0, total − used)`, or `null` for unlimited.<br>• `unlimited` = `total_data_bytes` is `null` and the package is unlimited (`is_unlimited` or `data_type = 2`). The app then shows "used X" with no bar total. This is the same rule as `usage_unlimited` in the website's `Customer/OrderController`.<br>• `updated_at` = `usage_last_update_time`, shown as "last updated".<br>Bytes, not MB, so nothing is rounded on the server; the app formats them. 🛰️ For eSIM Access `dataType 2`, check whether `total_data_bytes` is the daily allowance or the whole plan (§8.3). |
 
 ---
 
-## 3. Auth (`/auth/*`, limiter `mobile-auth`)
+## 3. Config and catalogue
 
-**Phone rules** (`phoneRules`), used by register, verify-phone/send, verify-phone, forgot-password, forgot-password/verify and reset-password:
-- `phone`: required, string, max 32, `ValidPhoneFormat`. Local (`079…`), `+962…`, `00962…` and other countries are accepted.
-- `country_code`: nullable, 2 letters. Only used for numbers written without `+` or `00`. Default `JO`.
-- Responses always return the phone in E.164 (`+962791234567`).
+### 3.1 `GET /app-config` 🔓
 
-**OTP rules** (`OtpService`): 6 digits, valid **300 s**. Resend cooldown **60 s**. At most **4 sends per cycle**, after which the phone is blocked for **1 hour**. **5** wrong guesses cancel the code. WhatsApp falls back to SMS when it isn't available.
+Splash (00) loads this. It never returns 426, so an outdated app can still find out that it has to update.
 
-**OTP errors** (`HandlesOtpErrors`):
+```json
+"data": {
+  "min_app_version": { "ios": "1.0.0", "android": "1.0.0" },
+  "latest_app_version": { "ios": "1.0.0", "android": "1.0.0" },
+  "store_urls": { "ios": "https://apps.apple.com/…", "android": "https://play.google.com/…" },
+  "features": { "card_payment": false, "saved_cards": false },
+  "legal": {
+    "terms_url": "https://jawroam.com/ar/terms",
+    "privacy_url": "https://jawroam.com/ar/privacy",
+    "terms_version": "1.0",
+    "privacy_version": "1.0"
+  },
+  "support": {
+    "whatsapp_number": "+962790000000",
+    "whatsapp_url": "https://wa.me/962790000000",
+    "email": "support@jawroam.com"
+  }
+}
+```
+
+| Field | Source |
+|---|---|
+| `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. |
+| `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
+| `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
+| `legal.terms_url`, `legal.privacy_url` | `{frontend_url}/{lang}/terms` and `{frontend_url}/{lang}/privacy`, in the request's language. |
+| `legal.terms_version`, `legal.privacy_version` | `config('legal.terms_version')` and `config('legal.privacy_version')`. |
+| `support.whatsapp_number` | `Setting::getValue('contact.whatsapp_number')`, in E.164. |
+| `support.whatsapp_url` | `https://wa.me/{digits}`. |
+| `support.email` | `Setting::getValue('contact.support_email')`. |
+
+The flags are real booleans. The app still treats a missing or invalid value as `false` (PLAN §0.1).
+
+### 3.2 `GET /home` 🔓
+
+Used by the Store tab (01 and 01a).
+
+```json
+"data": {
+  "banners": [
+    { "id": 3, "title": "…", "image_url": "https://…", "link": { "type": "country", "value": "turkey" } }
+  ],
+  "popular": [ /* Destination, at most 10 */ ],
+  "tabs": {
+    "countries": { "count": 190 },
+    "regions":   { "count": 8 },
+    "global":    { "count": 1 }
+  }
+}
+```
+
+| Field | Source |
+|---|---|
+| `banners` | Rows in `banners` with `position = 'home'` and `is_active`, inside their `start_date` / `end_date`, ordered by `sort_order`. `image_url` is `mobile_image`, or `desktop_image` when that's empty. `link.type` is `banners.link_type` (`none`, `url`, `country`, `region` or `package`), and `link.value` is `link_value`. |
+| `popular` | Countries with `is_featured = true`, ordered by `sort`. Only those with a purchasable package are included (§2.2). |
+| `tabs.*.count` | The number of destinations of each type that have a purchasable package. It feeds the "Show all countries (+190)" link. |
+
+### 3.3 `GET /destinations` 🔓
+
+Used by All destinations (01.1) and the lists on the Store tab.
+
+**Query:**
+
+| Param | Rule |
+|---|---|
+| `type` | Required. `in:country,region,global`. |
+| `search` | Optional, string, max 50. Matches `name`, `name_ar` and `code`, case-insensitive. |
+
+```json
+"data": { "items": [ /* Destination */ ], "total": 190 }
+```
+
+This list isn't paginated, because the full list has fewer than 250 rows. It's ordered by `sort`, then by the localised name.
+
+### 3.4 `GET /destinations/{slug}` 🔓
+
+Returns everything for the country page (02) and the region or global page (03) in one call.
+
+```json
+"data": {
+  "destination": { /* Destination */ },
+  "covered_countries": [
+    { "code": "DE", "name": "ألمانيا", "flag_url": "https://…" }
+  ],
+  "packages": [ /* Package */ ],
+  "covering_regions": [ /* Destination, type region or global */ ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `covered_countries` | Regions and global only; empty for a country. It has one entry for each ISO code in `sub_locations`, with the name from `countries`. It feeds the country sheet on 03. |
+| `packages` | The purchasable offers for this destination (`Country::matchesPackage()`), ordered by `type`, then `days`, then `price`. The app splits them into the Data and Unlimited tabs and builds the duration chips from `days`. |
+| `covering_regions` | Countries only; empty for regions. Lists the regions whose `sub_locations` include this country's code and that have a purchasable package. It feeds the "regional plans that cover this country" block on 02. |
+
+**Errors:** 404 `destination_not_found`.
+
+### 3.5 `GET /tutorials` 🔓
+
+Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). Comes from `tutorials`.
+
+**Query:**
+
+| Param | Rule |
+|---|---|
+| `platform` | Optional. `in:ios,android`. Defaults to the `X-Platform` header. |
+| `stage` | Optional. `in:pre_purchase,install,on_arrival,troubleshooting` (`TutorialStage`). Defaults to `install`. |
+
+```json
+"data": {
+  "items": [
+    {
+      "id": 5,
+      "slug": "install-iphone",
+      "title": "تثبيت الشريحة على iPhone",
+      "platform": "ios",
+      "stage": "install",
+      "youtube_id": "abc123",
+      "body": "markdown…"
+    }
+  ]
+}
+```
+
+- Returns rows where `is_published = true` and `platform` is the requested platform or `all` (`TutorialPlatform`), ordered by `sort_order`.
+- `title` and `body` come from `title_ar` and `body_ar`, or from `title_en` and `body_en`, depending on `Accept-Language`.
+- If there are rows for both phone languages (`phone_language`), the one that matches `Accept-Language` is returned.
+
+---
+
+## 4. Auth
+
+Users sign in with phone + password. OTP is used **only** to verify the phone at sign-up and for forgot password (PLAN §0, 9b).
+
+**Phone input on every endpoint:** `phone` is required. Send it either in E.164 (`+962791234567`) or as local digits with `country_code` (for example `JO`; the default is `JO`). The server normalises it with `PhoneNumberService` and compares it with `users.phone`. A number that can't be parsed gives 422 `validation_failed` on `phone`.
+
+### 4.1 `POST /auth/register`
+
+Sign up (10.1). Creates the user as **unverified** and returns no token. The app then opens the OTP sheet (10.1.1) and calls `POST /auth/otp/send` with `purpose: register`.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `name` | Required, string, 2–100 characters. |
+| `email` | Required, email, max 255. Must be unique among verified users. |
+| `phone` | Required, a valid mobile number. Must be unique among verified users. |
+| `country_code` | Optional, ISO 3166-1 alpha-2. Default `JO`. |
+| `password` | Required, min 8, `confirmed`. |
+| `password_confirmation` | Required. |
+| `accept_terms` | Required, `accepted`. The design's single checkbox covers both Terms and Privacy. |
+
+**What it writes to `users`:**
+- From the request: `name`, `email`, `password` (hashed by the model cast), `phone`, `phone_normalized` and `country_code`.
+- `signup_country` (same as `country_code`), `signup_source = 'mobile'`, `role = 'customer'`, `status = 'active'`.
+- `locale`, from `Accept-Language`.
+- `terms_version` and `terms_accepted_at`, and `privacy_version` and `privacy_accepted_at`. The versions come from `config/legal.php`.
+- `phone_verified_at` stays `null`.
+
+**Registering again:** if an **unverified** customer already has this phone or email, the server updates that row instead of failing. If a verified user owns the phone or email, the server returns `phone_taken` or `email_taken`.
+
+**201:**
+
+```json
+"data": {
+  "phone": "+962791234567",
+  "whatsapp_available": true,
+  "user": { /* User, phone_verified: false */ }
+}
+```
+
+`whatsapp_available` is `OtpService::whatsappAvailableFor($phone)`. When it's `false`, the OTP sheet offers SMS only.
+
+**Errors:** 409 `phone_taken`, 409 `email_taken`, 422 `validation_failed`, 429 `too_many_requests` (`mobile-register`).
+
+### 4.2 `POST /auth/otp/send`
+
+Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on 10.1.2, and Forgot password (10.2). It wraps `OtpService`, which applies these rules:
+- A code is valid for 5 minutes.
+- There's a 60-second cooldown between sends.
+- After 4 sends in a cycle, the phone is blocked for 1 hour.
+- A code allows 5 wrong attempts.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `phone`, `country_code` | As described above. |
+| `purpose` | Required. `in:register,reset`. |
+| `channel` | Required. `in:sms,whatsapp`. If WhatsApp isn't available for the number, `OtpService` sends by SMS instead, and the response gives the channel that was actually used. |
+
+**Rules for each purpose:**
+- `register`: the phone must belong to an **unverified** customer. If it doesn't, the server returns 409 `phone_not_registered` or 409 `already_verified`.
+- `reset`: the phone must belong to a **verified** customer. So that the endpoint doesn't reveal which phones are registered, an unknown phone still gets **200** with the same body, and no code is sent.
+
+**200:**
+
+```json
+"data": {
+  "phone": "+962791234567",
+  "channel": "whatsapp",
+  "expires_in": 300,
+  "resend_cooldown": 60,
+  "sends_remaining": 3,
+  "blocked_until": null
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `channel` | The channel `OtpService` chose. If a WhatsApp send fails later, the job falls back to SMS (`markSmsFallback`). |
+| `expires_in` | Seconds until the code expires (300). |
+| `resend_cooldown` | Seconds until the next send is allowed. The resend countdown on 10.1.2 uses this value; the app never hard-codes it. |
+| `sends_remaining` | Sends left in this cycle before the 1-hour block (`4 − phone_otps.sends_count`). |
+| `blocked_until` | Always `null` on success. It's included so the shape matches the error response. |
+
+**Errors.** Each of the two 429 errors carries `data` with the same timing keys:
 
 | HTTP | `error_code` | `data` |
 |---|---|---|
-| 429 | `otp_blocked` | `blocked_until` |
-| 429 | `otp_cooldown` | `retry_after` |
-| 422 | `otp_expired` | |
-| 422 | `otp_max_attempts` | |
-| 422 | `otp_invalid` | `attempts_remaining` |
-| 404 | `otp_not_found` | |
+| 429 | `otp_cooldown` | `{ "resend_cooldown": 42, "blocked_until": null }`. The seconds left, from `OtpService`'s `retry_after`. |
+| 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
+| 409 | `phone_not_registered` | Register only. |
+| 409 | `already_verified` | Register only. |
+| 503 | `otp_send_failed` | The SMS or WhatsApp provider failed. The app may retry. |
 
-### `POST /auth/register` (also limited by `mobile-register`, 5/hour/IP)
+**How `phone_otps` handles the two purposes:**
+- `phone_otps` has one row per phone (`firstOrNew(['phone' => …])`).
+- The endpoint always calls `OtpService::sendInitial()`, never `resend()`. `sendInitial()` reuses the row, keeps the cooldown and block counters, and clears `verified_at`. `resend()` would fail with `otp_not_found` once a code has been verified.
+- The purpose is checked against `users` and isn't stored in `phone_otps`. A phone can't need both purposes at the same time: it's either unverified (register) or verified (reset).
 
-| Field | Rule |
+### 4.3 `POST /auth/otp/verify`
+
+Verify OTP (10.1.2). Both purposes use it.
+
+**Body:**
+
+| Field | Rules |
 |---|---|
-| `phone`, `country_code` | phone rules |
-| `name` | required, string, max 255 |
-| `email` | required, email, max 255 |
-| `password` | required, string, min 8, `confirmed` |
-| `password_confirmation` | required (by `confirmed`) |
-| `terms_accepted` | required, accepted |
-| `privacy_accepted` | required, accepted |
+| `phone`, `country_code` | As described above. |
+| `purpose` | Required. `in:register,reset`. |
+| `code` | Required, exactly 6 digits. |
+| `device_name` | Optional, max 100. Stored with the token. |
 
-**201**:
+**200 for `purpose = register`:** the server sets `users.phone_verified_at = now()` and `phone_verification_method` (the channel that `OtpService::verify()` returns), then signs the user in:
+
 ```json
-{ "status": true, "message": "…", "data": { "next": "verify_phone", "phone": "+962…", "whatsapp_available": true, "user": User } }
+"data": { "token": "…64 chars…", "user": { /* User */ } }
 ```
 
-The account is created **unverified** and no code is sent yet. Errors:
-- 422 `phone_taken` (also `errors.phone`)
-- 422 `email_taken` (also `errors.email`)
-- 422 validation
+**200 for `purpose = reset`:** returns a one-time reset token, valid for 15 minutes. Its hash is stored in `phone_otps.reset_token_hash`, a column that already exists on the base branch:
 
-### `POST /auth/verify-phone/send` (also `throttle.otp`)
-
-| Field | Rule |
-|---|---|
-| phone rules | |
-| `channel` | required, `sms` \| `whatsapp` |
-
-**200**:
 ```json
-{ "data": { "phone": "+962…", "channel": "sms|whatsapp", "expires_in": 300, "resend_cooldown": 60, "sends_remaining": 3 } }
+"data": { "reset_token": "…", "expires_in": 900 }
 ```
 
-`channel` is the channel actually used. Errors:
-- 404 `phone_not_registered`
-- 409 `already_verified`
-- OTP errors
-- 429 `otp_cooldown` from the route throttle
+**Errors:**
 
-### `POST /auth/verify-phone`
-
-| Field | Rule |
-|---|---|
-| phone rules | |
-| `code` | required, string, `digits:6` |
-| `device_name` | nullable, string, max 100 |
-
-**200**: `{ "data": { "token": "…", "user": User } }`. This signs the user in and links any earlier orders for this phone to the account. Errors: 409 `already_verified`, and OTP errors (`otp_not_found` also covers an unknown phone).
-
-### `POST /auth/login`
-
-| Field | Rule |
-|---|---|
-| `phone` | required, string, max 32 (no format check: a malformed phone counts as wrong credentials) |
-| `country_code` | nullable, size 2 |
-| `password` | required, string |
-| `device_name` | nullable, string, max 100 |
-
-**200**: `{ "data": { "token": "…", "user": User } }`.
-
-Errors:
-- 401 `invalid_credentials` (same answer for a wrong phone or a wrong password).
-- 403 `phone_not_verified`, with `data: { phone, whatsapp_available }`. Open the OTP method sheet.
-- 429 `too_many_attempts`, with `data.retry_after`.
-
-Login **never** sends an OTP.
-
-### `POST /auth/forgot-password` (also `throttle.otp`)
-
-| Field | Rule |
-|---|---|
-| phone rules | |
-| `channel` | required, `sms` \| `whatsapp` |
-
-**200** every time, whether or not the phone exists and whether or not a code went out:
-```json
-{ "data": { "phone": "+962…", "expires_in": 300, "resend_cooldown": 60 } }
-```
-There's **no `channel` or `sends_remaining`**, and cooldown or block refusals inside the service are hidden. The only visible error is 429 `otp_cooldown` from the route throttle.
-
-### `POST /auth/forgot-password/verify`
-
-| Field | Rule |
-|---|---|
-| phone rules | |
-| `code` | required, string, `digits:6` |
-
-**200**: `{ "data": { "reset_token": "…60 chars…", "expires_in": 900 } }`. Errors: OTP errors.
-
-### `POST /auth/reset-password`
-
-| Field | Rule |
-|---|---|
-| phone rules | |
-| `reset_token` | required, string |
-| `password` | required, string, min 8, `confirmed` |
-| `password_confirmation` | required |
-| `device_name` | nullable, string, max 100 |
-
-**200**: `{ "data": { "token": "…", "user": User } }`.
-- **This signs the user in** and signs out every other session.
-- It also marks the phone verified.
-
-Errors: 422 `invalid_reset_token` (wrong token, older than 15 minutes, or already used).
-
-### `POST /auth/logout` 🔒
-No body. **200** `{ "status": true, "message": "…", "data": null }`. Signs out this device only.
-
-### `GET /auth/me` 🔒
-
-| Query | Rule |
-|---|---|
-| `currency` | optional; used only when the account has no saved currency |
-
-```jsonc
-{ "status": true, "message": "…", "data": {
-  "user": { …User, "full_name": "…", "phone": "+962…", "phone_country": "JO", "initials": "طا" },
-  "settings": { "language": "ar", "saved_language": "ar", "currency": SettingsCurrency, "default_currency": "JOD" },
-  "esims": { "total_count": 3, "current": EsimListItem | null },
-  "support": { "whatsapp_number": "…|null", "whatsapp_url": "…|null", "hours": "…" },
-  "legal": { "security_url": "…|null", "privacy_url": "…", "terms_url": "…" },
-  "app": { "version": "1.0.0", "min_version": "1.0.0", "update_required": false, "licensing_text": "…",
-           "ios_store_url": "…", "android_store_url": "…" }     // store URLs are omitted while not set
-} }
-```
-
-### `POST /auth/delete-account` 🔒
-
-| Field | Rule |
-|---|---|
-| `current_password` | required, string |
-
-**200** `data: null`. The account is marked deleted and every session ends. Errors:
-- 422 `wrong_password` (also `errors.current_password`)
-- 429 `too_many_attempts`
-
----
-
-## 4. Account
-
-### `PATCH /settings` 🔒 (limiter `mobile-auth`)
-
-| Field | Rule |
-|---|---|
-| `language` | `required_without:currency`, `ar` \| `en` |
-| `currency` | `required_without:language`, an active currency code (uppercased) |
-
-**200**: `data` is the `current` settings block (same shape as in `GET /settings`), in the **new** language. Errors: 422 validation.
-
-### `PUT /profile` 🔒 (limiter `mobile-auth`)
-
-| Field | Rule |
-|---|---|
-| `name` | `required_without:email`, string, max 255 |
-| `email` | `required_without:name`, email, max 255, unique (ignoring self) |
-| `current_password` | nullable. **Required when the email changes** |
-
-**200**: `{ "data": { "user": User } }`. When the email changes, the old address gets a notice and `email_verified_at` is reset.
-
-Errors:
-- 422 `current_password` validation (missing when the email changes)
-- 422 `wrong_password`
-- 429 `too_many_attempts`
-- 422 `email_taken`
-
-### `PUT /profile/password` 🔒 (limiter `mobile-auth`)
-
-| Field | Rule |
-|---|---|
-| `current_password` | required, string |
-| `password` | required, string, min 8, `confirmed` |
-| `password_confirmation` | required |
-
-**200**: `{ "data": { "user": User } }`.
-- **No new token is returned.** The current token stays valid, and every other session (other devices and the website) is signed out.
-
-Errors:
-- 422 `wrong_password`
-- 422 `password_unchanged`
-- 429 `too_many_attempts`
-
----
-
-## 5. eSIMs and orders 🔒
-
-### `GET /esims`
-
-| Query | Rule |
-|---|---|
-| `page` | nullable, integer, min 1 |
-| `per_page` | nullable, integer, 1–50 (default 20) |
-
-```jsonc
-{ "status": true, "message": "…", "data": {
-  "items": [ EsimListItem ],      // newest first; unpaid card checkouts are excluded
-  "pagination": { "current_page": 1, "last_page": 1, "per_page": 20, "total": 2, "has_more": false }
-} }
-```
-
-### `GET /esims/{id}`
-`{id}` is numeric. **200**: an `EsimListItem` plus these fields:
-```json
-{ "data_volume": "5 GB", "activated_at": "…|null",
-  "install": { "available": true, "ios_install_url": "https://esimsetup.apple.com/…|null",
-               "android_install_url": "https://esimsetup.android.com/…|null", "qr_image_url": "https://…|null" } }
-```
-
-`install.*` is only filled while `is_active` is true. The raw LPA code is never returned. Errors: 404 `{status:false, message}` (no `error_code`) for an unknown id or someone else's order.
-
-### `GET /checkout/options` (60/min)
-
-| Query | Rule |
-|---|---|
-| `package_id` | required, integer, min 1 |
-| `days` | nullable, integer. **Required for unlimited** packages, and must be one of 3, 7, 14, 30 |
-
-**200**:
-```json
-{ "data": { "methods": [ {
-  "method": "card|cliq", "base_price": "10.65", "package_discount": "1.05", "payment_discount": "0.45",
-  "discount_percent": "5", "final_price": "9.15", "currency": "JOD",
-  "available": true, "unavailable_reason": null
-} ] } }
-```
-- Both methods are always listed.
-- Card is in HyperPay's currency; CliQ is always JOD.
-- Price fields are null only when the method's currency or the package's price is missing.
-
-`unavailable_reason` values:
-
-| Value | Method |
-|---|---|
-| `card_payments_disabled` | card (HyperPay off, **or `MOBILE_HYPERPAY_SHOPPER_RESULT_URL` empty**) |
-| `cliq_unavailable` | cliq |
-| `cliq_jordan_only` | cliq |
-| `cliq_jordan_package` | cliq |
-| `cliq_disabled` | cliq |
-| `cliq_daily_limit` | cliq |
-| `package_not_supported` | both |
-| `currency_unavailable` | both |
-
-Errors:
-- 404 `package_not_found`
-- 409 `package_not_supported` (also for **daily packages, `data_type` 3**)
-- 422 `days_required`
-- 409 `store_unavailable`
-
-### `POST /orders` (10/min)
-
-| Field | Rule |
-|---|---|
-| `package_id` | required, integer, min 1 |
-| `days` | nullable, integer. Unlimited only: 3, 7, 14, 30 |
-| `payment_method` | required, `card` \| `cliq` |
-
-**201**:
-```jsonc
-{ "status": true, "message": "…", "data": {
-  "order_id": 1001, "order_number": "ORD-…", "status": "pending", "amount": "9.60", "currency": "JOD",
-  "payment_method": "card|cliq",
-  "card": { "payment_id": 9, "checkout_id": "…", "brands": "VISA MASTER", "mode": "test|live",
-            "expires_at": "…ISO8601…", "shopper_result_url": "com.jawroam.app.payments://result" } | null,
-  "cliq": { "payment_ref": "483920", "alias": "JAWROAM", "amount": "9.15", "currency": "JOD" } | null
-} }
-```
-`shopper_result_url` comes from `MOBILE_HYPERPAY_SHOPPER_RESULT_URL`. Card is refused while that is empty.
-
-Errors:
-
-| HTTP | `error_code` |
-|---|---|
-| 404 | `package_not_found` |
-| 422 | `days_required` |
-| 403 | `cliq_disabled` |
-| 403 | `cliq_jordan_only` |
-| 429 | `cliq_daily_limit` |
-| 409 | `cliq_jordan_package` |
-| 409 (any other reason) | `card_payments_disabled`, `gateway_unavailable`, `store_unavailable`, `package_not_supported`, `currency_unavailable`, `cliq_unavailable` |
-
-### `GET /orders/{id}/cliq` (60/min)
-**200**:
-```json
-{ "data": { "order_id": 1002, "order_number": "ORD-…", "status": "pending",
-  "cliq": { "payment_ref": "…", "alias": "…", "amount": "…", "currency": "JOD" } } }
-```
-Errors:
-- 404 `order_not_found`
-- 409 `not_cliq_order`
-- 409 `cliq_not_pending`
-- 409 `cliq_unavailable`
-
-### `POST /orders/{id}/verify` (30/min)
-No body. **200**:
-```json
-{ "data": { "order_id": 1001, "order_number": "ORD-…",
-  "status": "pending|processing|success|failed|cancelled|force_cancelled",
-  "payment_status": "unpaid|paid|refunded|cancelled",
-  "payment": { "status": "initiated|pending|succeeded|failed|cancelled|expired|review|refunded" } } }
-```
-- The server checks HyperPay at most once every 30 s, and returns the last state unchanged inside that window.
-- `payment_status == "paid"` means success.
-
-Errors:
-- 404 `order_not_found`
-- 409 `not_card_order`
-- 409 `payment_not_found`
-
----
-
-## 6. Related endpoints outside `/mobile` (website API, same customer token)
-
-These routes use the same `auth.customer` middleware or are public. They are **not** behind `mobile.device`, and their shapes were made for the website.
-
-| Endpoint | Auth | Notes |
+| HTTP | `error_code` | `data` |
 |---|---|---|
-| `GET /api/v1/devices?search=&brand=&esim=supported\|unsupported\|regional&page=&per_page=` | public | Device catalogue. Items: `id, brand, brand_name, brand_name_ar, model, model_ar, esim_supported, regional_variations, note, note_ar, enabled`, plus `pagination` |
-| `GET /api/v1/devices/brands` | public | `[ { id, name, name_ar, enabled, devices_count } ]` |
-| `GET /api/v1/devices/check?model=` | public | `model` required, 1–100. Returns `{ found, device, matches[≤5] }`. Matches **by model name**, not by the OS model code |
-| `GET /api/v1/devices/{id}` | public | One device |
-| `GET /api/v1/customer/orders/{order}/topup/packages` | customer | Top-up options for an order (website flow) |
-| `POST /api/v1/customer/orders/{order}/topup/checkout` | customer | **Card (HyperPay web) only.** Not adapted to the native SDK or CliQ |
+| 422 | `otp_invalid` | `{ "attempts_remaining": 3 }` |
+| 422 | `otp_expired` | None. The app offers to resend. |
+| 429 | `otp_max_attempts` | None. The app must request a new code. |
+| 404 | `otp_not_found` | None. There's no pending code for this phone. |
+
+### 4.4 `POST /auth/login`
+
+Login (10).
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `phone`, `country_code` | As described above. |
+| `password` | Required, string. |
+| `device_name` | Optional, max 100. |
+
+**200:**
+
+```json
+"data": { "token": "…", "user": { /* User */ } }
+```
+
+On success the server also does two things:
+- If `users.locale` is empty, it sets it from `Accept-Language`.
+- It records the device with `UserDeviceRecorder` (`event = 'login'`).
+
+**Errors:**
+
+| HTTP | `error_code` | `data` / notes |
+|---|---|---|
+| 401 | `invalid_credentials` | Wrong phone or password. Both cases return the same code, so the response doesn't reveal which phones are registered. |
+| 403 | `phone_not_verified` | `{ "phone": "+962…", "whatsapp_available": true }`. Returned only when the password is correct. The app opens the OTP sheet with `purpose = register`. |
+| 403 | `account_suspended` | |
+| 429 | `too_many_attempts` | `{ "retry_after": 900 }`. After 5 failures for the same phone and IP, login is locked for 15 minutes. This uses Laravel's `RateLimiter`, so no new column is needed. |
+
+### 4.5 `POST /auth/reset-password`
+
+New password (10.3). Signs the user in.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `phone`, `country_code` | As described above. |
+| `reset_token` | Required, string. |
+| `password` | Required, min 8, `confirmed`. |
+| `password_confirmation` | Required. |
+| `device_name` | Optional. |
+
+The server does the following, in order:
+1. Checks `reset_token` against `phone_otps.reset_token_hash`, including its 15-minute lifetime.
+2. Clears the reset token so it can't be used again.
+3. Updates `users.password`.
+4. **Deletes all of the user's mobile tokens.**
+5. Creates a new token.
+
+**200:** `{ "token": "…", "user": { /* User */ } }`
+
+**Errors:** 422 `invalid_reset_token` (wrong, already used or expired), 422 `validation_failed`.
+
+### 4.6 `POST /auth/logout` 🔒
+
+Deletes the current token only. **200** with `data: {}`.
+
+### 4.7 `GET /auth/me` 🔒
+
+Used by Splash (when a token is stored), Profile (11), and the read-only phone and email on Checkout (04).
+
+```json
+"data": {
+  "user": { /* User */ },
+  "esims": { "total": 3, "awaiting_payment": 1 }
+}
+```
+
+- `esims.total` counts the user's orders, the same orders that `GET /esims` returns.
+- `esims.awaiting_payment` counts those with `status = awaiting_payment`.
+- Both counts are used for badges and empty states.
+
+Sanctum updates the token's `last_used_at` on its own.
 
 ---
 
-## 7. Not in the API (needed by the designs)
+## 5. Account
 
-- **Feature flags:** no `features.card_payment` or `features.saved_cards` on `/app-config`.
-- **eSIM usage:** used, total and remaining data, and a last-updated time. Nowhere in the customer API.
-- **Order details for a single order:** price breakdown (base, discounts, promo, total), payment method and card brand/last4, and the WhatsApp delivery number on `/esims/{id}`.
-- **Cancel a pending order:** admin only.
-- **Invoice download.**
-- **Promo codes in checkout:** a `promo-code` backend branch exists, but nothing on `/mobile`.
-- **Apple Pay / Google Pay.**
-- **Saved cards:** list, delete, set default, register.
-- **Notifications inbox:** list, read, read-all, unread count.
-- **FAQ content.**
-- **A mobile top-up flow** (native card or CliQ).
-- **A per-package "best value" badge:** `badge` is always `null`.
-- **Hotspot and instant-activation flags** per destination or package.
-- **Per-country operators or network** in a region's `covered_countries`.
-- **A minimum OS version per device brand.**
+### 5.1 `PATCH /profile` 🔒
+
+Edit account (11.2). The phone can't be changed here.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `name` | Optional, string, 2–100 characters. |
+| `email` | Optional, email. Must be unique among verified users other than this one. |
+| `current_password` | **Required when `email` changes**; ignored otherwise. |
+
+**200:** `{ "user": { /* User */ } }`
+
+**Errors:**
+- 403 `wrong_password`
+- 409 `email_taken`
+- 429 `too_many_attempts`: 5 wrong passwords lock it for 15 minutes. The same limit is shared with 5.2 and 5.4.
+- 422 `validation_failed`
+
+### 5.2 `PUT /profile/password` 🔒
+
+Change password (11.4).
+
+**Body:** `current_password` (required), `password` (required, min 8, `confirmed`) and `password_confirmation`.
+
+The server updates `users.password` and deletes **every other** mobile token. The current token stays valid.
+
+**200:** `data: {}`
+
+**Errors:** 403 `wrong_password`, 422 `password_unchanged` (the new password is the same as the current one), 429 `too_many_attempts`, 422 `validation_failed`.
+
+### 5.3 `PATCH /settings` 🔒
+
+Language sheet (11.3). The app switches language immediately and then saves the choice here. If the call fails, the app keeps the new language.
+
+**Body:** `locale` (required, `in:ar,en`), saved to `users.locale`.
+
+**200:** `{ "user": { /* User */ } }`
+
+### 5.4 `POST /account/delete` 🔒
+
+Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP clients drop the body of a `DELETE` request.
+
+**Body:** `current_password` (required).
+
+**What it does** 🗄️ (needs `users.deleted_at`, §7):
+1. Deletes all of the user's mobile tokens and clears `users.api_token`, so website sessions end too.
+2. Anonymises the user row:
+   - `name = 'Deleted user'`
+   - `email`, `phone` and `phone_normalized` set to `null`
+   - `password` set to a random hash
+   - `deleted_at = now()`
+
+   After this, the same phone and email can register again.
+3. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
+
+✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
+- `message` (ar): "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم."
+- `message` (en): "You can't delete your account while an order is awaiting payment or being processed. You can delete it once the order is completed or cancelled, or contact support."
+- `data`: `{ "open_orders": [ { "id": 1201, "order_number": "JW-20261211-0042", "status": "awaiting_payment" } ] }`, so the app can link to each order.
+
+The check runs after the password check, so a wrong password still gives `wrong_password` first.
+
+**200:** `data: {}`
+
+**Errors:** 403 `wrong_password`, 409 `account_has_open_orders`, 429 `too_many_attempts`.
 
 ---
 
-## 8. Design vs API mismatches
+## 6. Checkout and eSIMs
 
-| # | Screen | Design | API reality | Suggested handling |
-|---|---|---|---|---|
-| 1 | 01, 02, 03, 04 | Prices always as `"6.50 د.أ"` | `/destinations` localises (`"9.50 د.أ"`), but `/home` and `/packages` `Price.formatted` is always `"JD9.50"` | Ask the backend to use `formatLocalized` in `PriceResource`, or format on the client from `amount` and `meta.currency` for display only |
-| 2 | Envelopes | n/a | `/home`, `/destinations`, `/packages` and `/tutorial` return `{data, meta}` without `status` or `message` | Parse both envelope shapes |
-| 3 | 01 hero carousel | Text slides with title, subtitle, promo code and 3 colour variants | `hero_banners` are images: `{id, title, image_url, link}` | Show image banners and route by `link.type` |
-| 4 | 01 tabs | Countries / Regions / Global on Home, "+190 countries" | Home has `popular_destinations` (countries) and `regional_packages`, and no global list | Use `GET /destinations?type=` for the tabs and `total` for the count |
-| 5 | 01.1 | `type` for regions | The value is `regional`, not `region` | Use `country \| regional \| global` |
-| 6 | 02 / 03 hero | Destination-level operators and chips: instant activation, 4G/5G, Hotspot | `banner_url` only. `network_operators` and `speed` are per package; `features` keys are `fast_coverage`, `whatsapp_support`, `quick_qr`. No hotspot or instant flag | Merge operators and speed from the packages and drop the Hotspot chip, or ask the backend for destination-level fields |
-| 7 | 02 / 03 | Duration chips with counts, Data / Unlimited tabs | No filters: the full list | Build the tabs from `is_unlimited` and the chips from `duration_days` on the client |
-| 8 | 02 / 03 unlimited | Cards per period, with a daily cap ("2GB/day, 5G") | `price_unit: "day"` and `period_prices` for 3/7/14/30 days; `data_volume` is the daily amount | Show one card per `period_prices` entry, and send `days` to checkout and orders |
-| 9 | 02 / 03 | Daily packages | `data_type` 3 (daily, `price_unit: "day"`, `is_unlimited: false`) → checkout **409 `package_not_supported`** | Hide them (detect `price_unit == "day" && !is_unlimited`) or ask the backend to filter them out |
-| 10 | 02 / 03 | "أفضل قيمة" (best value) badge per package | Package `badge` is always `null`; only the destination has a badge | Backend change, or a client rule |
-| 11 | 03 sheet | Covered countries with operators and a 5G badge | `covered_countries`: `code, name_ar, name_en, slug` only | Show flag and names only |
-| 12 | 02 / 03 / home | `data_volume` like "5 GB" | Raw stored value ("5GB" or a number of MB) on `/home` and `/packages`; formatted only on `/esims/{id}` | Ask the backend to use `DataVolume::format` everywhere, or normalise on the client |
-| 13 | 01 compat banner, 04 device row | Device supported / unknown / not supported | No `/mobile` endpoint. `/api/v1/devices/check?model=` matches **by model name**, while the app knows the OS model code (`SM-S918B`, `iPhone15,2`) | Needs a model-code lookup on the backend, or map the code to a model name on the client. Until then, show "unknown" |
-| 14 | 09 | Brand rows with a minimum OS version ("iOS 12.1+") and per-model status | `/api/v1/devices` gives `esim_supported` and `regional_variations` (→ supported / not supported / varies), plus notes. No minimum OS | The native 09 can be built on `/api/v1/devices` (outside `/mobile`). Drop the minimum-OS label |
-| 15 | 10.1 | One checkbox "I agree to the Terms and the Privacy Policy" | Two required fields: `terms_accepted` **and** `privacy_accepted` | Send both `true` from the one checkbox |
-| 16 | 10.1 / 10.3 / 11.4 | Password rule "8 characters **including numbers**" (10.3), "8 characters" (11.4) | Server: `min:8` only | Align with the design owner; if the client requires a digit, the server still accepts passwords without one |
-| 17 | 10.1.1 | WhatsApp always offered and recommended | `register` and login's 403 return `whatsapp_available`; the server silently falls back to SMS | Hide or disable WhatsApp when it's `false`, and label the channel from the `channel` in the response |
-| 18 | 10.1.1b | "Try again in 5 minutes" | `otp_cooldown` (60 s, `retry_after`) or `otp_blocked` (1 hour, `blocked_until`) | Show a live countdown from those values |
-| 19 | 10.1.2 | 45 s resend countdown | `resend_cooldown` is 60 s | Use the server value |
-| 20 | 10.2 → 10.1.2 | "Code sent by WhatsApp" | `forgot-password` doesn't return `channel` | Label it from the channel the user picked |
-| 21 | 10.3 | After a successful save, go to Login | `reset-password` returns a **token**, so the user is signed in | Sign in directly and skip Login |
-| 22 | 10 Login | "Remember me" | Tokens are per device with no expiry option | Client only: when unchecked, don't keep the token |
-| 23 | 10 / 10.1 | Country picker (+962 ▾) | Any country is accepted (`country_code`, or `+`/`00` numbers) | Keep +962 by default; the picker is optional |
-| 24 | 04 | Promo code, Apple Pay, "save card" | Not supported | Hidden (Post-MVP) |
-| 25 | 04b | 30-minute payment countdown | The CliQ block has **no expiry**, and orders stay pending until approved or rejected | Drop the countdown, or ask the backend for `expires_at` |
-| 26 | 04 | Payment discount badges ("الأسرع", "-5%") | `discount_percent` per method ✓ | ✓ |
-| 27 | 06a, 11.1, 11.1.1 | Payment method ("Visa •••• 4417", "CliQ"), price breakdown, promo discount line | `/esims` has only `amount_paid` and `amount_formatted`; no method, breakdown or card details | Show the total only; a backend change is needed for the rest |
-| 28 | 11.1 | Status chips: paid / awaiting payment / cancelled | `status` (`pending … failed`), `status_label` and `awaiting_payment` | Map `awaiting_payment` to "awaiting payment", `failed` to "cancelled", and anything else to `status_label` |
-| 29 | 11.1.1b/c | Separate GB and days chips | `data_volume` (details only) and `package_name` ("تركيا • 5 GB • 15 يوم") | Use `data_volume`; days only appear inside `package_name` (or use `expires_at`) |
-| 30 | 11.1.1c | Usage bar, "used X of Y", "Z left", "last updated" | No usage data | Hide the usage UI, and show only days left from `expires_at` |
-| 31 | 11.1.1c, 11.1.2 | Top up | Website top-up is card-only and web-based | Post-MVP; needs a mobile top-up endpoint |
-| 32 | 11.1.1a | Cancel order | Not available | Hide |
-| 33 | 11.1, 11.1.1 | View or download invoice | Not available | Hide |
-| 34 | 11.1.1b | "Sent on WhatsApp to +962…" | Not on the eSIM | Use the user's phone from `/auth/me` |
-| 35 | 11.1.1b | "Install steps" | `GET /tutorial` ✓ | Use the tutorial endpoint |
-| 36 | 11.2 | Edit name and email with no password field | Changing the **email requires `current_password`** | Ask for the current password in a dialog when the email changes |
-| 37 | 11.4 | Save, then "Back to account" | Other devices and the website get signed out; the current token stays | Mention the sign-out in the success dialog |
-| 38 | 11, 01a | Notifications badge or bell | No notifications API | Hidden (Post-MVP) |
-| 39 | 11.5 | Saved cards | No API | Hidden behind `saved_cards` (Post-MVP) |
-| 40 | 11.6 | FAQ groups and iPhone/Android guide tiles | No FAQ API; guides via `GET /tutorial` (this device's platform only) | FAQ as static ARB text; guides via `/tutorial` |
-| 41 | 00 / §0.1 | `features.card_payment` / `features.saved_cards` | Not in `/app-config`. Card is already switched off server-side when `MOBILE_HYPERPAY_SHOPPER_RESULT_URL` is empty (`card_payments_disabled`) | Keep the app flags (default `false`); the backend adds the `features` block |
-| 42 | Currency | JOD everywhere | Multi-currency: `?currency=`, the account's saved currency, `GET /settings`. CliQ always charges JOD; card charges HyperPay's currency | MVP: send `currency=JOD` (or the saved one) and show the checkout prices per method as returned |
-| 43 | Deployment | n/a | `mobile-api` isn't merged, and the commit with orders, checkout and packages isn't pushed | Push and deploy before app integration |
+### 6.1 `GET /checkout/options` 🔒
+
+Checkout (04). Returns the price for each payment method.
+
+**Query:**
+
+| Param | Rules |
+|---|---|
+| `package_id` | Required, integer. |
+| `days` | Required for an eSIM Access unlimited package (`data_type = 2`), `in:3,7,14,30`. Ignored for every other package, including Roamify unlimited. |
+
+```json
+"data": {
+  "package": { /* Package, for this package_id + days */ },
+  "methods": [
+    {
+      "method": "cliq",
+      "available": true,
+      "unavailable_reason": null,
+      "price": { "amount": 9.5, "currency": "JOD" },
+      "discount": { "amount": 0.5, "currency": "JOD" },
+      "discount_percent": 5,
+      "total": { "amount": 9.0, "currency": "JOD" }
+    }
+  ],
+  "contact": { "phone": "+962791234567", "email": "omar@example.com" }
+}
+```
+
+| Field | Rule |
+|---|---|
+| `methods` | **MVP: only `cliq`.** Post-MVP, `card` will be added behind `features.card_payment`. While the flag is `false`, `card` is left out of the list entirely rather than listed as unavailable. |
+| `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. The app shows a message for the specific reason under the CliQ card and disables "Pay now". |
+| `price` | `Package.price`, after the package discount. |
+| `discount`, `discount_percent` | The CliQ payment-method discount from `DiscountService::forQuote(…, 'cliq')`, or `0` and `0` when there isn't one. |
+| `total` | What the customer will transfer. It equals the `display_price` that `POST /orders` will store. |
+| `contact` | The WhatsApp number and email shown read-only on 04. |
+
+**Errors:** 404 `package_not_found` (the package is unknown, inactive, daily, has no price, or isn't from its location's chosen provider), 422 `days_required` (an eSIM Access unlimited package without a valid `days`).
+
+### 6.2 `POST /orders` 🔒
+
+The "Pay now" button on 04, which leads to 04b.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `package_id` | Required, integer. |
+| `days` | Same as in 6.1. |
+| `payment_method` | Required. `in:cliq` in the MVP. |
+
+The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip)`, which does the following:
+- Locks the user row.
+- Checks `cliq_enabled` and the daily limit again.
+- Creates the order with `customer_status = pending`, `payment_method = wallet`, a new 6-digit `payment_ref`, and the JOD price snapshot.
+
+The endpoint passes the request language as the `$locale` argument that `start()` takes on the base branch, so `orders.locale` is set and the eSIM is delivered on WhatsApp in the user's language. (`Order::checkoutLocale()` reads an `X-Locale` header on the website; the mobile controller passes `ar` or `en` from `Accept-Language`.)
+
+**201:** `{ "order": { /* Order, status awaiting_payment, cliq filled */ } }`
+
+**Errors:**
+
+| HTTP | `error_code` | Notes |
+|---|---|---|
+| 409 | `cliq_unavailable` | |
+| 409 | `cliq_jordan_only` | |
+| 409 | `cliq_jordan_package` | |
+| 409 | `package_not_supported` | |
+| 409 | `cliq_disabled` | |
+| 429 | `cliq_daily_limit` | Don't retry automatically. |
+| 503 | `currency_unavailable` | |
+| 404 | `package_not_found` | |
+| 422 | `days_required` | |
+| 422 | `validation_failed` | |
+
+**If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. The daily limit would refuse a second order anyway.
+
+### 6.3 CliQ order lifecycle (no expiry)
+
+✅ **Decided:** CliQ stays as simple as on the base branch.
+- **One CliQ order per user per day** (Asia/Amman time), enforced by `CliqCheckoutService::hasOrderToday()`. It counts every CliQ order created that day, including cancelled ones, so `POST /orders` returns 429 `cliq_daily_limit` for a second one.
+- **No expiry:** no payment window, no `expires_at`, no countdown and no scheduled job. No new column is needed.
+- A CliQ order stays `pending` (app status `awaiting_payment`) until an admin, by hand:
+  - **approves** it (`CliqOrderService::approve()`): the eSIM is ordered from the provider, and the app status moves to `processing` and then `ready`;
+  - or **cancels** it (`CliqOrderService::reject()`): the app status becomes `cancelled` with `cancel_reason = rejected`.
+- `CliqOrderService::markPaid()` records when the transfer arrived (`paid_at`). It doesn't change the app status.
+
+### 6.4 `GET /esims` 🔒
+
+My orders / شرائحي (11.1). Also used to recover a lost response in 6.2.
+
+**Query:** `page` and `per_page` (§1.5), and an optional `status` (one of the `Order.status` values).
+
+**200:** `{ "items": [ /* Order */ ], "pagination": { … } }`, newest first.
+
+Returns all of the user's orders (by `customer_user_id`) **except** unpaid card checkouts (`Order::scopeExcludingUnpaidCardCheckouts`), so abandoned card payments never appear.
+
+### 6.5 `GET /esims/{id}` 🔒
+
+Used by Order details (11.1.1a, b and c), Pending (06) and Success (06a).
+
+**200:** `{ "order": { /* Order */ } }`
+
+**Polling on 06:**
+- While `status` is `awaiting_payment` or `processing`, the app polls this endpoint, at most every 15 seconds.
+- When `status` becomes `ready` or `active`, the app moves to 06a.
+- When `status` becomes `cancelled` or `failed`, the app shows the failure state.
+
+The "Complete payment" button on 11.1.1a needs no extra call, because the `cliq` block is already part of the order.
+
+**Errors:** 404 `order_not_found`, which is also returned when the order belongs to another user.
+
+---
+
+## 7. Database changes
+
+Checked against `origin/getroamify-integration`. **Only one change is needed.** Every other part of the contract uses existing tables and columns. The change only adds something and doesn't affect the website.
+
+- Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
+- CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
+
+| # | Change | Why | Used by |
+|---|---|---|---|
+| M1 | **`users.deleted_at`** (nullable timestamp). There are no soft deletes on the base branch. | Account deletion with anonymisation (§5.4). `users.status` is only `active` or `suspended`. `email` and `phone` are already nullable. | 5.4, `auth.mobile`, login |
+
+**Columns the base branch already added that this contract uses:**
+
+| Table | Columns |
+|---|---|
+| `esim_packages` | `provider` (`esim_access` / `roamify`), `is_unlimited`, `fup_threshold`, `requires_travel_date`, `with_top_up` |
+| `countries` | `supplier` (the location's chosen provider, read through `fromSelectedSupplier()`) |
+| `orders` | `provider`, `locale`, `android_quick_install`, `install_token`, `with_top_up`, `provider_expired_at` |
+| `user_devices` | `device_model`, `os_version` |
+| `personal_access_tokens` | The whole table (Laravel skeleton migration from the initial commit), used through Sanctum |
+
+**Deliberately not added,** because only Post-MVP features need them:
+- `users.currency_code`: the MVP uses JOD only.
+- A `registration_pending_at` column: an unverified user is simply one with `phone_verified_at = null`.
+- Notification and saved-card tables.
+
+**Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment` and `features.saved_cards`. The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
+
+---
+
+## 8. Provider-dependent data (needs provider check)
+
+The base branch talks to two providers:
+- **eSIM Access:** `EsimAccessService`, the `ESIM_STATUS` and data-usage webhooks, `esim:sync-usage` (every 3 hours) and `QueryEsim`.
+- **Roamify:** `RoamifyService`, `POST /webhooks/roamify` (`ProcessRoamifyWebhook`), `roamify:sync-usage` (every 3 hours), and the provisioning, top-up and refund jobs.
+
+This section says what the code shows each provider supports. "Live test" means the code handles it, but it still needs checking with real eSIMs before the app relies on it.
+
+### 8.1 What Roamify supports (from the integration code)
+
+| Topic | Roamify API used | What the backend stores | Status |
+|---|---|---|---|
+| **eSIM status and activation** | Webhook `esim.status` with `ACTIVATED`, `EXPIRED`, `REVOKED`, `DELETED`, plus `NEW`, `INSTALLED`, `INACTIVE` and `UNKNOWN` (only logged). `GET /api/esim?esimId=` / `?iccid=` returns `status`. | `ACTIVATED` sets `orders.activated_at` from the event's `start` (once). `EXPIRED` sets `provider_expired_at`. `REVOKED` / `DELETED` flag the order for an admin. `INSTALLED` isn't stored. | ✅ Supported. The app can show `ready` vs `active`, but not "installed, not used yet". |
+| **Usage** | `GET /api/esim/usage?iccid=` (one call per eSIM, no batch), returning `allowedData` and `remainingData` **in MB**, plus `startedAt`, `expiredAt` and `status`. Webhook `esim.usage` arrives about every 4 hours per active eSIM. | `data_usage_bytes`, `total_data_bytes`, `usage_last_update_time`, `usage_synced_at`, a `data_usage_logs` row, and `activated_at` from `startedAt`. Unlimited eSIMs report `allowedData` = 9007199254740991, stored as `total_data_bytes = null`. Low-data and used-up SMS are sent once each. | ✅ Supported, **used in the MVP** (`esim.usage`). Unlimited plans give "used X" only, with no total. Packages carry `withUsageCheck` from Roamify, but it isn't stored, so some packages may never report usage: live test. |
+| **Expiry** | `esim.status` `EXPIRED`. `expiredAt` in the usage and eSIM responses is read but **not stored** (the eSIM DTO notes it's the profile's own expiry, not the plan's). | `provider_expired_at`. `Order::expiresAt()` = activation + `duration`, extended by top-ups, never later than `provider_expired_at`. | ✅ Supported. The app shows expiry only after activation (§2.4). |
+| **Top-up** | `GET /api/esim/topup/packages?iccid=`, `POST /api/esim/order/topup`. Allowed only when the eSIM's `withTopUp` is true. | `orders.with_top_up`, `esim_packages.with_top_up`, `order_topups.provider_order_no` / `provider_sent_at`. `RoamifyTopUpService` reshapes options like eSIM Access top-ups so pricing is the same. | ✅ Supported (Post-MVP). |
+| **QR and install data** | The instant order (`POST /api/esim/order/instant`) or `GET /api/esim` returns `esim.lpaCode`, `qrCodeUrl`, `iosQuickInstall` and `androidQuickInstall`. If the profile isn't generated yet, the backend calls `POST /api/esim/apply` and polls. | `ac` (LPA), `qr_code`, `activation_url` (= iOS quick install), `android_quick_install`, `iccid`, `esim_tran_no` (= Roamify eSIM id), and `install_token` for the `/i/` page. | ✅ Supported. Delivery can lag behind approval (`install.available = false` meanwhile). |
+| **Operators and network** | `signals[]` on each product: `networks` (for example `4G`, `5G`) and `carriers`. | Only `signals[0]` is used: `operators` = its carriers, `speed` = its networks joined with `/`. | ✅ Supported. Products with several signals lose all but the first. |
+| **Daily cap / fair use** | `throttle.throttleThreshold` (+ unit) and `throttle.throttleSpeed` (+ unit) on unlimited packages. | `fup_threshold` (for example `"1GB"`) and `fup_policy` (for example `"384 Kbps"`). | ⚠️ Live test: the threshold has no period in the API, so it isn't known whether it's per day or for the whole plan. Until that's known, `daily_cap.period = null`. |
+| **Travel date** | `requirements.travelDate` on some packages; `POST /api/esim/apply` would need `startDate`. | `requires_travel_date`. Nothing sends a start date. | ⚠️ Leave these packages out (§2.3) until the backend sends a start date. |
+| **Refunds** | `POST /api/refund`, `GET /api/refund`, webhooks `refund.refunded` / `refund.rejected`. | `provider_refund_*` columns. Admin only. | Not used by the app. |
+
+### 8.2 eSIM Access (unchanged from `main`)
+
+| Topic | Status |
+|---|---|
+| **Activation** | ✅ The `ESIM_STATUS` webhook sets `activated_at` on `IN_USE` (when `smdpStatus = ENABLED`); `QueryEsim` can also backfill it. (The earlier version of this document said only `QueryEsim` filled it; that was wrong.) |
+| **Usage** | ✅ Batched usage query (`esim:sync-usage`, every 3 hours) and the data-usage webhook. |
+| **Expiry, QR, install data, operators** | ✅ As in §2.4. `operatorNames()` reads `operatorList[].operatorName`. |
+| **Daily cap** | ⚠️ Live test: that `volume` for `dataType 2` is per day, and the `fupPolicy` text format. |
+| **Top-up** | ⚠️ Live test: what each `support_topup_type` value means (Post-MVP). |
+
+### 8.3 Still to test with real eSIMs
+
+1. Roamify unlimited: is `throttleThreshold` per day or per plan? This decides `daily_cap.period`.
+2. eSIM Access `dataType 2`: is `volume` per day? Format of `fupPolicy`?
+3. Roamify packages with `withUsageCheck = false`: do they ever send usage?
+4. eSIM Access unlimited (`dataType 2`): is `total_data_bytes` the daily allowance or the whole plan? This affects the usage bar for those eSIMs.
+5. How long after approval each provider takes to deliver the LPA and QR (affects the 06 polling and the "being prepared" state).
+
+---
+
+## 9. Out of scope (Post-MVP)
+
+These aren't part of this contract. Each one needs its own design later; PLAN §7 lists them by phase.
+
+- **Card payment** (04c, 04d):
+  - `card` in checkout options.
+  - `POST /orders` with `payment_method: card` and the HyperPay mSDK.
+  - `POST /orders/{id}/verify`.
+  - These would use `payments`, `GatewayPaymentStatus` and `HyperPayConfig` from the base branch.
+- **Saved cards** (11.5): `/payment-methods`.
+- **Top-up** (11.1.2): mobile top-up options and checkout, using `TopUpService`, `TopUpPricingService` and `order_topups`. Both providers support it (Roamify through `RoamifyTopUpService` when the eSIM's `with_top_up` is true).
+- **Expiry before activation**: showing how long an unused eSIM stays valid (the backend's 6 months vs `unused_valid_time`).
+- **CliQ payment window**: an expiry and countdown, if it's ever wanted.
+- **Notifications** (11.7) and push notifications (FCM).
+- **Native device check** (09): `SupportedDeviceRepository` behind `/devices`.
+- **Other items:**
+  - Order cancellation by the customer.
+  - Invoices (`InvoiceService`).
+  - Promo codes.
+  - Apple Pay and Google Pay.
+  - FAQ content from the API.
+  - Multiple currencies.
+
+---
+
+## 10. Screen → endpoint map
+
+| Screen | Endpoints |
+|---|---|
+| 00 Splash | `GET /app-config`, then `GET /auth/me` if a token is stored. A 426 response, or an app version below `min_app_version`, leads to the update screen. |
+| 01 / 01a Store | `GET /home`, and `GET /destinations?type=` for each tab |
+| 01.1 All destinations | `GET /destinations?type=&search=` |
+| 02 / 03 Packages, covered-countries sheet | `GET /destinations/{slug}` |
+| 04 Checkout, 04a | `GET /checkout/options`, `GET /auth/me` |
+| 04b CliQ | `POST /orders`, which returns `order.cliq` (alias, amount and reference) |
+| 06 Pending → 06a Success | `GET /esims/{id}` (polling) |
+| 09 Device check | A web view of the website's device page (MVP) |
+| 10 Login | `POST /auth/login` |
+| 10.1 Sign up | `POST /auth/register` |
+| 10.1.1 / 10.1.1b OTP sheet | `POST /auth/otp/send` with `purpose=register` |
+| 10.1.2 Verify | `POST /auth/otp/verify`, and `POST /auth/otp/send` to resend |
+| 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` |
+| 10.3 New password | `POST /auth/reset-password` |
+| 10.4 Legal | URLs from `GET /app-config` |
+| 11 Profile | `GET /auth/me`, `POST /auth/logout`, `POST /account/delete` |
+| 11.1 / 11.1a Orders | `GET /esims` |
+| 11.1.1a/b/c Details | `GET /esims/{id}`, `GET /tutorials?stage=install` |
+| 11.2 Edit | `PATCH /profile` |
+| 11.3 Language | `PATCH /settings` |
+| 11.4 Password | `PUT /profile/password` |
+| 11.6 Help | `GET /app-config` (support), `GET /tutorials` |
+
+---
+
+## 11. Build order for Laravel
+
+Work on branch **`mobile-v1`**, created from `origin/getroamify-integration`. Each group ends with its feature tests passing, and can be merged, deployed and used by the app on its own. Each group depends only on the groups before it.
+
+Where the code goes:
+- Controllers in `app/Http/Controllers/Api/V1/Mobile/`
+- Form requests in `app/Http/Requests/Mobile/`
+- Resources in `app/Http/Resources/Mobile/`
+- Routes in `routes/api/mobile.php`, mounted at `/api/v1/mobile`
+
+Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceService` are **reused, not copied**.
+
+### Group 1: Foundation and config
+
+**Build:**
+- `routes/api/mobile.php`, its prefix, and the `mobile` rate limiters (§1.8).
+- A `MobileClient` middleware that:
+  - checks `X-Platform` and `X-App-Version`, and returns 422 `invalid_client` when they're missing or invalid;
+  - returns 426 `update_required` when the version is below `min_app_version`;
+  - sets the locale from `Accept-Language`.
+- The envelope:
+  - a `MobileResponse` helper for success responses;
+  - an exception renderer for the `/api/v1/mobile/*` prefix, so that **every** error (validation, 404, 429, 500 and maintenance) has the shape `{status:false, message, error_code, errors?, data?}`.
+- A `Money` resource helper (§1.3).
+- `config/mobile.php` and `GET /app-config`.
+
+**Tests:**
+- The envelope for a success and for each common error code.
+- Missing headers give 422.
+- An old app version gives 426, except on `/app-config`.
+- The feature flags default to `false`.
+- The legal URLs follow the request's language.
+
+**What it enables in the app:** Phase 0 networking and 00 Splash.
+
+### Group 2: Catalogue (public, read-only)
+
+**Build:**
+- The `Destination` and `Package` resources.
+- The purchasable-package query: `fromSelectedSupplier()`, active, priced, never `data_type 3`, and no `requires_travel_date` packages.
+- Expansion of eSIM Access unlimited packages (`data_type 2`) using `UNLIMITED_DAYS`. Roamify unlimited packages (`is_unlimited`) stay as one offer.
+- Parsing of `data_volume` and `fup_threshold`.
+- The endpoints `GET /home`, `GET /destinations`, `GET /destinations/{slug}` and `GET /tutorials`.
+
+**Tests:**
+- Daily packages never appear.
+- A destination with only daily packages is hidden.
+- An eSIM Access unlimited package gives 4 offers, each priced at the daily price `× days`.
+- A Roamify unlimited package gives 1 offer at its own price, with `daily_cap` from `fup_threshold` / `fup_policy` and `period = null`.
+- Switching a country's `supplier` swaps which provider's packages appear; a package from the other provider is never listed.
+- `operators` are plain names for both providers.
+- `best_value` and `popular` follow `badge`.
+- `"500MB"` gives `data_mb 500`.
+- Regions list `covered_countries`, and countries list `covering_regions`.
+- Names are correct in Arabic and in English.
+- Prices match the website's JOD price for the same package.
+
+**What it enables in the app:** Phase 1 (01, 01.1, 02, 03).
+
+### Group 3: Mobile tokens and login
+
+**Build:**
+- `composer require laravel/sanctum:^3.3`, `HasApiTokens` on `User`, and `config/sanctum.php` with `expiration = null`. Don't publish Sanctum's migration: `personal_access_tokens` is already in the repo. Leave `EnsureFrontendRequestsAreStateful` commented out.
+- The `auth.mobile` middleware (`auth:sanctum` plus the customer checks in §1.6).
+- Creating tokens with `createToken($deviceName)`, pruning down to the 5 most recently used, and revoking them.
+- `POST /auth/login` with the lockout.
+- `POST /auth/logout` and `GET /auth/me`.
+- The `User` resource.
+
+**Tests:**
+- Login works with an E.164 phone and with local digits.
+- A wrong password and an unknown phone return the same `invalid_credentials`.
+- The 6th failure gives `too_many_attempts`.
+- An unverified user with the correct password gets 403 `phone_not_verified`.
+- A suspended user gets 403.
+- A user linked to an agent is rejected.
+- A 6th token deletes the least recently used one.
+- A Sanctum token issued to a non-customer user (for example an agent) is rejected by `auth.mobile`.
+- Logout revokes only the current token.
+- A website `api_token` still works on the website and isn't accepted by the mobile API.
+
+To use this group before Group 4 exists, seed a verified test user.
+
+**What it enables in the app:** 10 Login, the 11 Profile header, and the auth guard.
+
+### Group 4: Registration and OTP
+
+**Build:**
+- `POST /auth/register`, `POST /auth/otp/send`, `POST /auth/otp/verify` (both purposes) and `POST /auth/reset-password`.
+- Mapping of `OtpService` results to the error tables in §4.2 and §4.3.
+- Checking the reset token against `phone_otps.reset_token_hash`.
+
+**Tests:** fake the SMS and WhatsApp jobs.
+- Register stores the terms and privacy versions and `signup_source = mobile`.
+- Registering again updates an unverified row.
+- A verified owner gives `phone_taken`.
+- Sending repeatedly gives `otp_cooldown` (with `resend_cooldown` counting down), and after 4 sends gives `otp_blocked` with `blocked_until`.
+- A wrong code returns `attempts_remaining`.
+- Verifying for `register` sets `phone_verified_at` and the verification method, and returns a token.
+- A reset request for an unknown phone still returns 200 and sends nothing.
+- A reset token works once, expires after 15 minutes, and revokes all tokens.
+
+**What it enables in the app:** Phase 2 (10.1, 10.1.1, 10.1.2, 10.2, 10.3).
+
+### Group 5: Account
+
+**Build:**
+- Migration **M1** (`users.deleted_at`).
+- `PATCH /profile`, `PUT /profile/password`, `PATCH /settings` and `POST /account/delete`.
+- One wrong-password limiter shared by these endpoints.
+
+**Tests:**
+- Changing the email requires `current_password`; changing only the name doesn't.
+- A password change keeps the current token and revokes the others.
+- `password_unchanged` is returned when the new password equals the current one.
+- Deletion:
+  - anonymises the user;
+  - revokes the mobile tokens and the website token;
+  - frees the phone for a new sign-up;
+  - keeps the orders;
+  - is refused with 409 `account_has_open_orders`, the localised message and `data.open_orders` while an order is `awaiting_payment` or `processing`.
+
+**What it enables in the app:** Phase 5 (11, 11.2, 11.3, 11.4).
+
+### Group 6: Orders, read side
+
+**Build:**
+- The `Order` resource (§2.4):
+  - the `status` mapping;
+  - `package` from `package_snapshot`;
+  - the `cliq` and `esim` blocks.
+- `GET /esims` and `GET /esims/{id}`.
+
+**Tests:** these use factories, so no checkout is needed.
+- Each `status` value comes from the right combination of columns.
+- `price` comes from `display_price`, never from `orders.price`.
+- `cliq` appears only on CliQ orders.
+- `esim` is `null` until `success`.
+- `esim.expires_at` is `null` before activation and set after it.
+- `esim.usage` is `null` before the first reading; a data eSIM gives used/total/remaining; an unlimited eSIM gives `unlimited = true` with `total_bytes = null`. Test with orders from both providers (`orders.provider`).
+- `ready` vs `active` follows `activated_at`.
+- The `install` URLs come from `installUrls()`.
+- Another user's order gives 404.
+- Unpaid card checkouts are hidden.
+- The `status` filter and pagination work.
+
+**What it enables in the app:** Phase 4 (11.1 and 11.1.1a/b/c, including the usage bar), using orders created on the website or by admins.
+
+### Group 7: CliQ checkout
+
+**Build:**
+- `GET /checkout/options`.
+- `POST /orders` for CliQ, which calls `CliqCheckoutService::start()` with the request language. No migration, no scheduled job.
+
+**Tests:**
+- Each `unavailable_reason` is returned in its case:
+  - a phone outside Jordan;
+  - a Jordan package;
+  - a daily package;
+  - `cliq_enabled = false`;
+  - a second order on the same day (Asia/Amman time);
+  - a missing alias.
+- `total` in the options equals the stored `display_price`.
+- An eSIM Access unlimited package requires `days`; a Roamify unlimited package ignores it.
+- The order gets `orders.locale` from `Accept-Language`.
+- A package from the location's other provider gives 404 `package_not_found`.
+- Two simultaneous submits create only one order.
+- A pending CliQ order stays `awaiting_payment` with no time limit.
+- After admin approval the order reads `processing`, then `ready`; after admin rejection it reads `cancelled` with `cancel_reason = rejected`.
+- A rejected order still counts toward the daily limit.
+
+**What it enables in the app:** Phase 3 (04, 04b, then 06 → 06a). This completes the MVP.
+
+### Group 8: Provider checks (no code the app calls)
+
+Run the checks in §8.3 with real eSIMs from both providers (test accounts where they exist), and fix the resource mappings if the real data is different. The main outputs are `daily_cap.period` for each provider, and what `total_data_bytes` means for eSIM Access unlimited eSIMs. This group only reads data, so it can run at the same time as Group 2.
