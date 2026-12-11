@@ -21,7 +21,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 7 | The Splash and New Password markup load Cairo and Tajawal. | Use only **IBM Plex Sans Arabic** plus **IBM Plex Sans**, bundled as assets. |
 | 8 | Screens 03a and 03b have swapped Stitch IDs. `8704018e…` is *Not Supported* and `d7d1d2b0…` is *Unknown*. | Code by state, not by label. |
 | 9 | Checkout shows **Apple Pay**, a **promo code**, **"save card"** and a **custom card form**. The API offers only `card` (HyperPay native SDK) and `cliq`, with no promo code and no saved cards. | **MVP ships CliQ only**, fully working. Card payment (04c with HyperPay's custom-UI SDK, 04d) and saved cards (11.5) are built Post-MVP behind the feature flags in §0.1. Apple Pay and promo code stay hidden until the backend supports them (Post-MVP, API.md §9). |
-| 9b | Authentication | Keep **phone + password** as designed. **OTP is used only for** phone verification at sign-up (including a login with a not-yet-verified phone, which resumes that verification) **and for forgot password**. No OTP login and no OTP on other actions, to keep OTP costs low. |
+| 9b | Authentication | Keep **phone + password** as designed. **OTP is used only for** phone verification at sign-up **and for forgot password**. The account is created only after the code is verified (API.md §4.3), so the app never creates an unverified account, and login never asks for a code. No OTP login and no OTP on other actions, to keep OTP costs low. |
 | 9c | App ids and payment deep link | The app id is **`com.jawroam.app`** on both platforms: Android `namespace` and `applicationId`, and the iOS `PRODUCT_BUNDLE_IDENTIFIER` (`com.jawroam.app.RunnerTests` for the test target). The payment return is **`com.jawroam.app.payments://result`**, which the new card API must return as its `shopper_result_url` (Post-MVP). HyperPay needs it in lowercase, and it is. |
 | 10 | Checkout with device "not supported" (02b, 03a, 04a) only shows a warning. | Show the warning but **don't block** purchase. The customer may be buying for another phone. |
 | 11 | Numbers in Arabic | Always show **Western digits** (`5 GB`, `8.50 د.أ`). Format with explicit Latin digits and never with locale-dependent number formatting. Prices come from the API as `{amount, currency}` (API.md §1.3). The app formats them with `PriceText` and never calculates totals itself: discounts and totals come from the API. |
@@ -75,10 +75,10 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 09.2 | Not supported sheet | Outlined "Check another device" and a WhatsApp link. | sheet |
 | 09.3 | Varies sheet | Numbered tips (`*#06#` EID, open the app on that device) and the same actions. | sheet |
 | 10 | Login | +962 phone and password (**no OTP login**), show/hide, "Remember me", "Forgot password?" (10.2), "Create account" (10.1), Terms/Privacy links (10.4). EN language pill in the header. | `/auth/login?from=` |
-| 10.1 | Sign up | Name, email, phone (helper: the eSIM arrives on WhatsApp), password (8+ characters), confirm, terms checkbox. The CTA stays disabled until the form is valid, then opens 10.1.1. | `/auth/register` |
+| 10.1 | Sign up | Name, email, phone (helper: the eSIM arrives on WhatsApp), password (8+ characters), confirm, terms checkbox. The CTA stays disabled until the form is valid. The server checks the phone and email are free (no account is created yet), then 10.1.1 opens. The form data is kept in memory for 10.1.2. | `/auth/register` |
 | 10.1.1 | OTP method sheet | Phone chip with "Edit", radio cards for **WhatsApp (recommended)** and **SMS**, then "Send code". | sheet |
 | 10.1.1b | Rate limited | Amber "too many codes, try in N min" banner. The CTA is disabled. | sheet state |
-| 10.1.2 | Verify OTP | **6-digit** boxes with autofill, inline wrong-code error, resend countdown, "send by SMS instead", and "Confirm". Shared by sign-up and forgot password. | `/auth/verify?purpose=register\|reset` |
+| 10.1.2 | Verify OTP | **6-digit** boxes with autofill, inline wrong-code error, resend countdown, "send by SMS instead", and "Confirm". Shared by sign-up and forgot password. For sign-up, "Confirm" sends the code with the kept form data, and **that call creates the account** and signs the user in. | `/auth/verify?purpose=register\|reset` |
 | 10.2 | Forgot password | Phone field, then "Continue". Opens the OTP method sheet and then 10.1.2 with `purpose=reset`. WhatsApp support pill. | `/auth/forgot` |
 | 10.3 | New password | New password with a 4-bar strength meter, confirm with live match feedback, a rules chip, and "Save". On success the API returns a token, so the user is **signed in** directly (no Login step). | `/auth/reset-password` |
 | 10.4 / 10.4a | Web view (Terms / Privacy) | Close button, centred title, 3px progress bar. URLs come from `app-config`. | `/legal/:doc` (full-screen dialog) |
@@ -140,7 +140,7 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
   - Store → Package → Checkout → **CliQ (MVP):** 04b → 06 → (confirmed) 06a. **Card (Post-MVP, flag):** 04c → 04d → 06a or failure.
   - 06 / 06a → "Track order" → `/esims/:id`; "Back to store" → `/store`.
   - Compat banner, or "Check another device" → `/device-check` → 09.1 "Browse packages" → pop.
-  - Login ↔ Register → OTP sheet → Verify → signed in → `from`, or the Store.
+  - Login ↔ Register (form checked, nothing saved) → OTP sheet → Verify (account created) → signed in → `from`, or the Store. If verify finds the phone or email taken, it goes back to Register with the field error.
   - Forgot → OTP sheet → Verify (reset) → New password → signed in (the reset returns a token).
   - Installed eSIM → Top-up sheet → `/checkout?package_id=…&esim_id=…`.
   - Notification CTA → install link, top-up sheet, checkout, or `/esims/:id`.
@@ -366,10 +366,10 @@ The full contract is in **[API.md](API.md)**. It's a **target design** for a new
 | 04b CliQ | `POST /orders` `{package_id, days?, payment_method: cliq}` | §6.2 | Returns `order.cliq.{payment_ref, alias, amount}`. No expiry and no countdown: the order stays pending until an admin approves or cancels it. A second CliQ order the same day gives 429 `cliq_daily_limit`. |
 | 06 Pending → 06a Success | `GET /esims/{id}` | §6.5 | Poll at most every 15s. `ready` or `active` leads to 06a; `cancelled` or `failed` leads to the failure state. |
 | 09 Device check | Web view of the website's device page | — | The native catalogue is Post-MVP. |
-| 10 Login | `POST /auth/login` | §4.4 | 403 `phone_not_verified` opens the OTP sheet with `purpose=register`. |
-| 10.1 Sign up | `POST /auth/register` | §4.1 | Returns no token. One `accept_terms` field. |
+| 10 Login | `POST /auth/login` | §4.4 | Errors: `invalid_credentials`, `account_suspended`, `too_many_attempts`. No verification step. |
+| 10.1 Sign up | `POST /auth/register` | §4.1 | Checks only: creates no account and returns no token. Returns `{phone, whatsapp_available}`. One `accept_terms` field. |
 | 10.1.1 / 10.1.1b | `POST /auth/otp/send` `{purpose, channel}` | §4.2 | `resend_cooldown`, `sends_remaining` and `blocked_until`. Errors `otp_cooldown` and `otp_blocked` carry the same timings in `data`. |
-| 10.1.2 Verify | `POST /auth/otp/verify` `{purpose, code}` | §4.3 | `register` returns `{token, user}`; `reset` returns `{reset_token}`. |
+| 10.1.2 Verify | `POST /auth/otp/verify` `{purpose, code}` | §4.3 | `register` also sends the sign-up fields, creates the account and returns 201 `{token, user}`; `reset` returns `{reset_token}`. |
 | 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` | §4.2 | Always returns 200, even for an unknown phone. |
 | 10.3 New password | `POST /auth/reset-password` | §4.5 | Returns `{token, user}`, so the user is signed in. |
 | 10.4 Legal | `app-config.legal.*` | §3.1 | |
@@ -409,8 +409,8 @@ Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loadin
 
 **Phase 2: Auth** (phone + password; OTP only for sign-up verification and forgot password)
 
-14. **10 Login** with `PhoneField` and `PasswordField`. If the phone isn't verified, resume sign-up verification (10.1.1).
-15. **10.1 Sign up** with field-level 422 errors.
+14. **10 Login** with `PhoneField` and `PasswordField`.
+15. **10.1 Sign up** with field-level 422 errors. Keeps the form in memory until 10.1.2 creates the account.
 16. **10.1.1 OTP method sheet** and the **10.1.1b** rate-limited state.
 17. **10.1.2 Verify OTP** with `OtpInput` and `ResendTimer`, for the `register` and `reset` purposes.
 18. **10.2 Forgot password** → **10.3 New password** with `PasswordStrengthMeter`.

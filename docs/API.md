@@ -80,7 +80,7 @@
 
 - `error_code` is **always present** on errors and is in `snake_case`. The app branches on `error_code`, never on `message`.
 - `errors` appears **only with 422 `validation_failed`**. It maps each field name to a list of localised messages, in the same format as Laravel's validator.
-- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid`, `phone_not_verified` and lockouts.
+- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid` and lockouts.
 
 ✅ **Decided:** errors may carry an optional `data` object. It's the only key added to the error shape `{status, message, error_code, errors?}`, and OTP errors need it to carry `resend_cooldown` and `blocked_until`.
 
@@ -130,6 +130,7 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
   - `name` holds the device name from `device_name` (or `"{platform} app"`). Platform, app version and device model are recorded in `user_devices` by `UserDeviceRecorder`, not on the token.
   - Sanctum updates `last_used_at` on every request.
   - `users.api_token` stays as it is. The website's `auth.customer` middleware uses it, so a mobile login never signs the user out of the website, and the reverse is also true.
+  - The exceptions are a password reset, a password change and account deletion: each also clears `users.api_token`, so website sessions end too. The website already does this on its own password reset.
 - **Sanctum on the base branch:** it **isn't installed**. `laravel/sanctum` is in neither `composer.json` nor `composer.lock`, `User` doesn't use `HasApiTokens`, and the Sanctum line in `app/Http/Kernel.php` is commented out. It can be added:
   - Laravel 10 / PHP 8.1 support `laravel/sanctum` `^3.3`.
   - The `personal_access_tokens` migration (`2019_12_14_000001_create_personal_access_tokens_table.php`) has been in the repo since the initial commit, so no new migration is needed. Check `php artisan migrate:status` on each environment to confirm the table exists.
@@ -138,8 +139,8 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
 - A user can hold at most **5** mobile tokens. Creating a sixth deletes the token with the oldest `last_used_at`.
 - Tokens don't expire on a timer. They're deleted in these cases:
   - Logout deletes the current token.
-  - A password change deletes all tokens except the current one.
-  - A password reset deletes all tokens.
+  - A password change deletes all tokens except the current one, and clears `users.api_token`.
+  - A password reset deletes all tokens, and clears `users.api_token`.
   - Account deletion deletes all tokens.
 - The new `auth.mobile` middleware runs Sanctum's `auth:sanctum` guard, then accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`. Anything else gives 401 `unauthenticated`.
 
@@ -557,40 +558,35 @@ Users sign in with phone + password. OTP is used **only** to verify the phone at
 
 ### 4.1 `POST /auth/register`
 
-Sign up (10.1). Creates the user as **unverified** and returns no token. The app then opens the OTP sheet (10.1.1) and calls `POST /auth/otp/send` with `purpose: register`.
+Sign up (10.1), step 1. It **checks the form and writes nothing**: no user is created and no token is returned. The account is created only after the phone is verified (§4.3). This is how the website works (`CustomerAuthController::verifyOtp` → `createCustomer`), and it means no account exists with a phone its owner hasn't proved.
+
+After a 200, the app keeps the form data **in memory**, opens the OTP sheet (10.1.1) and calls `POST /auth/otp/send` with `purpose: register`. It sends the same fields again with the code in §4.3.
 
 **Body:**
 
 | Field | Rules |
 |---|---|
 | `name` | Required, string, 2–100 characters. |
-| `email` | Required, email, max 255. Must be unique among verified users. |
-| `phone` | Required, a valid mobile number. Must be unique among verified users. |
+| `email` | Required, email, max 255. Must not belong to another user. |
+| `phone` | Required, a valid mobile number. Must not belong to any user. |
 | `country_code` | Optional, ISO 3166-1 alpha-2. Default `JO`. |
 | `password` | Required, min 8, `confirmed`. |
 | `password_confirmation` | Required. |
 | `accept_terms` | Required, `accepted`. The design's single checkbox covers both Terms and Privacy. |
 
-**What it writes to `users`:**
-- From the request: `name`, `email`, `password` (hashed by the model cast), `phone`, `phone_normalized` and `country_code`.
-- `signup_country` (same as `country_code`), `signup_source = 'mobile'`, `role = 'customer'`, `status = 'active'`.
-- `locale`, from `Accept-Language`.
-- `terms_version` and `terms_accepted_at`, and `privacy_version` and `privacy_accepted_at`. The versions come from `config/legal.php`.
-- `phone_verified_at` stays `null`.
+The phone and email checks are the website's own, shared through `CustomerRegistrationService::availability()`. A phone linked to an agent or used by a non-customer account also gives `phone_taken`.
 
-**Registering again:** if an **unverified** customer already has this phone or email, the server updates that row instead of failing. If a verified user owns the phone or email, the server returns `phone_taken` or `email_taken`.
-
-**201:**
+**200:**
 
 ```json
 "data": {
   "phone": "+962791234567",
-  "whatsapp_available": true,
-  "user": { /* User, phone_verified: false */ }
+  "whatsapp_available": true
 }
 ```
 
-`whatsapp_available` is `OtpService::whatsappAvailableFor($phone)`. When it's `false`, the OTP sheet offers SMS only.
+- `phone` is the normalised E.164 number. The app uses it in the OTP sheet's phone chip and sends it back unchanged.
+- `whatsapp_available` is `OtpService::whatsappAvailableFor($phone)`. When it's `false`, the OTP sheet offers SMS only.
 
 **Errors:** 409 `phone_taken`, 409 `email_taken`, 422 `validation_failed`, 429 `too_many_requests` (`mobile-register`).
 
@@ -611,8 +607,8 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 | `channel` | Required. `in:sms,whatsapp`. If WhatsApp isn't available for the number, `OtpService` sends by SMS instead, and the response gives the channel that was actually used. |
 
 **Rules for each purpose:**
-- `register`: the phone must belong to an **unverified** customer. If it doesn't, the server returns 409 `phone_not_registered` or 409 `already_verified`.
-- `reset`: the phone must belong to a **verified** customer. So that the endpoint doesn't reveal which phones are registered, an unknown phone still gets **200** with the same body, and no code is sent.
+- `register`: the phone must **not** belong to any user. If it does, the server returns 409 `phone_taken` (someone registered it after §4.1 was called).
+- `reset`: the phone must belong to an active customer with no linked agent. So that the endpoint doesn't reveal which phones are registered, an unknown phone still gets **200** with the same body, and no code is sent.
 
 **200:**
 
@@ -641,18 +637,17 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 |---|---|---|
 | 429 | `otp_cooldown` | `{ "resend_cooldown": 42, "blocked_until": null }`. The seconds left, from `OtpService`'s `retry_after`. |
 | 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
-| 409 | `phone_not_registered` | Register only. |
-| 409 | `already_verified` | Register only. |
-| 503 | `otp_send_failed` | The SMS or WhatsApp provider failed. The app may retry. |
+| 409 | `phone_taken` | None. Register only. |
+| 503 | `otp_send_failed` | None. The SMS or WhatsApp provider failed. The app may retry. |
 
 **How `phone_otps` handles the two purposes:**
 - `phone_otps` has one row per phone (`firstOrNew(['phone' => …])`).
 - The endpoint always calls `OtpService::sendInitial()`, never `resend()`. `sendInitial()` reuses the row, keeps the cooldown and block counters, and clears `verified_at`. `resend()` would fail with `otp_not_found` once a code has been verified.
-- The purpose is checked against `users` and isn't stored in `phone_otps`. A phone can't need both purposes at the same time: it's either unverified (register) or verified (reset).
+- The purpose is checked against `users` and isn't stored in `phone_otps`. A phone can't need both purposes at the same time: it's either not registered (register) or registered (reset).
 
 ### 4.3 `POST /auth/otp/verify`
 
-Verify OTP (10.1.2). Both purposes use it.
+Verify OTP (10.1.2). Both purposes use it. For `register` it's also sign-up step 2: **this is where the account is created.**
 
 **Body:**
 
@@ -662,11 +657,27 @@ Verify OTP (10.1.2). Both purposes use it.
 | `purpose` | Required. `in:register,reset`. |
 | `code` | Required, exactly 6 digits. |
 | `device_name` | Optional, max 100. Stored with the token. |
+| `name`, `email`, `password`, `password_confirmation`, `accept_terms` | **Required when `purpose = register`**, with the same rules as §4.1. Ignored for `reset`. The app sends the values it kept from 10.1. |
 
-**200 for `purpose = register`:** the server sets `users.phone_verified_at = now()` and `phone_verification_method` (the channel that `OtpService::verify()` returns), then signs the user in:
+**What happens for `purpose = register`, in order:**
+1. The registration fields are validated (422 `validation_failed`).
+2. The email is checked (409 `email_taken`) **before** the code, so a taken email doesn't use up an attempt. This is the website's order.
+3. The code is checked with `OtpService::verify()`.
+4. The user is created through `CustomerRegistrationService::create()`, the same service the website uses:
+   - From the request: `name`, `email`, `password` (hashed by the model cast), `phone`, `phone_normalized` and `country_code`.
+   - `signup_country` (same as `country_code`), `signup_source = 'mobile'`, `role = 'customer'`, `status = 'active'`.
+   - `locale`, from `Accept-Language`.
+   - `terms_version` and `terms_accepted_at`, and `privacy_version` and `privacy_accepted_at` (`LegalConsent`; the versions come from `config/legal.php`).
+   - `phone_verified_at = now()` and `phone_verification_method` (the channel that `OtpService::verify()` returns).
+   - Agent orders already placed for this phone are linked to the new account. This is the website's existing step (`CustomerOrderLinker::linkExistingOrders()`), kept because it's part of the shared service. It links only orders with `buyer_type = agent` and no `customer_user_id`, matched on `phone_normalized`. There are no guest orders to link: B2C orders always belong to a signed-in customer.
+   - The `phone_otps` row is deleted.
+   - If the phone was registered in the meantime, the unique index stops the insert, and the server returns 409 `phone_taken`.
+5. The user is signed in: a token is created and the device is recorded with `UserDeviceRecorder`.
+
+**201 for `purpose = register`:**
 
 ```json
-"data": { "token": "12|…", "user": { /* User */ } }
+"data": { "token": "12|…", "user": { /* User, phone_verified: true */ } }
 ```
 
 **200 for `purpose = reset`:** returns a one-time reset token, valid for 15 minutes. Its hash is stored in `phone_otps.reset_token_hash`, a column that already exists on the base branch:
@@ -683,6 +694,9 @@ Verify OTP (10.1.2). Both purposes use it.
 | 422 | `otp_expired` | None. The app offers to resend. |
 | 429 | `otp_max_attempts` | None. The app must request a new code. |
 | 404 | `otp_not_found` | None. There's no pending code for this phone. |
+| 409 | `email_taken` | None. Register only. The app goes back to 10.1 with the error on the email field. |
+| 409 | `phone_taken` | None. Register only. The app goes back to 10.1 with the error on the phone field. |
+| 422 | `validation_failed` | None. `errors` lists the fields, as usual. |
 
 ### 4.4 `POST /auth/login`
 
@@ -702,16 +716,19 @@ Login (10).
 "data": { "token": "…", "user": { /* User */ } }
 ```
 
+The password check is the website's own, shared through `CustomerLoginService`. **Phone verification isn't checked at login**, the same as on the website. Every account the app creates is verified (§4.3); older unverified website accounts can sign in here as they can on the website, and a password reset marks their phone as verified.
+
 On success the server also does two things:
 - If `users.locale` is empty, it sets it from `Accept-Language`.
 - It records the device with `UserDeviceRecorder` (`event = 'login'`).
+
+Login doesn't touch `users.api_token`, so the user stays signed in on the website.
 
 **Errors:**
 
 | HTTP | `error_code` | `data` / notes |
 |---|---|---|
-| 401 | `invalid_credentials` | Wrong phone or password. Both cases return the same code, so the response doesn't reveal which phones are registered. |
-| 403 | `phone_not_verified` | `{ "phone": "+962…", "whatsapp_available": true }`. Returned only when the password is correct. The app opens the OTP sheet with `purpose = register`. |
+| 401 | `invalid_credentials` | Wrong phone or password, or a phone linked to an agent. All return the same code, so the response doesn't reveal which phones are registered. |
 | 403 | `account_suspended` | |
 | 429 | `too_many_attempts` | `{ "retry_after": 900 }`. After 5 failures for the same phone and IP, login is locked for 15 minutes. This uses Laravel's `RateLimiter`, so no new column is needed. |
 
@@ -732,9 +749,11 @@ New password (10.3). Signs the user in.
 The server does the following, in order:
 1. Checks `reset_token` against `phone_otps.reset_token_hash`, including its 15-minute lifetime.
 2. Clears the reset token so it can't be used again.
-3. Updates `users.password`.
-4. **Deletes all of the user's mobile tokens.**
+3. Updates `users.password`, and sets `phone_verified_at` if it was empty (the code proved the phone), as the website does.
+4. **Deletes all of the user's mobile tokens** and clears `users.api_token`, so website sessions end too.
 5. Creates a new token.
+
+Steps 1–4 are the website's own reset, shared through `CustomerPasswordResetService`.
 
 **200:** `{ "token": "…", "user": { /* User */ } }`
 
@@ -791,7 +810,7 @@ Change password (11.4).
 
 **Body:** `current_password` (required), `password` (required, min 8, `confirmed`) and `password_confirmation`.
 
-The server updates `users.password` and deletes **every other** mobile token. The current token stays valid.
+The server updates `users.password`, deletes **every other** mobile token and clears `users.api_token`, so website sessions end too. The current token stays valid.
 
 **200:** `data: {}`
 
@@ -975,7 +994,7 @@ Checked against `origin/getroamify-integration`. **Only one change is needed.** 
 
 **Deliberately not added,** because only Post-MVP features need them:
 - `users.currency_code`: the MVP uses JOD only.
-- A `registration_pending_at` column: an unverified user is simply one with `phone_verified_at = null`.
+- A `registration_pending_at` column or any pending-registration table: the account is created only after the code is verified (§4.3), so the server keeps nothing between §4.1 and §4.3.
 - Notification and saved-card tables.
 
 **Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment` and `features.saved_cards`. The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
@@ -1140,7 +1159,8 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 ### Group 3: Mobile tokens and login
 
 **Build:**
-- `composer require laravel/sanctum:^3.3`, `HasApiTokens` on `User`, and `config/sanctum.php` with `expiration = null`. Don't publish Sanctum's migration: `personal_access_tokens` is already in the repo. Leave `EnsureFrontendRequestsAreStateful` commented out.
+- `composer require laravel/sanctum:^3.3`, `HasApiTokens` on `User`, and `config/sanctum.php` with `expiration = null`. Don't publish Sanctum's migration: `personal_access_tokens` is already in the repo. Leave `EnsureFrontendRequestsAreStateful` commented out. Update the Auth line in `~/esim/CLAUDE.md` ("no Sanctum") in the same change: the website keeps its custom token auth, and the mobile API uses Sanctum.
+- Move the website's password check into `CustomerLoginService`, used by both the website and mobile login. The website tests must pass unchanged.
 - The `auth.mobile` middleware (`auth:sanctum` plus the customer checks in §1.6).
 - Creating tokens with `createToken($deviceName)`, pruning down to the 5 most recently used, and revoking them.
 - `POST /auth/login` with the lockout.
@@ -1152,7 +1172,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 - Login works with an E.164 phone and with local digits.
 - A wrong password and an unknown phone return the same `invalid_credentials`.
 - The 6th failure gives `too_many_attempts`.
-- An unverified user with the correct password gets 403 `phone_not_verified`.
+- Phone verification isn't checked at login (the website doesn't check it either).
 - A suspended user gets 403.
 - A user linked to an agent is rejected.
 - A 6th token deletes the least recently used one.
@@ -1169,19 +1189,20 @@ To use this group before Group 4 exists, seed a verified test user.
 ### Group 4: Registration and OTP
 
 **Build:**
-- `POST /auth/register`, `POST /auth/otp/send`, `POST /auth/otp/verify` (both purposes) and `POST /auth/reset-password`.
+- Move the website's customer creation (`CustomerAuthController::createCustomer` and its checks) into `CustomerRegistrationService`, and its reset-token steps into `CustomerPasswordResetService`. The website tests must pass unchanged.
+- `POST /auth/register` (checks only), `POST /auth/otp/send`, `POST /auth/otp/verify` (both purposes; `register` creates the user) and `POST /auth/reset-password`.
 - Mapping of `OtpService` results to the error tables in §4.2 and §4.3.
 - Checking the reset token against `phone_otps.reset_token_hash`.
 
 **Tests:** fake the SMS and WhatsApp jobs.
-- Register stores the terms and privacy versions and `signup_source = mobile`.
-- Registering again updates an unverified row.
-- A verified owner gives `phone_taken`.
+- Register writes nothing. An existing phone gives `phone_taken`, an existing email gives `email_taken`.
+- `otp/send` with `purpose=register` for a registered phone gives `phone_taken`.
 - Sending repeatedly gives `otp_cooldown` (with `resend_cooldown` counting down), and after 4 sends gives `otp_blocked` with `blocked_until`.
 - A wrong code returns `attempts_remaining`.
-- Verifying for `register` sets `phone_verified_at` and the verification method, and returns a token.
+- Verifying for `register` creates the user with `phone_verified_at`, the verification method, the terms and privacy versions and `signup_source = mobile`; links unlinked agent orders for the same phone; and returns a token.
+- A taken email at verify gives `email_taken` without using an attempt. A phone registered in between gives `phone_taken`.
 - A reset request for an unknown phone still returns 200 and sends nothing.
-- A reset token works once, expires after 15 minutes, and revokes all tokens.
+- A reset token works once, expires after 15 minutes, revokes all tokens and clears `users.api_token`.
 
 **What it enables in the app:** Phase 2 (10.1, 10.1.1, 10.1.2, 10.2, 10.3).
 
@@ -1195,7 +1216,7 @@ To use this group before Group 4 exists, seed a verified test user.
 
 **Tests:**
 - Changing the email requires `current_password`; changing only the name doesn't.
-- A password change keeps the current token and revokes the others.
+- A password change keeps the current token, revokes the others and clears `users.api_token`.
 - `password_unchanged` is returned when the new password equals the current one.
 - Deletion:
   - anonymises the user;

@@ -33,7 +33,7 @@ The backend doesn't exist yet. Every repository follows the same pattern:
 
 **Triggering errors in the mock:** the mock implementations return the error fixtures for specific test inputs, so every error state can be reached without rebuilding the app. The full list goes in `assets/mock_api/README.md` (T-0.9). For example:
 - Password `wrong-pass` → `invalid_credentials`.
-- Phone `790000000` → `phone_not_verified`.
+- Phone `790000000` → `phone_taken` (on register, `otp/send` and `otp/verify`).
 - OTP code `000000` → `otp_invalid`.
 
 ### Package titles
@@ -145,9 +145,9 @@ Rules:
       - `destination_region.json`: `covered_countries`, and a Roamify-style unlimited offer with `daily_cap.period = null`.
       - `tutorials_install_ios.json`, `tutorials_install_android.json`
     - **Auth:**
-      - `auth_register.json`
+      - `auth_register.json` (200, `{phone, whatsapp_available}` only: no user and no token)
       - `auth_otp_send.json`
-      - `auth_otp_verify_register.json`, `auth_otp_verify_reset.json`
+      - `auth_otp_verify_register.json` (201, `{token, user}` with `phone_verified: true`), `auth_otp_verify_reset.json`
       - `auth_login.json`
       - `auth_reset_password.json`
       - `auth_me.json`
@@ -159,7 +159,7 @@ Rules:
     - **Orders:**
       - `esims_list.json` (page 1, `has_more: true`), `esims_list_page2.json`, `esims_empty.json`
       - One `GET /esims/{id}` fixture per state: `esim_awaiting_payment.json`, `esim_processing.json`, `esim_ready.json`, `esim_active_data.json` (with usage), `esim_active_unlimited.json` (`unlimited: true`), `esim_active_no_usage.json` (`usage: null`), `esim_expired.json`, `esim_cancelled.json` (`cancel_reason: rejected`), `esim_failed.json`.
-    - **Errors** (`errors/`): `validation_failed`, `unauthenticated`, `update_required`, `invalid_credentials`, `phone_not_verified`, `too_many_attempts`, `phone_taken`, `email_taken`, `otp_cooldown`, `otp_blocked`, `otp_invalid`, `otp_expired`, `otp_max_attempts`, `invalid_reset_token`, `wrong_password`, `password_unchanged`, `account_has_open_orders`, `package_not_found`, `days_required`, `cliq_daily_limit`, `cliq_jordan_only`, `server_error`.
+    - **Errors** (`errors/`): `validation_failed`, `unauthenticated`, `update_required`, `invalid_credentials`, `too_many_attempts`, `phone_taken`, `email_taken`, `otp_cooldown`, `otp_blocked`, `otp_invalid`, `otp_expired`, `otp_max_attempts`, `invalid_reset_token`, `wrong_password`, `password_unchanged`, `account_has_open_orders`, `package_not_found`, `days_required`, `cliq_daily_limit`, `cliq_jordan_only`, `server_error`.
     - **README:** lists which test input triggers which error (see "Mock and real API").
   - **Screens:** all MVP screens. **API:** every endpoint in API.md §3–§6. **Depends on:** T-0.6.
   - **Done when:**
@@ -385,7 +385,7 @@ Rules:
 ## Phase 2: Auth
 
 - [ ] **T-2.1: Auth models**
-  - **Files:** `lib/features/auth/domain/otp.dart` (`OtpPurpose` register / reset, `OtpChannel`, `OtpSendResult` with `resend_cooldown`, `sends_remaining`, `blocked_until`), `auth_result.dart` (token + user, reset token), `registration.dart`, and tests.
+  - **Files:** `lib/features/auth/domain/otp.dart` (`OtpPurpose` register / reset, `OtpChannel`, `OtpSendResult` with `resend_cooldown`, `sends_remaining`, `blocked_until`), `auth_result.dart` (token + user, reset token), `registration.dart` (`RegistrationDraft`: name, email, phone, password, accept_terms; kept in memory between 10.1 and 10.1.2, see T-2.6), and tests.
   - **Screens:** 10–10.3. **API:** API.md §4.1–4.5. **Depends on:** T-0.9, T-0.11.
   - **Done when:**
     - Every auth fixture parses.
@@ -393,11 +393,13 @@ Rules:
 
 - [ ] **T-2.2: Auth repository**
   - **Files:** `lib/features/auth/data/auth_repository.dart` (interface, `MockAuthRepository`, `DioAuthRepository`, provider). Methods: register, sendOtp, verifyOtp, login, resetPassword, logout, me.
+  - **Sign-up is two calls** (API.md §4.1, §4.3): `register(RegistrationDraft)` only checks the form and returns `{phone, whatsappAvailable}`; `verifyOtp(phone, code, purpose, {RegistrationDraft? draft})` sends the draft's fields with the code when `purpose = register`, and returns `{token, user}`. The draft is required for `register` and not sent for `reset`.
   - **How the mock behaves:**
+    - `register` creates nothing; the account appears in the mock only when `verifyOtp` with `register` succeeds, as on the server.
     - It remembers sends per phone, so the cooldown and the block after 4 sends behave like the server.
     - The trigger inputs from the README return each error.
   - **Screens:** 10–10.3. **API:** `POST /auth/register`, `/auth/otp/send`, `/auth/otp/verify`, `/auth/login`, `/auth/reset-password`, `/auth/logout`, `GET /auth/me` (§4). **Depends on:** T-2.1, T-0.10.
-  - **Done when:** every method has a mock test and a Dio test with a mocked adapter.
+  - **Done when:** every method has a mock test and a Dio test with a mocked adapter, including a test that `verifyOtp` for `register` sends every draft field and for `reset` sends none.
 
 - [ ] **T-2.3: Session restore and sign-in flow**
   - **Files:** `lib/core/session/session_provider.dart` (restore with `/auth/me` at Splash, sign in after login / verify / reset, logout), `lib/features/splash/presentation/splash_screen.dart`.
@@ -422,7 +424,6 @@ Rules:
   - **Done when:**
     - Errors are handled:
       - `invalid_credentials` shows an inline error.
-      - `phone_not_verified` opens the OTP sheet (T-2.8) with purpose `register`.
       - `too_many_attempts` shows the minutes left from `data.retry_after`.
       - `account_suspended` shows a message with WhatsApp support.
     - Success returns to `from`.
@@ -435,7 +436,9 @@ Rules:
     - The CTA stays disabled until the form is valid, including the terms checkbox (sent as `accept_terms`).
     - 422 errors show on their fields.
     - `phone_taken` and `email_taken` show on their fields.
-    - Success opens the OTP sheet with `whatsapp_available`.
+    - Success (200, no account yet) keeps the form as a `RegistrationDraft` in a provider **in memory only** (never written to storage, since it holds the password), then opens the OTP sheet with the returned `phone` and `whatsapp_available`.
+    - The draft is cleared when sign-up succeeds, when the user leaves the sign-up flow, or when the app is killed.
+    - When verify sends the user back with `phone_taken` or `email_taken` (T-2.9), the form shows the error on that field with the other fields still filled in.
 
 - [ ] **T-2.7: OTP input and resend timer**
   - **Files:** `lib/core/widgets/otp_input.dart`, `resend_timer.dart`, and tests.
@@ -457,7 +460,9 @@ Rules:
   - **Files:** `lib/features/auth/presentation/verify_otp_page.dart`, `verify_otp_controller.dart`.
   - **Screens:** 10.1.2. **API:** `POST /auth/otp/verify`, `POST /auth/otp/send` for resend (§4.2, §4.3). **Depends on:** T-2.7, T-2.8.
   - **Done when:**
-    - `purpose=register` signs the user in and returns to `from` or the Store.
+    - `purpose=register` sends the code with the `RegistrationDraft` (T-2.6). The 201 response creates the account and signs the user in, then the app clears the draft and returns to `from` or the Store.
+    - With `purpose=register` and no draft in memory (for example after the app was restarted), the page goes back to 10.1 instead of calling the API.
+    - `email_taken` or `phone_taken` goes back to 10.1 with the error on that field; `validation_failed` also goes back to 10.1 with the field errors.
     - `purpose=reset` goes to 10.3 with the `reset_token`.
     - Errors are handled: `otp_invalid` shows the attempts left, `otp_expired` offers resend, `otp_max_attempts` requires a new code, `otp_not_found` goes back.
     - "Send by SMS instead" works.
