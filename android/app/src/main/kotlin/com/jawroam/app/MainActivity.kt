@@ -1,4 +1,4 @@
-package com.jawroam.jawroam_app
+package com.jawroam.app
 
 import io.flutter.embedding.android.FlutterActivity
 
