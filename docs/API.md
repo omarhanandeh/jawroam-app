@@ -120,12 +120,12 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
 
 ### 1.6 Auth tokens
 
-- These endpoints return `data.token`, a random 64-character string:
+- These endpoints return `data.token`, a Sanctum personal access token in the form `{id}|{random}`. The app treats it as an opaque string: it stores it and sends it back, and never parses it or assumes a length.
   - `POST /auth/login`
   - `POST /auth/otp/verify` with purpose `register`
   - `POST /auth/reset-password`
 - Tokens are **Laravel Sanctum personal access tokens**, stored in `personal_access_tokens`. Each device gets its own token.
-  - The token the app receives has Sanctum's format, `{id}|{random}`. The app stores it as an opaque string and sends it as `Bearer <token>`.
+  - The app sends it as `Bearer <token>`.
   - Sanctum stores only `sha256` of the random part, as `users.api_token` does today.
   - `name` holds the device name from `device_name` (or `"{platform} app"`). Platform, app version and device model are recorded in `user_devices` by `UserDeviceRecorder`, not on the token.
   - Sanctum updates `last_used_at` on every request.
@@ -325,7 +325,13 @@ Comes from `orders`, limited to rows where `customer_user_id` is the current use
 }
 ```
 
-**`status`** is worked out on the server, so the app never has to combine raw columns. The rules are checked in order, and the first one that matches wins:
+**`status`** is worked out on the server, so the app never has to combine raw columns. The rules are checked in order, and the first one that matches wins.
+
+The mapping is implemented **once**, in its own class `App\Support\Mobile\MobileOrderStatus`, and every endpoint that needs an order's app status uses it. The class has two parts:
+- `MobileOrderStatus::of(Order $order): string`, which returns the `status` below, and `cancelReason(Order $order): ?string`.
+- `MobileOrderStatus::scopeTo(Builder $query, array $statuses)`, the same rules as SQL conditions on `orders`. It's used to count or filter orders without loading them: `GET /auth/me` (`esims.awaiting_payment`), `GET /esims?status=`, and the open-orders check on account deletion (§5.4).
+
+Unit tests check that both parts give the same answer for every combination of columns.
 
 | `status` | Rule |
 |---|---|
@@ -451,7 +457,8 @@ Used by the Store tab (01 and 01a).
 ```json
 "data": {
   "banners": [
-    { "id": 3, "title": "…", "image_url": "https://…", "link": { "type": "country", "value": "turkey" } }
+    { "id": 3, "title": "…", "image_url": "https://…", "link": { "type": "country", "value": "turkey", "destination": { "slug": "turkey", "type": "country" } } },
+    { "id": 4, "title": "…", "image_url": "https://…", "link": { "type": "package", "value": "318", "destination": { "slug": "turkey", "type": "country" } } }
   ],
   "popular": [ /* Destination, at most 10 */ ],
   "tabs": {
@@ -464,7 +471,8 @@ Used by the Store tab (01 and 01a).
 
 | Field | Source |
 |---|---|
-| `banners` | Rows in `banners` with `position = 'home'` and `is_active`, inside their `start_date` / `end_date`, ordered by `sort_order`. `image_url` is `mobile_image`, or `desktop_image` when that's empty. `link.type` is `banners.link_type` (`none`, `url`, `country`, `region` or `package`), and `link.value` is `link_value`. |
+| `banners` | Rows in `banners` with `position = 'home'` and `is_active`, inside their `start_date` / `end_date`, ordered by `sort_order`. `image_url` is `mobile_image`, or `desktop_image` when that's empty. `link.type` is `banners.link_type` (`none`, `url`, `country`, `region` or `package`), and `link.value` is `link_value`. `link.destination` is `{slug, type}` (the `Destination` fields) for `country`, `region` and `package` links, and `null` for `url` and `none`. |
+| Package links | For `link_type = package`, `link_value` is an `esim_packages.id`. **The app opens that package's destination page** (02 for a country, 03 for a region or global) using `link.destination`, and preselects the package when it's in the list. The server fills `link.destination` from the package's location (the same rule as `Country::matchesPackage()`). A package banner whose package isn't purchasable (§2.3), or has no matching destination, is **left out** of `banners`. |
 | `popular` | Countries with `is_featured = true`, ordered by `sort`. Only those with a purchasable package are included (§2.2). |
 | `tabs.*.count` | The number of destinations of each type that have a purchasable package. It feeds the "Show all countries (+190)" link. |
 
@@ -658,7 +666,7 @@ Verify OTP (10.1.2). Both purposes use it.
 **200 for `purpose = register`:** the server sets `users.phone_verified_at = now()` and `phone_verification_method` (the channel that `OtpService::verify()` returns), then signs the user in:
 
 ```json
-"data": { "token": "…64 chars…", "user": { /* User */ } }
+"data": { "token": "12|…", "user": { /* User */ } }
 ```
 
 **200 for `purpose = reset`:** returns a one-time reset token, valid for 15 minutes. Its hash is stored in `phone_otps.reset_token_hash`, a column that already exists on the base branch:
@@ -814,7 +822,7 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
    After this, the same phone and email can register again.
 3. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
 
-✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
+✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4, checked with `MobileOrderStatus::scopeTo()`), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
 - `message` (ar): "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم."
 - `message` (en): "You can't delete your account while an order is awaiting payment or being processed. You can delete it once the order is completed or cancelled, or contact support."
 - `data`: `{ "open_orders": [ { "id": 1201, "order_number": "JW-20261211-0042", "status": "awaiting_payment" } ] }`, so the app can link to each order.
@@ -1138,6 +1146,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 - `POST /auth/login` with the lockout.
 - `POST /auth/logout` and `GET /auth/me`.
 - The `User` resource.
+- **`MobileOrderStatus`** (§2.4), the order status mapping, with its unit tests. `GET /auth/me` needs it for the `esims` counts, so it's built here, before Group 5 (account deletion) and Group 6 (orders) reuse it.
 
 **Tests:**
 - Login works with an E.164 phone and with local digits.
@@ -1150,6 +1159,8 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 - A Sanctum token issued to a non-customer user (for example an agent) is rejected by `auth.mobile`.
 - Logout revokes only the current token.
 - A website `api_token` still works on the website and isn't accepted by the mobile API.
+- `MobileOrderStatus::of()` and `scopeTo()` agree for every status in §2.4, including `cancel_reason`.
+- `GET /auth/me` counts `esims.total` and `esims.awaiting_payment` correctly.
 
 To use this group before Group 4 exists, seed a verified test user.
 
@@ -1180,6 +1191,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - Migration **M1** (`users.deleted_at`).
 - `PATCH /profile`, `PUT /profile/password`, `PATCH /settings` and `POST /account/delete`.
 - One wrong-password limiter shared by these endpoints.
+- The open-orders check for deletion **reuses `MobileOrderStatus::scopeTo()`** from Group 3; it doesn't define its own rules.
 
 **Tests:**
 - Changing the email requires `current_password`; changing only the name doesn't.
@@ -1198,7 +1210,7 @@ To use this group before Group 4 exists, seed a verified test user.
 
 **Build:**
 - The `Order` resource (§2.4):
-  - the `status` mapping;
+  - `status` and `cancel_reason` from **`MobileOrderStatus`** (built in Group 3), not a second copy of the rules;
   - `package` from `package_snapshot`;
   - the `cliq` and `esim` blocks.
 - `GET /esims` and `GET /esims/{id}`.
@@ -1214,7 +1226,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - The `install` URLs come from `installUrls()`.
 - Another user's order gives 404.
 - Unpaid card checkouts are hidden.
-- The `status` filter and pagination work.
+- The `status` filter (through `MobileOrderStatus::scopeTo()`) and pagination work.
 
 **What it enables in the app:** Phase 4 (11.1 and 11.1.1a/b/c, including the usage bar), using orders created on the website or by admins.
 
