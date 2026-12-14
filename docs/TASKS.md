@@ -274,7 +274,7 @@ Rules:
   - **Screens:** 01.1 (empty), 11.1a, 06, 06a, the guest state of 11.1 and 11. **API:** none. **Depends on:** T-0.15.
   - **Done when:** each one matches its Stitch use, and `ErrorView` shows the `ApiException` message with retry.
 
-- [ ] **T-0.20: Status badge and WhatsApp widgets**
+- [x] **T-0.20: Status badge and WhatsApp widgets**
   - **Files:** `lib/core/widgets/status_badge.dart`, `whatsapp_fab.dart`, `whatsapp_support_card.dart`.
   - **What they cover:**
     - `StatusBadge` shows `awaiting_payment`, `processing`, `ready`, `active` (pulsing dot), `expired`, `cancelled` and `failed`.

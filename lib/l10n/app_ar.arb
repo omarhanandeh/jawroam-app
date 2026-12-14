@@ -135,5 +135,57 @@
   "guestPromptSubtitle": "سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك",
   "@guestPromptSubtitle": {
     "description": "Subtitle of the in-tab login prompt for guests."
+  },
+  "orderStatusAwaitingPayment": "بانتظار الدفع",
+  "@orderStatusAwaitingPayment": {
+    "description": "Order status chip: awaiting_payment (Stitch 11.1)."
+  },
+  "orderStatusProcessing": "قيد التجهيز",
+  "@orderStatusProcessing": {
+    "description": "Order status chip: processing (paid, eSIM being prepared)."
+  },
+  "orderStatusReady": "جاهزة للتثبيت",
+  "@orderStatusReady": {
+    "description": "Order status chip: ready (eSIM ready to install)."
+  },
+  "orderStatusActive": "نشطة",
+  "@orderStatusActive": {
+    "description": "Order status chip: active (Stitch 11.1.1)."
+  },
+  "orderStatusExpired": "منتهية",
+  "@orderStatusExpired": {
+    "description": "Order status chip: expired."
+  },
+  "orderStatusCancelled": "ملغاة",
+  "@orderStatusCancelled": {
+    "description": "Order status chip: cancelled (Stitch 11.1)."
+  },
+  "orderStatusFailed": "فشلت",
+  "@orderStatusFailed": {
+    "description": "Order status chip: failed."
+  },
+  "whatsappFabLabel": "تواصل معنا على واتساب",
+  "@whatsappFabLabel": {
+    "description": "Screen-reader label and tooltip of the floating WhatsApp button."
+  },
+  "whatsappCardTitle": "تواصل معنا على واتساب",
+  "@whatsappCardTitle": {
+    "description": "WhatsApp support card title (Stitch 11.6)."
+  },
+  "whatsappCardSubtitle": "فريقنا جاهز يساعدك 24/7",
+  "@whatsappCardSubtitle": {
+    "description": "WhatsApp support card subtitle (Stitch 11.6)."
+  },
+  "whatsappCardAction": "ابدأ المحادثة",
+  "@whatsappCardAction": {
+    "description": "WhatsApp support card button (Stitch 11.6)."
+  },
+  "whatsappContactUs": "تواصل معنا",
+  "@whatsappContactUs": {
+    "description": "Button of the compact WhatsApp support row (Stitch 11.1.1)."
+  },
+  "whatsappOpenFailed": "ما قدرنا نفتح واتساب",
+  "@whatsappOpenFailed": {
+    "description": "Toast when WhatsApp could not be opened."
   }
 }

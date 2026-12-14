@@ -208,6 +208,8 @@ Places where frames disagree with each other, found while building the shared wi
 | 11.5a (empty state) | Circle tint `secondaryFixed` at 40%, 40px icon, title in `primary` `#0B325E`, 20px gap under the circle, 280px subtitle, full-width CTA (max 260). | 11.1a: tint at 30%, 44px icon, title in `textPrimary`, 24px gap, 260px subtitle, CTA sized to its label. | The 11.1a values: 96px circle `secondaryFixed` at **30%**, **44px** `secondary` icon, 22px title in **`textPrimary`**, 24px gap, subtitle max **260px**, CTA sized to its label. |
 | 10.4b (error view) | Title in `primary` `#0B325E`. | 11.1a and the other headings: `textPrimary` `#0A2540`. | Title in **`textPrimary`**; the rest as 10.4b (56px muted `wifi_off`, no circle, retry button at least 168px wide). |
 | 01.1 (empty search) | Links to the other tabs in cyanLight `#00B4D8`. | Links everywhere else: `secondary`. | Links in **secondary `#006972`** (§0 #5: cyanLight is only for spinners, unread dots and OTP focus). |
+| 11.1 (status chips) | Paid orders say "مدفوع", which isn't an API status; green chip text in `success` `#10B981`; "بانتظار الدفع" text in `#604100`; "ملغي" uses the expired greys and is masculine, while the chips describe الشريحة (feminine, like "نشطة"). | 11.1.1: "نشطة" in `successText` `#065F46`; 06: "بانتظار التأكيد" in `warningText` `#92400E`. No frame shows processing, ready, expired or failed. | `StatusBadge` shows the API status, each with its own colours: awaiting_payment amber (`warningSurface` / **`warningText`**), processing navy on `surfaceContainer`, ready teal on `cyanTint`, active green (`successSurface` / **`successText`**, pulsing dot), expired grey (`expiredSurface` / `expired`), cancelled darker grey (`surfaceHigh` / `textBody`), failed red (`errorContainer` / `error`). Every Arabic label agrees with الشريحة (feminine): cancelled **"ملغاة"**, failed **"فشلت"**. Screens may override the label (06 "بانتظار التأكيد"). |
+| 01, 01.1, 11.1 (WhatsApp FAB) | The `chat` Material glyph; 01.1 places it 28px from the left edge. | 11.6 and 11.1.1 use the WhatsApp logo; 11.1 places the FAB 16px from the edge. | **WhatsApp logo** (PLAN §2.6) in white on a 48px green circle with the L3 shadow, at the Scaffold's `endFloat` position (16px in). |
 | 11.1, 11 (guest state) | No frame for the in-tab login prompt. | — | `GuestLoginPrompt` reuses the 11.1a empty state: `account_circle` icon, "سجّل دخولك", subtitle and a "تسجيل الدخول" button. Add a frame. |
 | Loading states | No frame for skeletons. | — | Pulsing `surfaceContainer` blocks in the loaded layouts: a 64px destination row and an order card. Add a frame. |
 
@@ -237,14 +239,14 @@ Location: `lib/core/theme/`. Build a `ThemeData` from these tokens and expose ap
 | `surface` / `card` | `#FFFFFF` | Cards, sheets, app bar, tab bar |
 | `surfaceLow` | `#F1F4F7` | Input fill, chips, copy rows |
 | `surfaceContainer` | `#EBEEF1` | Bell button, flag circles |
-| `surfaceHigh` | `#E5E8EB` | Disabled button background |
+| `surfaceHigh` | `#E5E8EB` | Disabled button background; cancelled status chip (with `textBody` text) |
 | `border` | `#E2E8F0` | Card and input borders, dividers, gauge track |
 | `outlineVariant` | `#C3C6D0` | Placeholders, inactive dots, checkbox border |
 | `textBody` | `#43474F` | Long-form body text (legal pages) |
 | `textMuted` | `#627D98` | Secondary text, inactive tabs |
 | `success` / `successSurface` / `successText` | `#10B981` / `#ECFDF5` / `#065F46` | Active, supported, paid |
 | `warning` / `warningSurface` / `warningText` | `#F59E0B` / `#FFFBEB` / `#92400E` (or `#604100`) | Pending, not installed, unsupported |
-| `expired` / `expiredSurface` | `#64748B` / `#F1F5F9` | Expired, cancelled |
+| `expired` / `expiredSurface` | `#64748B` / `#F1F5F9` | Expired (cancelled has its own darker grey: `textBody` on `surfaceHigh`) |
 | `error` / `errorContainer` | `#BA1A1A` / `#FFDAD6` | Errors, logout, delete, badge |
 | `whatsapp` | `#25D366` | WhatsApp button and support |
 | Gradients | navy `#0B325E → #0A2540`; usage `#0B325E → #00A6B4`; splash radial `#0E3D70 → #0B325E → #06182C` | |

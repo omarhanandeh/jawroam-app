@@ -259,6 +259,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك'**
   String get guestPromptSubtitle;
+
+  /// Order status chip: awaiting_payment (Stitch 11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الدفع'**
+  String get orderStatusAwaitingPayment;
+
+  /// Order status chip: processing (paid, eSIM being prepared).
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التجهيز'**
+  String get orderStatusProcessing;
+
+  /// Order status chip: ready (eSIM ready to install).
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة للتثبيت'**
+  String get orderStatusReady;
+
+  /// Order status chip: active (Stitch 11.1.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get orderStatusActive;
+
+  /// Order status chip: expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية'**
+  String get orderStatusExpired;
+
+  /// Order status chip: cancelled (Stitch 11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get orderStatusCancelled;
+
+  /// Order status chip: failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشلت'**
+  String get orderStatusFailed;
+
+  /// Screen-reader label and tooltip of the floating WhatsApp button.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا على واتساب'**
+  String get whatsappFabLabel;
+
+  /// WhatsApp support card title (Stitch 11.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا على واتساب'**
+  String get whatsappCardTitle;
+
+  /// WhatsApp support card subtitle (Stitch 11.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'فريقنا جاهز يساعدك 24/7'**
+  String get whatsappCardSubtitle;
+
+  /// WhatsApp support card button (Stitch 11.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المحادثة'**
+  String get whatsappCardAction;
+
+  /// Button of the compact WhatsApp support row (Stitch 11.1.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get whatsappContactUs;
+
+  /// Toast when WhatsApp could not be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح واتساب'**
+  String get whatsappOpenFailed;
 }
 
 class _AppLocalizationsDelegate

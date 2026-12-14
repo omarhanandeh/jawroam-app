@@ -26,5 +26,18 @@
   "errorGenericTitle": "Something went wrong",
   "errorGenericMessage": "We couldn’t finish your request. Please try again in a moment.",
   "guestPromptTitle": "Log in to continue",
-  "guestPromptSubtitle": "Log in to see your eSIMs and orders and manage your account."
+  "guestPromptSubtitle": "Log in to see your eSIMs and orders and manage your account.",
+  "orderStatusAwaitingPayment": "Awaiting payment",
+  "orderStatusProcessing": "Processing",
+  "orderStatusReady": "Ready to install",
+  "orderStatusActive": "Active",
+  "orderStatusExpired": "Expired",
+  "orderStatusCancelled": "Cancelled",
+  "orderStatusFailed": "Failed",
+  "whatsappFabLabel": "Chat with us on WhatsApp",
+  "whatsappCardTitle": "Chat with us on WhatsApp",
+  "whatsappCardSubtitle": "Our team is here to help 24/7",
+  "whatsappCardAction": "Start chat",
+  "whatsappContactUs": "Contact us",
+  "whatsappOpenFailed": "Couldn’t open WhatsApp"
 }

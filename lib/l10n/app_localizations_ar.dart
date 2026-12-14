@@ -119,4 +119,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guestPromptSubtitle =>
       'سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك';
+
+  @override
+  String get orderStatusAwaitingPayment => 'بانتظار الدفع';
+
+  @override
+  String get orderStatusProcessing => 'قيد التجهيز';
+
+  @override
+  String get orderStatusReady => 'جاهزة للتثبيت';
+
+  @override
+  String get orderStatusActive => 'نشطة';
+
+  @override
+  String get orderStatusExpired => 'منتهية';
+
+  @override
+  String get orderStatusCancelled => 'ملغاة';
+
+  @override
+  String get orderStatusFailed => 'فشلت';
+
+  @override
+  String get whatsappFabLabel => 'تواصل معنا على واتساب';
+
+  @override
+  String get whatsappCardTitle => 'تواصل معنا على واتساب';
+
+  @override
+  String get whatsappCardSubtitle => 'فريقنا جاهز يساعدك 24/7';
+
+  @override
+  String get whatsappCardAction => 'ابدأ المحادثة';
+
+  @override
+  String get whatsappContactUs => 'تواصل معنا';
+
+  @override
+  String get whatsappOpenFailed => 'ما قدرنا نفتح واتساب';
 }

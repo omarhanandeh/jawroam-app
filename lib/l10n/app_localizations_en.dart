@@ -116,4 +116,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guestPromptSubtitle =>
       'Log in to see your eSIMs and orders and manage your account.';
+
+  @override
+  String get orderStatusAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get orderStatusProcessing => 'Processing';
+
+  @override
+  String get orderStatusReady => 'Ready to install';
+
+  @override
+  String get orderStatusActive => 'Active';
+
+  @override
+  String get orderStatusExpired => 'Expired';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get orderStatusFailed => 'Failed';
+
+  @override
+  String get whatsappFabLabel => 'Chat with us on WhatsApp';
+
+  @override
+  String get whatsappCardTitle => 'Chat with us on WhatsApp';
+
+  @override
+  String get whatsappCardSubtitle => 'Our team is here to help 24/7';
+
+  @override
+  String get whatsappCardAction => 'Start chat';
+
+  @override
+  String get whatsappContactUs => 'Contact us';
+
+  @override
+  String get whatsappOpenFailed => 'Couldn’t open WhatsApp';
 }

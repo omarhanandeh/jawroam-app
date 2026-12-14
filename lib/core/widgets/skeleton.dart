@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import 'pulse.dart';
 
 /// A grey block that pulses while content loads. Pulsing stops when the
 /// platform asks for reduced motion.
@@ -32,7 +33,7 @@ class Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pulse(
+    return Pulse(
       child: Container(
         width: width,
         height: height,
@@ -180,44 +181,4 @@ class _SkeletonSurface extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// Fades its child between 50% and 100% opacity.
-class _Pulse extends StatefulWidget {
-  const _Pulse({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-    lowerBound: 0.5,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller
-        ..stop()
-        ..value = 1;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      FadeTransition(opacity: _controller, child: widget.child);
 }
