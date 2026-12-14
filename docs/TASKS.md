@@ -108,7 +108,7 @@ Rules:
     - It's exposed through one provider.
     - The README shows both run commands.
 
-- [ ] **T-0.6: API envelope, errors and money model**
+- [x] **T-0.6: API envelope, errors and money model**
   - **Files:**
     - `lib/core/network/api_response.dart`: `{status, message, data}`.
     - `lib/core/network/api_exception.dart`: HTTP status, `error_code`, `message`, `errors` map, and the optional `data`.
@@ -121,7 +121,7 @@ Rules:
     - An unknown `error_code` is kept as-is.
     - Non-JSON responses map to a generic `server_error`.
 
-- [ ] **T-0.7: Dio client and interceptors**
+- [x] **T-0.7: Dio client and interceptors**
   - **Files:** `lib/core/network/dio_provider.dart`; in `lib/core/network/interceptors/`: `client_headers_interceptor.dart`, `auth_token_interceptor.dart`, `session_expiry_interceptor.dart`, `update_required_interceptor.dart`, `logging_interceptor.dart`.
   - **Porting:** port **only these interceptors** from `../jawroam-app-old`, and adapt them to the new envelope and error codes. Nothing else from the old app is ported: its auth, OTP, checkout and HyperPay code targets the old `mobile-api` contract.
   - **What they do:**

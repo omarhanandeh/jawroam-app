@@ -1,0 +1,105 @@
+// The Dio client for the real API (API.md §1).
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../config/app_config.dart';
+import 'interceptors/api_error_interceptor.dart';
+import 'interceptors/auth_token_interceptor.dart';
+import 'interceptors/client_headers_interceptor.dart';
+import 'interceptors/logging_interceptor.dart';
+import 'interceptors/session_expiry_interceptor.dart';
+import 'interceptors/update_required_interceptor.dart';
+
+export 'interceptors/api_error_interceptor.dart' show ApiDioException;
+export 'interceptors/client_headers_interceptor.dart' show ClientInfo;
+export 'interceptors/session_expiry_interceptor.dart'
+    show OnSignedOut, SignedOutReason;
+
+/// Builds the API client.
+///
+/// Every value that changes while the app runs is a getter, read per
+/// request. Interceptors run in this order:
+///
+/// 1. [ClientHeadersInterceptor]: `Accept`, `Accept-Language`, `X-Platform`,
+///    `X-App-Version`, `X-Device-Model`.
+/// 2. [AuthTokenInterceptor]: `Authorization: Bearer <token>`.
+/// 3. [ApiErrorInterceptor]: every error becomes an `ApiException`.
+/// 4. [SessionExpiryInterceptor]: 401 `unauthenticated` / 403
+///    `account_suspended` → [onSignedOut].
+/// 5. [UpdateRequiredInterceptor]: 426 `update_required` →
+///    [onUpdateRequired].
+/// 6. [LoggingInterceptor], when [log] is `true`.
+Dio createApiDio({
+  required String baseUrl,
+  required ClientInfo clientInfo,
+  required String Function() languageCode,
+  required String? Function() token,
+  required OnSignedOut onSignedOut,
+  required void Function() onUpdateRequired,
+  bool log = false,
+  HttpClientAdapter? adapter,
+}) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+      // Non-2xx statuses throw; ApiErrorInterceptor reads their body.
+      responseType: ResponseType.json,
+    ),
+  );
+  if (adapter != null) dio.httpClientAdapter = adapter;
+  dio.interceptors.addAll([
+    ClientHeadersInterceptor(
+      clientInfo: clientInfo,
+      languageCode: languageCode,
+    ),
+    AuthTokenInterceptor(token: token),
+    ApiErrorInterceptor(),
+    SessionExpiryInterceptor(token: token, onSignedOut: onSignedOut),
+    UpdateRequiredInterceptor(onUpdateRequired: onUpdateRequired),
+    if (log) LoggingInterceptor(),
+  ]);
+  return dio;
+}
+
+/// The device's [ClientInfo]. T-0.8 overrides it with the real values.
+final clientInfoProvider = Provider<ClientInfo>((ref) {
+  throw UnimplementedError('clientInfoProvider is provided by T-0.8');
+});
+
+/// The language sent as `Accept-Language`. T-0.12 wires it to the locale.
+final apiLanguageCodeProvider = Provider<String>((ref) => 'ar');
+
+/// The session token, or `null` for a guest. T-0.11 wires it to the
+/// session.
+final apiTokenProvider = Provider<String?>((ref) => null);
+
+/// Called when the server ends the session. T-0.11 wires it to the session.
+final onSignedOutProvider = Provider<OnSignedOut>((ref) => (_, _) {});
+
+/// Called on 426 `update_required`. T-0.14 wires it to the router.
+final onUpdateRequiredProvider = Provider<void Function()>((ref) => () {});
+
+/// The API client. Only the real (Dio) repositories read it; in mock mode
+/// there may be no `API_BASE_URL`.
+final dioProvider = Provider<Dio>((ref) {
+  final baseUrl = ref.watch(appConfigProvider).apiUrl;
+  if (baseUrl == null) {
+    throw StateError('dioProvider needs API_BASE_URL (mock mode has none)');
+  }
+  final dio = createApiDio(
+    baseUrl: baseUrl,
+    clientInfo: ref.watch(clientInfoProvider),
+    languageCode: () => ref.read(apiLanguageCodeProvider),
+    token: () => ref.read(apiTokenProvider),
+    onSignedOut: (reason, message) =>
+        ref.read(onSignedOutProvider)(reason, message),
+    onUpdateRequired: () => ref.read(onUpdateRequiredProvider)(),
+    log: kDebugMode,
+  );
+  ref.onDispose(dio.close);
+  return dio;
+});
