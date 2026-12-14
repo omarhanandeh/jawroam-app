@@ -1,17 +1,50 @@
-# jawroam_app
+# Jawroam app
 
-A new Flutter project.
+The Jawroam eSIM app for iOS and Android, built with Flutter. Arabic (RTL) is the default language, and English (LTR) is also supported.
 
-## Getting Started
+- [docs/PLAN.md](docs/PLAN.md): screens, theme, structure and build order.
+- [docs/API.md](docs/API.md): the API contract (`/api/v1/mobile`).
+- [docs/TASKS.md](docs/TASKS.md): the MVP task list.
 
-This project is a starting point for a Flutter application.
+## Running the app
 
-A few resources to get you started if this is your first Flutter project:
+The app talks to either a **mock API** (JSON fixtures in `assets/mock_api/`) or the **real backend**. Two `--dart-define` values choose which:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Define | Value | Meaning |
+|---|---|---|
+| `USE_MOCK_API` | `true` or `false` | Use the mock API. |
+| `API_BASE_URL` | e.g. `https://api.example.com` | The backend's origin, **without** `/api/v1/mobile` (the app adds it). |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The app uses the mock when `USE_MOCK_API=true`, **or when no `API_BASE_URL` is given**. So a plain `flutter run` uses the mock, and the real API needs a URL.
+
+### With the mock API
+
+```sh
+flutter run
+```
+
+This is the same as `flutter run --dart-define=USE_MOCK_API=true`. No backend is needed. Error states can be triggered with the test inputs listed in `assets/mock_api/README.md`.
+
+### With the real API
+
+```sh
+flutter run \
+  --dart-define=USE_MOCK_API=false \
+  --dart-define=API_BASE_URL=https://api.example.com
+```
+
+Replace the URL with the backend you want, for example staging. `USE_MOCK_API=false` without an `API_BASE_URL` still uses the mock.
+
+## Tests and checks
+
+```sh
+flutter analyze
+flutter test
+```
+
+Tests always run against the mock (no defines are passed).
+
+## Notes
+
+- Android builds need a full JDK 17. If the default Java on your machine can't compile (for example a JDK 25 runtime without `javac`), point Flutter at JDK 17: `flutter config --jdk-dir=<path to JDK 17>`.
+- iOS builds need a Mac with Xcode.

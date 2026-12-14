@@ -100,7 +100,7 @@ Rules:
     - The Arabic plural forms are right for 1, 2, 3, 7, 11 and 30 days.
     - It falls back to `name` when there's no destination.
 
-- [ ] **T-0.5: Build-time config and the mock flag**
+- [x] **T-0.5: Build-time config and the mock flag**
   - **Files:** `lib/core/config/app_config.dart` (`API_BASE_URL`, `USE_MOCK_API`), `lib/core/config/api_mode_provider.dart`, `README.md` (how to run with the mock or the real API).
   - **Screens:** none. **API:** none. **Depends on:** none.
   - **Done when:**
