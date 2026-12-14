@@ -282,7 +282,7 @@ Rules:
   - **Screens:** 01, 06, 11.1, 11.1.1, 11.6. **API:** `Order.status` (§2.4); `app-config.support` (§3.1). **Depends on:** T-0.8, T-0.13, T-0.15.
   - **Done when:** every status has its own colour and label in ar and en, and the FAB opens WhatsApp with the message.
 
-- [ ] **T-0.21: Widget gallery (debug only)**
+- [x] **T-0.21: Widget gallery (debug only)**
   - **Files:** `lib/dev/widget_gallery_page.dart`, plus a debug-only route.
   - **Screens:** used to compare with the Stitch design system. **API:** none. **Depends on:** T-0.15–T-0.20.
   - **Done when:**

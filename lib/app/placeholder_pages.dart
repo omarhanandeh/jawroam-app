@@ -3,6 +3,7 @@
 // They show the screen number from PLAN §1.1 and the location, which aren't
 // user-facing text, so they need no translations.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,6 +43,12 @@ class PlaceholderPage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(message!, textAlign: TextAlign.center),
+              ),
+            // Debug builds only: the route doesn't exist in release.
+            if (kDebugMode && screen == '01')
+              TextButton(
+                onPressed: () => context.push(AppRoutes.devGallery),
+                child: const Text('Widget gallery'),
               ),
           ],
         ),

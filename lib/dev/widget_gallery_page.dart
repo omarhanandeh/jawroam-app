@@ -1,0 +1,584 @@
+// Debug-only gallery of every shared widget in each of its states, to compare
+// with the Stitch design system (T-0.21). Reached at `/dev/gallery`, a route
+// that only exists in debug builds (see `appRoutes`).
+//
+// Its own headings are developer text, not user-facing, so they aren't
+// translated. Sample content is given in both languages.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
+import '../core/locale/locale_provider.dart';
+import '../core/models/money.dart';
+import '../core/models/order_status.dart';
+import '../core/network/api_exception.dart';
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_text_styles.dart';
+import '../core/theme/app_tokens.dart';
+import '../core/widgets/app_bottom_sheet.dart';
+import '../core/widgets/app_bottom_tab_bar.dart';
+import '../core/widgets/app_button.dart';
+import '../core/widgets/app_text_field.dart';
+import '../core/widgets/app_toast.dart';
+import '../core/widgets/app_top_bar.dart';
+import '../core/widgets/confirm_dialog.dart';
+import '../core/widgets/empty_state.dart';
+import '../core/widgets/error_view.dart';
+import '../core/widgets/guest_login_prompt.dart';
+import '../core/widgets/price_text.dart';
+import '../core/widgets/result_screen.dart';
+import '../core/widgets/search_field.dart';
+import '../core/widgets/selectable_option_card.dart';
+import '../core/widgets/skeleton.dart';
+import '../core/widgets/status_badge.dart';
+import '../core/widgets/sticky_cta_bar.dart';
+import '../core/widgets/whatsapp_fab.dart';
+import '../core/widgets/whatsapp_support_card.dart';
+
+/// Picks the Arabic or English sample text for the current locale.
+String _s(BuildContext context, String ar, String en) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+
+/// Every shared widget, grouped by task, with an ar/en switch in the top bar.
+/// The switch changes the app's language, so sheets, dialogs and pushed
+/// screens follow it too.
+class WidgetGalleryPage extends ConsumerWidget {
+  const WidgetGalleryPage({super.key});
+
+  static const List<(String, WidgetBuilder)> sections = [
+    ('Buttons', _buttons),
+    ('Price, CTA bar, toast', _priceCtaToast),
+    ('Top bar, tab bar', _bars),
+    ('Fields', _fields),
+    ('Option cards, sheets, dialogs', _optionsSheetsDialogs),
+    ('Empty, error, loading', _feedback),
+    ('Result screen, guest prompt', _resultAndGuest),
+    ('Status badge, WhatsApp', _statusWhatsApp),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    final isArabic = locale.languageCode == 'ar';
+    return Scaffold(
+      appBar: AppTopBar(
+        title: 'Widget gallery',
+        actions: [
+          TextButton(
+            key: const ValueKey('galleryLocaleSwitch'),
+            onPressed: () => ref
+                .read(localeProvider.notifier)
+                .setLocale(Locale(isArabic ? 'en' : 'ar')),
+            child: Text(isArabic ? 'EN' : 'ع'),
+          ),
+        ],
+      ),
+      floatingActionButton: const WhatsAppFab(message: 'Gallery'),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 96),
+        children: [
+          for (final (title, builder) in sections) ...[
+            _SectionHeader(title),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenMargin,
+              ),
+              child: Builder(builder: builder),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenMargin,
+        vertical: AppSpacing.sm,
+      ),
+      color: colors.surfaceContainer,
+      child: Text(
+        title,
+        textDirection: TextDirection.ltr,
+        style: AppTextStyles.labelLg.copyWith(color: colors.textMuted),
+      ),
+    );
+  }
+}
+
+/// A small caption above a sample.
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+    child: Text(
+      text,
+      textDirection: TextDirection.ltr,
+      style: AppTextStyles.labelSm.copyWith(
+        color: AppColors.of(context).textMuted,
+      ),
+    ),
+  );
+}
+
+Widget _column(List<Widget> children) =>
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+
+Widget _wrap(List<Widget> children) => Wrap(
+  spacing: AppSpacing.sm,
+  runSpacing: AppSpacing.sm,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: children,
+);
+
+// T-0.15 ---------------------------------------------------------------------
+
+Widget _buttons(BuildContext context) {
+  final label = _s(context, 'متابعة', 'Continue');
+  void tap() {}
+  return _column([
+    const _Label('Variants'),
+    _wrap([
+      AppButton.primary(label: label, onPressed: tap),
+      AppButton.secondary(label: label, onPressed: tap),
+      AppButton.text(label: label, onPressed: tap),
+      AppButton.danger(
+        label: _s(context, 'تسجيل الخروج', 'Log out'),
+        onPressed: tap,
+      ),
+      AppButton.whatsapp(label: 'WhatsApp', onPressed: tap),
+      AppButton.accentOutline(
+        label: _s(context, 'تعديل الحساب', 'Edit account'),
+        leadingIcon: Symbols.edit,
+        onPressed: tap,
+      ),
+    ]),
+    const _Label('Icons (trailing arrow mirrors in RTL)'),
+    _wrap([
+      AppButton.primary(
+        label: label,
+        trailingIcon: Symbols.arrow_forward,
+        mirrorIconsInRtl: true,
+        onPressed: tap,
+      ),
+      AppButton.secondary(
+        label: label,
+        leadingIcon: Symbols.bolt,
+        onPressed: tap,
+      ),
+    ]),
+    const _Label('Loading, disabled'),
+    _wrap([
+      AppButton.primary(label: label, loading: true, onPressed: tap),
+      AppButton.primary(label: label, onPressed: null),
+      AppButton.secondary(label: label, onPressed: null),
+    ]),
+    const _Label('Expanded'),
+    AppButton.primary(label: label, expand: true, onPressed: tap),
+  ]);
+}
+
+Widget _priceCtaToast(BuildContext context) {
+  const price = Money(6.5, 'JOD');
+  return _column([
+    const _Label('PriceText: normal, negative, strikethrough'),
+    _wrap([
+      PriceText(price, style: AppTextStyles.headlineMd),
+      const PriceText(Money(1.3, 'JOD'), negative: true),
+      const PriceText(Money(8, 'JOD'), strikethrough: true),
+    ]),
+    const _Label('StickyCtaBar: with total and footnote; CTA only'),
+    StickyCtaBar(
+      total: price,
+      cta: AppButton.primary(
+        label: _s(context, 'ادفع الآن', 'Pay now'),
+        onPressed: () {},
+      ),
+      footnote: Text(_s(context, 'شامل الضريبة', 'Tax included')),
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    StickyCtaBar(
+      cta: AppButton.primary(
+        label: _s(context, 'حفظ التغييرات', 'Save changes'),
+        expand: true,
+        onPressed: () {},
+      ),
+    ),
+    const _Label('AppToast'),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AppButton.secondary(
+        label: 'Show toast',
+        onPressed: () => AppToast.show(
+          context,
+          _s(context, 'تم نسخ رقم المرجع', 'Reference copied'),
+          icon: Symbols.check_circle,
+        ),
+      ),
+    ),
+  ]);
+}
+
+// T-0.16 ---------------------------------------------------------------------
+
+Widget _bars(BuildContext context) => _column([
+  const _Label('AppTopBar: back + title + subtitle'),
+  AppTopBar(
+    title: _s(context, 'تفاصيل الطلب', 'Order details'),
+    subtitle: '#JW-20261211-0042',
+    showBack: true,
+    onBack: () {},
+  ),
+  const _Label('AppTopBar: actions'),
+  AppTopBar(
+    title: _s(context, 'المساعدة', 'Help'),
+    showBack: true,
+    onBack: () {},
+    actions: [TextButton(onPressed: () {}, child: const Text('EN'))],
+  ),
+  const _Label('AppTopBar: frosted, no back'),
+  AppTopBar(
+    title: _s(context, 'تسجيل الدخول', 'Log in'),
+    showBack: false,
+    frosted: true,
+  ),
+  const _Label('AppTopBar.tabRoot (64px)'),
+  AppTopBar.tabRoot(title: _s(context, 'حسابي', 'Account')),
+  const _Label('AppBottomTabBar (tap to switch)'),
+  const _TabBarSample(),
+]);
+
+class _TabBarSample extends StatefulWidget {
+  const _TabBarSample();
+
+  @override
+  State<_TabBarSample> createState() => _TabBarSampleState();
+}
+
+class _TabBarSampleState extends State<_TabBarSample> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.removePadding(
+    context: context,
+    removeBottom: true,
+    child: AppBottomTabBar(
+      currentIndex: _index,
+      onTap: (i) => setState(() => _index = i),
+      items: [
+        AppTabItem(
+          icon: Symbols.travel_explore,
+          label: _s(context, 'المتجر', 'Store'),
+        ),
+        AppTabItem(
+          icon: Symbols.sim_card,
+          label: _s(context, 'شرائحي', 'My eSIMs'),
+        ),
+        AppTabItem(
+          icon: Symbols.person,
+          label: _s(context, 'حسابي', 'Account'),
+        ),
+      ],
+    ),
+  );
+}
+
+// T-0.17 ---------------------------------------------------------------------
+
+Widget _fields(BuildContext context) => _column([
+  const _Label('Bordered: label, hint, helper'),
+  AppTextField(
+    label: _s(context, 'الاسم', 'Name'),
+    hint: _s(context, 'اسمك الكامل', 'Your full name'),
+    helperText: _s(context, 'مثل ما هو بالهوية', 'As on your ID'),
+  ),
+  const _Label('Filled, leading icon, LTR'),
+  AppTextField(
+    variant: AppTextFieldVariant.filled,
+    label: _s(context, 'البريد الإلكتروني', 'Email'),
+    hint: 'name@example.com',
+    leadingIcon: Symbols.mail,
+    ltr: true,
+  ),
+  const _Label('Password (obscure toggle)'),
+  AppTextField(label: _s(context, 'كلمة المرور', 'Password'), obscure: true),
+  const _Label('Error from the API (422)'),
+  AppTextField(
+    label: _s(context, 'البريد الإلكتروني', 'Email'),
+    ltr: true,
+    apiField: 'email',
+    apiError: ApiException(
+      errorCode: ApiErrorCode.validationFailed,
+      statusCode: 422,
+      errors: {
+        'email': [
+          _s(context, 'البريد مستخدم من قبل', 'Email is already taken'),
+        ],
+      },
+    ),
+  ),
+  const _Label('Disabled'),
+  AppTextField(
+    label: _s(context, 'الهاتف', 'Phone'),
+    hint: '7X XXX XXXX',
+    enabled: false,
+  ),
+  const _Label('SearchField'),
+  SearchField(
+    hint: _s(context, 'ابحث عن وجهة...', 'Search destinations…'),
+    onChanged: (_) {},
+  ),
+]);
+
+// T-0.18 ---------------------------------------------------------------------
+
+Widget _optionsSheetsDialogs(BuildContext context) => _column([
+  const _Label('SelectableOptionCard: radio (tap to select)'),
+  const _OptionCardsSample(),
+  const _Label('Disabled'),
+  SelectableOptionCard(
+    title: 'CliQ',
+    subtitle: _s(context, 'متاح داخل الأردن فقط', 'Only available in Jordan'),
+    leading: const Icon(Symbols.account_balance),
+    selected: false,
+    enabled: false,
+    onTap: () {},
+  ),
+  const _Label('Check indicator (11.3)'),
+  SelectableOptionCard(
+    title: 'العربية',
+    indicator: OptionIndicator.check,
+    selected: true,
+    onTap: () {},
+  ),
+  const SizedBox(height: AppSpacing.sm),
+  SelectableOptionCard(
+    title: 'English',
+    titleDirection: TextDirection.ltr,
+    indicator: OptionIndicator.check,
+    selected: false,
+    onTap: () {},
+  ),
+  const _Label('Sheet and dialogs'),
+  _wrap([
+    AppButton.secondary(
+      label: 'Sheet',
+      onPressed: () => showAppSheet<void>(
+        context: context,
+        title: _s(context, 'وين نبعتلك الرمز؟', 'Where should we send it?'),
+        child: const _OptionCardsSample(),
+      ),
+    ),
+    AppButton.secondary(
+      label: 'Dialog',
+      onPressed: () => showConfirmDialog(
+        context: context,
+        title: _s(context, 'إلغاء الطلب؟', 'Cancel the order?'),
+        message: _s(context, 'ما رح تقدر ترجع عنه.', 'This can’t be undone.'),
+        confirmLabel: _s(context, 'نعم', 'Yes'),
+        icon: Symbols.help,
+      ),
+    ),
+    AppButton.secondary(
+      label: 'Destructive dialog',
+      onPressed: () => showConfirmDialog(
+        context: context,
+        title: _s(context, 'تسجيل الخروج؟', 'Log out?'),
+        confirmLabel: _s(context, 'تسجيل الخروج', 'Log out'),
+        icon: Symbols.logout,
+        destructive: true,
+      ),
+    ),
+  ]),
+]);
+
+class _OptionCardsSample extends StatefulWidget {
+  const _OptionCardsSample();
+
+  @override
+  State<_OptionCardsSample> createState() => _OptionCardsSampleState();
+}
+
+class _OptionCardsSampleState extends State<_OptionCardsSample> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) => _column([
+    SelectableOptionCard(
+      title: _s(context, 'واتساب', 'WhatsApp'),
+      badge: _s(context, 'مُستحسن', 'Recommended'),
+      subtitle: _s(
+        context,
+        'بيوصلك حتى لو كنت برا الأردن',
+        'Reaches you even outside Jordan',
+      ),
+      leading: const Icon(Symbols.chat),
+      selected: _selected == 0,
+      onTap: () => setState(() => _selected = 0),
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    SelectableOptionCard(
+      title: 'CliQ',
+      leading: const Icon(Symbols.account_balance),
+      selected: _selected == 1,
+      onTap: () => setState(() => _selected = 1),
+      body: Text(_s(context, 'الاسم المستعار: JAWROAM', 'Alias: JAWROAM')),
+    ),
+  ]);
+}
+
+// T-0.19 ---------------------------------------------------------------------
+
+Widget _feedback(BuildContext context) => _column([
+  const _Label('EmptyState (11.1a)'),
+  EmptyState(
+    icon: Symbols.receipt_long,
+    title: _s(context, 'ما عندك طلبات لسا', 'No orders yet'),
+    subtitle: _s(
+      context,
+      'أول ما تشتري شريحة، بيطلع طلبك هون',
+      'Your orders show up here once you buy an eSIM',
+    ),
+    action: AppButton.primary(
+      label: _s(context, 'تصفّح الباقات', 'Browse plans'),
+      trailingIcon: Symbols.arrow_forward,
+      mirrorIconsInRtl: true,
+      onPressed: () {},
+    ),
+  ),
+  const _Label('EmptyState.compact (01.1)'),
+  EmptyState.compact(
+    icon: Symbols.travel_explore,
+    title: _s(context, 'ما لقينا نتيجة', 'No results'),
+    subtitle: _s(context, 'جرّب تبحث بتاب ثاني', 'Try another tab'),
+    links: [
+      TextButton(
+        onPressed: () {},
+        child: Text(_s(context, 'مناطق', 'Regions')),
+      ),
+    ],
+  ),
+  const _Label('ErrorView: offline'),
+  ErrorView(
+    error: const ApiException(errorCode: ApiErrorCode.networkError),
+    onRetry: () {},
+  ),
+  const _Label('ErrorView: server message'),
+  ErrorView(
+    error: ApiException(
+      errorCode: ApiErrorCode.maintenance,
+      statusCode: 503,
+      message: _s(context, 'الخدمة تحت الصيانة', 'Under maintenance'),
+    ),
+    onRetry: () {},
+  ),
+  const _Label('ErrorView: generic, no retry'),
+  const ErrorView(error: ApiException.serverError()),
+  const _Label('SkeletonRow, SkeletonCard'),
+  const SkeletonRow(),
+  const SizedBox(height: AppSpacing.sm),
+  const SkeletonCard(),
+]);
+
+Widget _resultAndGuest(BuildContext context) {
+  void push(ResultTone tone, String title, String subtitle) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => ResultScreen(
+            tone: tone,
+            title: title,
+            subtitle: subtitle,
+            onClose: () => Navigator.of(context).pop(),
+            badge: const Text('+962 7 9123 4567'),
+            footer: TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(_s(context, 'رجوع للمتجر', 'Back to store')),
+            ),
+          ),
+        ),
+      );
+  return _column([
+    const _Label('ResultScreen (opens full screen)'),
+    _wrap([
+      AppButton.secondary(
+        label: 'Pending',
+        onPressed: () => push(
+          ResultTone.pending,
+          _s(context, 'استلمنا طلبك', 'We received your order'),
+          _s(
+            context,
+            'رح نأكد طلبك أول ما يوصلنا التحويل',
+            'We’ll confirm your order as soon as we receive the transfer.',
+          ),
+        ),
+      ),
+      AppButton.secondary(
+        label: 'Success',
+        onPressed: () => push(
+          ResultTone.success,
+          _s(context, 'تم الشراء بنجاح', 'Purchase complete'),
+          _s(
+            context,
+            'بعتنالك الشريحة وخطوات التثبيت على واتساب',
+            'We sent your eSIM and install steps on WhatsApp',
+          ),
+        ),
+      ),
+      AppButton.secondary(
+        label: 'Failure',
+        onPressed: () => push(
+          ResultTone.failure,
+          _s(context, 'ما تم الدفع', 'Payment failed'),
+          _s(context, 'جرّب مرة ثانية', 'Please try again'),
+        ),
+      ),
+    ]),
+    const _Label('GuestLoginPrompt (opens login with from=/dev/gallery)'),
+    const GuestLoginPrompt(),
+  ]);
+}
+
+// T-0.20 ---------------------------------------------------------------------
+
+Widget _statusWhatsApp(BuildContext context) => _column([
+  const _Label('StatusBadge: every API status'),
+  _wrap([for (final s in OrderStatus.values) StatusBadge(status: s)]),
+  const _Label('Label override (06)'),
+  Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: StatusBadge(
+      status: OrderStatus.awaitingPayment,
+      label: _s(context, 'بانتظار التأكيد', 'Awaiting confirmation'),
+    ),
+  ),
+  const _Label(
+    'WhatsApp widgets (hidden when app-config has no support.whatsapp_url; '
+    'the FAB is at the bottom of this page)',
+  ),
+  const WhatsAppSupportCard(message: 'Gallery'),
+  const SizedBox(height: AppSpacing.md),
+  WhatsAppSupportCard.compact(
+    title: _s(context, 'عندك مشكلة بهالطلب؟', 'Problem with this order?'),
+    subtitle: _s(
+      context,
+      'رح نبعت رقم الطلب مع رسالتك',
+      'We’ll send the order number with your message',
+    ),
+    message: 'JW-20261211-0042',
+  ),
+]);

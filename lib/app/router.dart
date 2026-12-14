@@ -1,5 +1,6 @@
 // The app's routes and guards (PLAN §1.2).
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
+import '../dev/widget_gallery_page.dart';
 import 'app_shell.dart';
 import 'placeholder_pages.dart';
 
@@ -24,6 +26,9 @@ abstract final class AppRoutes {
   static const String updateRequired = '/update-required';
   static const String login = '/auth/login';
   static const String auth = '/auth';
+
+  /// The widget gallery (T-0.21). Only routed in debug builds.
+  static const String devGallery = '/dev/gallery';
 
   /// `/auth/login?from=…&reason=…`.
   ///
@@ -168,7 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       features: ref.read(remoteAppConfigProvider).features,
       updateRequired: ref.read(updateRequiredProvider),
     ),
-    routes: _routes,
+    routes: appRoutes(),
   );
   ref.onDispose(() {
     router.dispose();
@@ -187,7 +192,10 @@ GoRoute _page(
   builder: (context, state) => PlaceholderPage(screen: screen, uri: state.uri),
 );
 
-final List<RouteBase> _routes = [
+/// Every route. [includeDev] adds the debug-only `/dev/gallery`; it's
+/// [kDebugMode], so release and profile builds don't have the route (and the
+/// gallery code is tree-shaken out).
+List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   GoRoute(
     path: AppRoutes.splash,
     builder: (context, state) =>
@@ -262,4 +270,9 @@ final List<RouteBase> _routes = [
     builder: (context, state) =>
         PlaceholderPage(screen: '10.4', uri: state.uri),
   ),
+  if (includeDev)
+    GoRoute(
+      path: AppRoutes.devGallery,
+      builder: (context, state) => const WidgetGalleryPage(),
+    ),
 ];
