@@ -65,9 +65,12 @@ Dio createApiDio({
   return dio;
 }
 
-/// The device's [ClientInfo]. T-0.8 overrides it with the real values.
+/// The device's [ClientInfo]. `main()` reads it with `loadClientInfo()`
+/// (`core/utils/device_info.dart`) and overrides this provider.
 final clientInfoProvider = Provider<ClientInfo>((ref) {
-  throw UnimplementedError('clientInfoProvider is provided by T-0.8');
+  throw UnimplementedError(
+    'Override clientInfoProvider with loadClientInfo() in main()',
+  );
 });
 
 /// The language sent as `Accept-Language`. T-0.12 wires it to the locale.

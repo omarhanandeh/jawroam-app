@@ -1,0 +1,99 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/utils/launchers.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+void main() {
+  late List<(Uri, LaunchMode)> launched;
+
+  Future<bool> succeeds(Uri uri, LaunchMode mode) async {
+    launched.add((uri, mode));
+    return true;
+  }
+
+  setUp(() => launched = []);
+
+  group('openUrl', () {
+    test('opens a valid URL outside the app', () async {
+      expect(
+        await openUrl('https://jawroam.com/ar/terms', launcher: succeeds),
+        isTrue,
+      );
+      expect(launched.single.$1.toString(), 'https://jawroam.com/ar/terms');
+      expect(launched.single.$2, LaunchMode.externalApplication);
+    });
+
+    test(
+      'returns false for a missing or invalid URL without launching',
+      () async {
+        for (final url in [null, '', '   ', 'not a url', 'https://', '/path']) {
+          expect(await openUrl(url, launcher: succeeds), isFalse, reason: url);
+        }
+        expect(launched, isEmpty);
+      },
+    );
+
+    test('returns false when it cannot be opened', () async {
+      expect(
+        await openUrl('https://jawroam.com', launcher: (_, _) async => false),
+        isFalse,
+      );
+      expect(
+        await openUrl(
+          'https://jawroam.com',
+          launcher: (_, _) async =>
+              throw PlatformException(code: 'ACTIVITY_NOT_FOUND'),
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('openWhatsApp', () {
+    test('prefills the message', () async {
+      expect(
+        await openWhatsApp(
+          'https://wa.me/962790000000',
+          message: 'Order #JR-1042 • تركيا',
+          launcher: succeeds,
+        ),
+        isTrue,
+      );
+      final uri = launched.single.$1;
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/962790000000');
+      expect(uri.queryParameters['text'], 'Order #JR-1042 • تركيا');
+      expect(launched.single.$2, LaunchMode.externalApplication);
+    });
+
+    test('no text parameter without a message', () {
+      expect(
+        whatsappUri('https://wa.me/962790000000', message: '  ').toString(),
+        'https://wa.me/962790000000',
+      );
+      expect(
+        whatsappUri('https://wa.me/962790000000').toString(),
+        'https://wa.me/962790000000',
+      );
+    });
+
+    test('returns false for a missing URL', () async {
+      expect(
+        await openWhatsApp(null, message: 'hi', launcher: succeeds),
+        isFalse,
+      );
+      expect(await openWhatsApp('', launcher: succeeds), isFalse);
+      expect(launched, isEmpty);
+    });
+
+    test('returns false when WhatsApp cannot be opened', () async {
+      expect(
+        await openWhatsApp(
+          'https://wa.me/962790000000',
+          launcher: (_, _) async => throw PlatformException(code: 'x'),
+        ),
+        isFalse,
+      );
+    });
+  });
+}

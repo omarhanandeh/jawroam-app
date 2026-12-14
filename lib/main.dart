@@ -2,11 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/network/dio_provider.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/device_info.dart';
 import 'l10n/app_localizations.dart';
 
-void main() {
-  runApp(const ProviderScope(child: JawroamApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final clientInfo = await loadClientInfo();
+  runApp(
+    ProviderScope(
+      overrides: [clientInfoProvider.overrideWithValue(clientInfo)],
+      child: const JawroamApp(),
+    ),
+  );
 }
 
 class JawroamApp extends StatelessWidget {

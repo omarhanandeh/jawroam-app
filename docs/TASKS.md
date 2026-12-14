@@ -134,7 +134,7 @@ Rules:
   - **Done when:**
     - Tests with a mocked Dio adapter show the headers on a request, the error mapping, and the 401, 403 `account_suspended` and 426 callbacks.
 
-- [ ] **T-0.8: Device and app info**
+- [x] **T-0.8: Device and app info**
   - **Files:** `lib/core/utils/device_info.dart` (platform, app version, device model), `lib/core/utils/launchers.dart` (open a URL, open WhatsApp with a prefilled message).
   - **Screens:** none. **API:** headers from API.md §1.1. **Depends on:** T-0.1, T-0.7.
   - **Done when:**
