@@ -269,7 +269,7 @@ Rules:
     - The sheet has a 24 top radius, the handle, the title and close button, and the navy scrim.
     - The selected option card has a 2 px accent border on `#F0FDFA`.
 
-- [ ] **T-0.19: Feedback states**
+- [x] **T-0.19: Feedback states**
   - **Files:** `lib/core/widgets/empty_state.dart`, `error_view.dart` (retry, `wifi_off`), `skeleton.dart` (row and card shapes), `result_screen.dart` (amber, green or red hero, title, subtitle, order-card slot, actions), `guest_login_prompt.dart` (built on `EmptyState`: icon, title, subtitle and a "Log in" button that opens `/auth/login?from=<current tab>`; the same widget on شرائحي and حسابي).
   - **Screens:** 01.1 (empty), 11.1a, 06, 06a, the guest state of 11.1 and 11. **API:** none. **Depends on:** T-0.15.
   - **Done when:** each one matches its Stitch use, and `ErrorView` shows the `ApiException` message with retry.

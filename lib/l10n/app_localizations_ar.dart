@@ -90,4 +90,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionCancel => 'إلغاء';
+
+  @override
+  String get actionRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get actionLogin => 'تسجيل الدخول';
+
+  @override
+  String get loadingLabel => 'جاري التحميل';
+
+  @override
+  String get errorOfflineTitle => 'ما في اتصال بالإنترنت';
+
+  @override
+  String get errorOfflineMessage => 'تأكد من اتصالك بالإنترنت وجرّب مرة ثانية';
+
+  @override
+  String get errorGenericTitle => 'صار خطأ';
+
+  @override
+  String get errorGenericMessage =>
+      'ما قدرنا نكمّل طلبك، جرّب مرة ثانية بعد شوي';
+
+  @override
+  String get guestPromptTitle => 'سجّل دخولك';
+
+  @override
+  String get guestPromptSubtitle =>
+      'سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك';
 }

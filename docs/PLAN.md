@@ -201,10 +201,15 @@ Places where frames disagree with each other, found while building the shared wi
 | Frame | What the frame shows | What the other frames show | Value the app uses |
 |---|---|---|---|
 | 01 (tab bar) | 72px bar, cyan active colour, 24px icons, 20×4 active pill. | 11, 11.1, 11.6: 64px bar, teal, 22px icons. 11.1 draws the pill 16×2 and 11.6 has none. | 64px bar (plus the bottom inset), active tab **secondary `#006972`** with a filled icon and bold label, 22px icons, **16×4** pill under the label. |
-| 02 (top bar) | Title beside the back button, with a bottom border. | Every other pushed screen (04, 11.1, 11.1.1a, 11.6): title centred, soft shadow, no border. | 56px bar, **centred** 18px bold title, soft shadow, 48px round back button. |
+| 02, 01.1 (top bar) | Title beside the back button, with a bottom border (01.1 is also 64px high with a 40px back button). | Every other pushed screen (04, 11.1, 11.1.1a, 11.6): title centred, soft shadow, no border. | 56px bar, **centred** 18px bold title, soft shadow, 48px round back button. |
 | 10.1.1 (sheet handle) | 48×6 handle in cyanLight. | 11.3, 11.5.1: 40×4 grey handle. | **40×4**, `outlineVariant` grey. |
 | 11.3 (language sheet) | 16px top corners, black scrim. | 10.1.1, 11.5.1: 24px top corners, navy scrim. | **24px** top corners, scrim **navyDark at 50%** (also used behind dialogs). |
 | 04 (payment option cards) | Radio at the start of the card; selected border in secondary `#006972`. | 10.1.1, 11.3: indicator at the end; selected border in accent. | Indicator at the **end** of the card; selected card has a 2px **accent `#00A6B4`** border on `#F0FDFA` (§0 #5). |
+| 11.5a (empty state) | Circle tint `secondaryFixed` at 40%, 40px icon, title in `primary` `#0B325E`, 20px gap under the circle, 280px subtitle, full-width CTA (max 260). | 11.1a: tint at 30%, 44px icon, title in `textPrimary`, 24px gap, 260px subtitle, CTA sized to its label. | The 11.1a values: 96px circle `secondaryFixed` at **30%**, **44px** `secondary` icon, 22px title in **`textPrimary`**, 24px gap, subtitle max **260px**, CTA sized to its label. |
+| 10.4b (error view) | Title in `primary` `#0B325E`. | 11.1a and the other headings: `textPrimary` `#0A2540`. | Title in **`textPrimary`**; the rest as 10.4b (56px muted `wifi_off`, no circle, retry button at least 168px wide). |
+| 01.1 (empty search) | Links to the other tabs in cyanLight `#00B4D8`. | Links everywhere else: `secondary`. | Links in **secondary `#006972`** (§0 #5: cyanLight is only for spinners, unread dots and OTP focus). |
+| 11.1, 11 (guest state) | No frame for the in-tab login prompt. | — | `GuestLoginPrompt` reuses the 11.1a empty state: `account_circle` icon, "سجّل دخولك", subtitle and a "تسجيل الدخول" button. Add a frame. |
+| Loading states | No frame for skeletons. | — | Pulsing `surfaceContainer` blocks in the loaded layouts: a 64px destination row and an order card. Add a frame. |
 
 ---
 

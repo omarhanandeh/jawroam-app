@@ -17,5 +17,14 @@
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
   "searchClear": "Clear search",
-  "actionCancel": "Cancel"
+  "actionCancel": "Cancel",
+  "actionRetry": "Try again",
+  "actionLogin": "Log in",
+  "loadingLabel": "Loading",
+  "errorOfflineTitle": "No internet connection",
+  "errorOfflineMessage": "Check your internet connection and try again.",
+  "errorGenericTitle": "Something went wrong",
+  "errorGenericMessage": "We couldn’t finish your request. Please try again in a moment.",
+  "guestPromptTitle": "Log in to continue",
+  "guestPromptSubtitle": "Log in to see your eSIMs and orders and manage your account."
 }

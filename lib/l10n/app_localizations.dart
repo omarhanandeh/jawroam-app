@@ -205,6 +205,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get actionCancel;
+
+  /// Retry button of an error view (Stitch 10.4b).
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب مرة ثانية'**
+  String get actionRetry;
+
+  /// Log in button, for example in the in-tab guest prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get actionLogin;
+
+  /// Screen-reader label of loading skeletons.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التحميل'**
+  String get loadingLabel;
+
+  /// Error view title when there was no response (offline, timeout).
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في اتصال بالإنترنت'**
+  String get errorOfflineTitle;
+
+  /// Error view message when offline (Stitch 10.4b).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من اتصالك بالإنترنت وجرّب مرة ثانية'**
+  String get errorOfflineMessage;
+
+  /// Error view title for any other error.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار خطأ'**
+  String get errorGenericTitle;
+
+  /// Error view message when the server sent no message.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نكمّل طلبك، جرّب مرة ثانية بعد شوي'**
+  String get errorGenericMessage;
+
+  /// Title of the in-tab login prompt on My eSIMs and Account for guests.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك'**
+  String get guestPromptTitle;
+
+  /// Subtitle of the in-tab login prompt for guests.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك'**
+  String get guestPromptSubtitle;
 }
 
 class _AppLocalizationsDelegate

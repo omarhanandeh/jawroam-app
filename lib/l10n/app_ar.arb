@@ -99,5 +99,41 @@
   "actionCancel": "إلغاء",
   "@actionCancel": {
     "description": "Cancel button of a confirm dialog."
+  },
+  "actionRetry": "جرّب مرة ثانية",
+  "@actionRetry": {
+    "description": "Retry button of an error view (Stitch 10.4b)."
+  },
+  "actionLogin": "تسجيل الدخول",
+  "@actionLogin": {
+    "description": "Log in button, for example in the in-tab guest prompt."
+  },
+  "loadingLabel": "جاري التحميل",
+  "@loadingLabel": {
+    "description": "Screen-reader label of loading skeletons."
+  },
+  "errorOfflineTitle": "ما في اتصال بالإنترنت",
+  "@errorOfflineTitle": {
+    "description": "Error view title when there was no response (offline, timeout)."
+  },
+  "errorOfflineMessage": "تأكد من اتصالك بالإنترنت وجرّب مرة ثانية",
+  "@errorOfflineMessage": {
+    "description": "Error view message when offline (Stitch 10.4b)."
+  },
+  "errorGenericTitle": "صار خطأ",
+  "@errorGenericTitle": {
+    "description": "Error view title for any other error."
+  },
+  "errorGenericMessage": "ما قدرنا نكمّل طلبك، جرّب مرة ثانية بعد شوي",
+  "@errorGenericMessage": {
+    "description": "Error view message when the server sent no message."
+  },
+  "guestPromptTitle": "سجّل دخولك",
+  "@guestPromptTitle": {
+    "description": "Title of the in-tab login prompt on My eSIMs and Account for guests."
+  },
+  "guestPromptSubtitle": "سجّل دخولك عشان تشوف شرائحك وطلباتك وتدير حسابك",
+  "@guestPromptSubtitle": {
+    "description": "Subtitle of the in-tab login prompt for guests."
   }
 }

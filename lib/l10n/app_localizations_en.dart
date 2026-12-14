@@ -86,4 +86,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionCancel => 'Cancel';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get actionLogin => 'Log in';
+
+  @override
+  String get loadingLabel => 'Loading';
+
+  @override
+  String get errorOfflineTitle => 'No internet connection';
+
+  @override
+  String get errorOfflineMessage =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get errorGenericTitle => 'Something went wrong';
+
+  @override
+  String get errorGenericMessage =>
+      'We couldn’t finish your request. Please try again in a moment.';
+
+  @override
+  String get guestPromptTitle => 'Log in to continue';
+
+  @override
+  String get guestPromptSubtitle =>
+      'Log in to see your eSIMs and orders and manage your account.';
 }
