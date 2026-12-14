@@ -69,13 +69,16 @@ Rules:
     - The fonts are registered.
     - The app still builds and runs on Android and iOS.
 
-- [ ] **T-0.2: Theme**
+- [x] **T-0.2: Theme**
   - **Files:** `lib/core/theme/app_colors.dart`, `app_text_styles.dart`, `app_tokens.dart` (spacing and radius), `app_shadows.dart`, `app_theme.dart` (with `ThemeExtension`s); `lib/main.dart` (use the theme).
   - **Screens:** design system (PLAN §2). **API:** none. **Depends on:** T-0.1.
   - **Done when:**
     - Every token in PLAN §2.1–2.5 exists.
     - `ColorScheme` and `TextTheme` are mapped as in §2.
-    - Arabic uses IBM Plex Sans Arabic, and Latin text falls back to IBM Plex Sans.
+    - The theme is built per locale and follows the current locale (taken as a parameter until T-0.12 provides the locale provider):
+      - Arabic uses IBM Plex Sans Arabic, with IBM Plex Sans as fallback.
+      - English uses IBM Plex Sans, with IBM Plex Sans Arabic as fallback.
+    - The theme tests cover both locales.
 
 - [ ] **T-0.3: Formatters and bidi helpers**
   - **Files:** `lib/core/utils/formatters.dart`, `lib/core/utils/bidi.dart`, `test/core/utils/formatters_test.dart`.

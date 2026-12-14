@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -8,13 +10,17 @@ void main() {
 }
 
 class JawroamApp extends StatelessWidget {
-  const JawroamApp({super.key});
+  const JawroamApp({super.key, this.locale = const Locale('ar')});
+
+  /// The app's locale. T-0.12 replaces this with the locale provider.
+  final Locale locale;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
+      theme: AppTheme.light(locale),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

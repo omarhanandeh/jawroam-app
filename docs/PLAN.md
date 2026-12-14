@@ -236,7 +236,12 @@ Map them onto `ColorScheme.light(primary: #0B325E, secondary: #006972, tertiary:
 
 ### 2.2 Typography (`app_text_styles.dart`)
 
-Font families: **IBM Plex Sans Arabic** (Arabic) and **IBM Plex Sans** (Latin). Bundle weights 400, 500, 600 and 700 under `assets/fonts/`, and set `fontFamily` to the Arabic family with the Latin one as `fontFamilyFallback`.
+Font families: **IBM Plex Sans Arabic** and **IBM Plex Sans**. Bundle weights 400, 500, 600 and 700 under `assets/fonts/`. The theme is built per locale (`AppTheme.light(locale)`), and follows the current locale:
+
+- **Arabic:** `fontFamily` IBM Plex Sans Arabic, with IBM Plex Sans as `fontFamilyFallback`.
+- **English:** `fontFamily` IBM Plex Sans, with IBM Plex Sans Arabic as `fontFamilyFallback`.
+
+The type-scale styles below set no family; text using them takes the family from the current theme.
 
 | Style | Size / Line height | Weight | Maps to `TextTheme` |
 |---|---|---|---|
