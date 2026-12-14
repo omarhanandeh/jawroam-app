@@ -246,7 +246,7 @@ Rules:
     - Leading and trailing icons flip in RTL.
     - Widget tests cover tap, the loading state and the disabled state.
 
-- [ ] **T-0.16: Top bar and tab bar**
+- [x] **T-0.16: Top bar and tab bar**
   - **Files:** `lib/core/widgets/app_top_bar.dart` (centred title, RTL back, actions, optional subtitle), `lib/core/widgets/app_bottom_tab_bar.dart`, and wiring into `app_shell.dart`.
   - **Screens:** the shell of 01, 11.1 and 11; every pushed screen. **API:** none. **Depends on:** T-0.14.
   - **Done when:**

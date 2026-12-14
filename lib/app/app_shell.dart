@@ -4,11 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../core/widgets/app_bottom_tab_bar.dart';
 import '../l10n/app_localizations.dart';
 
 /// Hosts the three tabs, each with its own navigation stack.
-///
-/// The tab bar is a plain [NavigationBar] until `AppBottomTabBar` (T-0.16).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -19,29 +18,18 @@ class AppShell extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
+      bottomNavigationBar: AppBottomTabBar(
+        currentIndex: navigationShell.currentIndex,
         // Tapping the current tab again returns to its root.
-        onDestinationSelected: (index) => navigationShell.goBranch(
+        onTap: (index) => navigationShell.goBranch(
           index,
           initialLocation: index == navigationShell.currentIndex,
         ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Symbols.storefront),
-            selectedIcon: const Icon(Symbols.storefront, fill: 1),
-            label: t.tabStore,
-          ),
-          NavigationDestination(
-            icon: const Icon(Symbols.sim_card),
-            selectedIcon: const Icon(Symbols.sim_card, fill: 1),
-            label: t.tabEsims,
-          ),
-          NavigationDestination(
-            icon: const Icon(Symbols.person),
-            selectedIcon: const Icon(Symbols.person, fill: 1),
-            label: t.tabAccount,
-          ),
+        // Icons as in Stitch 11, 11.1 and 11.6.
+        items: [
+          AppTabItem(icon: Symbols.travel_explore, label: t.tabStore),
+          AppTabItem(icon: Symbols.sim_card, label: t.tabEsims),
+          AppTabItem(icon: Symbols.person, label: t.tabAccount),
         ],
       ),
     );

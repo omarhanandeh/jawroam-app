@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config_provider.dart';
 import '../core/session/session_provider.dart';
+import '../core/widgets/app_top_bar.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 
@@ -31,7 +32,7 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(screen)),
+      appBar: AppTopBar(title: screen),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
