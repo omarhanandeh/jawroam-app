@@ -206,7 +206,7 @@ Rules:
     - Switching to English changes direction immediately and survives a restart.
     - `Accept-Language` follows the current locale (the locale getter from T-0.7 is wired to this provider).
 
-- [ ] **T-0.13: App config (feature flags, links)**
+- [x] **T-0.13: App config (feature flags, links)**
   - **Files:**
     - `lib/core/config/remote_app_config.dart`: tolerant parsing of `features`, `links` (`devices_url`), `legal`, `support`, `min_app_version` and `store_urls`.
     - `lib/features/splash/data/app_config_repository.dart`: interface, mock and Dio implementations.
