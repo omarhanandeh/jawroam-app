@@ -182,7 +182,7 @@ Rules:
     - Field names and nesting match API.md exactly: prices are `{amount, currency}`, and keys are present with `null` values rather than missing.
     - A test loads every fixture and checks that it parses with `ApiResponse` / `ApiException`. The domain-model tests in later tasks parse the same fixtures.
 
-- [ ] **T-0.10: Mock infrastructure**
+- [x] **T-0.10: Mock infrastructure**
   - **Files:** `lib/core/mock/mock_fixtures.dart` (loads a fixture from assets), `lib/core/mock/mock_delay.dart`, `lib/core/mock/mock_errors.dart` (throws `ApiException` from an error fixture).
   - **Screens:** none. **API:** none. **Depends on:** T-0.9.
   - **Done when:**
