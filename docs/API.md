@@ -55,6 +55,8 @@
 
 🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
 
+**Exception: `GET /app-config` (§3.1)** skips both client checks. Missing or invalid `X-Platform` / `X-App-Version` don't give 422 `invalid_client`, and an old version doesn't give 426 `update_required` (§1.7). The app needs this endpoint to learn `min_app_version` and the store URLs, so it must always answer. The app still sends the headers, and the server stores them when they're valid.
+
 ### 1.2 Response envelope
 
 **Every** endpoint, including lists, uses the same envelope.

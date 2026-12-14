@@ -156,10 +156,11 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Files:** `app/Http/Middleware/MobileClient.php`; `app/Http/Kernel.php` (add it to the `mobile` group).
   - **What it does:**
     - Requires `X-Platform` to be `ios` or `android`, and `X-App-Version` to be valid semver; otherwise 422 `invalid_client`.
-    - Returns 426 `update_required` when the version is below `config('mobile.min_app_version.<platform>')`. It skips `GET /app-config`, by route name.
+    - Returns 426 `update_required` when the version is below `config('mobile.min_app_version.<platform>')`.
+    - **`GET /app-config` is exempt from both checks**, by route name: missing or invalid client headers don't give 422, and an old version doesn't give 426. The app needs it to learn `min_app_version` and the store URLs, and the B-1.7 smoke test calls it without client headers. Any headers that are present and valid are still stored (next point).
     - Stores the platform, version and `X-Device-Model` in request attributes, for B-3.3 and `UserDeviceRecorder`.
   - **API:** §1.1, §1.7. **Depends on:** B-1.4, B-1.5.
-  - **Done when:** there are tests for a missing header, a bad version, equal / lower / higher versions, and `/app-config` being exempt.
+  - **Done when:** there are tests for a missing header, a bad version, equal / lower / higher versions, and `/app-config` being exempt from both checks: one with an old version (200, no 426) and **one with no client headers at all (200, no 422)**.
 
 - [ ] **B-1.7: `GET /app-config`**
   - **Files:** `app/Http/Controllers/Api/V1/Mobile/AppConfigController.php`, `app/Http/Resources/Mobile/AppConfigResource.php`, a route.
@@ -316,9 +317,15 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 - [ ] **B-3.2: Extract the customer credential check** 🔁 *(C2)*
   - **Files:** `app/Services/Customer/CustomerLoginService.php` (new; `attempt(phone, countryCode, password): User|string` returning the user or a reason), `app/Http/Controllers/Api/V1/Auth/CustomerAuthController.php` (its login branch calls the service).
-  - **What moves:** the existing rules, unchanged: phone normalisation with `PhoneNumberService`, a non-customer or agent-linked phone → `phone_taken`, an inactive user or wrong password → `invalid_credentials`. **No phone-verification check** (C2).
+  - **What moves:** the existing rules: phone normalisation with `PhoneNumberService`, a non-customer or agent-linked phone → `phone_taken`, a wrong password or a non-active user → `invalid_credentials`. **No phone-verification check** (C2).
+  - **One new reason, `suspended`:** a user with `status = suspended` **and the right password** gets `suspended`, not `invalid_credentials`. A wrong password gives `invalid_credentials` whatever the status, so the reason never reveals a suspended account to someone who doesn't know its password. Other non-active statuses stay `invalid_credentials`.
+  - **Callers:**
+    - The website controller maps `suspended` to the same response it gives today (`invalid_credentials` with the password field error), so **the website's behaviour doesn't change**.
+    - The mobile login (B-3.6) maps it to 403 `account_suspended`.
   - **Depends on:** B-1.2.
-  - **Done when:** `tests/Feature/Auth/CustomerAuthStartTest.php` and the other `Customer*` auth tests pass unchanged, and the service has its own unit tests.
+  - **Done when:**
+    - `tests/Feature/Auth/CustomerAuthStartTest.php` and the other `Customer*` auth tests pass unchanged, including the suspended case on the website.
+    - The service has its own unit tests, covering: success, wrong password, unknown phone, non-customer or agent-linked phone (`phone_taken`), **a suspended user with the right password (`suspended`)**, a suspended user with a wrong password (`invalid_credentials`), and another non-active status (`invalid_credentials`).
 
 - [ ] **B-3.3: `auth.mobile` middleware and token service**
   - **Files:**
@@ -346,7 +353,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - [ ] **B-3.6: `POST /auth/login`** *(C2)*
   - **Files:** `Mobile/Auth/LoginController`, `Requests/Mobile/LoginRequest.php`, a route with `throttle:mobile-auth`.
   - **What it does:**
-    - Uses `CustomerLoginService` (B-3.2).
+    - Uses `CustomerLoginService` (B-3.2), and maps its reasons: `suspended` → 403 `account_suspended`; `invalid_credentials` and `phone_taken` → `invalid_credentials` (see below). A `suspended` result doesn't issue a token and doesn't count as a lockout failure.
     - Applies a lockout of 5 failures per phone + IP for 15 minutes, giving 429 `too_many_attempts` with `data.retry_after`. It can reuse the website's `customer-login` limiter key format.
     - On success: issues a token with `MobileTokens::issue`, records the device with `UserDeviceRecorder` (`EVENT_LOGIN`), and fills `locale` if it's empty.
     - **Doesn't** touch `users.api_token`, so the website session is unaffected.
@@ -355,7 +362,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Tests cover login with E.164 and with local digits.
     - A wrong password and an unknown phone give the same `invalid_credentials`.
     - An agent-linked phone gives `invalid_credentials`. It doesn't return `phone_taken`, because that would reveal the account.
-    - A suspended user gets 403 `account_suspended`.
+    - A suspended user with the right password gets 403 `account_suspended` and no token; with a wrong password, `invalid_credentials`.
     - The 6th failure gives `too_many_attempts`.
     - 422 for missing fields.
     - The website token still works afterwards.
