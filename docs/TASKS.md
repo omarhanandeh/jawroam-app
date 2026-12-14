@@ -92,7 +92,7 @@ Rules:
   - **Done when:**
     - Unit tests cover JOD, values under 1 GB, unlimited, zero, and Arabic locale output with Western digits.
 
-- [ ] **T-0.4: Package title helper**
+- [x] **T-0.4: Package title helper**
   - **Files:** `lib/core/utils/package_title.dart`, `lib/l10n/app_ar.arb`, `lib/l10n/app_en.arb` (keys for the title pattern, GB/MB/unlimited, and the days plural), `test/core/utils/package_title_test.dart`.
   - **Screens:** 02, 03, 04, 06, 06a, 11.1, 11.1.1. **API:** the `Package` fields `type`, `data_gb`, `data_mb`, `days`, `name` (API.md §2.3). **Depends on:** T-0.3.
   - **Done when:**

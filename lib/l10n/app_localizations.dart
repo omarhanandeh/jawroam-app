@@ -121,6 +121,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غير محدودة'**
   String get dataUnlimited;
+
+  /// Package title built by the app (TASKS.md "Package titles"), e.g. تركيا • 5 GB • 7 أيام.
+  ///
+  /// In ar, this message translates to:
+  /// **'{destination} • {data} • {days}'**
+  String packageTitle(String destination, String data, String days);
+
+  /// Data amount in GB, e.g. 5 GB. The amount uses Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} GB'**
+  String dataGb(String amount);
+
+  /// Data amount in MB, for packages under 1 GB, e.g. 500 MB.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} MB'**
+  String dataMb(String amount);
+
+  /// A package's duration, e.g. 7 أيام, 15 يوم (as in Stitch 11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}}'**
+  String packageDays(int count);
 }
 
 class _AppLocalizationsDelegate

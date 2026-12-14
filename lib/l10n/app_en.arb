@@ -3,5 +3,9 @@
   "appTitle": "Jawroam",
   "currencyJod": "JOD",
   "daysLeft": "{count, plural, =0{Plan expired} =1{1 day left on your plan} other{{count} days left on your plan}}",
-  "dataUnlimited": "Unlimited"
+  "dataUnlimited": "Unlimited",
+  "packageTitle": "{destination} • {data} • {days}",
+  "dataGb": "{amount} GB",
+  "dataMb": "{amount} MB",
+  "packageDays": "{count, plural, =1{1 day} other{{count} days}}"
 }

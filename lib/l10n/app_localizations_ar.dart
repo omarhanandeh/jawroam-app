@@ -31,4 +31,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataUnlimited => 'غير محدودة';
+
+  @override
+  String packageTitle(String destination, String data, String days) {
+    return '$destination • $data • $days';
+  }
+
+  @override
+  String dataGb(String amount) {
+    return '$amount GB';
+  }
+
+  @override
+  String dataMb(String amount) {
+    return '$amount MB';
+  }
+
+  @override
+  String packageDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
 }

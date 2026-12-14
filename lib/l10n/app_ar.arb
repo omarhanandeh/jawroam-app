@@ -17,5 +17,47 @@
   "dataUnlimited": "غير محدودة",
   "@dataUnlimited": {
     "description": "Data amount of an unlimited plan, in place of \"5 GB\"."
+  },
+  "packageTitle": "{destination} • {data} • {days}",
+  "@packageTitle": {
+    "description": "Package title built by the app (TASKS.md \"Package titles\"), e.g. تركيا • 5 GB • 7 أيام.",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dataGb": "{amount} GB",
+  "@dataGb": {
+    "description": "Data amount in GB, e.g. 5 GB. The amount uses Western digits.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dataMb": "{amount} MB",
+  "@dataMb": {
+    "description": "Data amount in MB, for packages under 1 GB, e.g. 500 MB.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "packageDays": "{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}}",
+  "@packageDays": {
+    "description": "A package's duration, e.g. 7 أيام, 15 يوم (as in Stitch 11.1).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
