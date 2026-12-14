@@ -141,7 +141,7 @@ Rules:
     - It provides the real `ClientInfo` to the client-headers interceptor from T-0.7.
     - The launchers fail gracefully when the URL is missing or can't be opened.
 
-- [ ] **T-0.9: Mock API fixtures** *(must be done early: every mock repository reads these)*
+- [x] **T-0.9: Mock API fixtures** *(must be done early: every mock repository reads these)*
   - **Files:** `assets/mock_api/` (registered in `pubspec.yaml`) and `assets/mock_api/README.md`. Every file holds a **full response body including the envelope**, exactly as in API.md:
     - **Config and catalogue:**
       - `app_config.json` (both flags `false`, with `links.devices_url`)

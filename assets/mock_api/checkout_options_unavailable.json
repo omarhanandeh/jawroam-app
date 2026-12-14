@@ -1,0 +1,386 @@
+{
+  "cliq_unavailable": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "cliq_unavailable",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  },
+  "cliq_jordan_only": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "cliq_jordan_only",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  },
+  "cliq_jordan_package": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "cliq_jordan_package",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  },
+  "package_not_supported": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "package_not_supported",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  },
+  "cliq_disabled": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "cliq_disabled",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  },
+  "cliq_daily_limit": {
+    "status": true,
+    "message": "OK",
+    "data": {
+      "package": {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      "methods": [
+        {
+          "method": "cliq",
+          "available": false,
+          "unavailable_reason": "cliq_daily_limit",
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          },
+          "payment_discount_percent": 5,
+          "total": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "coupon": null
+        }
+      ],
+      "coupon": null,
+      "contact": {
+        "phone": "+962791234567"
+      }
+    }
+  }
+}

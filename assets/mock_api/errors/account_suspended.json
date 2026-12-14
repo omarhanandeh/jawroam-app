@@ -1,0 +1,8 @@
+{
+  "http_status": 403,
+  "body": {
+    "status": false,
+    "message": "تم إيقاف حسابك. يرجى التواصل مع الدعم.",
+    "error_code": "account_suspended"
+  }
+}

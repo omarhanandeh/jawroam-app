@@ -1,0 +1,8 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "يرجى اختيار مدة الباقة.",
+    "error_code": "days_required"
+  }
+}

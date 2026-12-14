@@ -1,0 +1,8 @@
+{
+  "http_status": 409,
+  "body": {
+    "status": false,
+    "message": "الدفع عبر CliQ غير متاح حالياً.",
+    "error_code": "cliq_unavailable"
+  }
+}

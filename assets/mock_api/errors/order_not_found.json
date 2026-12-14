@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "الطلب غير موجود.",
+    "error_code": "order_not_found"
+  }
+}

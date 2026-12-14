@@ -1,0 +1,46 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "order": {
+      "id": 1210,
+      "order_number": "JW-20261001-0003",
+      "status": "failed",
+      "cancel_reason": null,
+      "payment_method": "cliq",
+      "price": {
+        "amount": 2.5,
+        "currency": "JOD"
+      },
+      "created_at": "2026-10-01T07:45:00+00:00",
+      "paid_at": "2026-10-01T08:10:00+00:00",
+      "package": {
+        "package_id": 304,
+        "type": "data",
+        "name": "Turkey 500MB 3 Days",
+        "data_gb": 0.5,
+        "data_mb": 512,
+        "days": 3,
+        "daily_cap": null,
+        "destination": {
+          "code": "TR",
+          "slug": "turkey",
+          "name": "تركيا",
+          "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+          "type": "country"
+        }
+      },
+      "cliq": {
+        "payment_ref": "118402",
+        "alias": "JAWROAM",
+        "amount": {
+          "amount": 2.5,
+          "currency": "JOD"
+        },
+        "status": "approved"
+      },
+      "discount": null,
+      "esim": null
+    }
+  }
+}

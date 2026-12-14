@@ -1,0 +1,8 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "reset_token": "mock-reset-token-5f2c9a",
+    "expires_in": 900
+  }
+}

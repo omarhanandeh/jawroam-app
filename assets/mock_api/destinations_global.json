@@ -1,0 +1,24 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 90,
+        "type": "global",
+        "code": "GL-120",
+        "slug": "global",
+        "name": "عالمي",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/global.jpg",
+        "countries_count": 120,
+        "from_price": {
+          "amount": 15.0,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      }
+    ],
+    "total": 1
+  }
+}

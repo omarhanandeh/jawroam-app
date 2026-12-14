@@ -1,0 +1,8 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "انتهت صلاحية طلب استعادة كلمة المرور. يرجى البدء من جديد.",
+    "error_code": "invalid_reset_token"
+  }
+}

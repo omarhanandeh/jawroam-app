@@ -1,0 +1,17 @@
+{
+  "http_status": 409,
+  "body": {
+    "status": false,
+    "message": "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم.",
+    "error_code": "account_has_open_orders",
+    "data": {
+      "open_orders": [
+        {
+          "id": 1201,
+          "order_number": "JW-20261214-0050",
+          "status": "awaiting_payment"
+        }
+      ]
+    }
+  }
+}

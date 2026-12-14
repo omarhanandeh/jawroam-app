@@ -1,0 +1,20 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "user": {
+      "id": 42,
+      "name": "Omar Ali",
+      "initials": "OA",
+      "email": "omar@example.com",
+      "phone": "+962791234567",
+      "phone_verified": true,
+      "locale": "ar",
+      "created_at": "2026-11-01T10:00:00+00:00"
+    },
+    "esims": {
+      "total": 10,
+      "awaiting_payment": 1
+    }
+  }
+}

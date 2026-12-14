@@ -1,0 +1,64 @@
+{
+  "status": true,
+  "message": "تم إنشاء الطلب",
+  "data": {
+    "order": {
+      "id": 1201,
+      "order_number": "JW-20261214-0050",
+      "status": "awaiting_payment",
+      "cancel_reason": null,
+      "payment_method": "cliq",
+      "price": {
+        "amount": 8.55,
+        "currency": "JOD"
+      },
+      "created_at": "2026-12-14T09:30:00+00:00",
+      "paid_at": null,
+      "package": {
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "days": 15,
+        "daily_cap": null,
+        "destination": {
+          "code": "TR",
+          "slug": "turkey",
+          "name": "تركيا",
+          "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+          "type": "country"
+        }
+      },
+      "cliq": {
+        "payment_ref": "482913",
+        "alias": "JAWROAM",
+        "amount": {
+          "amount": 8.55,
+          "currency": "JOD"
+        },
+        "status": "pending"
+      },
+      "discount": {
+        "coupon_code": null,
+        "original": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "package_discount": {
+          "amount": 0.0,
+          "currency": "JOD"
+        },
+        "coupon_discount": {
+          "amount": 0.0,
+          "currency": "JOD"
+        },
+        "payment_discount": {
+          "amount": 0.45,
+          "currency": "JOD"
+        }
+      },
+      "esim": null
+    }
+  }
+}

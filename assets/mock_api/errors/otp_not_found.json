@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "لا يوجد رمز لهذا الرقم. اطلب رمزاً جديداً.",
+    "error_code": "otp_not_found"
+  }
+}

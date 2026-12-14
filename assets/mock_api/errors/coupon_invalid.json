@@ -1,0 +1,8 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "رمز الخصم غير صالح.",
+    "error_code": "coupon_invalid"
+  }
+}

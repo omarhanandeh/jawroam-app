@@ -1,0 +1,8 @@
+{
+  "http_status": 503,
+  "body": {
+    "status": false,
+    "message": "العملة غير متاحة حالياً.",
+    "error_code": "currency_unavailable"
+  }
+}

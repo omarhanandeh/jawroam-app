@@ -1,0 +1,8 @@
+{
+  "http_status": 429,
+  "body": {
+    "status": false,
+    "message": "تجاوزت عدد المحاولات المسموح. اطلب رمزاً جديداً.",
+    "error_code": "otp_max_attempts"
+  }
+}

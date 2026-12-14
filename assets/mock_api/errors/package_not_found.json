@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "الباقة غير متاحة.",
+    "error_code": "package_not_found"
+  }
+}

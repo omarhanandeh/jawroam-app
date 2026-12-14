@@ -1,0 +1,11 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "الرمز غير صحيح.",
+    "error_code": "otp_invalid",
+    "data": {
+      "attempts_remaining": 3
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "status": true,
+  "message": "تم إرسال الرمز",
+  "data": {
+    "phone": "+962795550101",
+    "channel": "whatsapp",
+    "expires_in": 300,
+    "resend_cooldown": 60,
+    "sends_remaining": 3,
+    "blocked_until": null
+  }
+}

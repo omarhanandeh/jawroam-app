@@ -1,0 +1,279 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "destination": {
+      "id": 7,
+      "type": "country",
+      "code": "TR",
+      "slug": "turkey",
+      "name": "تركيا",
+      "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+      "image_url": "https://jawroam.com/storage/countries/turkey.jpg",
+      "countries_count": null,
+      "from_price": {
+        "amount": 2.5,
+        "currency": "JOD"
+      },
+      "is_popular": true
+    },
+    "covered_countries": [],
+    "packages": [
+      {
+        "offer_id": "304",
+        "package_id": 304,
+        "type": "data",
+        "name": "Turkey 500MB 3 Days",
+        "days": 3,
+        "data_gb": 0.5,
+        "data_mb": 512,
+        "daily_cap": null,
+        "price": {
+          "amount": 2.5,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "301",
+        "package_id": 301,
+        "type": "data",
+        "name": "Turkey 1GB 7 Days",
+        "days": 7,
+        "data_gb": 1.0,
+        "data_mb": 1024,
+        "daily_cap": null,
+        "price": {
+          "amount": 4.5,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "302",
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "303",
+        "package_id": 303,
+        "type": "data",
+        "name": "Turkey 5GB 30 Days",
+        "days": 30,
+        "data_gb": 5.0,
+        "data_mb": 5120,
+        "daily_cap": null,
+        "price": {
+          "amount": 13.5,
+          "currency": "JOD"
+        },
+        "original_price": {
+          "amount": 15.0,
+          "currency": "JOD"
+        },
+        "best_value": true,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "318:3",
+        "package_id": 318,
+        "type": "unlimited",
+        "name": "Turkey Unlimited",
+        "days": 3,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 1,
+          "data_mb": 1024,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "318:7",
+        "package_id": 318,
+        "type": "unlimited",
+        "name": "Turkey Unlimited",
+        "days": 7,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 1,
+          "data_mb": 1024,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 21.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "318:14",
+        "package_id": 318,
+        "type": "unlimited",
+        "name": "Turkey Unlimited",
+        "days": 14,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 1,
+          "data_mb": 1024,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 42.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      },
+      {
+        "offer_id": "318:30",
+        "package_id": 318,
+        "type": "unlimited",
+        "name": "Turkey Unlimited",
+        "days": 30,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 1,
+          "data_mb": 1024,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 90.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Turkcell",
+          "Vodafone"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_first_use",
+        "covered_countries_count": 1
+      }
+    ],
+    "covering_regions": [
+      {
+        "id": 40,
+        "type": "region",
+        "code": "EU-42",
+        "slug": "europe",
+        "name": "أوروبا",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/europe.jpg",
+        "countries_count": 42,
+        "from_price": {
+          "amount": 6.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 90,
+        "type": "global",
+        "code": "GL-120",
+        "slug": "global",
+        "name": "عالمي",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/global.jpg",
+        "countries_count": 120,
+        "from_price": {
+          "amount": 15.0,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      }
+    ]
+  }
+}

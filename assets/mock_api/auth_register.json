@@ -1,0 +1,8 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "phone": "+962795550101",
+    "whatsapp_available": true
+  }
+}

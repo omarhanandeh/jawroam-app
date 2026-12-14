@@ -1,0 +1,59 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "order": {
+      "id": 1207,
+      "order_number": "JW-20261208-0024",
+      "status": "active",
+      "cancel_reason": null,
+      "payment_method": "cliq",
+      "price": {
+        "amount": 9.0,
+        "currency": "JOD"
+      },
+      "created_at": "2026-12-08T10:00:00+00:00",
+      "paid_at": "2026-12-08T10:15:00+00:00",
+      "package": {
+        "package_id": 302,
+        "type": "data",
+        "name": "Turkey 3GB 15 Days",
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "days": 15,
+        "daily_cap": null,
+        "destination": {
+          "code": "TR",
+          "slug": "turkey",
+          "name": "تركيا",
+          "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+          "type": "country"
+        }
+      },
+      "cliq": {
+        "payment_ref": "245561",
+        "alias": "JAWROAM",
+        "amount": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "status": "approved"
+      },
+      "discount": null,
+      "esim": {
+        "iccid": "8985200001234501207",
+        "activated_at": "2026-12-14T07:00:00+00:00",
+        "expires_at": "2026-12-29T07:00:00+00:00",
+        "install": {
+          "available": true,
+          "lpa": "LPA:1$smdp.example.com$1207-ABCD-1234",
+          "ios_install_url": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1207-ABCD-1234",
+          "android_install_url": "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1207-ABCD-1234",
+          "qr_image_url": "https://jawroam.com/orders/1207/qr.png",
+          "share_url": "https://jawroam.com/i/mk1207Xk3"
+        },
+        "usage": null
+      }
+    }
+  }
+}

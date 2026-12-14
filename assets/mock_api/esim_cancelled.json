@@ -1,0 +1,46 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "order": {
+      "id": 1209,
+      "order_number": "JW-20261005-0007",
+      "status": "cancelled",
+      "cancel_reason": "rejected",
+      "payment_method": "cliq",
+      "price": {
+        "amount": 4.5,
+        "currency": "JOD"
+      },
+      "created_at": "2026-10-05T15:00:00+00:00",
+      "paid_at": null,
+      "package": {
+        "package_id": 301,
+        "type": "data",
+        "name": "Turkey 1GB 7 Days",
+        "data_gb": 1.0,
+        "data_mb": 1024,
+        "days": 7,
+        "daily_cap": null,
+        "destination": {
+          "code": "TR",
+          "slug": "turkey",
+          "name": "تركيا",
+          "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+          "type": "country"
+        }
+      },
+      "cliq": {
+        "payment_ref": "390127",
+        "alias": "JAWROAM",
+        "amount": {
+          "amount": 4.5,
+          "currency": "JOD"
+        },
+        "status": "rejected"
+      },
+      "discount": null,
+      "esim": null
+    }
+  }
+}

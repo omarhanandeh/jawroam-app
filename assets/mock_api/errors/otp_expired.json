@@ -1,0 +1,8 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "انتهت صلاحية الرمز. اطلب رمزاً جديداً.",
+    "error_code": "otp_expired"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 1201,
+        "order_number": "JW-20261214-0050",
+        "status": "awaiting_payment",
+        "cancel_reason": null,
+        "payment_method": "cliq",
+        "price": {
+          "amount": 8.55,
+          "currency": "JOD"
+        },
+        "created_at": "2026-12-14T09:30:00+00:00",
+        "paid_at": null,
+        "package": {
+          "package_id": 302,
+          "type": "data",
+          "name": "Turkey 3GB 15 Days",
+          "data_gb": 3.0,
+          "data_mb": 3072,
+          "days": 15,
+          "daily_cap": null,
+          "destination": {
+            "code": "TR",
+            "slug": "turkey",
+            "name": "تركيا",
+            "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+            "type": "country"
+          }
+        },
+        "cliq": {
+          "payment_ref": "482913",
+          "alias": "JAWROAM",
+          "amount": {
+            "amount": 8.55,
+            "currency": "JOD"
+          },
+          "status": "pending"
+        },
+        "discount": {
+          "coupon_code": null,
+          "original": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.45,
+            "currency": "JOD"
+          }
+        },
+        "esim": null
+      },
+      {
+        "id": 1202,
+        "order_number": "JW-20261213-0047",
+        "status": "processing",
+        "cancel_reason": null,
+        "payment_method": "cliq",
+        "price": {
+          "amount": 4.28,
+          "currency": "JOD"
+        },
+        "created_at": "2026-12-13T16:05:00+00:00",
+        "paid_at": "2026-12-13T16:40:00+00:00",
+        "package": {
+          "package_id": 301,
+          "type": "data",
+          "name": "Turkey 1GB 7 Days",
+          "data_gb": 1.0,
+          "data_mb": 1024,
+          "days": 7,
+          "daily_cap": null,
+          "destination": {
+            "code": "TR",
+            "slug": "turkey",
+            "name": "تركيا",
+            "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+            "type": "country"
+          }
+        },
+        "cliq": {
+          "payment_ref": "771204",
+          "alias": "JAWROAM",
+          "amount": {
+            "amount": 4.28,
+            "currency": "JOD"
+          },
+          "status": "approved"
+        },
+        "discount": {
+          "coupon_code": null,
+          "original": {
+            "amount": 4.5,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.22,
+            "currency": "JOD"
+          }
+        },
+        "esim": null
+      },
+      {
+        "id": 1203,
+        "order_number": "JW-20261212-0041",
+        "status": "ready",
+        "cancel_reason": null,
+        "payment_method": "cliq",
+        "price": {
+          "amount": 9.0,
+          "currency": "JOD"
+        },
+        "created_at": "2026-12-12T11:00:00+00:00",
+        "paid_at": "2026-12-12T11:20:00+00:00",
+        "package": {
+          "package_id": 302,
+          "type": "data",
+          "name": "Turkey 3GB 15 Days",
+          "data_gb": 3.0,
+          "data_mb": 3072,
+          "days": 15,
+          "daily_cap": null,
+          "destination": {
+            "code": "TR",
+            "slug": "turkey",
+            "name": "تركيا",
+            "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+            "type": "country"
+          }
+        },
+        "cliq": {
+          "payment_ref": "330918",
+          "alias": "JAWROAM",
+          "amount": {
+            "amount": 9.0,
+            "currency": "JOD"
+          },
+          "status": "approved"
+        },
+        "discount": null,
+        "esim": {
+          "iccid": "8985200001234501203",
+          "activated_at": null,
+          "expires_at": null,
+          "install": {
+            "available": true,
+            "lpa": "LPA:1$smdp.example.com$1203-ABCD-1234",
+            "ios_install_url": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1203-ABCD-1234",
+            "android_install_url": "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1203-ABCD-1234",
+            "qr_image_url": "https://jawroam.com/orders/1203/qr.png",
+            "share_url": "https://jawroam.com/i/mk1203Xk3"
+          },
+          "usage": null
+        }
+      },
+      {
+        "id": 1204,
+        "order_number": "JW-20261211-0038",
+        "status": "ready",
+        "cancel_reason": null,
+        "payment_method": "cliq",
+        "price": {
+          "amount": 4.5,
+          "currency": "JOD"
+        },
+        "created_at": "2026-12-11T18:00:00+00:00",
+        "paid_at": "2026-12-11T18:25:00+00:00",
+        "package": {
+          "package_id": 301,
+          "type": "data",
+          "name": "Turkey 1GB 7 Days",
+          "data_gb": 1.0,
+          "data_mb": 1024,
+          "days": 7,
+          "daily_cap": null,
+          "destination": {
+            "code": "TR",
+            "slug": "turkey",
+            "name": "تركيا",
+            "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+            "type": "country"
+          }
+        },
+        "cliq": {
+          "payment_ref": "104455",
+          "alias": "JAWROAM",
+          "amount": {
+            "amount": 4.5,
+            "currency": "JOD"
+          },
+          "status": "approved"
+        },
+        "discount": null,
+        "esim": {
+          "iccid": null,
+          "activated_at": null,
+          "expires_at": null,
+          "install": {
+            "available": false,
+            "lpa": null,
+            "ios_install_url": null,
+            "android_install_url": null,
+            "qr_image_url": null,
+            "share_url": null
+          },
+          "usage": null
+        }
+      },
+      {
+        "id": 1205,
+        "order_number": "JW-20261210-0033",
+        "status": "active",
+        "cancel_reason": null,
+        "payment_method": "cliq",
+        "price": {
+          "amount": 11.4,
+          "currency": "JOD"
+        },
+        "created_at": "2026-12-10T08:15:00+00:00",
+        "paid_at": "2026-12-10T08:40:00+00:00",
+        "package": {
+          "package_id": 303,
+          "type": "data",
+          "name": "Turkey 5GB 30 Days",
+          "data_gb": 5.0,
+          "data_mb": 5120,
+          "days": 30,
+          "daily_cap": null,
+          "destination": {
+            "code": "TR",
+            "slug": "turkey",
+            "name": "تركيا",
+            "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+            "type": "country"
+          }
+        },
+        "cliq": {
+          "payment_ref": "562210",
+          "alias": "JAWROAM",
+          "amount": {
+            "amount": 11.4,
+            "currency": "JOD"
+          },
+          "status": "approved"
+        },
+        "discount": {
+          "coupon_code": "JAW20",
+          "original": {
+            "amount": 15.0,
+            "currency": "JOD"
+          },
+          "package_discount": {
+            "amount": 0.0,
+            "currency": "JOD"
+          },
+          "coupon_discount": {
+            "amount": 3.0,
+            "currency": "JOD"
+          },
+          "payment_discount": {
+            "amount": 0.6,
+            "currency": "JOD"
+          }
+        },
+        "esim": {
+          "iccid": "8985200001234501205",
+          "activated_at": "2026-12-12T07:15:00+00:00",
+          "expires_at": "2027-01-11T07:15:00+00:00",
+          "install": {
+            "available": true,
+            "lpa": "LPA:1$smdp.example.com$1205-ABCD-1234",
+            "ios_install_url": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1205-ABCD-1234",
+            "android_install_url": "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$smdp.example.com$1205-ABCD-1234",
+            "qr_image_url": "https://jawroam.com/orders/1205/qr.png",
+            "share_url": "https://jawroam.com/i/mk1205Xk3"
+          },
+          "usage": {
+            "used_bytes": 1288490188,
+            "total_bytes": 5368709120,
+            "remaining_bytes": 4080218932,
+            "unlimited": false,
+            "updated_at": "2026-12-13T09:00:00+00:00"
+          }
+        }
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 5,
+      "total": 10,
+      "has_more": true
+    }
+  }
+}

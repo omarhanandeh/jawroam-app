@@ -1,0 +1,36 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "min_app_version": {
+      "ios": "1.0.0",
+      "android": "1.0.0"
+    },
+    "latest_app_version": {
+      "ios": "1.0.0",
+      "android": "1.0.0"
+    },
+    "store_urls": {
+      "ios": "https://apps.apple.com/app/jawroam/id0000000000",
+      "android": "https://play.google.com/store/apps/details?id=com.jawroam.app"
+    },
+    "features": {
+      "card_payment": false,
+      "saved_cards": false
+    },
+    "links": {
+      "devices_url": "https://jawroam.com/ar/devices"
+    },
+    "legal": {
+      "terms_url": "https://jawroam.com/ar/terms",
+      "privacy_url": "https://jawroam.com/ar/privacy",
+      "terms_version": "1.0",
+      "privacy_version": "1.0"
+    },
+    "support": {
+      "whatsapp_number": "+962790000000",
+      "whatsapp_url": "https://wa.me/962790000000",
+      "email": "support@jawroam.com"
+    }
+  }
+}

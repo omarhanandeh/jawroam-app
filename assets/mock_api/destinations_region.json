@@ -1,0 +1,54 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 40,
+        "type": "region",
+        "code": "EU-42",
+        "slug": "europe",
+        "name": "أوروبا",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/europe.jpg",
+        "countries_count": 42,
+        "from_price": {
+          "amount": 6.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 41,
+        "type": "region",
+        "code": "ME-12",
+        "slug": "middle-east",
+        "name": "الشرق الأوسط",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/middle-east.jpg",
+        "countries_count": 12,
+        "from_price": {
+          "amount": 7.5,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      },
+      {
+        "id": 42,
+        "type": "region",
+        "code": "AS-14",
+        "slug": "asia",
+        "name": "آسيا",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/asia.jpg",
+        "countries_count": 14,
+        "from_price": {
+          "amount": 8.0,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      }
+    ],
+    "total": 3
+  }
+}

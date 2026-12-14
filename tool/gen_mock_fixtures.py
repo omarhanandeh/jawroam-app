@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""Generates the mock API fixtures in assets/mock_api/ (shapes from docs/API.md).
+
+    python3 tool/gen_mock_fixtures.py
+
+Overwrites every fixture it writes; assets/mock_api/README.md is left alone.
+After running it, `flutter test test/mock_api` checks the result against API.md.
+"""
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent.parent / "assets" / "mock_api"
+(OUT / "errors").mkdir(parents=True, exist_ok=True)
+
+
+def money(a):
+    return {"amount": round(float(a), 2), "currency": "JOD"}
+
+
+def ok(data, message="OK"):
+    return {"status": True, "message": message, "data": data}
+
+
+def write(name, body):
+    path = OUT / name
+    path.write_text(json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+CDN = "https://jawroam.com/storage"
+
+# ---------------------------------------------------------------- destinations
+
+
+def country(id_, code, slug, name, price, popular=True, image=True):
+    return {
+        "id": id_, "type": "country", "code": code, "slug": slug, "name": name,
+        "flag_url": f"{CDN}/flags/{code.lower()}.svg",
+        "image_url": f"{CDN}/countries/{slug}.jpg" if image else None,
+        "countries_count": None, "from_price": money(price), "is_popular": popular,
+    }
+
+
+def region(id_, type_, code, slug, name, count, price, popular=False):
+    return {
+        "id": id_, "type": type_, "code": code, "slug": slug, "name": name,
+        "flag_url": None, "image_url": f"{CDN}/countries/{slug}.jpg",
+        "countries_count": count, "from_price": money(price), "is_popular": popular,
+    }
+
+
+TURKEY = country(7, "TR", "turkey", "تركيا", 2.5)
+COUNTRIES = [
+    TURKEY,
+    country(12, "AE", "united-arab-emirates", "الإمارات العربية المتحدة", 3.5),
+    country(15, "SA", "saudi-arabia", "السعودية", 4.0),
+    country(21, "EG", "egypt", "مصر", 3.0),
+    country(33, "GB", "united-kingdom", "المملكة المتحدة", 5.0, popular=False),
+    country(48, "TH", "thailand", "تايلاند", 4.5, popular=False, image=False),
+]
+EUROPE = region(40, "region", "EU-42", "europe", "أوروبا", 42, 6.0, popular=True)
+REGIONS = [
+    EUROPE,
+    region(41, "region", "ME-12", "middle-east", "الشرق الأوسط", 12, 7.5),
+    region(42, "region", "AS-14", "asia", "آسيا", 14, 8.0),
+]
+GLOBAL = region(90, "global", "GL-120", "global", "عالمي", 120, 15.0)
+
+write("destinations_country.json", ok({"items": COUNTRIES, "total": len(COUNTRIES)}))
+write("destinations_region.json", ok({"items": REGIONS, "total": len(REGIONS)}))
+write("destinations_global.json", ok({"items": [GLOBAL], "total": 1}))
+
+# ---------------------------------------------------------------- packages
+
+
+def data_pkg(pid, name, mb, days, price, original=None, best=False, popular=False,
+             operators=("Turkcell", "Vodafone"), validity="on_first_use", covered=1,
+             speed="4G/5G", topup=False):
+    return {
+        "offer_id": str(pid), "package_id": pid, "type": "data", "name": name, "days": days,
+        "data_gb": round(mb / 1024, 2), "data_mb": mb, "daily_cap": None,
+        "price": money(price), "original_price": money(original) if original else None,
+        "best_value": best, "popular": popular, "speed": speed,
+        "operators": list(operators), "topup_supported": topup,
+        "validity_starts": validity, "covered_countries_count": covered,
+    }
+
+
+def unl_pkg(pid, name, days, price, cap, popular=False, operators=("Turkcell", "Vodafone"),
+            validity="on_first_use", covered=1, speed="4G/5G", topup=False):
+    return {
+        "offer_id": f"{pid}:{days}", "package_id": pid, "type": "unlimited", "name": name,
+        "days": days, "data_gb": None, "data_mb": None, "daily_cap": cap,
+        "price": money(price), "original_price": None, "best_value": False, "popular": popular,
+        "speed": speed, "operators": list(operators), "topup_supported": topup,
+        "validity_starts": validity, "covered_countries_count": covered,
+    }
+
+
+# eSIM Access: per-day cap; one offer per period (3/7/14/30), price = 3.0 × days.
+ESIM_ACCESS_CAP = {"data_gb": 1, "data_mb": 1024, "after_cap": "512 Kbps", "period": "day"}
+PKG_500MB = data_pkg(304, "Turkey 500MB 3 Days", 512, 3, 2.5)
+PKG_1GB = data_pkg(301, "Turkey 1GB 7 Days", 1024, 7, 4.5)
+PKG_3GB = data_pkg(302, "Turkey 3GB 15 Days", 3072, 15, 9.0, popular=True)
+PKG_5GB = data_pkg(303, "Turkey 5GB 30 Days", 5120, 30, 13.5, original=15.0, best=True)
+TURKEY_UNL = [
+    unl_pkg(318, "Turkey Unlimited", d, 3.0 * d, ESIM_ACCESS_CAP, popular=(d == 7))
+    for d in (3, 7, 14, 30)
+]
+
+write("destination_country.json", ok({
+    "destination": TURKEY,
+    "covered_countries": [],
+    "packages": [PKG_500MB, PKG_1GB, PKG_3GB, PKG_5GB, *TURKEY_UNL],
+    "covering_regions": [EUROPE, GLOBAL],
+}))
+
+EU_OPS = ("Vodafone", "Orange", "Telekom")
+EU_COVERED = [
+    {"code": c, "name": n, "flag_url": f"{CDN}/flags/{c.lower()}.svg"}
+    for c, n in [("DE", "ألمانيا"), ("FR", "فرنسا"), ("IT", "إيطاليا"), ("ES", "إسبانيا"),
+                 ("NL", "هولندا"), ("TR", "تركيا")]
+]
+write("destination_region.json", ok({
+    "destination": EUROPE,
+    "covered_countries": EU_COVERED,
+    "packages": [
+        data_pkg(401, "Europe 3GB 15 Days", 3072, 15, 6.0, operators=EU_OPS, covered=42,
+                 validity="on_install", topup=True),
+        data_pkg(402, "Europe 10GB 30 Days", 10240, 30, 16.0, best=True, operators=EU_OPS,
+                 covered=42, validity="on_install", topup=True),
+        # Roamify: one offer for the whole duration; cap without a period.
+        unl_pkg(450, "Europe Unlimited 10 Days", 10, 24.0,
+                {"data_gb": 1, "data_mb": 1024, "after_cap": "384 Kbps", "period": None},
+                popular=True, operators=EU_OPS, covered=42, validity=None, speed=None),
+    ],
+    "covering_regions": [],
+}))
+
+# ---------------------------------------------------------------- home, config, tutorials
+
+
+def dest_link(d):
+    return {"slug": d["slug"], "type": d["type"]}
+
+
+write("home.json", ok({
+    "banners": [
+        {"id": 1, "title": "سافر بلا حدود", "image_url": f"{CDN}/banners/welcome.jpg",
+         "link": {"type": "none", "value": None, "destination": None}},
+        {"id": 2, "title": "كيف تعمل الشريحة الإلكترونية؟", "image_url": f"{CDN}/banners/how.jpg",
+         "link": {"type": "url", "value": "https://jawroam.com/ar/how-it-works", "destination": None}},
+        {"id": 3, "title": "تركيا بأسعار مميزة", "image_url": f"{CDN}/banners/turkey.jpg",
+         "link": {"type": "country", "value": "turkey", "destination": dest_link(TURKEY)}},
+        {"id": 4, "title": "باقات أوروبا", "image_url": f"{CDN}/banners/europe.jpg",
+         "link": {"type": "region", "value": "europe", "destination": dest_link(EUROPE)}},
+        {"id": 5, "title": "تركيا 5 GB لمدة 30 يوماً", "image_url": f"{CDN}/banners/turkey-5gb.jpg",
+         "link": {"type": "package", "value": "303", "destination": dest_link(TURKEY)}},
+    ],
+    "popular": [d for d in COUNTRIES if d["is_popular"]],
+    "tabs": {
+        "countries": {"count": len(COUNTRIES)},
+        "regions": {"count": len(REGIONS)},
+        "global": {"count": 1},
+    },
+}))
+
+write("app_config.json", ok({
+    "min_app_version": {"ios": "1.0.0", "android": "1.0.0"},
+    "latest_app_version": {"ios": "1.0.0", "android": "1.0.0"},
+    "store_urls": {
+        "ios": "https://apps.apple.com/app/jawroam/id0000000000",
+        "android": "https://play.google.com/store/apps/details?id=com.jawroam.app",
+    },
+    "features": {"card_payment": False, "saved_cards": False},
+    "links": {"devices_url": "https://jawroam.com/ar/devices"},
+    "legal": {
+        "terms_url": "https://jawroam.com/ar/terms",
+        "privacy_url": "https://jawroam.com/ar/privacy",
+        "terms_version": "1.0",
+        "privacy_version": "1.0",
+    },
+    "support": {
+        "whatsapp_number": "+962790000000",
+        "whatsapp_url": "https://wa.me/962790000000",
+        "email": "support@jawroam.com",
+    },
+}))
+
+for platform, device, settings in [
+    ("ios", "iPhone", "الإعدادات ← الخلوي ← إضافة شريحة eSIM"),
+    ("android", "Android", "الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM"),
+]:
+    write(f"tutorials_install_{platform}.json", ok({"items": [
+        {"id": 5 if platform == "ios" else 6, "slug": f"install-{platform}",
+         "title": f"تثبيت الشريحة على {device}", "platform": platform, "stage": "install",
+         "youtube_id": "dQw4w9WgXcQ",
+         "body": f"## قبل البدء\n\n- تأكد من اتصالك بالإنترنت عبر Wi-Fi.\n\n"
+                 f"## الخطوات\n\n1. افتح {settings}.\n2. امسح رمز QR أو استخدم التثبيت السريع.\n"
+                 f"3. فعّل التجوال للبيانات على الشريحة الجديدة عند وصولك."},
+        {"id": 9, "slug": "install-qr-other-device", "title": "التثبيت باستخدام رمز QR من جهاز آخر",
+         "platform": "all", "stage": "install", "youtube_id": None,
+         "body": "افتح رمز QR على جهاز آخر، ثم امسحه من إعدادات الشرائح في هاتفك."},
+    ]}))
+
+# ---------------------------------------------------------------- auth and account
+
+USER = {
+    "id": 42, "name": "Omar Ali", "initials": "OA", "email": "omar@example.com",
+    "phone": "+962791234567", "phone_verified": True, "locale": "ar",
+    "created_at": "2026-11-01T10:00:00+00:00",
+}
+NEW_USER = {**USER, "id": 77, "name": "Sara Khaled", "initials": "SK",
+            "email": "sara@example.com", "phone": "+962795550101",
+            "created_at": "2026-12-14T08:00:00+00:00"}
+TOKEN = "12|mockTokenAbcdefghijklmnopqrstuvwxyz0123456"
+
+write("auth_register.json", ok({"phone": "+962795550101", "whatsapp_available": True}))
+write("auth_otp_send.json", ok({
+    "phone": "+962795550101", "channel": "whatsapp", "expires_in": 300,
+    "resend_cooldown": 60, "sends_remaining": 3, "blocked_until": None,
+}, message="تم إرسال الرمز"))
+write("auth_otp_verify_register.json", ok({"token": "13|mockTokenNewUser0123456789abcdefghijkl",
+                                           "user": NEW_USER}, message="تم إنشاء الحساب"))
+write("auth_otp_verify_reset.json", ok({"reset_token": "mock-reset-token-5f2c9a", "expires_in": 900}))
+write("auth_login.json", ok({"token": TOKEN, "user": USER}, message="تم تسجيل الدخول"))
+write("auth_reset_password.json", ok({"token": "14|mockTokenAfterReset0123456789abcdefgh",
+                                      "user": USER}, message="تم تغيير كلمة المرور"))
+write("auth_me.json", ok({"user": USER, "esims": {"total": 10, "awaiting_payment": 1}}))
+write("profile.json", ok({"user": USER}, message="تم حفظ التغييرات"))
+write("empty_ok.json", ok({}))
+
+# ---------------------------------------------------------------- checkout
+
+
+def method(original, package_discount, coupon_discount, payment_discount, total,
+           coupon=None, available=True, reason=None):
+    return {
+        "method": "cliq", "available": available, "unavailable_reason": reason,
+        "original": money(original), "package_discount": money(package_discount),
+        "coupon_discount": money(coupon_discount), "payment_discount": money(payment_discount),
+        "payment_discount_percent": 5 if payment_discount else 0, "total": money(total),
+        "coupon": coupon,
+    }
+
+
+CONTACT = {"phone": USER["phone"]}
+# 3 GB, 15 days: 9.00 − 5 % CliQ discount (0.45) = 8.55
+write("checkout_options.json", ok({
+    "package": PKG_3GB,
+    "methods": [method(9.0, 0, 0, 0.45, 8.55)],
+    "coupon": None,
+    "contact": CONTACT,
+}))
+
+UNAVAILABLE = ["cliq_unavailable", "cliq_jordan_only", "cliq_jordan_package",
+               "package_not_supported", "cliq_disabled", "cliq_daily_limit"]
+write("checkout_options_unavailable.json", {
+    r: ok({"package": PKG_3GB,
+           "methods": [method(9.0, 0, 0, 0.45, 8.55, available=False, reason=r)],
+           "coupon": None, "contact": CONTACT})
+    for r in UNAVAILABLE
+})
+
+
+def coupon_state(applied, reason, percentage, floor=False):
+    return {"applied": applied, "reason": reason, "percentage": percentage,
+            "reduced_by_floor": floor}
+
+
+def coupon_variant(code, m, package=PKG_3GB):
+    return ok({"package": package, "methods": [m], "coupon": {"code": code},
+               "contact": CONTACT})
+
+
+NOT_APPLIED_3GB = lambda reason, pct, floor=False: method(  # noqa: E731
+    9.0, 0, 0, 0.45, 8.55, coupon=coupon_state(False, reason, pct, floor))
+COUPONS = {
+    # 9.00 − 10 % (0.90) = 8.10; − 5 % CliQ (0.41) = 7.69
+    "applied": coupon_variant("SAVE10", method(
+        9.0, 0, 0.9, 0.41, 7.69, coupon=coupon_state(True, None, 10))),
+    "coupon_invalid": coupon_variant("BADCODE", NOT_APPLIED_3GB("coupon_invalid", None)),
+    "coupon_expired": coupon_variant("EXPIRED", NOT_APPLIED_3GB("coupon_expired", None)),
+    "coupon_used_up": coupon_variant("USEDUP", NOT_APPLIED_3GB("coupon_used_up", None)),
+    "coupon_customer_limit": coupon_variant(
+        "ONCEONLY", NOT_APPLIED_3GB("coupon_customer_limit", None)),
+    "coupon_not_for_package": coupon_variant(
+        "EUROPEONLY", NOT_APPLIED_3GB("coupon_not_for_package", None)),
+    "coupon_not_for_payment_method": coupon_variant(
+        "CARDONLY", NOT_APPLIED_3GB("coupon_not_for_payment_method", None)),
+    # 5 GB, 30 days: 15.00 − package discount 1.50 = 13.50; − 5 % CliQ (0.68) = 12.82.
+    # The 5 % coupon would save only 0.75, so the package discount wins.
+    "coupon_package_offer_better": coupon_variant("PKGBETTER", method(
+        15.0, 1.5, 0, 0.68, 12.82,
+        coupon=coupon_state(False, "coupon_package_offer_better", 5)), package=PKG_5GB),
+    "coupon_no_saving": coupon_variant("NOSAVING", NOT_APPLIED_3GB("coupon_no_saving", 0)),
+    "coupon_below_minimum_price": coupon_variant(
+        "FLOOR", NOT_APPLIED_3GB("coupon_below_minimum_price", 50, floor=True)),
+}
+write("checkout_options_coupon.json", COUPONS)
+
+# ---------------------------------------------------------------- orders
+
+TR_DEST = {"code": "TR", "slug": "turkey", "name": "تركيا", "flag_url": TURKEY["flag_url"],
+           "type": "country"}
+EU_DEST = {"code": "EU-42", "slug": "europe", "name": "أوروبا", "flag_url": None, "type": "region"}
+
+
+def order_pkg(p, dest):
+    return {k: p[k] for k in ("package_id", "type", "name", "data_gb", "data_mb", "days",
+                              "daily_cap")} | {"destination": dest}
+
+
+def discount(code, original, package_d, coupon_d, payment_d):
+    return {"coupon_code": code, "original": money(original),
+            "package_discount": money(package_d), "coupon_discount": money(coupon_d),
+            "payment_discount": money(payment_d)}
+
+
+def install(oid, ready=True):
+    if not ready:
+        return {"available": False, "lpa": None, "ios_install_url": None,
+                "android_install_url": None, "qr_image_url": None, "share_url": None}
+    lpa = f"LPA:1$smdp.example.com${oid}-ABCD-1234"
+    return {
+        "available": True, "lpa": lpa,
+        "ios_install_url": f"https://esimsetup.apple.com/esim_qrcode_provisioning?carddata={lpa}",
+        "android_install_url": f"https://esimsetup.android.com/esim_qrcode_provisioning?carddata={lpa}",
+        "qr_image_url": f"https://jawroam.com/orders/{oid}/qr.png",
+        "share_url": f"https://jawroam.com/i/mk{oid}Xk3",
+    }
+
+
+GB = 1024 ** 3
+
+
+def usage(used, total, unlimited=False, at="2026-12-13T09:00:00+00:00"):
+    return {"used_bytes": used, "total_bytes": total,
+            "remaining_bytes": None if total is None else max(0, total - used),
+            "unlimited": unlimited, "updated_at": at}
+
+
+def esim(oid, activated=None, expires=None, ready=True, use=None):
+    return {"iccid": f"89852000012345{oid:05d}" if ready else None,
+            "activated_at": activated, "expires_at": expires,
+            "install": install(oid, ready), "usage": use}
+
+
+def order(oid, number, status, pkg, dest, price, created, paid_at, cliq_status,
+          disc=None, esim_=None, cancel_reason=None, ref="482913"):
+    return {
+        "id": oid, "order_number": number, "status": status, "cancel_reason": cancel_reason,
+        "payment_method": "cliq", "price": money(price), "created_at": created,
+        "paid_at": paid_at, "package": order_pkg(pkg, dest),
+        "cliq": {"payment_ref": ref, "alias": "JAWROAM", "amount": money(price),
+                 "status": cliq_status},
+        "discount": disc, "esim": esim_,
+    }
+
+
+CLIQ_DISCOUNT_3GB = discount(None, 9.0, 0, 0, 0.45)
+UNL7 = TURKEY_UNL[1]
+O = {}
+O["awaiting_payment"] = order(
+    1201, "JW-20261214-0050", "awaiting_payment", PKG_3GB, TR_DEST, 8.55,
+    "2026-12-14T09:30:00+00:00", None, "pending", disc=CLIQ_DISCOUNT_3GB)
+O["processing"] = order(
+    1202, "JW-20261213-0047", "processing", PKG_1GB, TR_DEST, 4.28,
+    "2026-12-13T16:05:00+00:00", "2026-12-13T16:40:00+00:00", "approved",
+    disc=discount(None, 4.5, 0, 0, 0.22), ref="771204")
+O["ready"] = order(
+    1203, "JW-20261212-0041", "ready", PKG_3GB, TR_DEST, 9.0,
+    "2026-12-12T11:00:00+00:00", "2026-12-12T11:20:00+00:00", "approved",
+    esim_=esim(1203), ref="330918")
+O["ready_preparing"] = order(
+    1204, "JW-20261211-0038", "ready", PKG_1GB, TR_DEST, 4.5,
+    "2026-12-11T18:00:00+00:00", "2026-12-11T18:25:00+00:00", "approved",
+    esim_=esim(1204, ready=False), ref="104455")
+# JAW20 replaced the 1.50 package discount: 15.00 − 3.00 coupon − 0.60 CliQ = 11.40.
+O["active_data"] = order(
+    1205, "JW-20261210-0033", "active", PKG_5GB, TR_DEST, 11.4,
+    "2026-12-10T08:15:00+00:00", "2026-12-10T08:40:00+00:00", "approved",
+    disc=discount("JAW20", 15.0, 0, 3.0, 0.6),
+    esim_=esim(1205, "2026-12-12T07:15:00+00:00", "2027-01-11T07:15:00+00:00",
+               use=usage(1288490188, 5 * GB)), ref="562210")
+O["active_unlimited"] = order(
+    1206, "JW-20261209-0029", "active", UNL7, TR_DEST, 21.0,
+    "2026-12-09T13:00:00+00:00", "2026-12-09T13:30:00+00:00", "approved",
+    esim_=esim(1206, "2026-12-11T06:00:00+00:00", "2026-12-18T06:00:00+00:00",
+               use=usage(3 * GB, None, unlimited=True)), ref="908812")
+O["active_no_usage"] = order(
+    1207, "JW-20261208-0024", "active", PKG_3GB, TR_DEST, 9.0,
+    "2026-12-08T10:00:00+00:00", "2026-12-08T10:15:00+00:00", "approved",
+    esim_=esim(1207, "2026-12-14T07:00:00+00:00", "2026-12-29T07:00:00+00:00"), ref="245561")
+EU_3GB = {"package_id": 401, "type": "data", "name": "Europe 3GB 15 Days", "data_gb": 3.0,
+          "data_mb": 3072, "days": 15, "daily_cap": None}
+O["expired"] = order(
+    1208, "JW-20261020-0011", "expired", EU_3GB, EU_DEST, 6.0,
+    "2026-10-20T09:00:00+00:00", "2026-10-20T09:30:00+00:00", "approved",
+    esim_=esim(1208, "2026-10-25T12:00:00+00:00", "2026-11-09T12:00:00+00:00",
+               use=usage(3 * GB, 3 * GB, at="2026-11-09T09:00:00+00:00")), ref="610033")
+O["cancelled"] = order(
+    1209, "JW-20261005-0007", "cancelled", PKG_1GB, TR_DEST, 4.5,
+    "2026-10-05T15:00:00+00:00", None, "rejected", cancel_reason="rejected", ref="390127")
+O["failed"] = order(
+    1210, "JW-20261001-0003", "failed", PKG_500MB, TR_DEST, 2.5,
+    "2026-10-01T07:45:00+00:00", "2026-10-01T08:10:00+00:00", "approved", ref="118402")
+
+for state, o in O.items():
+    write(f"esim_{state}.json", ok({"order": o}))
+
+PAGE1 = ["awaiting_payment", "processing", "ready", "ready_preparing", "active_data"]
+PAGE2 = ["active_unlimited", "active_no_usage", "expired", "cancelled", "failed"]
+write("esims_list.json", ok({"items": [O[s] for s in PAGE1],
+                             "pagination": {"page": 1, "per_page": 5, "total": 10, "has_more": True}}))
+write("esims_list_page2.json", ok({"items": [O[s] for s in PAGE2],
+                                   "pagination": {"page": 2, "per_page": 5, "total": 10, "has_more": False}}))
+write("esims_empty.json", ok({"items": [],
+                              "pagination": {"page": 1, "per_page": 20, "total": 0, "has_more": False}}))
+
+write("orders_create.json", ok({"order": O["awaiting_payment"]}, message="تم إنشاء الطلب"))
+write("orders_create_coupon.json", ok({"order": order(
+    1211, "JW-20261214-0051", "awaiting_payment", PKG_3GB, TR_DEST, 7.69,
+    "2026-12-14T09:45:00+00:00", None, "pending",
+    disc=discount("SAVE10", 9.0, 0, 0.9, 0.41), ref="527730")}, message="تم إنشاء الطلب"))
+
+# ---------------------------------------------------------------- errors
+
+
+def err(code, status, message, data=None, errors=None):
+    body = {"status": False, "message": message, "error_code": code}
+    if errors is not None:
+        body["errors"] = errors
+    if data is not None:
+        body["data"] = data
+    write(f"errors/{code}.json", {"http_status": status, "body": body})
+
+
+E = [
+    # Common (§1.7)
+    ("unauthenticated", 401, "انتهت جلستك، يرجى تسجيل الدخول مرة أخرى."),
+    ("account_suspended", 403, "تم إيقاف حسابك. يرجى التواصل مع الدعم."),
+    ("not_found", 404, "العنصر المطلوب غير موجود."),
+    ("invalid_client", 422, "إصدار التطبيق أو المنصة غير صالح."),
+    ("update_required", 426, "يتوفر إصدار أحدث من التطبيق. يرجى التحديث للمتابعة."),
+    ("server_error", 500, "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً."),
+    ("maintenance", 503, "الخدمة قيد الصيانة حالياً. يرجى المحاولة بعد قليل."),
+    # Catalogue (§3)
+    ("destination_not_found", 404, "الوجهة غير موجودة."),
+    # Auth (§4)
+    ("phone_taken", 409, "رقم الهاتف مسجّل مسبقاً."),
+    ("email_taken", 409, "البريد الإلكتروني مسجّل مسبقاً."),
+    ("otp_send_failed", 503, "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى."),
+    ("otp_expired", 422, "انتهت صلاحية الرمز. اطلب رمزاً جديداً."),
+    ("otp_max_attempts", 429, "تجاوزت عدد المحاولات المسموح. اطلب رمزاً جديداً."),
+    ("otp_not_found", 404, "لا يوجد رمز لهذا الرقم. اطلب رمزاً جديداً."),
+    ("invalid_credentials", 401, "رقم الهاتف أو كلمة المرور غير صحيحة."),
+    ("invalid_reset_token", 422, "انتهت صلاحية طلب استعادة كلمة المرور. يرجى البدء من جديد."),
+    # Account (§5)
+    ("wrong_password", 403, "كلمة المرور الحالية غير صحيحة."),
+    ("password_unchanged", 422, "كلمة المرور الجديدة مطابقة للحالية."),
+    # Checkout (§6.1, §6.2)
+    ("package_not_found", 404, "الباقة غير متاحة."),
+    ("days_required", 422, "يرجى اختيار مدة الباقة."),
+    ("cliq_unavailable", 409, "الدفع عبر CliQ غير متاح حالياً."),
+    ("cliq_jordan_only", 409, "الدفع عبر CliQ متاح للأرقام الأردنية فقط."),
+    ("cliq_jordan_package", 409, "الدفع عبر CliQ غير متاح لباقات الأردن."),
+    ("package_not_supported", 409, "هذه الباقة غير متاحة للدفع عبر CliQ."),
+    ("cliq_disabled", 409, "الدفع عبر CliQ غير مفعّل لحسابك."),
+    ("cliq_daily_limit", 429, "يمكنك إنشاء طلب CliQ واحد فقط في اليوم."),
+    ("currency_unavailable", 503, "العملة غير متاحة حالياً."),
+    ("coupon_invalid", 422, "رمز الخصم غير صالح."),
+    ("coupon_expired", 422, "انتهت صلاحية رمز الخصم."),
+    ("coupon_used_up", 422, "تم استخدام رمز الخصم بالكامل."),
+    ("coupon_customer_limit", 422, "لقد استخدمت رمز الخصم هذا من قبل."),
+    ("coupon_not_for_package", 422, "رمز الخصم لا يشمل هذه الباقة."),
+    ("coupon_not_for_payment_method", 422, "رمز الخصم غير صالح للدفع عبر CliQ."),
+    # Orders (§6.5)
+    ("order_not_found", 404, "الطلب غير موجود."),
+]
+for code, status, message in E:
+    err(code, status, message)
+
+err("validation_failed", 422, "البيانات المدخلة غير صحيحة.", errors={
+    "phone": ["رقم الهاتف غير صالح."],
+    "email": ["يرجى إدخال بريد إلكتروني صحيح."],
+})
+err("too_many_requests", 429, "طلبات كثيرة. يرجى المحاولة بعد قليل.", data={"retry_after": 30})
+err("too_many_attempts", 429, "محاولات كثيرة. يرجى المحاولة بعد 15 دقيقة.",
+    data={"retry_after": 900})
+err("otp_cooldown", 429, "يرجى الانتظار قبل طلب رمز جديد.",
+    data={"resend_cooldown": 42, "blocked_until": None})
+err("otp_blocked", 429, "تم إيقاف إرسال الرموز لهذا الرقم مؤقتاً.",
+    data={"resend_cooldown": None, "blocked_until": "2026-12-14T10:30:00+00:00"})
+err("otp_invalid", 422, "الرمز غير صحيح.", data={"attempts_remaining": 3})
+err("account_has_open_orders", 409,
+    "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم.",
+    data={"open_orders": [{"id": 1201, "order_number": "JW-20261214-0050",
+                           "status": "awaiting_payment"}]})
+
+print("ok", len(list(OUT.rglob("*.json"))), "files")

@@ -1,0 +1,8 @@
+{
+  "http_status": 401,
+  "body": {
+    "status": false,
+    "message": "انتهت جلستك، يرجى تسجيل الدخول مرة أخرى.",
+    "error_code": "unauthenticated"
+  }
+}

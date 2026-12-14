@@ -1,0 +1,8 @@
+{
+  "http_status": 429,
+  "body": {
+    "status": false,
+    "message": "يمكنك إنشاء طلب CliQ واحد فقط في اليوم.",
+    "error_code": "cliq_daily_limit"
+  }
+}

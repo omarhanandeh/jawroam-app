@@ -1,0 +1,140 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "banners": [
+      {
+        "id": 1,
+        "title": "سافر بلا حدود",
+        "image_url": "https://jawroam.com/storage/banners/welcome.jpg",
+        "link": {
+          "type": "none",
+          "value": null,
+          "destination": null
+        }
+      },
+      {
+        "id": 2,
+        "title": "كيف تعمل الشريحة الإلكترونية؟",
+        "image_url": "https://jawroam.com/storage/banners/how.jpg",
+        "link": {
+          "type": "url",
+          "value": "https://jawroam.com/ar/how-it-works",
+          "destination": null
+        }
+      },
+      {
+        "id": 3,
+        "title": "تركيا بأسعار مميزة",
+        "image_url": "https://jawroam.com/storage/banners/turkey.jpg",
+        "link": {
+          "type": "country",
+          "value": "turkey",
+          "destination": {
+            "slug": "turkey",
+            "type": "country"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "باقات أوروبا",
+        "image_url": "https://jawroam.com/storage/banners/europe.jpg",
+        "link": {
+          "type": "region",
+          "value": "europe",
+          "destination": {
+            "slug": "europe",
+            "type": "region"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "تركيا 5 GB لمدة 30 يوماً",
+        "image_url": "https://jawroam.com/storage/banners/turkey-5gb.jpg",
+        "link": {
+          "type": "package",
+          "value": "303",
+          "destination": {
+            "slug": "turkey",
+            "type": "country"
+          }
+        }
+      }
+    ],
+    "popular": [
+      {
+        "id": 7,
+        "type": "country",
+        "code": "TR",
+        "slug": "turkey",
+        "name": "تركيا",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+        "image_url": "https://jawroam.com/storage/countries/turkey.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 2.5,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 12,
+        "type": "country",
+        "code": "AE",
+        "slug": "united-arab-emirates",
+        "name": "الإمارات العربية المتحدة",
+        "flag_url": "https://jawroam.com/storage/flags/ae.svg",
+        "image_url": "https://jawroam.com/storage/countries/united-arab-emirates.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 3.5,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 15,
+        "type": "country",
+        "code": "SA",
+        "slug": "saudi-arabia",
+        "name": "السعودية",
+        "flag_url": "https://jawroam.com/storage/flags/sa.svg",
+        "image_url": "https://jawroam.com/storage/countries/saudi-arabia.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 4.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 21,
+        "type": "country",
+        "code": "EG",
+        "slug": "egypt",
+        "name": "مصر",
+        "flag_url": "https://jawroam.com/storage/flags/eg.svg",
+        "image_url": "https://jawroam.com/storage/countries/egypt.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 3.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      }
+    ],
+    "tabs": {
+      "countries": {
+        "count": 6
+      },
+      "regions": {
+        "count": 3
+      },
+      "global": {
+        "count": 1
+      }
+    }
+  }
+}

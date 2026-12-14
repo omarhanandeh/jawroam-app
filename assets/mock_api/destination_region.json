@@ -1,0 +1,139 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "destination": {
+      "id": 40,
+      "type": "region",
+      "code": "EU-42",
+      "slug": "europe",
+      "name": "أوروبا",
+      "flag_url": null,
+      "image_url": "https://jawroam.com/storage/countries/europe.jpg",
+      "countries_count": 42,
+      "from_price": {
+        "amount": 6.0,
+        "currency": "JOD"
+      },
+      "is_popular": true
+    },
+    "covered_countries": [
+      {
+        "code": "DE",
+        "name": "ألمانيا",
+        "flag_url": "https://jawroam.com/storage/flags/de.svg"
+      },
+      {
+        "code": "FR",
+        "name": "فرنسا",
+        "flag_url": "https://jawroam.com/storage/flags/fr.svg"
+      },
+      {
+        "code": "IT",
+        "name": "إيطاليا",
+        "flag_url": "https://jawroam.com/storage/flags/it.svg"
+      },
+      {
+        "code": "ES",
+        "name": "إسبانيا",
+        "flag_url": "https://jawroam.com/storage/flags/es.svg"
+      },
+      {
+        "code": "NL",
+        "name": "هولندا",
+        "flag_url": "https://jawroam.com/storage/flags/nl.svg"
+      },
+      {
+        "code": "TR",
+        "name": "تركيا",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      }
+    ],
+    "packages": [
+      {
+        "offer_id": "401",
+        "package_id": 401,
+        "type": "data",
+        "name": "Europe 3GB 15 Days",
+        "days": 15,
+        "data_gb": 3.0,
+        "data_mb": 3072,
+        "daily_cap": null,
+        "price": {
+          "amount": 6.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": true,
+        "validity_starts": "on_install",
+        "covered_countries_count": 42
+      },
+      {
+        "offer_id": "402",
+        "package_id": 402,
+        "type": "data",
+        "name": "Europe 10GB 30 Days",
+        "days": 30,
+        "data_gb": 10.0,
+        "data_mb": 10240,
+        "daily_cap": null,
+        "price": {
+          "amount": 16.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": true,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": true,
+        "validity_starts": "on_install",
+        "covered_countries_count": 42
+      },
+      {
+        "offer_id": "450:10",
+        "package_id": 450,
+        "type": "unlimited",
+        "name": "Europe Unlimited 10 Days",
+        "days": 10,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 1,
+          "data_mb": 1024,
+          "after_cap": "384 Kbps",
+          "period": null
+        },
+        "price": {
+          "amount": 24.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": true,
+        "speed": null,
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": false,
+        "validity_starts": null,
+        "covered_countries_count": 42
+      }
+    ],
+    "covering_regions": []
+  }
+}

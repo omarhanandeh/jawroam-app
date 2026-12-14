@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "الوجهة غير موجودة.",
+    "error_code": "destination_not_found"
+  }
+}

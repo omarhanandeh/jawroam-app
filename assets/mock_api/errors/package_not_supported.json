@@ -1,0 +1,8 @@
+{
+  "http_status": 409,
+  "body": {
+    "status": false,
+    "message": "هذه الباقة غير متاحة للدفع عبر CliQ.",
+    "error_code": "package_not_supported"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "http_status": 426,
+  "body": {
+    "status": false,
+    "message": "يتوفر إصدار أحدث من التطبيق. يرجى التحديث للمتابعة.",
+    "error_code": "update_required"
+  }
+}

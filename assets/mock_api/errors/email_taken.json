@@ -1,0 +1,8 @@
+{
+  "http_status": 409,
+  "body": {
+    "status": false,
+    "message": "البريد الإلكتروني مسجّل مسبقاً.",
+    "error_code": "email_taken"
+  }
+}

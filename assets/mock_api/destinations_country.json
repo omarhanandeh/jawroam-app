@@ -1,0 +1,99 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 7,
+        "type": "country",
+        "code": "TR",
+        "slug": "turkey",
+        "name": "تركيا",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg",
+        "image_url": "https://jawroam.com/storage/countries/turkey.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 2.5,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 12,
+        "type": "country",
+        "code": "AE",
+        "slug": "united-arab-emirates",
+        "name": "الإمارات العربية المتحدة",
+        "flag_url": "https://jawroam.com/storage/flags/ae.svg",
+        "image_url": "https://jawroam.com/storage/countries/united-arab-emirates.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 3.5,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 15,
+        "type": "country",
+        "code": "SA",
+        "slug": "saudi-arabia",
+        "name": "السعودية",
+        "flag_url": "https://jawroam.com/storage/flags/sa.svg",
+        "image_url": "https://jawroam.com/storage/countries/saudi-arabia.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 4.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 21,
+        "type": "country",
+        "code": "EG",
+        "slug": "egypt",
+        "name": "مصر",
+        "flag_url": "https://jawroam.com/storage/flags/eg.svg",
+        "image_url": "https://jawroam.com/storage/countries/egypt.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 3.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 33,
+        "type": "country",
+        "code": "GB",
+        "slug": "united-kingdom",
+        "name": "المملكة المتحدة",
+        "flag_url": "https://jawroam.com/storage/flags/gb.svg",
+        "image_url": "https://jawroam.com/storage/countries/united-kingdom.jpg",
+        "countries_count": null,
+        "from_price": {
+          "amount": 5.0,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      },
+      {
+        "id": 48,
+        "type": "country",
+        "code": "TH",
+        "slug": "thailand",
+        "name": "تايلاند",
+        "flag_url": "https://jawroam.com/storage/flags/th.svg",
+        "image_url": null,
+        "countries_count": null,
+        "from_price": {
+          "amount": 4.5,
+          "currency": "JOD"
+        },
+        "is_popular": false
+      }
+    ],
+    "total": 6
+  }
+}

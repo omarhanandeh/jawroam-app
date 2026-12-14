@@ -1,0 +1,8 @@
+{
+  "http_status": 409,
+  "body": {
+    "status": false,
+    "message": "رقم الهاتف مسجّل مسبقاً.",
+    "error_code": "phone_taken"
+  }
+}

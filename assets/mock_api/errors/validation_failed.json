@@ -1,0 +1,16 @@
+{
+  "http_status": 422,
+  "body": {
+    "status": false,
+    "message": "البيانات المدخلة غير صحيحة.",
+    "error_code": "validation_failed",
+    "errors": {
+      "phone": [
+        "رقم الهاتف غير صالح."
+      ],
+      "email": [
+        "يرجى إدخال بريد إلكتروني صحيح."
+      ]
+    }
+  }
+}

@@ -81,6 +81,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/mock_api/
+    - assets/mock_api/errors/
 
   fonts:
     - family: IBM Plex Sans Arabic

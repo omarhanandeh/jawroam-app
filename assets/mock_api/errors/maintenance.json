@@ -1,0 +1,8 @@
+{
+  "http_status": 503,
+  "body": {
+    "status": false,
+    "message": "الخدمة قيد الصيانة حالياً. يرجى المحاولة بعد قليل.",
+    "error_code": "maintenance"
+  }
+}
