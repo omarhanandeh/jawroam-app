@@ -59,7 +59,7 @@ Rules:
 
 ## Phase 0: Foundation
 
-- [ ] **T-0.1: Packages, fonts and asset folders**
+- [x] **T-0.1: Packages, fonts and asset folders**
   - **Files:** `pubspec.yaml`; `assets/fonts/` (IBM Plex Sans Arabic and IBM Plex Sans, weights 400/500/600/700); `assets/images/`; `assets/icons/whatsapp.svg`; `assets/mock_api/` (empty for now).
   - **Packages:** the MVP packages from PLAN §4: `webview_flutter`, `url_launcher`, `device_info_plus`, `package_info_plus`, `qr_flutter`, `cached_network_image`, `flutter_svg`, `material_symbols_icons`, `intl`, `shared_preferences`, `share_plus` (sharing and saving the QR image; no gallery plugin), `flutter_markdown_plus` (tutorial bodies, T-4.4; `flutter_markdown` is discontinued and names this as its replacement) and `shimmer`.
   - **Screens:** none. **API:** none. **Depends on:** none.
