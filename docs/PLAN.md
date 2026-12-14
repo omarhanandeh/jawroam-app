@@ -4,7 +4,7 @@ Source: the Stitch project **"Jawroam eSIM Design System"** (46 visible, numbere
 
 Already set up in this project: ar/en ARB localization with RTL (Arabic is the default and the template ARB), `dio`, `flutter_riverpod`, `go_router` and `flutter_secure_storage`.
 
-> **MVP scope:** Phases 0–5 in §6, with **CliQ as the only payment method**. Card payment (04c, 04d, HyperPay), saved cards (11.5, 11.5a, 11.5.1), everything listed as out of scope in [API.md §9](API.md#9-out-of-scope-post-mvp), and the screens that depend on them are **Post-MVP** (§7). Card payment and saved cards sit behind backend feature flags (§0.1), so they can be switched on without a new app release.
+> **MVP scope:** Phases 0–5 in §6, with **CliQ as the only payment method** and **promo codes** (coupons) on CliQ orders. Card payment (04c, 04d, HyperPay), saved cards (11.5, 11.5a, 11.5.1), everything listed as out of scope in [API.md §9](API.md#9-out-of-scope-post-mvp), and the screens that depend on them are **Post-MVP** (§7). Card payment and saved cards sit behind backend feature flags (§0.1), so they can be switched on without a new app release.
 
 ---
 
@@ -20,7 +20,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 6 | Button and input heights are 48px in most screens and 52px in auth. | Use 48 everywhere (the design doc's minimum touch target). |
 | 7 | The Splash and New Password markup load Cairo and Tajawal. | Use only **IBM Plex Sans Arabic** plus **IBM Plex Sans**, bundled as assets. |
 | 8 | Screens 03a and 03b have swapped Stitch IDs. `8704018e…` is *Not Supported* and `d7d1d2b0…` is *Unknown*. | Code by state, not by label. |
-| 9 | Checkout shows **Apple Pay**, a **promo code**, **"save card"** and a **custom card form**. The API offers only `card` (HyperPay native SDK) and `cliq`, with no promo code and no saved cards. | **MVP ships CliQ only**, fully working. Card payment (04c with HyperPay's custom-UI SDK, 04d) and saved cards (11.5) are built Post-MVP behind the feature flags in §0.1. Apple Pay and promo code stay hidden until the backend supports them (Post-MVP, API.md §9). |
+| 9 | Checkout shows **Apple Pay**, a **promo code**, **"save card"** and a **custom card form**. The API offers `card` (HyperPay native SDK) and `cliq`, and the backend has coupons (PR #146), but no saved cards and no Apple Pay. | **MVP ships CliQ only, with the promo-code row**, fully working (API.md §6.1, §6.2). Card payment (04c with HyperPay's custom-UI SDK, 04d) and saved cards (11.5) are built Post-MVP behind the feature flags in §0.1. Apple Pay stays hidden until the backend supports it (Post-MVP, API.md §9). |
 | 9b | Authentication | Keep **phone + password** as designed. **OTP is used only for** phone verification at sign-up **and for forgot password**. The account is created only after the code is verified (API.md §4.3), so the app never creates an unverified account, and login never asks for a code. No OTP login and no OTP on other actions, to keep OTP costs low. |
 | 9c | App ids and payment deep link | The app id is **`com.jawroam.app`** on both platforms: Android `namespace` and `applicationId`, and the iOS `PRODUCT_BUNDLE_IDENTIFIER` (`com.jawroam.app.RunnerTests` for the test target). The payment return is **`com.jawroam.app.payments://result`**, which the new card API must return as its `shopper_result_url` (Post-MVP). HyperPay needs it in lowercase, and it is. |
 | 10 | Checkout with device "not supported" (02b, 03a, 04a) only shows a warning. | Show the warning but **don't block** purchase. The customer may be buying for another phone. |
@@ -44,7 +44,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | `card_payment` | Checkout (04) shows **CliQ only**. The `/checkout/card/:orderId` (04c) and `/checkout/processing/:orderId` (04d) routes are **unreachable**: the router's `redirect` sends them to `/store`. The HyperPay SDK is never opened. | The card option appears in 04, but only if `GET /checkout/options` also returns `card` with `available: true`. |
 | `saved_cards` | **Hidden:** the Profile "طرق الدفع المحفوظة" (saved payment methods) menu item, the "save card" checkbox in 04 and 04c, and the `/account/payment-methods` routes (11.5, 11.5a, 11.5.1), which redirect to `/account`. | All of these appear. "Save card" also needs `card_payment` to be `true`. |
 
-**Second check:** even with a flag on, each payment method follows `available` and `unavailable_reason` from `GET /checkout/options`. A method with `available: false` is shown disabled with the reason, or hidden for `cliq_jordan_only`. If no method is available, checkout shows an error state with WhatsApp support.
+**Second check:** even with a flag on, each payment method follows `available` and `unavailable_reason` from `GET /checkout/options`. A method with `available: false` is **always shown disabled with a message for its reason**, including `cliq_jordan_only`; no reason hides it. If no method is available, checkout shows an error state with WhatsApp support.
 
 ---
 
@@ -61,34 +61,34 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 02 | Country packages | Hero (photo, flag, operators, chips), compat banner, Data / Unlimited tabs, duration chips with counts, selectable package cards with a "Best value" badge, regional plans that cover the country, feature icons, sticky "Continue • price" CTA. | `/store/country/:slug` |
 | 02a | Compat unknown | The banner asks "Does your phone support eSIM? Check" and links to 09. | same |
 | 02b | Not supported | Amber banner. The CTA stays enabled. | same |
-| 03 | Region / global packages | Like 02, plus a "Covered countries (34)" button that opens a **country sheet** with search. Duration chips hide on the Unlimited tab. Unlimited cards show the high-speed cap from `daily_cap`. Say "per day" only when `daily_cap.period = "day"`: for Roamify plans the period isn't confirmed yet (API.md §8). | `/store/region/:slug` |
+| 03 | Region / global packages | Like 02, plus a "Covered countries (34)" button that opens a **country sheet** with search. Duration chips show on both tabs, the same as 02 (the design hides them on Unlimited, but eSIM Access regional unlimited packages come as 4 offers each). Unlimited cards show the high-speed cap from `daily_cap`. Say "per day" only when `daily_cap.period = "day"`: for Roamify plans the period isn't confirmed yet (API.md §8). | `/store/region/:slug` |
 | 03a / 03b | Not supported / Unknown | Banner variants. | same |
-| 04 | Checkout | Order summary ("Change" goes back), device row, WhatsApp number (read-only, from the profile), payment method cards with discount badges, price summary, sticky total and "Pay now". **MVP: CliQ only.** The Card option needs `card_payment` and `available`, and "save card" needs `saved_cards` (§0.1). **Login required.** | `/checkout?package_id=&days=` |
+| 04 | Checkout | Order summary ("Change" goes back), device row, WhatsApp number (read-only, from `contact.phone`; **no email field**), payment method cards with discount badges, the **promo-code row** ("عندك كود خصم؟": apply, remove, a message for each coupon reason), price summary (package, package discount, coupon discount, payment discount, total), sticky total and "Pay now". **MVP: CliQ only.** The Card option needs `card_payment` and `available`, and "save card" needs `saved_cards` (§0.1). **Login required.** | `/checkout?package_id=&days=` (`days` always sent) |
 | 04a | Checkout, device not supported | Amber warning row. Purchase is not blocked. | same |
 | 04b | Checkout, CliQ | After `POST /orders`, the CliQ card expands: Alias, Amount and Reference, each with a copy button, plus a 3-step guide. **No countdown:** CliQ orders don't expire, and the order stays pending until an admin approves or cancels it (API.md §6.3). The design's countdown pill is left out. A note says one CliQ order is allowed per day. The CTA changes to "Complete order" and leads to 06. | same (state) |
 | 04c | Card payment *(Post-MVP, `card_payment`)* | Amount row and card form (number, MM/YY, CVV, name, and "save card" when `saved_cards` is on). "Pay X" submits through the HyperPay SDK and leads to 04d. | `/checkout/card/:orderId` |
 | 04d | Processing *(Post-MVP, `card_payment`)* | Full-screen spinner. Calls `POST /orders/{id}/verify` **once immediately** after the SDK returns, then polls no faster than every 30s until the result is final. Leads to 06a or the failure screen. | `/checkout/processing/:orderId` |
-| 06 | Order received (CliQ pending) | Amber clock, "We received your order", order card with "Awaiting confirmation", "Track order" (goes to order details), a WhatsApp link "transferred and no eSIM?", and "Back to store". | `/checkout/pending/:orderId` |
-| 06a | Payment success | Green check, order card (method and order no.), an install card with **Quick install** and **Show QR**, and "Back to store". In the MVP it's reached when a CliQ order on 06 is confirmed; Post-MVP it's also reached from 04d. | `/checkout/success/:orderId` |
-| 09 | Device check | Auto-detected device card, model search, brand chips, devices grouped by brand, an `*#06#` info card and WhatsApp help. Tapping a model opens a result sheet. | `/device-check` |
+| 06 | Order received (CliQ pending) | Amber clock, "We received your order", the subtitle **"We'll confirm your order as soon as we receive the transfer."** (the design's "usually under a minute" isn't used: an admin confirms CliQ transfers by hand), a **WhatsApp chip** with the user's phone (where the eSIM will be sent), order card with "Awaiting confirmation", "Track order" (goes to order details), a WhatsApp link "transferred and no eSIM?", and "Back to store". | `/checkout/pending/:orderId` |
+| 06a | Payment success | Green check, order card (method and order no.), an install card with **Quick install** and **Show QR**, and "Back to store". While the order is `ready` but `install.available` is `false`, the install card shows "being prepared" and the page polls every 15s until it's available. In the MVP it's reached when a CliQ order on 06 is confirmed; Post-MVP it's also reached from 04d. | `/checkout/success/:orderId` |
+| 09 | Device check | **MVP:** a web view of `app-config.links.devices_url` (the website's device page, in the current language). **Post-MVP (native):** auto-detected device card, model search, brand chips, devices grouped by brand, an `*#06#` info card and WhatsApp help; tapping a model opens a result sheet. | `/device-check` |
 | 09.1 | Supported sheet | "Browse packages" (pop or go to Store) or "Check another device". | sheet |
 | 09.2 | Not supported sheet | Outlined "Check another device" and a WhatsApp link. | sheet |
 | 09.3 | Varies sheet | Numbered tips (`*#06#` EID, open the app on that device) and the same actions. | sheet |
-| 10 | Login | +962 phone and password (**no OTP login**), show/hide, "Remember me", "Forgot password?" (10.2), "Create account" (10.1), Terms/Privacy links (10.4). EN language pill in the header. | `/auth/login?from=` |
+| 10 | Login | +962 phone and password (**no OTP login**), show/hide, "Forgot password?" (10.2), "Create account" (10.1), Terms/Privacy links (10.4). EN language pill in the header. | `/auth/login?from=` |
 | 10.1 | Sign up | Name, email, phone (helper: the eSIM arrives on WhatsApp), password (8+ characters), confirm, terms checkbox. The CTA stays disabled until the form is valid. The server checks the phone and email are free (no account is created yet), then 10.1.1 opens. The form data is kept in memory for 10.1.2. | `/auth/register` |
-| 10.1.1 | OTP method sheet | Phone chip with "Edit", radio cards for **WhatsApp (recommended)** and **SMS**, then "Send code". | sheet |
+| 10.1.1 | OTP method sheet | Phone chip with "Edit", radio cards for **WhatsApp (recommended)** and **SMS**, then "Send code". Sign-up hides WhatsApp when the register response says `whatsapp_available: false`; forgot password always shows both (the server falls back to SMS). | sheet |
 | 10.1.1b | Rate limited | Amber "too many codes, try in N min" banner. The CTA is disabled. | sheet state |
 | 10.1.2 | Verify OTP | **6-digit** boxes with autofill, inline wrong-code error, resend countdown, "send by SMS instead", and "Confirm". Shared by sign-up and forgot password. For sign-up, "Confirm" sends the code with the kept form data, and **that call creates the account** and signs the user in. | `/auth/verify?purpose=register\|reset` |
 | 10.2 | Forgot password | Phone field, then "Continue". Opens the OTP method sheet and then 10.1.2 with `purpose=reset`. WhatsApp support pill. | `/auth/forgot` |
 | 10.3 | New password | New password with a 4-bar strength meter, confirm with live match feedback, a rules chip, and "Save". On success the API returns a token, so the user is **signed in** directly (no Login step). | `/auth/reset-password` |
 | 10.4 / 10.4a | Web view (Terms / Privacy) | Close button, centred title, 3px progress bar. URLs come from `app-config`. | `/legal/:doc` (full-screen dialog) |
 | 10.4b | Web view error | `wifi_off`, "Couldn't open the page", "Retry". | state |
-| 11 | Profile (حسابي) | Avatar with initials and a verified badge, name and phone, "Edit account". Menu: My orders, Language, Change password, Help; **Notifications** (Post-MVP); **Saved payment methods** only when `saved_cards` is on. Log out, delete account, app version. | `/account` (tab 3) |
-| 11.1 | My orders / شرائحي | Order cards: flag, "country • GB • days", price, order no., date, method, and a status chip (paid / awaiting payment / cancelled). Paid orders show "eSIM details" and "Invoice"; pending orders show "Complete payment". Floating WhatsApp button. | `/esims` (tab 2) and `/account/orders` |
+| 11 | Profile (حسابي) | Guests see an in-tab login prompt (no redirect). Signed in: avatar with initials and a verified badge, name and phone, "Edit account". Menu: My orders, Language, Change password, Help; **Notifications** (Post-MVP); **Saved payment methods** only when `saved_cards` is on. Log out, delete account, app version. | `/account` (tab 3) |
+| 11.1 | My orders / شرائحي | Guests see an in-tab login prompt (no redirect). Order cards: flag, "country • GB • days", price, order no., date, method, and a status chip for the API status (`awaiting_payment`, `processing`, `ready`, `active`, `expired`, `cancelled`, `failed`). `ready` / `active` orders show "eSIM details"; `awaiting_payment` orders show "Complete payment". "Invoice" is Post-MVP. Floating WhatsApp button. | `/esims` (tab 2) and `/account/orders` |
 | 11.1a | Empty | "No orders yet" with a "Browse plans" CTA that opens the Store tab. | state |
-| 11.1.1a | Order details, pending | Amber status, package card, payment card (CliQ ref with copy), "Complete payment" (reopens the CliQ details) and "Cancel order", plus a WhatsApp row with the order number. | `/esims/:id` |
-| 11.1.1b | Order details, not installed | Install card: delivered-on-WhatsApp line, **Quick install**, QR (180px) with "Save image", and an "Install steps" row. Payment card with discount and total. "Download invoice". | `/esims/:id` |
-| 11.1.1c | Order details, installed | Shown when the order status is `active` (the eSIM was activated); `ready` shows 11.1.1b. "Active" chip with a pulsing dot, days left (from `esim.expires_at`, which is set only after activation). **Usage bar (MVP)**: "used X of Y", "Z left" and "last updated" from `esim.usage`. For unlimited eSIMs it shows "used X" with no total, and before the first reading it shows "usage not available yet". The **Top up** button is Post-MVP. Install card in its installed state with a reinstall warning. | `/esims/:id` |
+| 11.1.1a | Order details, pending | Amber status, package card, payment card (method, CliQ ref with copy, package price, discount lines from `order.discount` when present, total), "Complete payment" (reopens the CliQ details) and "Cancel order", plus a WhatsApp row with the order number. | `/esims/:id` |
+| 11.1.1b | Order details, not installed | Install card: delivered-on-WhatsApp line, **Quick install**, QR (180px) with "Save image" (system share sheet), and an "Install steps" row. While `install.available` is `false`: "being prepared" and polling every 15s until available. Payment card with package price, the discount lines from `order.discount` (package, coupon with its code, payment; each only when above 0) and total. "Download invoice" is Post-MVP. | `/esims/:id` |
+| 11.1.1c | Order details, installed | Shown when the order status is `active` (the eSIM was activated); `ready` shows 11.1.1b. "Active" chip with a pulsing dot, days left (from `esim.expires_at`, which is set only after activation). **Usage bar (MVP)**: "used X of Y", "Z left" and "last updated" from `esim.usage`. For unlimited eSIMs it shows "used X" with no total, and before the first reading it shows "usage not available yet". The **Top up** button is Post-MVP. Install card in its installed state with a reinstall warning. Payment card with the same discount lines as 11.1.1b. "Download invoice" is Post-MVP. | `/esims/:id` |
 | 11.1.2 | Top-up sheet | Remaining-data and days chips, an "added to the same eSIM" note, single-select options, and "Continue • price" that goes to checkout. | sheet |
 | 11.2 | Edit account | Initials avatar, name and email inputs, read-only verified phone with a WhatsApp helper, sticky "Save changes" that is disabled until the form changes. **Changing the email asks for the current password** in a dialog (the API requires it). | `/account/edit` |
 | 11.3 | Language sheet | العربية / English rows. Switches the app language immediately and saves it with `PATCH /settings`. | sheet |
@@ -108,22 +108,23 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
 │   ├─ destinations?tab=countries      01.1
 │   ├─ country/:slug                   02 / 02a / 02b
 │   └─ region/:slug                    03 / 03a / 03b  (global plans use this route too)
-├─ /esims                              11.1 / 11.1a     [auth]
-│   └─ :id                             11.1.1a/b/c (+ 11.1.2 sheet)
-└─ /account                            11 (guest → login prompt)   [auth]
+├─ /esims                              11.1 / 11.1a     (guest → in-tab login prompt)
+│   └─ :id                             11.1.1a/b/c      [auth]   (11.1.2 sheet Post-MVP)
+└─ /account                            11               (guest → in-tab login prompt)
     ├─ orders                          → redirect to /esims
-    ├─ edit                            11.2
-    ├─ password                        11.4
-    ├─ payment-methods                 11.5 / 11.5a (+ 11.5.1 sheet)   [flag: saved_cards]
+    ├─ edit                            11.2             [auth]
+    ├─ password                        11.4             [auth]
+    ├─ payment-methods                 11.5 / 11.5a (+ 11.5.1 sheet)   [auth] [flag: saved_cards]
     └─ help                            11.6
 /notifications                         11.7  [auth]   (Post-MVP)
-/device-check                          09 (+ 09.1/2/3 sheets)
-/checkout?package_id=&days=&esim_id=   04 / 04a / 04b   [auth]
+/device-check                          09 (MVP: web view of links.devices_url; 09.1/2/3 sheets Post-MVP)
+/checkout?package_id=&days=            04 / 04a / 04b   [auth]   (Post-MVP top-up adds &esim_id=)
 /checkout/card/:orderId                04c              [flag: card_payment]
 /checkout/processing/:orderId          04d              [flag: card_payment]
 /checkout/pending/:orderId             06
 /checkout/success/:orderId             06a
 /checkout/failed/:orderId              (no design yet; uses ResultScreen)
+/update-required                       (no design yet; uses ResultScreen, links to store_urls)
 /auth/login?from=                      10
 /auth/register                         10.1 (+ 10.1.1 sheet)
 /auth/verify?purpose=                  10.1.2
@@ -133,18 +134,65 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
 ```
 
 - **Auth guard:** a `redirect` reads `sessionProvider`. Routes marked `[auth]` send guests to `/auth/login?from=<location>`, and successful login returns to `from`. The order is Package → Checkout → (Login) → back to Checkout.
+- **Guest tabs:** the شرائحي (`/esims`) and حسابي (`/account`) tab roots are **not** redirected. Guests stay in the tab and see the same in-tab login prompt (`GuestLoginPrompt`); logging in from it returns to that tab.
 - **Feature-flag guard:** the same `redirect` reads `appConfigProvider`. Routes marked `[flag: …]` redirect when their flag is `false`: card routes go to `/store`, payment-methods routes to `/account`. Deep links and notifications can't reach a feature that is turned off.
 - **Payment deep link:** `com.jawroam.app.payments://result` (see §0, 9c), registered in the Android intent filter and in the iOS `CFBundleURLSchemes`. Only needed once `card_payment` ships.
-- **Session expiry:** a Dio interceptor that receives `401 unauthenticated` clears the token and routes to login with a message. A `426 update_required` routes to the update screen.
+- **Session expiry and suspension:** a Dio interceptor that receives `401 unauthenticated` clears the token and cached user and routes to login with a "session expired" message. A `403 account_suspended` does the same and shows the server's message. A `426 update_required` routes to the update screen.
 - **Main flows:**
   - Store → Package → Checkout → **CliQ (MVP):** 04b → 06 → (confirmed) 06a. **Card (Post-MVP, flag):** 04c → 04d → 06a or failure.
   - 06 / 06a → "Track order" → `/esims/:id`; "Back to store" → `/store`.
   - Compat banner, or "Check another device" → `/device-check` → 09.1 "Browse packages" → pop.
   - Login ↔ Register (form checked, nothing saved) → OTP sheet → Verify (account created) → signed in → `from`, or the Store. If verify finds the phone or email taken, it goes back to Register with the field error.
   - Forgot → OTP sheet → Verify (reset) → New password → signed in (the reset returns a token).
-  - Installed eSIM → Top-up sheet → `/checkout?package_id=…&esim_id=…`.
-  - Notification CTA → install link, top-up sheet, checkout, or `/esims/:id`.
+  - *(Post-MVP)* Installed eSIM → Top-up sheet → `/checkout?package_id=…&esim_id=…`.
+  - *(Post-MVP)* Notification CTA → install link, top-up sheet, checkout, or `/esims/:id`.
   - Pending order or CliQ notification → `/esims/:id` → "Complete payment" (the CliQ details are already in `GET /esims/{id}`).
+
+
+### 1.3 Stitch screen names → plan numbers
+
+Several Stitch frames are titled differently from the numbers in this plan. Use this table when matching a task to its design. The IDs are the first 8 characters of the Stitch screen ID in the project "Jawroam eSIM Design System".
+
+| Stitch title | Stitch ID | Plan # | Note |
+|---|---|---|---|
+| شاشة البداية (داكن) - Jawroam eSIM | `f8984a13` | 00 | A desktop-sized frame (2560 wide); use it for content, not size. |
+| المتجر (تصميم مبسط) - Jawroam eSIM | `e2adfe87`, `28155919` | 01 / 01a | Two frames, guest and logged-in header. |
+| 01.1 - All Destinations | `d9680c72` | 01.1 | |
+| باقات تركيا (تصميم مبسط) | `52a5384c` | 02 | |
+| باقات تركيا (فحص التوافق: غير معروف) | `3dd0d92d` | 02a | Compat unknown. |
+| باقات تركيا (فحص التوافق: غير مدعوم) | `5a83e53d` | 02b | Not supported. |
+| باقات أوروبا الإقليمية (تصميم مبسط) | `5e4d1421` | 03 | |
+| باقات أوروبا الإقليمية (فحص التوافق: غير مدعوم) | `8704018e` | 03a | Not supported (IDs swapped vs labels, §0 #8). |
+| باقات أوروبا الإقليمية (فحص التوافق: غير معروف) | `d7d1d2b0` | 03b | Unknown. |
+| 04 - Checkout | `bdeb977e` | 04 | |
+| 04 - Checkout | `17667204` | 04b | Same title; this frame has the CliQ details expanded. Drop its countdown pill and "30 minutes" line, and its email field. |
+| 04a - Checkout (Not Supported) | `16346156` | 04a | |
+| 04e - Card Payment | `8e3c82d9` | 04c | Post-MVP. |
+| 04d - Processing | `60e6163c` | 04d | Post-MVP. |
+| 06a - Payment Pending | `11114167` | **06** | Titled 06a in Stitch. Replace its "usually under a minute" line (§1.1). |
+| 06a - Payment Success | `fee2d019` | 06a | |
+| فحص توافق الجهاز مع eSIM | `1980073d` | 09 | Native design; Post-MVP (the MVP uses a web view). |
+| فحص التوافق - نتيجة فحص Galaxy S23 (Bottom Sheet) | `16fb5b60` | 09.1 | Post-MVP. |
+| فحص التوافق - غير مدعوم: Galaxy A14 (Bottom Sheet) | `17327286` | 09.2 | Post-MVP. |
+| فحص التوافق - حسب النسخة: Honor X9d (Bottom Sheet) | `e0fd0bba` | 09.3 | Post-MVP. |
+| تسجيل الدخول - الحالة الافتراضية | `ba2b64c6` | 10 | Ignore "Remember me". |
+| أنشئ حسابك | `ccdebacb` | 10.1 | |
+| إنشاء حساب - اختيار وسيلة التحقق (Bottom Sheet) | `e5cd5274` | 10.1.1 | |
+| إنشاء حساب - اختيار وسيلة التحقق (تجاوز الحد) | `e0609c0e` | 10.1.1b | |
+| رمز التحقق | `16965290` | 10.1.2 | |
+| نسيت كلمة المرور | `d21dd276` | 10.2 | |
+| تعيين كلمة المرور الجديدة | `0103ed0e` | 10.3 | |
+| 10.4 - Web View / 10.4a - Web View (Privacy) / 10.4b - Web View (Error) | `12934cbc`, `3caf3ede`, `9fb3f443` | 10.4 / 10.4a / 10.4b | |
+| حسابي - جوروم eSIM | `84d0db7f` | 11 | |
+| 11.1 - My Orders (طلباتي) / 11.1a - My Orders (Empty) | `7444793e`, `e20ec701` | 11.1 / 11.1a | |
+| 11.1.1a - Order Details (Pending) | `0039c240` | 11.1.1a | |
+| 11.1.1b - Order Details (Not Installed) | `f3ca2f3f` | 11.1.1b | |
+| 11.1.1 - Order Details (تفاصيل الطلب) | `a1d83566` | 11.1.1c | Confirmed (2026-12-14): "نشطة" chip with a pulsing dot, usage bar, days left, "installed on your device" and the reinstall warning. Hide its "شحن الباقة" (top up) and "تحميل الفاتورة" (invoice) buttons (Post-MVP). Its coupon discount line is in the MVP (`order.discount`). |
+| 11.1.2 - Top Up Sheet | `54c67101` | 11.1.2 | Post-MVP. |
+| تعديل الحساب | `67d23b0c` | 11.2 | |
+| 11.3 - Language Sheet / 11.4 - Change Password | `cab49653`, `4c6ffaf1` | 11.3 / 11.4 | |
+| 11.5 / 11.5a / 11.5.1 | `4a0f965c`, `51b8ba2f`, `198618cb` | 11.5 / 11.5a / 11.5.1 | Post-MVP. |
+| 11.6 - Help / 11.7 - Notifications | `53a8884a`, `ac577a51` | 11.6 / 11.7 | 11.7 is Post-MVP. |
 
 ---
 
@@ -241,7 +289,7 @@ The designs use **Material Symbols Outlined** at weight 500, with FILL 1 for act
 | `AppTopBar` | all pushed screens | 56px, centred title 18/600, RTL-aware back, optional actions (EN pill, "mark all read", close). Optional subtitle (order no.). Frosted variant. |
 | `AppBottomTabBar` | shell | 3 items. Active colour `secondary` with a filled icon and a 16×4 pill indicator. |
 | `AppTextField` | auth, 04c, 11.2, 11.4 | Label above, 48px, radius 12, `surfaceLow` fill or bordered variant, focus ring in `accent`, error text, optional leading icon, `obscure` toggle, LTR option. |
-| `PhoneField` | 10, 10.1, 10.2, 04, 11.2 | Jordan flag and `+962` prefix block, divider, 9-digit LTR input with the hint `7X XXX XXXX`. `readOnly` variant with a "موثّق" (verified) chip. Normalizes the number to E.164. |
+| `PhoneField` | 10, 10.1, 10.2, 04 (read-only), 11.2 | Jordan flag and `+962` prefix block, divider, 9-digit LTR input with the hint `7X XXX XXXX`. `readOnly` variant with a "موثّق" (verified) chip. Normalizes the number to E.164. |
 | `PasswordField` + `PasswordStrengthMeter` + `MatchHint` + `RuleChip` | 10.1, 10.3, 11.4 | 4 bars (weak red / medium amber / strong teal). Rule: at least 8 characters including a number. |
 | `OtpInput` | 10.1.2 | 6 boxes, 48×56, radius 12, autofill (`AutofillHints.oneTimeCode`), auto-advance, backspace goes back, paste support, error state. Always LTR. |
 | `ResendTimer` | 10.1.2 | Countdown from the server's `resend_cooldown`. When it ends: "resend", plus "send by SMS instead". |
@@ -258,11 +306,11 @@ The designs use **Material Symbols Outlined** at weight 500, with FILL 1 for act
 | `HeroStrip` | 02, 03 | 140px image with navy gradient overlay, flag or icon, names, operators, glass chips. |
 | `GlassChip`, `InfoChip` | 02, 03, 11.1.x | Small pill chips ("4G/5G", "15 يوم"). |
 | `PromoCarousel` | 01 | 88% wide slides, 96px high, 3 visual variants, dots, auto-advance every 5s and pause on touch. |
-| `StatusBadge` | 11.1, 11.1.x, 06 | `active` (with pulsing dot), `notInstalled`, `pending`, `paid`, `cancelled`, `expired`. Built on semantic colours. |
+| `StatusBadge` | 11.1, 11.1.x, 06 | One state per API order status (API.md §2.4): `awaiting_payment`, `processing`, `ready`, `active` (with pulsing dot), `expired`, `cancelled`, `failed`. Built on semantic colours. |
 | `OrderCard` | 11.1 | Header (flag, title line, price), meta (order no., date, method icon), status badge, action row. |
 | `UsageBar` / `UsageGauge` | 11.1.1c (MVP), (11.7) | Linear 8px gradient bar ("used X of Y", "Z left"). The design doc's circular 120px gauge is available as an option. |
 | `CopyRow` | 04b, 11.1.1a | Label and value (LTR) with a "نسخ" (copy) button. Copies to the clipboard and shows a toast. |
-| `InstallCard` | 06a, 11.1.1b/c | Quick install (`bolt`), divider, `QrView` (`qr_flutter`) with "save image", install-steps row, installed or reinstall note. |
+| `InstallCard` | 06a, 11.1.1b/c | Quick install (`bolt`), divider, `QrView` (`qr_flutter`) with "save image" (PNG through the `share_plus` share sheet), install-steps row, installed or reinstall note, and a "being prepared" state. |
 | `ResultScreen` | 04d, 06, 06a, failure | Hero circle (amber, green or red with glow), title, subtitle, slot for an order card, actions. |
 | `EmptyState` | 01.1, 11.1a, 11.5a, 11.7, 09 | 96px tinted circle with an icon, title, subtitle, optional CTA or links. |
 | `ErrorView` + `Skeleton` | all data screens | Retry with `wifi_off`, shimmer placeholders for rows and cards. |
@@ -270,6 +318,8 @@ The designs use **Material Symbols Outlined** at weight 500, with FILL 1 for act
 | `MenuList` / `MenuTile` | 11 | 52px rows, `secondary` icon, trailing value or badge, chevron, dividers. |
 | `AppToast` | copy actions, saves | Navy pill snackbar. |
 | `ConfirmDialog` | cancel order, delete card, delete account, logout | |
+| `GuestLoginPrompt` | 11.1, 11 (guest) | Built on `EmptyState`, with a "Log in" button that returns to the same tab. The same widget on both tabs. |
+| `PromoCodeRow` | 04 | Collapsed "عندك كود خصم؟" row; expands to a field and "Apply"; applied state shows the code with "Remove"; a message under the field for each coupon reason. |
 | `PriceText` | everywhere | Formats "6.50 د.أ" / "6.50 JOD" with Western digits and LTR. |
 
 ---
@@ -290,8 +340,8 @@ lib/
 │   ├── network/       dio_provider.dart, api_response.dart (status/message/data),
 │   │                  api_exception.dart (error_code, errors map, HTTP),
 │   │                  interceptors/ (auth_token, client_headers, session_expiry, logging)
-│   ├── storage/       secure_storage.dart (token), prefs (language, onboarding)
-│   ├── session/       session_provider.dart (token + current user, login/logout)
+│   ├── storage/       secure_storage.dart (token + cached user JSON), prefs (language)
+│   ├── session/       session_provider.dart (token + current user, login/logout, restore from cache)
 │   ├── locale/        locale_provider.dart (ar default, persisted, synced to PATCH /settings)
 │   ├── theme/         app_colors.dart, app_text_styles.dart, app_tokens.dart,
 │   │                  app_shadows.dart, app_theme.dart
@@ -302,26 +352,29 @@ lib/
 └── features/
     ├── splash/            presentation/splash_screen.dart, data/app_config_repository.dart
     ├── store/             # 01, 01a, 01.1
-    │   ├── data/          home_repository.dart, destinations_repository.dart
+    │   ├── data/          catalogue_repository.dart (home, destinations, destination details)
     │   ├── domain/        home_data.dart, destination.dart
     │   └── presentation/  store_page.dart, all_destinations_page.dart, controllers, widgets/
     ├── packages/          # 02, 03 + covered-countries sheet
     │   ├── data/ domain/ presentation/ (destination_packages_page.dart, widgets/)
-    ├── device_check/      # 09, 09.1–09.3, compat state used by CompatBanner
+    ├── device_check/      # 09 (MVP web view), compat state used by CompatBanner; 09.1–09.3 Post-MVP
     ├── auth/              # 10, 10.1, 10.1.1, 10.1.2, 10.2, 10.3
     │   ├── data/          auth_repository.dart
     │   ├── domain/        auth_user.dart, otp.dart (channel, purpose, send result), registration.dart
     │   └── presentation/  login_page, register_page, otp_method_sheet, verify_otp_page,
     │                      forgot_password_page, reset_password_page, controllers
     ├── legal/             # 10.4, 10.4a, 10.4b (webview_flutter)
-    ├── checkout/          # 04, 04a, 04b, 04c, 04d, 06, 06a, failure
-    │   ├── data/          checkout_repository.dart, hyperpay_gateway.dart
-    │   ├── domain/        checkout_options.dart, order.dart, cliq_details.dart, payment_verification.dart
-    │   └── presentation/  checkout_page, card_payment_page, processing_page,
-    │                      payment_pending_page, payment_success_page, checkout_errors.dart
-    ├── esims/             # 11.1, 11.1a, 11.1.1a/b/c, 11.1.2
-    │   ├── data/ domain/ (esim.dart, esim_details.dart, topup_option.dart)
-    │   └── presentation/  esims_page, esim_details_page, topup_sheet, widgets/ (install_card…)
+    ├── checkout/          # 04, 04a, 04b, promo row, 06, 06a, failure (04c, 04d Post-MVP)
+    │   ├── data/          checkout_repository.dart (hyperpay_gateway.dart Post-MVP)
+    │   ├── domain/        checkout_options.dart (incl. coupon state), order.dart, cliq_details.dart
+    │   └── presentation/  checkout_page, widgets/promo_code_row, widgets/cliq_details,
+    │                      payment_pending_page, payment_success_page, order_failed_page,
+    │                      checkout_errors.dart (card_payment_page, processing_page Post-MVP)
+    ├── esims/             # 11.1, 11.1a, 11.1.1a/b/c (11.1.2 Post-MVP)
+    │   ├── data/          orders_repository.dart, tutorials_repository.dart
+    │   ├── domain/        tutorial.dart (orders use checkout/domain/order.dart)
+    │   └── presentation/  esims_page, esim_details_page, install_steps_page, install_polling,
+    │                      widgets/ (pending, ready and active sections)
     ├── account/           # 11, 11.2, 11.3, 11.4, delete account
     ├── payment_methods/   # 11.5, 11.5a, 11.5.1
     ├── help/              # 11.6
@@ -332,15 +385,15 @@ Conventions:
 - Each feature has `data` (repositories that call Dio and return domain models), `domain` (plain immutable models with tolerant `fromJson`) and `presentation` (pages, Riverpod `Notifier` or `AsyncNotifier` controllers, and feature-only widgets).
 - Repositories are exposed as `Provider`s so tests can override them.
 - No hard-coded strings: every label goes into both ARB files.
-- The old app at `../jawroam-app-old` already has working `ClientHeadersInterceptor`, `checkout_repository`, `hyperpay_gateway`, auth and OTP models and session-expiry handling. **Port these pieces instead of rewriting them.**
+- From the old app at `../jawroam-app-old`, **port only the Dio interceptors** (client headers, auth token, session expiry), adapted to the new envelope and error codes. **Nothing else is ported:** its auth, OTP and checkout models, repositories and `hyperpay_gateway` target the old `mobile-api` contract (old envelope, `phone_not_verified`), and would bring back behaviour this plan removed. Write those fresh against [API.md](API.md).
 
-**Packages to add:** `webview_flutter`, `url_launcher`, `device_info_plus`, `package_info_plus`, `qr_flutter`, `cached_network_image`, `flutter_svg`, `material_symbols_icons`, `intl`, `shared_preferences`, `share_plus` or `image_gallery_saver` (save QR), and `shimmer` (optional). Post-MVP (Phase 7): a HyperPay mSDK plugin.
+**Packages to add:** `webview_flutter`, `url_launcher`, `device_info_plus`, `package_info_plus`, `qr_flutter`, `cached_network_image`, `flutter_svg`, `material_symbols_icons`, `intl`, `shared_preferences`, `share_plus` (share and save the QR image through the system share sheet; no gallery plugin), `flutter_markdown_plus` (tutorial bodies, with `MarkdownBody`; it replaces the discontinued `flutter_markdown`), and `shimmer` (optional). Post-MVP (Phase 7): a HyperPay mSDK plugin.
 
 ---
 
 ## 5. API endpoints per screen (`{BASE_URL}/api/v1/mobile`)
 
-The full contract is in **[API.md](API.md)**. It's a **target design** for a new API that will be built from scratch on the backend branch `mobile-v1`, created from `getroamify-integration` (the backend's real main line). That branch sells packages from two eSIM providers, eSIM Access and Roamify; the API hides which provider a package comes from. The old `mobile-api` branch is used only to understand business logic. This section maps each screen to its endpoints and lists the rules the app depends on.
+The full contract is in **[API.md](API.md)**. It's a **target design** for a new API that will be built from scratch on the backend branch `mobile-app-v1`, created from the latest `origin/getroamify-integration` (the backend's real main line), pinned at `43d52b4` in API.md and re-checked before each backend group. That branch sells packages from two eSIM providers, eSIM Access and Roamify; the API hides which provider a package comes from. The old `mobile-api` branch is used only to understand business logic. This section maps each screen to its endpoints and lists the rules the app depends on.
 
 **Rules the app depends on** (details in API.md §1):
 
@@ -351,21 +404,22 @@ The full contract is in **[API.md](API.md)**. It's a **target design** for a new
   - Branch on `error_code`. `errors` appears only with 422 `validation_failed`. `data` carries OTP timings and lockout details.
 - **Money:** every price is `{amount, currency}`, in JOD in the MVP. The app formats it.
 - **Status codes the app handles everywhere:**
-  - 401 `unauthenticated`: clear the token and go to Login.
+  - 401 `unauthenticated`: clear the token and cached user and go to Login.
+  - 403 `account_suspended`: sign out the same way and show the server's message.
   - 426 `update_required`: show the update screen.
   - 429: never auto-retry.
 
 | Screen | Endpoint | API.md | Notes |
 |---|---|---|---|
-| 00 Splash | `GET /app-config` | §3.1 | `min_app_version`, `store_urls`, `features.{card_payment, saved_cards}`, `legal.*`, `support.whatsapp_url`, `cliq.payment_window_minutes`. Never returns 426. |
-| 00 Splash | `GET /auth/me` | §4.7 | Only when a token is stored. Returns `user` and `esims.{total, awaiting_payment}`. |
+| 00 Splash | `GET /app-config` | §3.1 | `min_app_version`, `store_urls`, `features.{card_payment, saved_cards}`, `links.devices_url`, `legal.*`, `support.whatsapp_url`. Never returns 426. |
+| 00 Splash | `GET /auth/me` | §4.7 | Only when a token is stored. Returns `user` and `esims.{total, awaiting_payment}`. Offline, the app starts from the cached user. |
 | 01 / 01a Store | `GET /home`, `GET /destinations?type=` | §3.2, §3.3 | `banners`, `popular`, and `tabs.*.count` for "+190". |
 | 01.1 All destinations | `GET /destinations?type=&search=` | §3.3 | `type` is `country`, `region` or `global`. Not paginated. |
 | 02 / 03 Packages | `GET /destinations/{slug}` | §3.4 | Returns `destination`, `packages`, `covered_countries` (03 sheet) and `covering_regions` (02). Packages are purchasable only: daily packages are never returned, packages from the location's other provider and travel-date packages are left out. eSIM Access unlimited packages come as one offer per period (3/7/14/30 days, checkout needs `days`); Roamify unlimited packages are one offer with a fixed duration. Each package has `type`, `days`, `data_gb`, `daily_cap` (with `period`), `best_value`, `validity_starts` and `price`. |
-| 04 Checkout, 04a | `GET /checkout/options?package_id=&days=` | §6.1 | `methods[]` contains only `cliq` in the MVP, with `available`, `unavailable_reason`, `price`, `discount` and `total`. `contact` gives the read-only phone and email. |
-| 04b CliQ | `POST /orders` `{package_id, days?, payment_method: cliq}` | §6.2 | Returns `order.cliq.{payment_ref, alias, amount}`. No expiry and no countdown: the order stays pending until an admin approves or cancels it. A second CliQ order the same day gives 429 `cliq_daily_limit`. |
-| 06 Pending → 06a Success | `GET /esims/{id}` | §6.5 | Poll at most every 15s. `ready` or `active` leads to 06a; `cancelled` or `failed` leads to the failure state. |
-| 09 Device check | Web view of the website's device page | — | The native catalogue is Post-MVP. |
+| 04 Checkout, 04a, promo row | `GET /checkout/options?package_id=&days=&coupon_code=` | §6.1 | `days` always sent; `coupon_code` once a code is applied. `methods[]` contains only `cliq` in the MVP, with `available`, `unavailable_reason`, `original`, `package_discount`, `coupon_discount`, `payment_discount`, `total` and `coupon` (`applied`, `reason`). An unusable code still returns 200 with a `reason`. `contact` gives the read-only phone only. |
+| 04b CliQ | `POST /orders` `{package_id, days, payment_method: cliq, coupon_code?}` | §6.2 | Returns `order.cliq.{payment_ref, alias, amount}`. No expiry and no countdown: the order stays pending until an admin approves or cancels it. A second CliQ order the same day gives 429 `cliq_daily_limit`; a coupon that can't be used gives 422 `coupon_*`. |
+| 06 Pending → 06a Success | `GET /esims/{id}` | §6.5 | Poll at most every 15s. `ready` or `active` leads to 06a; `cancelled` or `failed` leads to the failure state. On 06a (and 11.1.1b), keep polling every 15s while `ready` and `install.available` is `false`. |
+| 09 Device check | Web view of `app-config.links.devices_url` | §3.1 | The native catalogue is Post-MVP. |
 | 10 Login | `POST /auth/login` | §4.4 | Errors: `invalid_credentials`, `account_suspended`, `too_many_attempts`. No verification step. |
 | 10.1 Sign up | `POST /auth/register` | §4.1 | Checks only: creates no account and returns no token. Returns `{phone, whatsapp_available}`. One `accept_terms` field. |
 | 10.1.1 / 10.1.1b | `POST /auth/otp/send` `{purpose, channel}` | §4.2 | `resend_cooldown`, `sends_remaining` and `blocked_until`. Errors `otp_cooldown` and `otp_blocked` carry the same timings in `data`. |
@@ -375,8 +429,8 @@ The full contract is in **[API.md](API.md)**. It's a **target design** for a new
 | 10.4 Legal | `app-config.legal.*` | §3.1 | |
 | 11 Profile | `GET /auth/me`, `POST /auth/logout`, `POST /account/delete` | §4.6, §4.7, §5.4 | Deletion is refused with 409 `account_has_open_orders` while an order is awaiting payment or processing. Show the server's `message`, and link to the orders in `data.open_orders`. |
 | 11.1 / 11.1a Orders | `GET /esims` | §6.4 | `status` is one of `awaiting_payment`, `processing`, `ready`, `active`, `expired`, `cancelled` or `failed`. |
-| 11.1.1a/b/c Details | `GET /esims/{id}`, `GET /tutorials?stage=install` | §2.4, §3.5 | "Complete payment" uses the `cliq` block already in the order. `esim.install` has the LPA, install URLs, QR and a shareable `share_url`. `status` `ready` gives 11.1.1b and `active` gives 11.1.1c. `esim.usage` (bytes, `unlimited` flag, `updated_at`) feeds the usage bar; `null` until the first reading. `esim.expires_at` is `null` before activation. |
-| 11.2 Edit | `PATCH /profile` | §5.1 | `current_password` is required when the email changes. |
+| 11.1.1a/b/c Details | `GET /esims/{id}`, `GET /tutorials?stage=install` | §2.4, §3.5 | "Complete payment" uses the `cliq` block already in the order. The payment card's discount lines come from `discount` (`null` when the order wasn't discounted). `esim.install` has the LPA, install URLs, QR and a shareable `share_url`. `status` `ready` gives 11.1.1b and `active` gives 11.1.1c. `esim.usage` (bytes, `unlimited` flag, `updated_at`) feeds the usage bar; `null` until the first reading. `esim.expires_at` is `null` before activation. |
+| 11.2 Edit | `PATCH /profile` | §5.1 | `current_password` is required when the email changes. The email must not belong to any other user. |
 | 11.3 Language | `PATCH /settings` `{locale}` | §5.3 | |
 | 11.4 Password | `PUT /profile/password` | §5.2 | The current token stays valid. |
 | 11.6 Help | `GET /app-config`, `GET /tutorials` | §3.1, §3.5 | The FAQ is static ARB text. |
@@ -385,54 +439,54 @@ Post-MVP endpoints are listed in API.md §9. API.md §8 lists what each provider
 
 ---
 
-## 6. Build order: MVP (Phases 0–5, CliQ only)
+## 6. Build order: MVP (Phases 0–5, CliQ only, with promo codes)
 
 Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loading, error and empty states, and with every string in both ARB files. The MVP uses only the endpoints in §5 ([API.md](API.md) groups 1–7). Each phase can start as soon as its backend group is deployed (API.md §11). The app reads a missing feature flag as `false`, which gives the same MVP behaviour.
 
 **Phase 0: Foundation** (no screens)
 1. Add the MVP packages and bundle the IBM Plex Sans Arabic and IBM Plex Sans fonts.
 2. Theme: `app_colors`, `app_text_styles`, `app_tokens`, `app_shadows`, `app_theme` from §2.
-3. Network: `AppConfig` (`--dart-define=API_BASE_URL`), `dioProvider`, client-headers, auth-token and session-expiry interceptors, `ApiException` mapping. Port these from the old app.
-4. `secure_storage` token store, `sessionProvider`, `localeProvider` (persisted, ar default).
+3. Network: `AppConfig` (`--dart-define=API_BASE_URL`), `dioProvider`, client-headers, auth-token, session-expiry (401 and 403 `account_suspended`) and update-required interceptors, `ApiException` mapping. Port only these interceptors from the old app (§4).
+4. `secure_storage` token and cached-user store, `sessionProvider`, `localeProvider` (persisted, ar default).
 5. `appConfigProvider` with tolerant parsing of `features.card_payment` and `features.saved_cards` (default `false`), plus unit tests for missing and invalid values.
-6. `go_router` with the shell and 3 placeholder tabs, the auth redirect, and the feature-flag redirect (§0.1).
-7. Core widgets: `AppButton`, `AppTopBar`, `AppBottomTabBar`, `AppTextField`, `AppBottomSheet`, `EmptyState`, `ErrorView`, `Skeleton`, `AppToast`, `PriceText`, `StatusBadge`, `WhatsAppFab`.
+6. `go_router` with the shell and 3 placeholder tabs, the auth redirect (guest tabs show an in-tab login prompt instead), the feature-flag redirect (§0.1), and the update-required route.
+7. Core widgets: `AppButton`, `AppTopBar`, `AppBottomTabBar`, `AppTextField`, `AppBottomSheet`, `EmptyState`, `GuestLoginPrompt`, `ErrorView`, `Skeleton`, `AppToast`, `PriceText`, `StatusBadge`, `WhatsAppFab`.
 
 **Phase 1: Browse (guest)**
 
-8. **00 Splash**: loads `GET /app-config` into `appConfigProvider` (falls back to defaults if it fails), then the token check and `/auth/me`.
+8. **00 Splash** and the **update-required** screen: loads `GET /app-config` into `appConfigProvider` (falls back to defaults if it fails), shows update-required when the version is below `min_app_version` or after any 426, then the token check and `/auth/me` (the cached user when offline).
 9. **01 Store** (guest) with `SearchField`, `PromoCarousel`, `UnderlineTabs`, `DestinationRow`, `CompatBanner` and `GET /home`. There's no device-check API in the MVP, so the banner uses the "unknown" variant.
 10. **01.1 All destinations**, using `GET /destinations` with search and the empty state.
 11. **02 Country packages** with `HeroStrip`, `DurationChips`, `PackageCard`, `BestValueBadge`, `StickyCtaBar` and the 02a/02b banners.
-12. **03 Region packages** plus the covered-countries sheet and the 03a/03b banners.
-13. **09 Device check** entry point: opens the website's `/{lang}/devices` page in a web view. The native catalogue and the 09.1–09.3 sheets need a `/devices` API and are Post-MVP.
+12. **03 Region packages** plus the covered-countries sheet and the 03a/03b banners. Duration chips on both tabs.
+13. **09 Device check** entry point: opens `app-config.links.devices_url` in a web view. The native catalogue and the 09.1–09.3 sheets need a `/devices` API and are Post-MVP.
 
 **Phase 2: Auth** (phone + password; OTP only for sign-up verification and forgot password)
 
 14. **10 Login** with `PhoneField` and `PasswordField`.
 15. **10.1 Sign up** with field-level 422 errors. Keeps the form in memory until 10.1.2 creates the account.
-16. **10.1.1 OTP method sheet** and the **10.1.1b** rate-limited state.
+16. **10.1.1 OTP method sheet** and the **10.1.1b** rate-limited state. Forgot password always shows both channels.
 17. **10.1.2 Verify OTP** with `OtpInput` and `ResendTimer`, for the `register` and `reset` purposes.
 18. **10.2 Forgot password** → **10.3 New password** with `PasswordStrengthMeter`.
 19. **10.4 / 10.4a / 10.4b** legal web views.
 20. **01a** logged-in header: no Login button. The bell stays hidden until Notifications ships (Post-MVP).
 
-**Phase 3: Purchase (CliQ only)**
+**Phase 3: Purchase (CliQ only, with promo codes)**
 
-21. **04 Checkout**: `GET /checkout/options`, payment methods with `SelectableOptionCard`, price summary, `DeviceCompatRow` (04a). Card and "save card" render only when their flags and `available` allow (§0.1); in the MVP, only CliQ shows. Handle the "no method available" error state.
-22. **04b CliQ**: `POST /orders` (`payment_method: cliq`) with `CopyRow` (no countdown), including the `cliq_daily_limit`, `cliq_jordan_only` and lost-response recovery from the API contract.
-23. **06 Pending**: polls `GET /esims/{id}` and leads to **06a Success** (install card) once the order is confirmed.
+21. **04 Checkout**: `GET /checkout/options` (always with `days`), payment methods with `SelectableOptionCard` (an unavailable CliQ is shown disabled with its reason), price summary, read-only phone (no email), `DeviceCompatRow` (04a), and the **promo-code row** (`coupon_code` on options and on `POST /orders`, a message for each coupon reason). Card and "save card" render only when their flags and `available` allow (§0.1); in the MVP, only CliQ shows. Handle the "no method available" error state.
+22. **04b CliQ**: `POST /orders` (`payment_method: cliq`) with `CopyRow` (no countdown), a message for every error code in API.md §6.2 plus a generic fallback, and lost-response recovery.
+23. **06 Pending** (with the WhatsApp chip and the new subtitle): polls `GET /esims/{id}` and leads to **06a Success** (install card) once the order is confirmed. 06a keeps polling while the install data isn't ready.
 
 **Phase 4: My eSIMs**
 
-24. **11.1 Orders list** (tab شرائحي) and the **11.1a** empty state, using `GET /esims` with pagination.
+24. **11.1 Orders list** (tab شرائحي) and the **11.1a** empty state, using `GET /esims` with pagination. Guests see the in-tab login prompt.
 25. **11.1.1a Pending details**: "Complete payment" reopens the CliQ details from the order's `cliq` block. Cancel order is hidden (Post-MVP).
-26. **11.1.1b Not installed**: `InstallCard` (quick install, QR, save image, steps). Download invoice is hidden (Post-MVP).
+26. **11.1.1b Not installed**: `InstallCard` (quick install, QR, save image through the share sheet, steps), polling while `install.available` is `false`. Download invoice is hidden (Post-MVP).
 27. **11.1.1c Installed** (status `active`): status chip, days left from `esim.expires_at`, **`UsageBar` from `esim.usage`** (data, unlimited and "not available yet" states), install card in its installed state. Top up is hidden (Post-MVP).
 
 **Phase 5: Account**
 
-28. **11 Profile**: `MenuList`, logout, delete account (handle 409 `account_has_open_orders`). Notifications is hidden (Post-MVP). Payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
+28. **11 Profile**: `MenuList`, logout, delete account (handle 409 `account_has_open_orders`). Guests see the in-tab login prompt. Notifications is hidden (Post-MVP). Payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
 29. **11.3 Language sheet**: switches the locale immediately and calls `PATCH /settings`.
 30. **11.2 Edit account**.
 31. **11.4 Change password**.
@@ -440,7 +494,7 @@ Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loadin
 
 **MVP release checklist**
 
-33. Golden or screenshot tests in both directions, widget tests for `OtpInput`, `PhoneField`, the checkout state machine (CliQ) and the flag redirects, and repository tests with a mocked Dio.
+33. Widget tests for `OtpInput`, `PhoneField`, the checkout state machine (CliQ and promo code) and the flag redirects, and repository tests with a mocked Dio. Golden tests in both directions are **optional** (TASKS T-R.3); without them, compare the key screens with Stitch by hand in both languages.
 34. Accessibility pass (48px targets, semantics labels, text scale), app icons and splash assets from Stitch.
 35. Check with both flags `false` and with `/app-config` unreachable: no card UI, no payment-methods menu, and direct navigation to `/checkout/card/…` or `/account/payment-methods` redirects away.
 
@@ -455,9 +509,9 @@ Everything here is built after the MVP release. The flagged features (Phases 7 a
 36. **11.7 Notifications** inbox, plus the bell and unread dot on 01a and the menu badge on 11.
 37. **09 Device check, native**: `/devices` catalogue, the 09.1–09.3 sheets, and `/devices/check` for the compat banners.
 38. **11.1.2 Top-up sheet** and checkout with `esim_id`.
-39. Cancel order (11.1.1a), invoice download, and the payment method and price breakdown on 06a, 11.1 and 11.1.1. The full list of backend gaps is in [API.md §9](API.md#9-out-of-scope-post-mvp).
-40. Promo code and Apple Pay / Google Pay in **04**.
-41. FAQ from `/faqs`, `min_app_version` / update-required screen, push notifications (FCM).
+39. Cancel order (11.1.1a) and invoice download. The full list of backend gaps is in [API.md §9](API.md#9-out-of-scope-post-mvp).
+40. Apple Pay / Google Pay in **04**, and coupons on card payments and top-ups.
+41. FAQ from `/faqs`, push notifications (FCM).
 
 **Phase 7: Card payment** (behind `features.card_payment`)
 

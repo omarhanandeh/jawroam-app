@@ -3,10 +3,10 @@
 This file breaks the backend MVP from [API.md](API.md) §11 into small tasks, done in order. Each task is one endpoint, middleware, resource or service, small enough to finish and test in one session.
 
 - **Repository:** `~/esim`
-- **Branch:** `mobile-v1`, created from `origin/getroamify-integration`
+- **Branch:** `mobile-app-v1`, created from the latest `origin/getroamify-integration`. (`mobile-v1` already exists for an unrelated device-check change, PR #145; don't use it.)
 - **Contract:** [API.md](API.md). The app-side tasks are in [TASKS.md](TASKS.md).
 
-Everything here was checked against `origin/getroamify-integration` at `edebae9` (2026-12-08), by reading only.
+Everything here was checked against `origin/getroamify-integration` at **`43d52b4`** (2026-12-13, after the coupons merge, PR #146), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
 
 ---
 
@@ -21,15 +21,32 @@ Reading the website's customer auth code turned up four points where the first d
 | **C3** | A website password reset clears `users.api_token`. A website password change rotates it. Either way, the website session ends. | API.md §4.5 and §5.2 only revoke mobile tokens, so a website session started by an attacker would survive a password reset done in the app. | A mobile password reset or change **also clears `users.api_token`**, the same as account deletion already does. | B-4.8, B-5.5 |
 | **C4** | `~/esim/CLAUDE.md` says "Custom token auth — no Sanctum". | Adding Sanctum (API.md §1.6) changes a documented architecture rule. | Update the Auth line in CLAUDE.md in the same task that adds Sanctum. | B-3.1 |
 
+## Review decisions (approved 2026-12-14)
+
+A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.md were updated to match.
+
+| ID | Decision | Tasks affected |
+|---|---|---|
+| **R1** | The branch is **`mobile-app-v1`**, from the latest `origin/getroamify-integration`, pinned at `43d52b4`. `mobile-v1` is taken (PR #145). The pin is re-checked before each group. | Setup |
+| **R2** | **Promo codes are in the MVP.** `GET /checkout/options` and `POST /orders` take an optional `coupon_code`, using the coupons from PR #146 (`CouponService`, `DiscountService::forQuote(..., $coupon)`, `CliqCheckoutService::start(..., $couponCode)`). | B-7.1, B-7.2, B-7.3, B-7.4 |
+| **R3** | No per-phone `mobile-otp` limiter, so `otp_cooldown` always reaches the app. | B-1.1, B-4.5 |
+| **R4** | A suspended user gets **403 `account_suspended`** everywhere, including on 🔒 endpoints with a valid token. | B-3.3 |
+| **R5** | A daily package gives 404 `package_not_found` on both checkout endpoints. `days` is optional and ignored except for `data_type 2`; the app always sends it. | B-7.2, B-7.3 |
+| **R6** | `/app-config` returns `links.devices_url`. | B-1.7 |
+| **R7** | Checkout `contact` has the phone only, no email. | B-7.2 |
+| **R8** | `PATCH /profile` uses the sign-up email check: the email must not belong to any other user. | B-5.4 |
+| **R9** | Dependencies only point backward: B-1.5 (config) now comes before B-1.6 (`MobileClient`), the message files are created in B-1.3, and the `deleted_at` check is added only in B-5.1. | B-1.3, B-1.5, B-1.6, B-3.3, B-5.1 |
+
 ---
 
 ## Shared rules (apply to every task)
 
 ### Setup
 
-1. In `~/esim`, run `git fetch`, then `git switch -c mobile-v1 origin/getroamify-integration`. The local `getroamify-integration` is behind `origin`; don't branch from it.
-2. Tests use MySQL `laravel_test`, as described in `~/esim/CLAUDE.md`.
-3. **Never read or copy `.env`.** Config values are named in the deploy checklists only.
+1. In `~/esim`, run `git fetch`, then `git switch -c mobile-app-v1 origin/getroamify-integration`. Always branch from `origin`, never from a local branch that may be behind.
+2. **Before each group:** run `git fetch` and `git log <pinned>..origin/getroamify-integration`. If the base moved, re-read the services and controllers the group reuses (named in its tasks), merge the base into `mobile-app-v1`, fix the contract if anything changed, and update the pinned commit in API.md "Sources".
+3. Tests use MySQL `laravel_test`, as described in `~/esim/CLAUDE.md`.
+4. **Never read or copy `.env`.** Config values are named in the deploy checklists only.
 
 ### Definition of done
 
@@ -86,7 +103,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 ## Group 1: Foundation and config
 
 - [ ] **B-1.1: Mobile route group and rate limiters**
-  - **Files:** `routes/api/mobile.php`; `app/Providers/RouteServiceProvider.php` (register the file with prefix `api/v1/mobile` and the new `mobile` middleware group, plus the limiters `mobile`, `mobile-auth`, `mobile-register`, `mobile-otp` and `mobile-checkout`); `app/Http/Kernel.php` (the `mobile` middleware group).
+  - **Files:** `routes/api/mobile.php`; `app/Providers/RouteServiceProvider.php` (register the file with prefix `api/v1/mobile` and the new `mobile` middleware group, plus the limiters `mobile`, `mobile-auth`, `mobile-register` and `mobile-checkout`; there's deliberately **no** per-phone `mobile-otp` limiter, see API.md §1.8); `app/Http/Kernel.php` (the `mobile` middleware group).
   - **Why a separate group:** routes inside `routes/api.php` get `throttle:api` (60/min). Its `tokenPrincipal()` only knows `api_token` values, so every Sanctum token would fall into a shared per-IP bucket. The mobile group uses `SubstituteBindings`, `SetLocale` (reused) and `throttle:mobile`.
   - Each limiter returns the mobile error envelope itself, with `error_code: too_many_requests` and `data.retry_after`. This is needed because `Handler` passes `HttpResponseException` responses through unchanged.
   - **API:** §1.8. **Migration / Composer:** none. **Depends on:** none.
@@ -103,7 +120,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Done when:** a smoke test uses each builder, and nothing outside `tests/` changes.
 
 - [ ] **B-1.3: Envelope helpers and the Money resource**
-  - **Files:** `app/Support/Mobile/MobileResponse.php` (`ok`, `created` and `error($code, $status, $messageKey, $data = null, $errors = null)`), `app/Support/Mobile/MobileException.php` (carries `error_code`, HTTP status, message key and `data`), `app/Http/Resources/Mobile/MoneyResource.php`.
+  - **Files:** `app/Support/Mobile/MobileResponse.php` (`ok`, `created` and `error($code, $status, $messageKey, $data = null, $errors = null)`), `app/Support/Mobile/MobileException.php` (carries `error_code`, HTTP status, message key and `data`), `app/Http/Resources/Mobile/MoneyResource.php`, and the message files `lang/ar/mobile.php` and `lang/en/mobile.php` (new files, so the website's `messages.php` isn't touched). They start with the messages for the common error codes in API.md §1.7; every later task adds its own keys.
   - **What they do:**
     - `data` is always an object; an empty result is `{}`, never `[]` or `null`.
     - `MoneyResource` turns a `PriceQuote` or a bcmath string into `{amount: float, currency}`.
@@ -130,35 +147,36 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Each row has a test in ar and en.
     - The website's `api/*` error shapes are unchanged (the existing tests pass).
 
-- [ ] **B-1.5: `MobileClient` middleware**
+- [ ] **B-1.5: Mobile config**
+  - **Files:** `config/mobile.php` (`min_app_version.{ios,android}`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, all read from env with safe defaults: flags `false`, versions `1.0.0`).
+  - **API:** §3.1, §7 (config). **Depends on:** none.
+  - **Done when:** a config test confirms the defaults with no env set, and the flags come out as real booleans.
+
+- [ ] **B-1.6: `MobileClient` middleware**
   - **Files:** `app/Http/Middleware/MobileClient.php`; `app/Http/Kernel.php` (add it to the `mobile` group).
   - **What it does:**
     - Requires `X-Platform` to be `ios` or `android`, and `X-App-Version` to be valid semver; otherwise 422 `invalid_client`.
     - Returns 426 `update_required` when the version is below `config('mobile.min_app_version.<platform>')`. It skips `GET /app-config`, by route name.
     - Stores the platform, version and `X-Device-Model` in request attributes, for B-3.3 and `UserDeviceRecorder`.
-  - **API:** §1.1, §1.7. **Depends on:** B-1.4, B-1.6.
+  - **API:** §1.1, §1.7. **Depends on:** B-1.4, B-1.5.
   - **Done when:** there are tests for a missing header, a bad version, equal / lower / higher versions, and `/app-config` being exempt.
-
-- [ ] **B-1.6: Mobile config and messages**
-  - **Files:** `config/mobile.php` (`min_app_version.{ios,android}`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, all read from env with safe defaults: flags `false`, versions `1.0.0`), `lang/ar/mobile.php`, `lang/en/mobile.php` (every message key used by the mobile API, added per task from here on).
-  - **API:** §3.1, §7 (config). **Depends on:** none.
-  - **Done when:** a config test confirms the defaults with no env set, and the flags come out as real booleans.
 
 - [ ] **B-1.7: `GET /app-config`**
   - **Files:** `app/Http/Controllers/Api/V1/Mobile/AppConfigController.php`, `app/Http/Resources/Mobile/AppConfigResource.php`, a route.
   - **What it returns:**
     - Versions, store URLs and features from `config/mobile.php`.
     - `legal` URLs from `config('app.frontend_url')` and the request language; the versions from `config/legal.php`.
+    - `links.devices_url`: `{frontend_url}/{lang}/devices`, the website's device page, in the request language.
     - `support` from `Setting::getValue('contact.whatsapp_number')` and `contact.support_email`, with `whatsapp_url` built as `https://wa.me/{digits}`.
   - **Endpoint:** `GET /app-config` 🔓, API.md §3.1. **Depends on:** B-1.5, B-1.6.
   - **Done when:**
     - The shape matches §3.1.
     - Both flags are `false` by default and `true` when configured.
-    - The legal URLs follow `Accept-Language`.
+    - The legal URLs and `links.devices_url` follow `Accept-Language`.
     - It works without a token and with an old app version (no 426).
     - A missing WhatsApp setting gives `null` values, not an error.
 
-**Flutter tasks that can switch to the real API after Group 1:** T-0.7 (interceptors: headers, 426), T-0.13 (app config), T-1.3 (Splash and update-required).
+**Flutter tasks that can switch to the real API after Group 1:** T-0.7 (interceptors: headers, 426), T-0.13 (app config, including `links.devices_url`), T-1.3 (Splash and update-required), T-1.13 (device-check web view).
 
 **Deploy checklist, Group 1:**
 - **Migrations:** none.
@@ -304,7 +322,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 - [ ] **B-3.3: `auth.mobile` middleware and token service**
   - **Files:**
-    - `app/Http/Middleware/AuthenticateMobileCustomer.php` (alias `auth.mobile`): runs the Sanctum guard, then requires `role = customer`, `status = active`, `deleted_at` null (from B-5.1; skipped until the column exists) and no linked agent; otherwise 401 `unauthenticated`. A suspended user gives 403 `account_suspended`.
+    - `app/Http/Middleware/AuthenticateMobileCustomer.php` (alias `auth.mobile`): runs the Sanctum guard, then requires `role = customer` and no linked agent, otherwise 401 `unauthenticated`. A user with `status = suspended` gives **403 `account_suspended`** (API.md §1.6, the same code as login), and any other non-active status gives 401. The `deleted_at` check isn't here yet: B-5.1 adds the column and the check together.
     - `app/Support/Mobile/MobileTokens.php`: `issue(user, deviceName, platform)` creates the token and prunes to the 5 most recently used; plus `revokeCurrent`, `revokeOthers` and `revokeAll`.
     - Register the middleware with the same priority as the other auth middleware, before `SubstituteBindings`, as CLAUDE.md requires.
   - **API:** §1.6. **Depends on:** B-3.1.
@@ -350,7 +368,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoints:** `POST /auth/logout`, `GET /auth/me` 🔒, API.md §4.6, §4.7. **Depends on:** B-3.4, B-3.6.
   - **Done when:** tests cover guest → 401, logout invalidating only that token, and the counts with orders in several states.
 
-**Flutter tasks that can switch to the real API after Group 3:** T-0.11 (session), T-2.2 (the `login`, `logout` and `me` methods only), T-2.3 (session restore), T-2.5 (Login), T-2.13 (01a header), T-5.2 (Profile header and logout).
+**Flutter tasks that can switch to the real API after Group 3:** T-0.11 (session), T-2.2 (the `login`, `logout` and `me` methods only), T-2.3 (session restore), T-2.5 (Login), T-2.13 (01a header), T-5.2 (Profile header and logout), and the 403 `account_suspended` sign-out (T-0.7, T-0.11).
 
 **Deploy checklist, Group 3:**
 - **Migrations:** run `php artisan migrate:status` and confirm `2019_12_14_000001_create_personal_access_tokens_table` has run. If it hasn't, `php artisan migrate` creates the table; no other migration is pending in this group.
@@ -407,7 +425,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Done when:** tests cover 200 with no user row created, `phone_taken`, `email_taken`, an agent-linked phone (`phone_taken`), 422 for each field rule, and the 6th call in an hour giving 429.
 
 - [ ] **B-4.5: `POST /auth/otp/send`** *(C1)*
-  - **Files:** `Mobile/Auth/OtpController@send`, `Requests/Mobile/OtpSendRequest.php`, a route with `throttle:mobile-auth` and `throttle:mobile-otp`.
+  - **Files:** `Mobile/Auth/OtpController@send`, `Requests/Mobile/OtpSendRequest.php`, a route with `throttle:mobile-auth` only. No per-phone limiter: `OtpService`'s cooldown and block are the only per-phone rules, so the app always gets `otp_cooldown` / `otp_blocked` with their timings (API.md §1.8).
   - **What it does:**
     - `purpose=register`: the phone must **not** belong to any user, otherwise `phone_taken`.
     - `purpose=reset`: the phone must belong to an active, verified-or-legacy customer with no linked agent. **An unknown phone gets 200 with the same body, and nothing is sent.**
@@ -416,7 +434,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `POST /auth/otp/send`, API.md §4.2. **Depends on:** B-4.3, B-4.4.
   - **Done when:**
     - Tests use `Queue::fake()` / `Bus::fake()` for the SMS and WhatsApp jobs.
-    - They cover a send for each purpose, the cooldown with `resend_cooldown`, the block after 4 sends with `blocked_until`, an unknown phone for reset (200 and no job dispatched), a registered phone for register (`phone_taken`), and WhatsApp unavailable (`channel = sms`).
+    - They cover a send for each purpose, a second send within 60 seconds giving `otp_cooldown` with `resend_cooldown` (not a generic `too_many_requests`), the block after 4 sends with `blocked_until`, an unknown phone for reset (200 and no job dispatched), a registered phone for register (`phone_taken`), and WhatsApp unavailable (`channel = sms`).
 
 - [ ] **B-4.6: `POST /auth/otp/verify`, purpose `register`** *(C1)*
   - **Files:** `Mobile/Auth/OtpController@verify`, `Requests/Mobile/OtpVerifyRequest.php` (for `register`, the request also carries `name`, `email`, `password`, `password_confirmation` and `accept_terms`, validated as in B-4.4).
@@ -445,7 +463,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `POST /auth/reset-password`, API.md §4.5. **Depends on:** B-4.7.
   - **Done when:** tests cover a new password that works, the old one failing, every earlier mobile token being revoked, the website `api_token` being cleared, `invalid_reset_token` for wrong / used / expired tokens, and 422 rules.
 
-**Flutter tasks that can switch to the real API after Group 4:** T-2.2 (all methods), T-2.6 (Sign up), T-2.8 (OTP sheet), T-2.9 (Verify), T-2.10 (Forgot), T-2.11 (New password). If C1 is accepted, update these first.
+**Flutter tasks that can switch to the real API after Group 4:** T-2.2 (all methods), T-2.6 (Sign up), T-2.8 (OTP sheet), T-2.9 (Verify), T-2.10 (Forgot), T-2.11 (New password).
 
 **Deploy checklist, Group 4:**
 - **Migrations:** none.
@@ -469,7 +487,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 ## Group 5: Account
 
 - [ ] **B-5.1: Migration `users.deleted_at`**
-  - **Files:** `database/migrations/<date>_add_deleted_at_to_users_table.php`; `app/Models/User.php` (cast only); `AuthenticateMobileCustomer` (enable the `deleted_at` check from B-3.3).
+  - **Files:** `database/migrations/<date>_add_deleted_at_to_users_table.php`; `app/Models/User.php` (cast only); `AuthenticateMobileCustomer` (add the `deleted_at` check left out of B-3.3: a deleted user gives 401). Login needs no change, because deletion clears the phone, so a deleted user can't be found.
   - **Don't add the `SoftDeletes` trait.** It would change every `User` query on the website, such as the admin lists. The column is checked explicitly by `auth.mobile` and the login service. On the website, a deleted user can't sign in anyway, because their `api_token` and phone are cleared.
   - **Migration:** adds `users.deleted_at` (nullable timestamp, indexed). It can be rolled back. **Depends on:** B-3.3.
   - **Done when:** the migration runs up and down on `laravel_test`, the existing suite passes, and a user with `deleted_at` set gets 401 on mobile.
@@ -486,9 +504,9 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 - [ ] **B-5.4: `PATCH /profile`**
   - **Files:** `Mobile/Account/ProfileController@update`, `Requests/Mobile/UpdateProfileRequest.php`.
-  - **What it does:** updates `name` and `email`. `current_password` is required **only when `email` changes**, checked through `PasswordAttempts`. Email must be unique among verified users other than this one. The phone can't be changed. Returns `{user}`.
-  - **Endpoint:** `PATCH /profile` 🔒, API.md §5.1. **Depends on:** B-5.3, B-3.5.
-  - **Done when:** tests cover a name-only change (no password needed), an email change without a password (422), a wrong password (403 `wrong_password`), `email_taken` (409), a guest (401), and 429 after 5 wrong attempts.
+  - **What it does:** updates `name` and `email`. `current_password` is required **only when `email` changes**, checked through `PasswordAttempts`. The email must not belong to **any other user**, verified or not: the same check as sign-up, through `CustomerRegistrationService::availability()` (B-4.1). The phone can't be changed. Returns `{user}`.
+  - **Endpoint:** `PATCH /profile` 🔒, API.md §5.1. **Depends on:** B-5.3, B-3.5, B-4.1.
+  - **Done when:** tests cover a name-only change (no password needed), an email change without a password (422), a wrong password (403 `wrong_password`), `email_taken` (409) for an email held by a verified and by an unverified user, keeping the user's own email (no error), a guest (401), and 429 after 5 wrong attempts.
 
 - [ ] **B-5.5: `PUT /profile/password`** *(C3)*
   - **Files:** `Mobile/Account/PasswordController`, `Requests/Mobile/ChangePasswordRequest.php`.
@@ -572,18 +590,22 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `status` and `cancel_reason` from **`MobileOrderStatus`** (B-3.4), never re-implemented.
     - `payment_method`: `cliq` when `isCliq()`.
     - `price` from `display_price` / `display_currency`, never `orders.price`.
+    - `discount`: `null` when `discount_snapshot` is `null` or has no `display`; otherwise `coupon_code` (from `orders.coupon_id` → `coupons.code`, falling back to the snapshot's `coupon.code`, else `null`) and `original`, `package_discount`, `coupon_discount` (`0` when the key is missing) and `payment_discount` from `discount_snapshot.display`, as `{amount, currency}` with the snapshot's `currency` (API.md §2.4). Load the `coupon` relation eagerly in B-6.4.
     - `paid_at`.
     - `package` from B-6.1.
     - `cliq`: `payment_ref`, `alias` (`CliqCheckoutService::alias()`), `amount`, `status`; `null` for non-CliQ orders.
     - `esim` from B-6.2 when `status = success`, otherwise `null`.
   - **API:** §2.4. **Depends on:** B-3.4, B-6.1, B-6.2.
-  - **Done when:** a key-by-key test passes for each status fixture from B-1.2, and `orders.price` (USD) never appears.
+  - **Done when:**
+    - A key-by-key test passes for each status fixture from B-1.2, and `orders.price` (USD) never appears.
+    - `discount` is tested for: an undiscounted order (`null`); an order with a package discount only (`coupon_code = null`); an order with an applied coupon (`coupon_code` set, `package_discount = 0`); a snapshot without `coupon_discount` (gives `0`); and a deleted coupon row (code from the snapshot). In each discounted case, `original` minus the three discounts equals `price`.
+    - The order builders in B-1.2 can create orders with a `discount_snapshot` and `coupon_id`, the way `CliqCheckoutService::start()` writes them.
 
 - [ ] **B-6.4: `GET /esims`**
   - **Files:** `Mobile/EsimController@index`, `Requests/Mobile/EsimIndexRequest.php`.
   - **What it does:** returns orders where `customer_user_id` is the current user, using `Order::scopeExcludingUnpaidCardCheckouts`, with an optional `status` filter through `MobileOrderStatus::scopeTo()`, newest first, paginated (`per_page` up to 50, with `has_more`). It loads relations eagerly to avoid N+1 queries.
   - **Endpoint:** `GET /esims` 🔒, API.md §6.4. **Depends on:** B-6.3.
-  - **Done when:** tests cover pagination, each `status` filter, another user's orders being hidden, unpaid card checkouts being hidden, an invalid `status` (422), a guest (401), and the query count staying flat as orders grow.
+  - **Done when:** tests cover pagination, each `status` filter, another user's orders being hidden, unpaid card checkouts being hidden, an invalid `status` (422), a guest (401), and the query count staying flat as orders grow (including orders with coupons).
 
 - [ ] **B-6.5: `GET /esims/{id}`**
   - **Files:** `Mobile/EsimController@show`.
@@ -591,7 +613,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `GET /esims/{id}` 🔒, API.md §6.5. **Depends on:** B-6.4.
   - **Done when:** tests cover the owner (200), another user (404), unknown (404), a guest (401, not 404), and one order in each state.
 
-**Flutter tasks that can switch to the real API after Group 6:** T-3.3 (orders repository), then T-4.2 (orders list), T-4.3, T-4.5, T-4.6 (details including usage), T-3.8 (polling on 06, using orders created by the website or admins), and T-3.9.
+**Flutter tasks that can switch to the real API after Group 6:** T-3.3 (orders repository), then T-4.2 (orders list), T-4.3, T-4.5, T-4.6 (details including usage), T-3.9 (polling on 06, using orders created by the website or admins), and T-3.10.
 
 **Deploy checklist, Group 6:**
 - **Migrations:** none.
@@ -610,62 +632,74 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 7: CliQ checkout
 
-- [ ] **B-7.1: Extract the checkout quote** 🔁
-  - **Files:** `app/Services/Payments/CheckoutQuoteService.php` (new; `forMethod(package, days, method, currency)` returns the price, discount breakdown and total), `Customer/CheckoutController@quote` (calls the service).
-  - **What moves, unchanged:** the quote logic that lives in the website controller today: `PackagePriceService::b2c()->times(days)` and `DiscountService::forQuote()` per method.
+- [ ] **B-7.1: Extract the checkout quote, with coupons** 🔁
+  - **Re-checked against `43d52b4`:** after PR #146, the quote logic lives inline in `Customer\CheckoutController@quote` and now handles coupons: `Coupon::normalizeCode()`, `CouponService::validate()` per method, then `DiscountService::forQuote($agent, $package, $quote, $days, $method, $coupon)`, whose `display` block has `original`, `package_discount`, `payment_discount`, `coupon_discount` and `final`, plus a `coupon` block (`applied`, `reason`, `reduced_by_floor`, `percentage`). The main store comes from `CustomerCheckoutService::mainStore()`. There's no service to reuse yet, so the extraction is still needed, and it must now include the coupon part.
+  - **Files:** `app/Services/Payments/CheckoutQuoteService.php` (new; `forMethod(User $customer, EsimPackage $package, ?int $days, string $method, string $currencyCode, ?string $couponCode): array` returns the priced `PriceQuote`, the `display` breakdown, the payment-discount info and the coupon state `{applied, reason, reduced_by_floor, percentage}` or `null` when no code was given), `Customer/CheckoutController@quote` (calls the service once per method; its response stays byte-for-byte the same).
+  - **What moves, unchanged:** `PackagePriceService::b2c()->times(days)`, coupon validation (`validate()` returning a reason string or a `Coupon`), `DiscountService::forQuote()` with the coupon, `coupon_discount = 0.00` when the code isn't usable, and the `payment_discount_info` block.
   - **Depends on:** B-1.2.
-  - **Done when:** the website checkout and quote tests (`CustomerCheckoutTest`, `CustomerOrderDiscountTest`) pass unchanged, and the service has unit tests.
+  - **Done when:** the website quote, checkout, discount and coupon tests pass unchanged (`CheckoutQuotePackageTest`, `CheckoutQuoteTopUpFlagTest`, `CustomerCheckoutTest`, `CustomerOrderDiscountTest`, `B2cDiscountTest`, `B2cDiscountQaTest`, `CouponCheckoutTest`, `CouponTest`), and the service has unit tests for no code, an applied coupon, a coupon beaten by the package discount, and each `CouponService` reason.
 
 - [ ] **B-7.2: `GET /checkout/options`**
-  - **Files:** `Mobile/CheckoutController@options`, `Requests/Mobile/CheckoutOptionsRequest.php`, `Resources/Mobile/CheckoutOptionsResource.php`.
+  - **Files:** `Mobile/CheckoutController@options`, `Requests/Mobile/CheckoutOptionsRequest.php` (`package_id`, `days` optional `in:3,7,14,30`, `coupon_code` optional string max 50), `Resources/Mobile/CheckoutOptionsResource.php`.
   - **What it does:**
-    - Finds the package through `PurchasablePackages` (B-2.1). Anything else gives 404 `package_not_found`, including travel-date packages and packages from the other supplier.
-    - Requires `days` only for `data_type 2`, otherwise 422 `days_required`.
-    - Lists only `cliq` in `methods`: `available` / `unavailable_reason` from `CliqCheckoutService::unavailableReason()`, and price / discount / total from `CheckoutQuoteService` with method `cliq` in JOD.
-    - Adds the `package` offer and `contact` (the user's phone and email).
+    - Finds the package through `PurchasablePackages` (B-2.1). Anything else gives 404 `package_not_found`, including daily, travel-date and other-supplier packages.
+    - Uses `days` only for `data_type 2`, where a missing or invalid value gives 422 `days_required`; ignores it for every other package (the app always sends it).
+    - Lists only `cliq` in `methods`: `available` / `unavailable_reason` from `CliqCheckoutService::unavailableReason()`; `original`, `package_discount`, `coupon_discount`, `payment_discount`, `payment_discount_percent`, `total` and `coupon` from `CheckoutQuoteService::forMethod(..., 'cliq', 'JOD', $couponCode)`, as `{amount, currency}`.
+    - An unusable or non-winning coupon never fails the request: 200 with `coupon.applied = false` and the reason (API.md §6.1).
+    - Adds the `package` offer, the top-level `coupon: {code}` (or `null`), and `contact: {phone}`. **No email.**
+    - Adds ar/en messages for every coupon reason to `lang/*/mobile.php`, including the three non-error ones (`coupon_package_offer_better`, `coupon_no_saving`, `coupon_below_minimum_price`) that the website has no message for.
   - **Endpoint:** `GET /checkout/options` 🔒, API.md §6.1. **Depends on:** B-7.1, B-2.3.
   - **Done when:** tests cover:
     - each `unavailable_reason`: a phone outside Jordan, a Jordan package, `cliq_disabled`, the daily limit, a missing alias;
-    - `days_required`; a Roamify unlimited package ignoring `days`;
-    - 404 for a daily, travel-date or other-supplier package;
-    - `total` equal to the website quote for the same input;
+    - `days_required`; a Roamify unlimited package and a data package ignoring `days`;
+    - 404 `package_not_found` for a daily, travel-date or other-supplier package;
+    - `total` equal to the website quote's CliQ `final` for the same input, with and without a coupon;
+    - a coupon that applies, one beaten by the package discount, and each `CouponService` reason, all as 200;
+    - no `email` key in `contact`;
     - a guest (401).
 
-- [ ] **B-7.3: `POST /orders` (CliQ)**
-  - **Files:** `Mobile/OrderController@store`, `Requests/Mobile/CreateOrderRequest.php`, a route with `throttle:mobile-checkout`.
+- [ ] **B-7.3: `POST /orders` (CliQ, with coupon)**
+  - **Re-checked against `43d52b4`:** `CliqCheckoutService::start()` now takes `(User $customer, int $packageId, ?int $days, ?string $ip, ?string $locale, ?string $couponCode)`. It validates the coupon with `CouponService::forCheckout()` (throws `CheckoutUnavailableException` with the coupon reason), prices with `forQuote(..., 'cliq', $coupon)`, drops the coupon when it doesn't win, stores `discount_snapshot` and `coupon_id`, and calls `CouponService::reserve()` inside the order transaction. The website's `Customer\CheckoutController@cliq` maps coupon reasons to 422 with `CouponService::isCheckoutReason()`.
+  - **Files:** `Mobile/OrderController@store`, `Requests/Mobile/CreateOrderRequest.php` (`package_id`, `days`, `payment_method` `in:cliq`, `coupon_code` optional string max 50), a route with `throttle:mobile-checkout`.
   - **What it does:**
-    - Checks the package through `PurchasablePackages`, which gives 404 for travel-date and other-supplier packages before the service is called.
-    - Calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale)`, with `$locale` from `Accept-Language`.
-    - Maps `CheckoutUnavailableException` reasons to the codes and statuses in API.md §6.2 (`cliq_daily_limit` → 429; `currency_unavailable` → 503; the others → 409).
+    - Checks the package through `PurchasablePackages`, which gives 404 for daily, travel-date and other-supplier packages before the service is called.
+    - Calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale, $couponCode)`, with `$locale` from `Accept-Language`.
+    - Maps `CheckoutUnavailableException` reasons to the codes and statuses in API.md §6.2: coupon reasons (`CouponService::isCheckoutReason()`) → 422 with the reason as `error_code`; `cliq_daily_limit` → 429; `currency_unavailable` → 503; `package_not_found` → 404; `days_required` → 422; the other CliQ reasons → 409.
     - Returns 201 `{order}` through `OrderResource`.
   - **Endpoint:** `POST /orders` 🔒, API.md §6.2. **Depends on:** B-7.2, B-6.3.
   - **Done when:** tests cover:
     - an order created with `customer_status = pending`, `payment_ref`, `display_price` equal to the options `total`, and `orders.locale` set;
+    - with an applied coupon: `display_price` equal to the options `total` for the same code, `orders.coupon_id` set, and one `coupon_redemptions` row;
+    - a coupon beaten by the package discount: the order is created without `coupon_id` and with no redemption;
+    - each coupon reason giving 422 with that `error_code`, and no order created;
+    - a coupon with one use left and two parallel requests from different customers: one order, the other `coupon_used_up`;
     - a second order the same day (Asia/Amman) giving 429;
-    - two parallel requests creating one order;
-    - each reason code;
+    - two parallel requests from the same customer creating one order;
+    - each CliQ reason code;
     - `payment_method` other than `cliq` (422);
     - a guest (401).
     - The `PurchaseConversionService` call the website makes after a CliQ order is either reused or deliberately skipped, with the choice written in the PR.
 
 - [ ] **B-7.4: CliQ lifecycle test**
   - **Files:** `tests/Feature/Mobile/Checkout/CliqLifecycleTest.php` (tests only).
-  - **What it covers:** an order created through `POST /orders` reads `awaiting_payment` with no time limit. After `CliqOrderService::approve()` (with the provider mocked) it reads `processing`, then `ready` once the provider delivers. After `reject()` it reads `cancelled` with `cancel_reason = rejected`, and still counts toward the daily limit. `markPaid()` doesn't change the app status.
+  - **What it covers:** an order created through `POST /orders` reads `awaiting_payment` with no time limit. After `CliqOrderService::approve()` (with the provider mocked) it reads `processing`, then `ready` once the provider delivers. After `reject()` it reads `cancelled` with `cancel_reason = rejected`, still counts toward the daily limit, and gives its coupon use back (`CouponRedemption::counted()` leaves out cancelled orders). `markPaid()` doesn't change the app status.
   - **API:** §6.3. **Depends on:** B-7.3, B-6.5.
-  - **Done when:** the test passes for an eSIM Access package and a Roamify package.
+  - **Done when:** the test passes for an eSIM Access package and a Roamify package, with and without a coupon.
 
-**Flutter tasks that can switch to the real API after Group 7:** T-3.2 (checkout repository), then T-3.5 (Checkout), T-3.6 (CliQ details), and the full 04 → 04b → 06 → 06a flow (T-3.8, T-3.9). With this group deployed, T-R.7 can be completed.
+**Flutter tasks that can switch to the real API after Group 7:** T-3.2 (checkout repository), then T-3.5 (Checkout), T-3.6 (Promo code), T-3.7 (CliQ details), and the full 04 → 04b → 06 → 06a flow (T-3.9, T-3.10). With this group deployed, T-R.7 can be completed.
 
 **Deploy checklist, Group 7:**
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
-- **Env keys:** none new. Check in admin settings that `contact.cliq_number` is set, and that the main store exists. Without them, CliQ is `cliq_unavailable`.
+- **Env keys:** none new. Check in admin settings that `contact.cliq_number` is set, and that the main store exists. Without them, CliQ is `cliq_unavailable`. Create a test coupon (super-admin coupons page) for the smoke test, limited to one use, and switch it off afterwards.
 - **Queue:** workers running (provider provisioning after approval is queued).
 - **Smoke test** (with a Jordanian test customer and a cheap non-Jordan package):
   ```bash
   curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>"
-  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # 201, awaiting_payment
+  curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=<test-code>"   # coupon.applied true
+  curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=NOPE"         # 200, reason coupon_invalid
+  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq -d coupon_code=<test-code>   # 201, awaiting_payment
   curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # 429 cliq_daily_limit
   ```
   Then **reject the test order in the admin panel**, and confirm `GET /esims/<id>` reads `cancelled` / `rejected`.

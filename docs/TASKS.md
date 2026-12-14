@@ -1,6 +1,6 @@
 # Jawroam Flutter App: MVP Tasks
 
-This file breaks the MVP from [PLAN.md](PLAN.md) §6 (Phases 0–5, CliQ only) into small tasks, done in order. Each task is one screen, one widget group or one service, small enough to finish and test in one session. The API contract is [API.md](API.md).
+This file breaks the MVP from [PLAN.md](PLAN.md) §6 (Phases 0–5, CliQ only, with promo codes) into small tasks, done in order. Each task is one screen, one widget group or one service, small enough to finish and test in one session. The API contract is [API.md](API.md).
 
 Post-MVP work is listed at the end without details.
 
@@ -35,6 +35,8 @@ The backend doesn't exist yet. Every repository follows the same pattern:
 - Password `wrong-pass` → `invalid_credentials`.
 - Phone `790000000` → `phone_taken` (on register, `otp/send` and `otp/verify`).
 - OTP code `000000` → `otp_invalid`.
+- Coupon code `SAVE10` → applies; `PKGBETTER` → `coupon_package_offer_better`; `BADCODE` → `coupon_invalid` (and one code per other coupon reason, listed in the README).
+- Phone `790000009` → `account_suspended` (on login, and on any 🔒 call once signed in).
 
 ### Package titles
 
@@ -59,7 +61,7 @@ Rules:
 
 - [ ] **T-0.1: Packages, fonts and asset folders**
   - **Files:** `pubspec.yaml`; `assets/fonts/` (IBM Plex Sans Arabic and IBM Plex Sans, weights 400/500/600/700); `assets/images/`; `assets/icons/whatsapp.svg`; `assets/mock_api/` (empty for now).
-  - **Packages:** the MVP packages from PLAN §4: `webview_flutter`, `url_launcher`, `device_info_plus`, `package_info_plus`, `qr_flutter`, `cached_network_image`, `flutter_svg`, `material_symbols_icons`, `intl`, `shared_preferences`, a QR save/share package, and `shimmer`. Also add a Markdown renderer for tutorial bodies (T-4.4); it isn't in the PLAN list.
+  - **Packages:** the MVP packages from PLAN §4: `webview_flutter`, `url_launcher`, `device_info_plus`, `package_info_plus`, `qr_flutter`, `cached_network_image`, `flutter_svg`, `material_symbols_icons`, `intl`, `shared_preferences`, `share_plus` (sharing and saving the QR image; no gallery plugin), `flutter_markdown_plus` (tutorial bodies, T-4.4; `flutter_markdown` is discontinued and names this as its replacement) and `shimmer`.
   - **Screens:** none. **API:** none. **Depends on:** none.
   - **Fonts:** if the font files can't be downloaded during this task, leave `assets/fonts/` with the expected file names listed in `pubspec.yaml`, and the owner adds the files manually. The task isn't done until the files are in place.
   - **Done when:**
@@ -117,28 +119,29 @@ Rules:
     - Non-JSON responses map to a generic `server_error`.
 
 - [ ] **T-0.7: Dio client and interceptors**
-  - **Files:** `lib/core/network/dio_provider.dart`; in `lib/core/network/interceptors/`: `client_headers_interceptor.dart`, `auth_token_interceptor.dart`, `session_expiry_interceptor.dart`, `update_required_interceptor.dart`, `logging_interceptor.dart`. Port these from `../jawroam-app-old` where they exist.
+  - **Files:** `lib/core/network/dio_provider.dart`; in `lib/core/network/interceptors/`: `client_headers_interceptor.dart`, `auth_token_interceptor.dart`, `session_expiry_interceptor.dart`, `update_required_interceptor.dart`, `logging_interceptor.dart`.
+  - **Porting:** port **only these interceptors** from `../jawroam-app-old`, and adapt them to the new envelope and error codes. Nothing else from the old app is ported: its auth, OTP, checkout and HyperPay code targets the old `mobile-api` contract.
   - **What they do:**
-    - Send `Accept`, `Accept-Language`, `X-Platform`, `X-App-Version` and `X-Device-Model` on every request.
+    - Send `Accept`, `Accept-Language`, `X-Platform`, `X-App-Version` and `X-Device-Model` on every request. Platform, version and model come from a `ClientInfo` value passed in (a fixed test value here; T-0.8 provides the real one).
     - Add `Bearer` when there's a token.
-    - On `401 unauthenticated`: notify the session (T-0.11).
-    - On `426 update_required`: notify the router (T-0.14).
+    - On `401 unauthenticated` or `403 account_suspended`: call the `onSignedOut(reason, message)` callback. On `426 update_required`: call `onUpdateRequired`. The callbacks are plain functions passed in; this task only exposes them. T-0.11 wires the session and T-0.14 the router.
+    - Read `Accept-Language` from a locale getter passed in (wired to `localeProvider` in T-0.12).
     - Map every error to `ApiException`.
   - **Screens:** none. **API:** API.md §1.1, §1.6, §1.7. **Depends on:** T-0.6.
   - **Done when:**
-    - Tests with a mocked Dio adapter show the headers on a request, the error mapping, the 401 callback and the 426 callback.
+    - Tests with a mocked Dio adapter show the headers on a request, the error mapping, and the 401, 403 `account_suspended` and 426 callbacks.
 
 - [ ] **T-0.8: Device and app info**
   - **Files:** `lib/core/utils/device_info.dart` (platform, app version, device model), `lib/core/utils/launchers.dart` (open a URL, open WhatsApp with a prefilled message).
-  - **Screens:** none. **API:** headers from API.md §1.1. **Depends on:** T-0.1.
+  - **Screens:** none. **API:** headers from API.md §1.1. **Depends on:** T-0.1, T-0.7.
   - **Done when:**
-    - The values reach the client-headers interceptor.
+    - It provides the real `ClientInfo` to the client-headers interceptor from T-0.7.
     - The launchers fail gracefully when the URL is missing or can't be opened.
 
 - [ ] **T-0.9: Mock API fixtures** *(must be done early: every mock repository reads these)*
   - **Files:** `assets/mock_api/` (registered in `pubspec.yaml`) and `assets/mock_api/README.md`. Every file holds a **full response body including the envelope**, exactly as in API.md:
     - **Config and catalogue:**
-      - `app_config.json` (both flags `false`)
+      - `app_config.json` (both flags `false`, with `links.devices_url`)
       - `destinations_country.json`, `destinations_region.json`, `destinations_global.json`
       - `home.json` includes one banner of each `link.type`, including a `package` link with `link.destination`.
       - `destination_country.json`: data packages, eSIM Access unlimited offers for 3/7/14/30 days with `daily_cap.period = "day"`, one `best_value`, and `covering_regions`.
@@ -153,17 +156,26 @@ Rules:
       - `auth_me.json`
     - **Account:** `profile.json`, `empty_ok.json`.
     - **Checkout:**
-      - `checkout_options.json` (CliQ available)
+      - `checkout_options.json` (CliQ available, no coupon: `coupon: null`)
       - `checkout_options_unavailable.json`: one variant per `unavailable_reason`, or one file with a key per reason.
-      - `orders_create.json`
+      - `checkout_options_coupon.json`: one variant per coupon state: applied, and one per `reason` in API.md §6.1 (all 200).
+      - `orders_create.json`, `orders_create_coupon.json`
     - **Orders:**
       - `esims_list.json` (page 1, `has_more: true`), `esims_list_page2.json`, `esims_empty.json`
-      - One `GET /esims/{id}` fixture per state: `esim_awaiting_payment.json`, `esim_processing.json`, `esim_ready.json`, `esim_active_data.json` (with usage), `esim_active_unlimited.json` (`unlimited: true`), `esim_active_no_usage.json` (`usage: null`), `esim_expired.json`, `esim_cancelled.json` (`cancel_reason: rejected`), `esim_failed.json`.
-    - **Errors** (`errors/`): `validation_failed`, `unauthenticated`, `update_required`, `invalid_credentials`, `too_many_attempts`, `phone_taken`, `email_taken`, `otp_cooldown`, `otp_blocked`, `otp_invalid`, `otp_expired`, `otp_max_attempts`, `invalid_reset_token`, `wrong_password`, `password_unchanged`, `account_has_open_orders`, `package_not_found`, `days_required`, `cliq_daily_limit`, `cliq_jordan_only`, `server_error`.
+      - **Discount:** `esim_active_data.json` is an order **with a coupon** (`discount` filled: `coupon_code`, `original`, `package_discount: 0`, `coupon_discount` and `payment_discount`, with `original` minus the discounts equal to `price`). `esim_ready.json` is an order **without a discount** (`discount: null`). `esims_list.json` contains both.
+      - One `GET /esims/{id}` fixture per state: `esim_awaiting_payment.json`, `esim_processing.json`, `esim_ready.json`, `esim_ready_preparing.json` (`install.available: false`), `esim_active_data.json` (with usage), `esim_active_unlimited.json` (`unlimited: true`), `esim_active_no_usage.json` (`usage: null`), `esim_expired.json`, `esim_cancelled.json` (`cancel_reason: rejected`), `esim_failed.json`.
+    - **Errors** (`errors/<error_code>.json`): **one fixture for every `error_code` in API.md**, with the HTTP status and any `data` / `errors` that API.md gives it. At the time of writing that's:
+      - Common (§1.7): `unauthenticated`, `account_suspended`, `not_found`, `validation_failed`, `invalid_client`, `update_required`, `too_many_requests`, `server_error`, `maintenance`.
+      - Catalogue (§3): `destination_not_found`.
+      - Auth (§4): `phone_taken`, `email_taken`, `otp_cooldown`, `otp_blocked`, `otp_send_failed`, `otp_invalid`, `otp_expired`, `otp_max_attempts`, `otp_not_found`, `invalid_credentials`, `too_many_attempts`, `invalid_reset_token`.
+      - Account (§5): `wrong_password`, `password_unchanged`, `account_has_open_orders`.
+      - Checkout (§6.1, §6.2): `package_not_found`, `days_required`, `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled`, `cliq_daily_limit`, `currency_unavailable`, `coupon_invalid`, `coupon_expired`, `coupon_used_up`, `coupon_customer_limit`, `coupon_not_for_package`, `coupon_not_for_payment_method`.
+      - Orders (§6.5): `order_not_found`.
     - **README:** lists which test input triggers which error (see "Mock and real API").
   - **Screens:** all MVP screens. **API:** every endpoint in API.md §3–§6. **Depends on:** T-0.6.
   - **Done when:**
-    - Every endpoint in API.md §10 has at least one success fixture, and every error code listed above has an error fixture.
+    - Every endpoint in API.md §10 has at least one success fixture.
+    - **Error fixtures are checked against API.md itself**, not against the list above: `test/mock_api/error_fixtures_test.dart` reads `docs/API.md`, collects every `error_code` that appears with an HTTP status (error-table rows like `| 409 | \`phone_taken\` |` and `**Errors:**` lines like `404 \`destination_not_found\``), and fails for any code with no `errors/<code>.json`, or a fixture whose status differs from API.md. A code added to API.md later makes this test fail until its fixture exists.
     - Field names and nesting match API.md exactly: prices are `{amount, currency}`, and keys are present with `null` values rather than missing.
     - A test loads every fixture and checks that it parses with `ApiResponse` / `ApiException`. The domain-model tests in later tasks parse the same fixtures.
 
@@ -175,31 +187,32 @@ Rules:
     - The delay is configurable, and set to 0 in tests.
 
 - [ ] **T-0.11: Token storage and session**
-  - **Files:** `lib/core/storage/secure_storage.dart`, `lib/core/session/session_provider.dart` (states: unknown, guest, signed in with `User`; methods to sign in with a token and user, sign out, and expire), `lib/core/models/user.dart`.
+  - **Files:** `lib/core/storage/secure_storage.dart` (the token **and the last known `User` as JSON**, saved together), `lib/core/session/session_provider.dart` (states: unknown, guest, signed in with `User`; methods to sign in with a token and user, update the cached user, sign out, and expire), `lib/core/models/user.dart` (with `toJson` for the cache).
   - **Screens:** none. **API:** the `User` object (API.md §2.1); token rules (§1.6). **Depends on:** T-0.7, T-0.9.
   - **Done when:**
-    - The token survives an app restart.
-    - Sign-out clears it.
-    - The 401 callback from T-0.7 moves the session to guest with a "session expired" reason.
-    - `User` parses `auth_me.json`.
+    - The token and the cached user survive an app restart, and are always written and cleared together.
+    - Sign-out clears both.
+    - T-0.7's `onSignedOut` callback is wired here: `401 unauthenticated` moves the session to guest with a "session expired" reason; `403 account_suspended` moves it to guest with a "suspended" reason and the server's `message`.
+    - `User` parses `auth_me.json` and round-trips through the cache.
 
 - [ ] **T-0.12: Locale**
   - **Files:** `lib/core/locale/locale_provider.dart` (Arabic by default, saved in `shared_preferences`), `lib/app/app.dart` (`MaterialApp.router` with theme and locale).
-  - **Screens:** none. **API:** none yet (`PATCH /settings` is wired in T-5.4). **Depends on:** T-0.2.
+  - **Screens:** none. **API:** none yet (`PATCH /settings` is wired in T-5.4). **Depends on:** T-0.2, T-0.7.
   - **Done when:**
     - The app starts in Arabic RTL.
     - Switching to English changes direction immediately and survives a restart.
-    - `Accept-Language` follows the current locale.
+    - `Accept-Language` follows the current locale (the locale getter from T-0.7 is wired to this provider).
 
 - [ ] **T-0.13: App config (feature flags, links)**
   - **Files:**
-    - `lib/core/config/remote_app_config.dart`: tolerant parsing of `features`, `legal`, `support`, `min_app_version` and `store_urls`.
+    - `lib/core/config/remote_app_config.dart`: tolerant parsing of `features`, `links` (`devices_url`), `legal`, `support`, `min_app_version` and `store_urls`.
     - `lib/features/splash/data/app_config_repository.dart`: interface, mock and Dio implementations.
     - `lib/core/config/app_config_provider.dart`.
     - Tests.
-  - **Screens:** 00 (used by). **API:** `GET /app-config` (API.md §3.1). **Depends on:** T-0.10.
+  - **Screens:** 00 (used by). **API:** `GET /app-config` (API.md §3.1). **Depends on:** T-0.10, T-0.7.
   - **Done when:**
     - Missing `features`, missing keys and non-boolean values all count as `false` (unit tests).
+    - A missing `links.devices_url` gives `null` (T-1.13 then hides the device-check entry).
     - A failed request falls back to defaults.
     - `isUpdateRequired(appVersion, platform)` is tested.
 
@@ -207,14 +220,15 @@ Rules:
   - **Files:** `lib/app/router.dart`, `lib/app/app_shell.dart`, and placeholder pages for every MVP route in PLAN §1.2.
   - **What it covers:**
     - A `StatefulShellRoute` with 3 tabs: المتجر, شرائحي, حسابي.
-    - An **auth redirect** that sends guests to `/auth/login?from=`.
+    - An **auth redirect** that sends guests to `/auth/login?from=` for `[auth]` routes. The شرائحي (`/esims`) and حسابي (`/account`) **tab roots aren't redirected**: guests stay in the tab and see the in-tab login prompt (`GuestLoginPrompt`, T-0.19). Pushed routes under them (`/esims/:id`, `/account/edit`, …) are `[auth]`.
     - A **feature-flag redirect**: card routes go to `/store`, and payment-methods routes go to `/account`.
     - An update-required route.
-    - The session-expired redirect to login with a message.
+    - The session-expired and suspended redirects: wired to T-0.7's callbacks through the session (T-0.11), they go to login with the right message ("session expired", or the server's suspended message).
+    - T-0.7's `onUpdateRequired` callback, wired to the update-required route.
   - **Screens:** shell. **API:** none. **Depends on:** T-0.11, T-0.13.
   - **Done when:**
     - Every MVP route opens its placeholder.
-    - `[auth]` routes redirect guests and return to `from` after sign-in.
+    - `[auth]` routes redirect guests and return to `from` after sign-in; the شرائحي and حسابي tab roots open for guests without a redirect.
     - Card and payment-methods routes redirect while the flags are `false`.
     - These are covered by router tests.
     - Each tab keeps its own stack.
@@ -252,8 +266,8 @@ Rules:
     - The selected option card has a 2 px accent border on `#F0FDFA`.
 
 - [ ] **T-0.19: Feedback states**
-  - **Files:** `lib/core/widgets/empty_state.dart`, `error_view.dart` (retry, `wifi_off`), `skeleton.dart` (row and card shapes), `result_screen.dart` (amber, green or red hero, title, subtitle, order-card slot, actions).
-  - **Screens:** 01.1 (empty), 11.1a, 06, 06a. **API:** none. **Depends on:** T-0.15.
+  - **Files:** `lib/core/widgets/empty_state.dart`, `error_view.dart` (retry, `wifi_off`), `skeleton.dart` (row and card shapes), `result_screen.dart` (amber, green or red hero, title, subtitle, order-card slot, actions), `guest_login_prompt.dart` (built on `EmptyState`: icon, title, subtitle and a "Log in" button that opens `/auth/login?from=<current tab>`; the same widget on شرائحي and حسابي).
+  - **Screens:** 01.1 (empty), 11.1a, 06, 06a, the guest state of 11.1 and 11. **API:** none. **Depends on:** T-0.15.
   - **Done when:** each one matches its Stitch use, and `ErrorView` shows the `ApiException` message with retry.
 
 - [ ] **T-0.20: Status badge and WhatsApp widgets**
@@ -307,7 +321,7 @@ Rules:
 
 - [ ] **T-1.5: Tabs and promo carousel**
   - **Files:** `lib/core/widgets/underline_tabs.dart`, `promo_carousel.dart` (auto-advance every 5 s, pauses on touch, dots).
-  - **Screens:** 01, 01.1, 02, 03. **API:** `home.banners[]` with `link` (§3.2). **Depends on:** T-0.2.
+  - **Screens:** 01, 01.1, 02, 03. **API:** `home.banners[]` with `link` (§3.2). **Depends on:** T-0.2, T-0.8, T-0.14, T-1.1.
   - **Banner links** (API.md §3.2):
     - `country` / `region`: open the destination page from `link.destination` (`/store/country/:slug` or `/store/region/:slug`, chosen by `link.destination.type`).
     - `package`: open the **package's destination page** from `link.destination` the same way, passing `package_id` (`link.value`) so the page preselects that package. If the package isn't in the list, the page opens normally with its default selection.
@@ -319,8 +333,8 @@ Rules:
 
 - [ ] **T-1.6: Compat banner**
   - **Files:** `lib/core/widgets/compat_banner.dart` (supported, unknown, unsupported), `lib/features/device_check/domain/compat_state.dart`.
-  - **Screens:** 01, 02a, 02b, 03a, 03b. **API:** none (the MVP has no device-check API). **Depends on:** T-0.15.
-  - **Done when:** all 3 variants match Stitch, the MVP always shows "unknown", and tapping opens `/device-check`.
+  - **Screens:** 01, 02a, 02b, 03a, 03b. **API:** none (the MVP has no device-check API); `app-config.links.devices_url` decides whether "Check" shows. **Depends on:** T-0.15, T-0.13.
+  - **Done when:** all 3 variants match Stitch, the MVP always shows "unknown", tapping opens `/device-check`, and the banner's "Check" link is hidden when `links.devices_url` is `null`.
 
 - [ ] **T-1.7: Store, guest (01)**
   - **Files:** `lib/features/store/presentation/store_page.dart`, `store_controller.dart`, `widgets/`.
@@ -362,7 +376,7 @@ Rules:
   - **Done when:**
     - It matches Stitch 02 / 02a / 02b.
     - The first offer is preselected, unless a `package_id` query parameter (from a package banner, T-1.5) matches an offer in the list.
-    - Continue goes to `/checkout?package_id=&days=`. `days` is sent only for eSIM Access unlimited offers (`offer_id` with `:`).
+    - Continue goes to `/checkout?package_id=&days=`, **always with the offer's `days`** (the server ignores it when it isn't needed, API.md §6.1). The app never parses `offer_id`; it's only a list key.
     - A tab with no packages is hidden.
 
 - [ ] **T-1.12: Region and global packages (03, 03a, 03b) and the covered-countries sheet**
@@ -370,14 +384,15 @@ Rules:
   - **Screens:** 03, 03a, 03b. **API:** `GET /destinations/{slug}` (`covered_countries`) (§3.4). **Depends on:** T-1.11, T-0.18.
   - **Done when:**
     - The "Covered countries (N)" button opens the searchable sheet.
-    - Duration chips are hidden on the Unlimited tab.
+    - Duration chips show on both the Data and Unlimited tabs, the same as on 02 (eSIM Access regional unlimited packages come as 4 offers each, so the chips filter them).
     - It matches Stitch 03 and the banner variants.
 
 - [ ] **T-1.13: In-app web view and the device-check entry (09)**
   - **Files:** `lib/core/widgets/app_web_view_page.dart` (close button, centred title, 3 px progress bar, error state with retry), `lib/features/device_check/presentation/device_check_page.dart`.
-  - **Screens:** 09 (MVP web-view entry), 10.4b (the error state, reused in T-2.12). **API:** none (the website's `/{lang}/devices` page). **Depends on:** T-0.16, T-0.19.
+  - **Screens:** 09 (MVP web-view entry), 10.4b (the error state, reused in T-2.12). **API:** `app-config.links.devices_url` (§3.1), already localised by the server. **Depends on:** T-0.16, T-0.19, T-0.13.
   - **Done when:**
-    - `/device-check` opens the website's device page in the current language.
+    - `/device-check` opens `links.devices_url`. After a language switch the app reloads `/app-config`, so the URL follows the current language.
+    - When `devices_url` is `null`, the compat banner's "Check" link and the device-check entry are hidden instead of opening a broken page.
     - Losing the connection shows the 10.4b-style error with retry.
 
 ---
@@ -407,7 +422,9 @@ Rules:
   - **Done when:**
     - With a valid token, the app starts signed in.
     - With an invalid token, it starts as a guest without an error screen.
-    - With no network and a token, it starts signed in from storage and refreshes later.
+    - With no network and a token, it starts signed in with the **cached `User`** from secure storage (T-0.11), and refreshes it from `/auth/me` once the network is back.
+    - A successful `/auth/me` updates the cached user.
+    - A 403 `account_suspended` from `/auth/me` signs the user out and shows the server's message.
     - Logout clears everything.
 
 - [ ] **T-2.4: Phone and password fields**
@@ -425,9 +442,9 @@ Rules:
     - Errors are handled:
       - `invalid_credentials` shows an inline error.
       - `too_many_attempts` shows the minutes left from `data.retry_after`.
-      - `account_suspended` shows a message with WhatsApp support.
+      - `account_suspended` (403) shows the server's message with WhatsApp support; no token is stored.
     - Success returns to `from`.
-    - The page has the EN/ع language pill, "Forgot password?", "Create account" and the Terms / Privacy links.
+    - The page has the EN/ع language pill, "Forgot password?", "Create account" and the Terms / Privacy links. There's no "Remember me": tokens don't expire, so the user always stays signed in until logout.
 
 - [ ] **T-2.6: Sign up (10.1)**
   - **Files:** `lib/features/auth/presentation/register_page.dart`, `register_controller.dart`.
@@ -436,9 +453,9 @@ Rules:
     - The CTA stays disabled until the form is valid, including the terms checkbox (sent as `accept_terms`).
     - 422 errors show on their fields.
     - `phone_taken` and `email_taken` show on their fields.
-    - Success (200, no account yet) keeps the form as a `RegistrationDraft` in a provider **in memory only** (never written to storage, since it holds the password), then opens the OTP sheet with the returned `phone` and `whatsapp_available`.
-    - The draft is cleared when sign-up succeeds, when the user leaves the sign-up flow, or when the app is killed.
-    - When verify sends the user back with `phone_taken` or `email_taken` (T-2.9), the form shows the error on that field with the other fields still filled in.
+    - Success (200, no account yet) keeps the form as a `RegistrationDraft` in a provider **in memory only** (never written to storage, since it holds the password), together with the returned `phone` and `whatsapp_available`, and calls an `onChecked` callback. (T-2.8 wires that callback to open the OTP sheet.)
+    - The draft is cleared when the user leaves the sign-up flow, or when the app is killed.
+    - The page can show a field error passed in from outside (used by T-2.9 to return with `phone_taken` / `email_taken`), keeping the other fields filled in. A widget test sets one directly.
 
 - [ ] **T-2.7: OTP input and resend timer**
   - **Files:** `lib/core/widgets/otp_input.dart`, `resend_timer.dart`, and tests.
@@ -449,10 +466,12 @@ Rules:
 
 - [ ] **T-2.8: OTP method sheet (10.1.1, 10.1.1b)**
   - **Files:** `lib/features/auth/presentation/otp_method_sheet.dart`, `otp_send_controller.dart`.
-  - **Screens:** 10.1.1, 10.1.1b. **API:** `POST /auth/otp/send` (§4.2). **Depends on:** T-2.2, T-0.18.
+  - **Screens:** 10.1.1, 10.1.1b. **API:** `POST /auth/otp/send` (§4.2). **Depends on:** T-2.2, T-0.18, T-2.6.
   - **Done when:**
+    - Sign-up's `onChecked` callback (T-2.6) opens this sheet with the draft's `phone` and `whatsapp_available`.
     - The phone chip has "Edit".
-    - WhatsApp is recommended, or hidden when `whatsapp_available` is `false`.
+    - **Sign-up:** WhatsApp is recommended, or hidden when the register response said `whatsapp_available: false`.
+    - **Forgot password:** both channels are always shown, with WhatsApp recommended, because there's no `whatsapp_available` for that flow. The server falls back to SMS when WhatsApp isn't available, and the sheet shows the `channel` it returned.
     - `otp_cooldown` and `otp_blocked` show the 10.1.1b banner using the server's `resend_cooldown` / `blocked_until`, with the CTA disabled.
     - Success opens 10.1.2.
 
@@ -460,17 +479,17 @@ Rules:
   - **Files:** `lib/features/auth/presentation/verify_otp_page.dart`, `verify_otp_controller.dart`.
   - **Screens:** 10.1.2. **API:** `POST /auth/otp/verify`, `POST /auth/otp/send` for resend (§4.2, §4.3). **Depends on:** T-2.7, T-2.8.
   - **Done when:**
-    - `purpose=register` sends the code with the `RegistrationDraft` (T-2.6). The 201 response creates the account and signs the user in, then the app clears the draft and returns to `from` or the Store.
+    - `purpose=register` sends the code with the `RegistrationDraft` (T-2.6). The 201 response creates the account and signs the user in (token and user cached together, T-0.11), then the app clears the draft and returns to `from` or the Store.
     - With `purpose=register` and no draft in memory (for example after the app was restarted), the page goes back to 10.1 instead of calling the API.
-    - `email_taken` or `phone_taken` goes back to 10.1 with the error on that field; `validation_failed` also goes back to 10.1 with the field errors.
+    - `email_taken` or `phone_taken` goes back to 10.1 with the error on that field and the other fields still filled in (through T-2.6's field-error input); `validation_failed` also goes back to 10.1 with the field errors.
     - `purpose=reset` goes to 10.3 with the `reset_token`.
     - Errors are handled: `otp_invalid` shows the attempts left, `otp_expired` offers resend, `otp_max_attempts` requires a new code, `otp_not_found` goes back.
     - "Send by SMS instead" works.
 
 - [ ] **T-2.10: Forgot password (10.2)**
   - **Files:** `lib/features/auth/presentation/forgot_password_page.dart`.
-  - **Screens:** 10.2. **API:** `POST /auth/otp/send` with `purpose=reset` (§4.2). **Depends on:** T-2.8.
-  - **Done when:** Continue opens the OTP sheet and then 10.1.2 with `purpose=reset`; it has the WhatsApp support pill; and it matches Stitch.
+  - **Screens:** 10.2. **API:** `POST /auth/otp/send` with `purpose=reset` (§4.2). **Depends on:** T-2.8, T-2.9.
+  - **Done when:** Continue opens the OTP sheet with both channels and then 10.1.2 with `purpose=reset`; it has the WhatsApp support pill; and it matches Stitch.
 
 - [ ] **T-2.11: New password (10.3)**
   - **Files:** `lib/features/auth/presentation/reset_password_page.dart`.
@@ -498,33 +517,34 @@ Rules:
 
 ---
 
-## Phase 3: Purchase (CliQ only)
+## Phase 3: Purchase (CliQ only, with promo codes)
 
 - [ ] **T-3.1: Checkout and order models**
   - **Files:**
-    - `lib/features/checkout/domain/checkout_options.dart`: methods, `available`, `unavailable_reason`, price, discount, total, contact.
-    - `lib/features/checkout/domain/order.dart`, shared with eSIMs: status, `cancel_reason`, `payment_method`, price, the package with destination, the `cliq` block, and the `esim` block with install and usage.
+    - `lib/features/checkout/domain/checkout_options.dart`: methods with `available`, `unavailable_reason`, `original`, `package_discount`, `coupon_discount`, `payment_discount`, `payment_discount_percent`, `total` and the per-method `coupon` state (`applied`, `reason`, `percentage`, `reduced_by_floor`); the top-level `coupon.code`; `contact.phone`.
+    - `lib/features/checkout/domain/order.dart`, shared with eSIMs: status, `cancel_reason`, `payment_method`, price, the package with destination, the `cliq` block, the optional `discount` block (`coupon_code`, `original`, `package_discount`, `coupon_discount`, `payment_discount`), and the `esim` block with install and usage.
     - Tests.
   - **Screens:** 04, 04b, 06, 06a, 11.1, 11.1.1. **API:** `Order` (§2.4), `GET /checkout/options` (§6.1). **Depends on:** T-0.9, T-1.1.
   - **Done when:**
-    - Every checkout and `esim_*` fixture parses.
-    - Unknown statuses fall back safely.
-    - `esim.expires_at` and `usage` may be `null`.
+    - Every checkout and `esim_*` fixture parses, including the coupon variants.
+    - Unknown statuses and unknown coupon reasons fall back safely.
+    - `coupon` may be `null`; `discount`, `esim.expires_at` and `usage` may be `null`.
 
 - [ ] **T-3.2: Checkout repository**
-  - **Files:** `lib/features/checkout/data/checkout_repository.dart` (interface, mock, Dio, provider). Methods: options, createOrder.
+  - **Files:** `lib/features/checkout/data/checkout_repository.dart` (interface, mock, Dio, provider). Methods: `options(packageId, days, {couponCode})`, `createOrder(packageId, days, {couponCode})`. Both always send `days`.
   - **How the mock behaves:**
     - It remembers that a CliQ order was created "today" and returns `cliq_daily_limit` (429) for a second one.
     - It returns `days_required` when an unlimited per-day offer has no `days`.
-  - **Screens:** 04, 04b. **API:** `GET /checkout/options`, `POST /orders` (§6.1, §6.2). **Depends on:** T-3.1, T-0.10.
-  - **Done when:** mock and Dio tests pass, and the mock enforces the daily limit.
+    - Coupon trigger codes from the mock README: one that applies, one beaten by the package discount (`coupon_package_offer_better`), and one per `CouponService` reason. In `options` they return 200 with the reason; in `createOrder` the error reasons throw the 422 error fixture.
+  - **Screens:** 04, 04b. **API:** `GET /checkout/options`, `POST /orders` (§6.1, §6.2). **Depends on:** T-3.1, T-0.10, T-0.7.
+  - **Done when:** mock and Dio tests pass, the mock enforces the daily limit, and a Dio test checks that `coupon_code` is sent only when given and `days` always.
 
 - [ ] **T-3.3: Orders repository**
   - **Files:** `lib/features/esims/data/orders_repository.dart` (interface, mock, Dio, provider). Methods: list(page, status), get(id).
   - **How the mock behaves:**
     - The list paginates.
-    - `get` can be set to move an order from `awaiting_payment` to `processing` to `ready` over a few calls, to exercise the polling on 06.
-  - **Screens:** 06, 06a, 11.1, 11.1.1. **API:** `GET /esims`, `GET /esims/{id}` (§6.4, §6.5). **Depends on:** T-3.1, T-0.10.
+    - `get` can be set to move an order from `awaiting_payment` to `processing` to `ready` (first with `install.available = false`, then `true`) over a few calls, to exercise the polling on 06, 06a and 11.1.1b.
+  - **Screens:** 06, 06a, 11.1, 11.1.1. **API:** `GET /esims`, `GET /esims/{id}` (§6.4, §6.5). **Depends on:** T-3.1, T-0.10, T-0.7.
   - **Done when:** mock and Dio tests pass, and the mock returns 404 `order_not_found` for an unknown id.
 
 - [ ] **T-3.4: Copy row and device compat row**
@@ -537,44 +557,65 @@ Rules:
   - **What it shows:**
     - An order summary using the package title, with "Change" going back.
     - The device row (04a warning).
-    - The read-only WhatsApp phone and email from `contact`.
+    - The read-only WhatsApp phone from `contact.phone`, with the "we'll send the eSIM on WhatsApp" helper. **No email field.**
     - The CliQ card with its discount badge.
-    - The price summary (price, discount, total), and the sticky total with "Pay now".
+    - The price summary: package price (`original`), package discount, coupon discount, payment discount (each line only when above 0), and total. The sticky total with "Pay now".
+    - A slot for the promo-code row (T-3.6).
   - **How it handles methods:**
     - The card option is never shown while `features.card_payment` is `false`.
-    - An unavailable CliQ shows a message for its reason and disables "Pay now".
+    - An unavailable CliQ (any `unavailable_reason`, including `cliq_jordan_only`) is **shown disabled** with a message for its reason, and "Pay now" is disabled. It's never hidden.
     - When no method is available, it shows an error state with WhatsApp.
-  - **Screens:** 04, 04a. **API:** `GET /checkout/options` (§6.1). **Depends on:** T-3.2, T-3.4, T-0.18, T-0.4, T-2.3.
+  - **Screens:** 04, 04a. **API:** `GET /checkout/options` (§6.1). It doesn't call `/auth/me`. **Depends on:** T-3.2, T-3.4, T-0.18, T-0.4, T-2.3.
   - **Done when:**
-    - It matches Stitch 04 / 04a.
+    - It matches Stitch 04 / 04a, without the email field, Apple Pay or the CliQ countdown.
     - Guests are sent to login and come back with the same query.
     - Every `unavailable_reason` has an ar/en message.
     - The state machine is covered by widget tests.
 
-- [ ] **T-3.6: CliQ details (04b)**
+- [ ] **T-3.6: Promo code (04)**
+  - **Files:** `lib/features/checkout/presentation/widgets/promo_code_row.dart`, `checkout_controller.dart` (coupon state), `lib/l10n/app_ar.arb`, `app_en.arb` (a message per coupon reason).
+  - **What it shows:** the collapsed row "عندك كود خصم؟" (have a promo code?) from Stitch 04. Expanded: a text field and "Apply". Applied: the code as a chip with "Remove", and the coupon line in the price summary.
+  - **How it works:**
+    - "Apply" reloads `GET /checkout/options` with `coupon_code`. The code is trimmed and upper-cased before sending.
+    - `coupon.applied = true`: the code is kept, and the prices update from the response.
+    - `coupon.applied = false`: the message for `coupon.reason` shows under the field, and the prices stay without the coupon. The three non-error reasons (`coupon_package_offer_better`, `coupon_no_saving`, `coupon_below_minimum_price`) are worded as information, not errors.
+    - "Remove" reloads the options without the code.
+    - `POST /orders` sends `coupon_code` only when the last options response had `applied = true`. If it fails with a coupon error (422 `coupon_*`), the app shows that message under the field, removes the code and reloads the options; the user then taps "Pay now" again.
+    - "Apply" and "Pay now" are disabled while a request is in flight.
+  - **Screens:** 04 (promo row). **API:** `GET /checkout/options` and `POST /orders` with `coupon_code` (§6.1, §6.2). **Depends on:** T-3.5, T-0.17.
+  - **Done when:**
+    - It matches the Stitch 04 promo row in ar and en.
+    - Every coupon reason in API.md §6.1 has an ar/en message.
+    - Widget tests cover apply → applied, apply → each kind of reason, remove, and a coupon error on "Pay now".
+
+- [ ] **T-3.7: CliQ details (04b)**
   - **Files:** `lib/features/checkout/presentation/widgets/cliq_details.dart`, `checkout_controller.dart`.
   - **What it shows:**
     - After `POST /orders`, the CliQ card expands: Alias, Amount and Reference, each in a `CopyRow`, plus the 3-step guide.
     - A note that one CliQ order is allowed per day.
     - **No countdown.**
     - The CTA becomes "Complete order" and goes to 06.
-  - **Error handling:**
-    - `cliq_daily_limit` shows a message with no retry.
-    - `cliq_jordan_only`, `cliq_jordan_package` and `cliq_disabled` show their messages.
+  - **Error handling** (a message for every `POST /orders` code in API.md §6.2, all in both ARB files):
+    - `cliq_daily_limit`: a message with no retry.
+    - `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled`: their own messages, and "Pay now" stays disabled.
+    - `coupon_*` (6 codes): handled by T-3.6.
+    - `currency_unavailable`: "try again later" with retry.
+    - `package_not_found`: "this package is no longer available" with "Back to store".
+    - `days_required`, `validation_failed`: a generic message with "Back to package".
+    - **Any other or unknown code:** a generic error with the server's `message`, retry, and WhatsApp support.
     - If the response is lost, the app checks `GET /esims?status=awaiting_payment` before retrying.
     - "Pay now" is disabled while the request is in flight.
-  - **Screens:** 04b. **API:** `POST /orders` (§6.2), `GET /esims?status=awaiting_payment` (§6.4). **Depends on:** T-3.5, T-3.3.
+  - **Screens:** 04b. **API:** `POST /orders` (§6.2), `GET /esims?status=awaiting_payment` (§6.4). **Depends on:** T-3.6, T-3.3.
   - **Done when:**
     - It matches Stitch 04b without the countdown pill.
     - A double tap creates one order.
-    - Each error shows the right message.
+    - A widget test drives every `POST /orders` error fixture and an unknown code, and each shows the right message.
 
-- [ ] **T-3.7: Install card**
-  - **Files:** `lib/core/widgets/install_card.dart`, `qr_view.dart` (with save-image and share); `ios/Runner/Info.plist`; `ios/Runner/ar.lproj/InfoPlist.strings` and `ios/Runner/en.lproj/InfoPlist.strings` (added to the Runner target in Xcode); `android/app/src/main/AndroidManifest.xml`.
-  - **Permissions for saving the QR image:**
-    - **iOS:** add `NSPhotoLibraryAddUsageDescription` (add-only access, not full library access). Give the text in both languages through `InfoPlist.strings`, for example ar "لحفظ رمز QR الخاص بشريحتك في الصور" and en "To save your eSIM QR code to Photos". Make sure `CFBundleLocalizations` lists `ar` and `en`.
-    - **Android:** Android 10 (API 29) and later need no permission to save to the gallery through MediaStore. For Android 9 and earlier, add `WRITE_EXTERNAL_STORAGE` with `android:maxSdkVersion="28"`. Don't add `READ_MEDIA_IMAGES` or broad storage permissions.
-    - If the user denies access, show a toast and offer **Share** instead.
+- [ ] **T-3.8: Install card**
+  - **Files:** `lib/core/widgets/install_card.dart`, `qr_view.dart` (save through `share_plus`); `ios/Runner/Info.plist`; `ios/Runner/ar.lproj/InfoPlist.strings` and `ios/Runner/en.lproj/InfoPlist.strings` (added to the Runner target in Xcode).
+  - **Saving the QR image:** "Save image" renders the QR to a PNG and opens the system share sheet with `share_plus`. The user saves it from there ("Save Image" on iOS, Photos or Files on Android). No gallery plugin and no Android storage permission are used.
+    - **iOS:** the share sheet's "Save Image" needs `NSPhotoLibraryAddUsageDescription` (add-only access). Give the text in both languages through `InfoPlist.strings`, for example ar "لحفظ رمز QR الخاص بشريحتك في الصور" and en "To save your eSIM QR code to Photos". Make sure `CFBundleLocalizations` lists `ar` and `en`.
+    - **Android:** no permission needed.
   - **What it shows:**
     - Quick install, opening `ios_install_url` / `android_install_url` for the current platform.
     - The QR from `lpa`, with `qr_image_url` as a fallback.
@@ -584,32 +625,34 @@ Rules:
   - **Screens:** 06a, 11.1.1b, 11.1.1c. **API:** `esim.install` (§2.4). **Depends on:** T-0.15, T-3.1.
   - **Done when:**
     - It matches Stitch in the not-installed and installed states.
-    - Saving the QR works on Android and iOS, and the iOS permission prompt shows the text in the current language.
-    - Denying the permission falls back to Share without a crash.
+    - "Save image" opens the share sheet with the PNG on Android and iOS, and saving to Photos on iOS shows the permission text in the current language.
     - `share_url` can be shared.
 
-- [ ] **T-3.8: Order received, CliQ pending (06)**
+- [ ] **T-3.9: Order received, CliQ pending (06)**
   - **Files:** `lib/features/checkout/presentation/payment_pending_page.dart`, `order_polling_controller.dart`.
   - **What it shows:**
-    - `ResultScreen` with the amber clock, "We received your order", and an order card with "Awaiting confirmation".
+    - `ResultScreen` with the amber clock, "We received your order", and the subtitle **"We'll confirm your order as soon as we receive the transfer."** (ar: "رح نأكد طلبك أول ما يوصلنا التحويل."). The design's "التأكيد بياخذ عادة أقل من دقيقة" (usually under a minute) is not used.
+    - The WhatsApp chip under the subtitle: the user's phone (LTR) with the WhatsApp icon, where the eSIM will be sent.
+    - An order card with "Awaiting confirmation".
     - "Track order" (to `/esims/:id`), the WhatsApp link "transferred and no eSIM?" with the order number prefilled, and "Back to store".
   - **How polling works:**
     - It polls `GET /esims/{id}` at most every 15 s, only while the page is visible.
     - `ready` or `active` moves to 06a.
-    - `cancelled` or `failed` moves to the failure state.
-  - **Screens:** 06. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-3.3, T-3.6, T-0.19, T-0.20.
+    - `cancelled` or `failed` moves to `/checkout/failed/:orderId` (its placeholder exists from T-0.14; the page is T-3.10).
+  - **Screens:** 06. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-3.3, T-3.7, T-0.19, T-0.20.
   - **Done when:**
-    - It matches Stitch 06.
+    - It matches Stitch 06 (titled "06a - Payment Pending" in Stitch, see PLAN §1.3) with the new subtitle.
     - Polling stops when the user leaves the page.
-    - The mock state progression reaches 06a.
+    - The mock state progression reaches 06a, and a cancelled mock order reaches the failure route.
 
-- [ ] **T-3.9: Payment success (06a) and failure state**
-  - **Files:** `lib/features/checkout/presentation/payment_success_page.dart`, `order_failed_page.dart`.
+- [ ] **T-3.10: Payment success (06a) and failure state**
+  - **Files:** `lib/features/checkout/presentation/payment_success_page.dart`, `order_failed_page.dart`, `lib/features/esims/presentation/install_polling.dart` (shared with T-4.5).
   - **What they show:**
     - 06a: the green check, an order card with the method and order number, the install card, and "Back to store".
+    - **Install polling:** while the order is `ready` and `install.available` is `false`, the install card shows "being prepared" and the page polls `GET /esims/{id}` every 15 s, only while visible, until `install.available` is `true` (API.md §6.5).
     - Failure: `ResultScreen` in red, built from shared components because there's no design. It shows the reason from `cancel_reason`, WhatsApp support and "Back to store".
-  - **Screens:** 06a, failure. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-3.7, T-3.8.
-  - **Done when:** 06a matches Stitch and both pages work in ar and en.
+  - **Screens:** 06a, failure. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-3.8, T-3.9.
+  - **Done when:** 06a matches Stitch, both pages work in ar and en, and the mock progression shows "being prepared" then the install card without leaving the page.
 
 ---
 
@@ -637,18 +680,19 @@ Rules:
     - The WhatsApp FAB.
     - The empty state 11.1a with "Browse plans", which opens the Store tab.
   - **Screens:** 11.1, 11.1a. **API:** `GET /esims?page=&per_page=` (§6.4). **Depends on:** T-3.3, T-4.1, T-0.19.
-  - **Done when:** it matches Stitch, `has_more` drives pagination, and guests are redirected to login.
+  - **Guests:** the tab shows `GuestLoginPrompt` (T-0.19) in place of the list, with no redirect. After login the user comes back to this tab.
+  - **Done when:** it matches Stitch, `has_more` drives pagination, and a guest sees the in-tab login prompt.
 
 - [ ] **T-4.3: Order details, pending (11.1.1a)**
-  - **Files:** `lib/features/esims/presentation/esim_details_page.dart` (picks the layout from `status`), `esim_details_controller.dart`, `widgets/pending_section.dart`.
+  - **Files:** `lib/features/esims/presentation/esim_details_page.dart` (picks the layout from `status`), `esim_details_controller.dart`, `widgets/pending_section.dart`, `widgets/order_payment_card.dart` (shared by 11.1.1a, b and c).
   - **What it shows:**
-    - The amber status, the package card, and the payment card with the CliQ reference in a `CopyRow`.
+    - The amber status, the package card, and the payment card: method (CliQ), the CliQ reference in a `CopyRow`, "سعر الباقة" (package price) from `discount.original` (or `price` when `discount` is `null`), one line each for the package discount, the coupon discount (labelled with the `coupon_code` chip, as in Stitch 11.1.1c) and the payment discount when above 0, and the total (`price`). With `discount: null` it shows only the package price and total, as in Stitch 11.1.1a.
     - "Complete payment", which expands the CliQ details from the order's `cliq` block (alias, amount and reference).
     - A WhatsApp row with the order number.
     - No "Cancel order" (Post-MVP).
     - The `processing` status shows the same layout with a "being prepared" message.
   - **Screens:** 11.1.1a. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-4.2, T-3.4.
-  - **Done when:** it matches Stitch 11.1.1a, and `cancelled` / `failed` orders show a read-only summary with the reason.
+  - **Done when:** it matches Stitch 11.1.1a, `cancelled` / `failed` orders show a read-only summary with the reason, and a widget test covers the payment card with `discount: null`, a package discount only, and a coupon.
 
 - [ ] **T-4.4: Tutorials repository and install steps**
   - **Files:** `lib/features/esims/data/tutorials_repository.dart` (interface, mock, Dio), `lib/features/esims/domain/tutorial.dart`, `lib/features/esims/presentation/install_steps_page.dart` (markdown body, YouTube link when `youtube_id` is set).
@@ -663,10 +707,11 @@ Rules:
   - **What it shows:**
     - The "delivered on WhatsApp" line.
     - The install card: quick install, a 180 px QR with "Save image", and the install-steps row.
-    - A payment card with price and total.
+    - The shared payment card from T-4.3, with the discount lines.
     - No "Download invoice" (Post-MVP).
-  - **Screens:** 11.1.1b. **API:** `GET /esims/{id}` (`status = ready`, `esim.install`). **Depends on:** T-4.3, T-3.7, T-4.4.
-  - **Done when:** it matches Stitch 11.1.1b and works with `install.available = false`.
+    - While `install.available` is `false`: the "being prepared" state, and polling every 15 s while the page is visible, using the shared `install_polling.dart` from T-3.10, until the install data arrives.
+  - **Screens:** 11.1.1b. **API:** `GET /esims/{id}` (`status = ready`, `esim.install`; polling in §6.5). **Depends on:** T-4.3, T-3.8, T-3.10, T-4.4.
+  - **Done when:** it matches Stitch 11.1.1b; with the `esim_ready_preparing` fixture it shows "being prepared", then the install card once the mock returns `install.available = true`; and polling stops when the user leaves.
 
 - [ ] **T-4.6: Order details, active (11.1.1c)**
   - **Files:** `lib/features/esims/presentation/widgets/active_section.dart`.
@@ -675,12 +720,13 @@ Rules:
     - Days left from `esim.expires_at`.
     - The **usage bar** from `esim.usage`.
     - The install card in its installed state, with the reinstall warning.
-    - No Top up button (Post-MVP).
+    - The shared payment card from T-4.3, with the discount lines (Stitch 11.1.1c shows the coupon chip and its discount).
+    - No Top up button and no "Download invoice" (Post-MVP).
     - The `expired` status shows the same layout greyed out, with no install actions.
-  - **Screens:** 11.1.1c. **API:** `GET /esims/{id}` (`status = active` / `expired`, `esim.usage`, `esim.expires_at`). **Depends on:** T-4.3, T-4.1, T-3.7.
+  - **Screens:** 11.1.1c. **API:** `GET /esims/{id}` (`status = active` / `expired`, `esim.usage`, `esim.expires_at`). **Depends on:** T-4.3, T-4.1, T-3.8.
   - **Done when:**
     - It matches Stitch 11.1.1c.
-    - It works with the `esim_active_data`, `esim_active_unlimited`, `esim_active_no_usage` and `esim_expired` fixtures.
+    - It works with the `esim_active_data` (with a coupon), `esim_active_unlimited`, `esim_active_no_usage` and `esim_expired` fixtures.
     - Pull to refresh reloads the usage.
 
 ---
@@ -703,9 +749,9 @@ Rules:
       - Notifications is hidden (Post-MVP).
       - Saved payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
     - Logout (with a `ConfirmDialog`), Delete account, and the app version.
-    - Guests see a login prompt.
-  - **Screens:** 11. **API:** `GET /auth/me`, `POST /auth/logout` (§4.6, §4.7). **Depends on:** T-2.3, T-0.18.
-  - **Done when:** it matches Stitch 11, and logout returns the user to the Store as a guest.
+    - **Guests:** the tab shows `GuestLoginPrompt` (T-0.19), the same as شرائحي, with no redirect. Language and Help stay reachable below it.
+  - **Screens:** 11. **API:** `GET /auth/me`, `POST /auth/logout` (§4.6, §4.7). **Depends on:** T-2.3, T-0.18, T-0.19.
+  - **Done when:** it matches Stitch 11, a guest sees the in-tab login prompt, logout returns the user to the Store as a guest, and "My orders" shows `esims.awaiting_payment` from `/auth/me` as a badge when it's above 0.
 
 - [ ] **T-5.3: Delete account**
   - **Files:** `lib/features/account/presentation/delete_account_dialog.dart`, `delete_account_controller.dart`.
@@ -718,9 +764,10 @@ Rules:
 
 - [ ] **T-5.4: Language sheet (11.3)**
   - **Files:** `lib/features/account/presentation/language_sheet.dart`, `lib/core/locale/locale_provider.dart` (sync with the server).
-  - **Screens:** 11.3. **API:** `PATCH /settings` `{locale}` (§5.3). **Depends on:** T-5.1, T-0.12.
+  - **Screens:** 11.3. **API:** `PATCH /settings` `{locale}` (§5.3), `GET /app-config` (§3.1). **Depends on:** T-5.1, T-0.12, T-0.13.
   - **Done when:**
     - The language and direction switch immediately.
+    - `/app-config` is reloaded in the new language, so the legal and device-check URLs follow it.
     - When signed in, the choice is saved to the server.
     - A failed save keeps the new language.
     - It matches Stitch 11.3.
@@ -734,8 +781,8 @@ Rules:
     - When the email changes, a dialog asks for the current password.
   - **Screens:** 11.2. **API:** `PATCH /profile` (§5.1). **Depends on:** T-5.1, T-2.4.
   - **Done when:**
-    - `wrong_password`, `email_taken` and `too_many_attempts` are handled.
-    - The session user updates after a save.
+    - `wrong_password`, `email_taken` (the email belongs to any other user, API.md §5.1) and `too_many_attempts` are handled.
+    - The session user and its cached copy (T-0.11) update after a save.
     - It matches Stitch 11.2.
 
 - [ ] **T-5.6: Change password (11.4)**
@@ -770,8 +817,12 @@ Rules:
     - The flag redirects.
     - Sign up → OTP → signed in.
     - Forgot → OTP → reset → signed in.
-    - Order list → details in each state.
-  - **Screens:** 04, 10–10.3, 11.1, 11.1.1. **API:** mock. **Depends on:** Phases 2–4.
+    - Order list → details in each state, including `ready` with `install.available = false` → install card.
+    - Promo code: apply → applied; apply → each reason; a coupon error on "Pay now".
+    - Guest on شرائحي and حسابي → in-tab login prompt → login → back to the same tab.
+    - `403 account_suspended` on a signed-in call → signed out with the server's message.
+    - Offline start with a stored token → signed in from the cached user.
+  - **Screens:** 04, 06a, 10–10.3, 11, 11.1, 11.1.1. **API:** mock. **Depends on:** Phases 2–5.
   - **Done when:** every flow passes on the mock API.
 
 - [ ] **T-R.3: Golden tests in both directions** *(optional for the MVP)*
@@ -838,8 +889,8 @@ Rules:
 - Top-up sheet (11.1.2) and top-up checkout.
 - Notifications inbox (11.7), the bell on 01a, and push notifications.
 - Native device check (09, 09.1–09.3) and the compat banners.
-- Cancel order by the customer, invoice download, and a price breakdown on orders.
-- Promo code, Apple Pay and Google Pay.
+- Cancel order by the customer, and invoice download.
+- Apple Pay and Google Pay. Coupons on card payments and top-ups.
 - FAQ content from the API.
 - Multiple currencies.
 - Expiry before activation.

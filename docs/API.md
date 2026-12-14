@@ -1,11 +1,13 @@
 # Jawroam Mobile API v1: Target Contract (MVP)
 
-**Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from **`getroamify-integration`**, under **`/api/v1/mobile`**.
+**Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-app-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**. (The branch name `mobile-v1` is already taken by an unrelated device-check change, PR #145, and isn't used for this work.)
 
-**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**. These are Post-MVP (§9): card payment, saved cards, top-up, notifications, the native device check, invoices, and order cancellation by the customer. **Usage is in the MVP** (§2.4).
+**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, notifications, the native device check, invoices, and order cancellation by the customer. **Usage is in the MVP** (§2.4).
 
 **Sources:**
-- Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line, at **`origin/getroamify-integration` `edebae9`** (2026-12-08): its models, migrations, enums and services. The local branch in `~/esim` is 14 commits behind `origin`; create `mobile-v1` from the remote branch after a fetch.
+- Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
+- **Pinned base commit:** `origin/getroamify-integration` **`43d52b4`** (2026-12-13, "Merge pull request #146 from omarhanandeh/coupons"). It includes the coupons feature (PR #146) that §6.1 and §6.2 use.
+- **The base branch moves fast.** Before starting each backend group (§11), fetch, compare the branch tip with the pinned commit (`git log 43d52b4..origin/getroamify-integration`), re-check the services that group reuses, then update the pinned commit here.
 - That branch sells packages from **two eSIM providers**: eSIM Access and **Roamify**. Each location picks one provider in `countries.supplier`, and `EsimPackage::fromSelectedSupplier()` applies that choice. The contract hides the provider from the app; where the providers behave differently, this document says so.
 - The old `mobile-api` branch was read only to understand the business logic. Nothing in this contract depends on it.
 
@@ -80,7 +82,7 @@
 
 - `error_code` is **always present** on errors and is in `snake_case`. The app branches on `error_code`, never on `message`.
 - `errors` appears **only with 422 `validation_failed`**. It maps each field name to a list of localised messages, in the same format as Laravel's validator.
-- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid` and lockouts.
+- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid`, lockouts and rate limits (`retry_after`), and `account_has_open_orders`.
 
 ✅ **Decided:** errors may carry an optional `data` object. It's the only key added to the error shape `{status, message, error_code, errors?}`, and OTP errors need it to carry `resend_cooldown` and `blocked_until`.
 
@@ -142,14 +144,16 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
   - A password change deletes all tokens except the current one, and clears `users.api_token`.
   - A password reset deletes all tokens, and clears `users.api_token`.
   - Account deletion deletes all tokens.
-- The new `auth.mobile` middleware runs Sanctum's `auth:sanctum` guard, then accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`. Anything else gives 401 `unauthenticated`.
+- The new `auth.mobile` middleware runs Sanctum's `auth:sanctum` guard, then accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`.
+  - A valid token whose user has `status = suspended` gives **403 `account_suspended`**, the same code as login (§4.4). The app signs the user out (clears the token and cached user) and shows the server's `message`.
+  - Anything else gives 401 `unauthenticated`.
 
 ### 1.7 Status codes and common error codes
 
 | HTTP | `error_code` | When |
 |---|---|---|
 | 401 | `unauthenticated` | There's no token, the token is unknown, or it was revoked. The app clears the token and goes to Login. |
-| 403 | `account_suspended` | `users.status = suspended`. |
+| 403 | `account_suspended` | `users.status = suspended`, on login and on every 🔒 endpoint. The app signs the user out and shows the message. |
 | 404 | `not_found` | Unknown route or record. Some endpoints use a more specific code, listed with the endpoint. |
 | 409 | (per endpoint) | A business rule refused the request, for example `cliq_jordan_only`. |
 | 422 | `validation_failed` | The form request failed. The response includes `errors`. |
@@ -170,8 +174,9 @@ These named limiters are defined in `RouteServiceProvider`:
 | `mobile` | 120 / min per token or IP | Every endpoint, by default |
 | `mobile-auth` | 20 / min per IP | login, register, `otp/*`, reset-password |
 | `mobile-register` | 5 / hour per IP | register |
-| `mobile-otp` | 1 / min per phone | `otp/send`. This is in addition to `OtpService`'s own rules. |
 | `mobile-checkout` | 10 / min per user | `POST /orders` |
+
+There's **no per-phone limiter on `otp/send`**. `OtpService`'s own rules (§4.2) are the only per-phone limit, so a send inside the cooldown always reaches the app as `otp_cooldown` with its `resend_cooldown`, never as a generic `too_many_requests`.
 
 ---
 
@@ -278,7 +283,7 @@ As a result, the app can show and buy every list item the same way, and the dura
 | `offer_id` | `"{package_id}"` for data packages and `"{package_id}:{days}"` for unlimited ones. The app uses it only as a list key. |
 | `package_id` | `esim_packages.id`. Checkout receives it together with `days`. |
 | `type` | `unlimited` when `data_type = 2` (eSIM Access) or `is_unlimited = true` (Roamify); otherwise `data` (`data_type = 1`). |
-| `name` | `esim_packages.name`. ❓ **decide:** there's no Arabic name column. The app builds its own title from `type`, `data_gb` and `days`, and uses `name` only as a fallback. |
+| `name` | `esim_packages.name`. ✅ **Decided:** there's no Arabic name column, so the app builds its own localised title from the destination name, `type`, `data_gb` / `data_mb` and `days` (TASKS.md "Package titles"), and uses `name` only as a fallback. |
 | `days` | `esim_packages.duration`, except for eSIM Access unlimited offers, where it's the offer's period (3, 7, 14 or 30). |
 | `data_gb`, `data_mb` | `data` only; both are `null` for `unlimited`. They're parsed from `esim_packages.data_volume`, which both providers store as text such as `"5GB"` or `"500MB"` using base 1024 (`EsimPackageData::formatVolume` and `RoamifyPackageSyncService::formatMb`). `data_mb` is the exact value in MB, as an integer. `data_gb` is `data_mb / 1024`, rounded to 2 decimals. The app shows MB when `data_gb < 1`. |
 | `daily_cap` | `unlimited` only; `null` for `data`. An object `{data_gb, data_mb, after_cap, period}`, or `null` when the provider gives no cap. It comes from a different place for each provider:<br>• **Roamify:** `data_gb` / `data_mb` are parsed from `esim_packages.fup_threshold` (for example `"1GB"`, from Roamify's `throttle.throttleThreshold`). `after_cap` is `fup_policy` (for example `"384 Kbps"`, from `throttle.throttleSpeed`). Both are filled by the package sync. `period` is `null`: 🛰️ the code doesn't show whether the threshold is per day or for the whole plan, and the website shows it without a period ("1GB high speed, then 384 Kbps").<br>• **eSIM Access:** `data_gb` / `data_mb` are parsed from `data_volume`, which for `dataType 2` is the high-speed allowance. `period = "day"`. `after_cap` is `fup_policy` if it's set. 🛰️ Confirm on a real package that the volume is per day, and the `fupPolicy` text format.<br>The app shows "per day" only when `period = "day"`. |
@@ -322,6 +327,13 @@ Comes from `orders`, limited to rows where `customer_user_id` is the current use
     "amount": { "amount": 9.5, "currency": "JOD" },
     "status": "pending"
   },
+  "discount": {
+    "coupon_code": "JAW20",
+    "original": { "amount": 10.5, "currency": "JOD" },
+    "package_discount": { "amount": 0.0, "currency": "JOD" },
+    "coupon_discount": { "amount": 1.0, "currency": "JOD" },
+    "payment_discount": { "amount": 0.0, "currency": "JOD" }
+  },
   "esim": null
 }
 ```
@@ -357,6 +369,19 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 **`price`** is what the customer pays: `display_price` and `display_currency`, both set from `PriceQuote::snapshot()` at checkout. `orders.price` is the USD amount charged to the store's wallet and is **never** shown.
 
 **`paid_at`** is `orders.paid_at`, the time an admin marked the CliQ transfer as received (`CliqOrderService::markPaid`).
+
+**`discount`** is the price breakdown the customer saw at checkout, so the payment card on 11.1.1a, b and c can show the discount lines. It's `null` when the order wasn't discounted (`orders.discount_snapshot` is `null`, or has no `display` block).
+
+| Field | Source |
+|---|---|
+| `coupon_code` | The code of `orders.coupon_id` (`coupons.code`), or `null` when no coupon applied. The snapshot's `coupon.code` is the fallback if the coupon row was deleted. |
+| `original` | `discount_snapshot.display.original`: the price before any discount. |
+| `package_discount` | `display.package_discount`. `0` when a coupon replaced the package discount. |
+| `coupon_discount` | `display.coupon_discount`, or `0` when the key is missing (orders created before coupons, or without one). |
+| `payment_discount` | `display.payment_discount`. |
+
+- Every amount is `{amount, currency}`, with `currency` from the snapshot's `currency` (JOD for CliQ). `original − package_discount − coupon_discount − payment_discount` equals `price`, because both come from the same checkout result; the app shows the values and never computes them.
+- The app shows a line only when its amount is above 0, with the coupon line labelled with `coupon_code`.
 
 **`package`** comes from `orders.package_snapshot`, which is saved at checkout and doesn't change afterwards. If the snapshot is missing, the server falls back to the related `esim_packages` row.
 - `days` is `period_num` for eSIM Access unlimited orders (`data_type = 2`), and the snapshot's `duration` for every other order, including Roamify unlimited.
@@ -424,6 +449,9 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
   "latest_app_version": { "ios": "1.0.0", "android": "1.0.0" },
   "store_urls": { "ios": "https://apps.apple.com/…", "android": "https://play.google.com/…" },
   "features": { "card_payment": false, "saved_cards": false },
+  "links": {
+    "devices_url": "https://jawroam.com/ar/devices"
+  },
   "legal": {
     "terms_url": "https://jawroam.com/ar/terms",
     "privacy_url": "https://jawroam.com/ar/privacy",
@@ -443,6 +471,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 | `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. |
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
+| `links.devices_url` | `{frontend_url}/{lang}/devices`, the website's device-compatibility page, in the request's language. The app opens it in a web view for Device check (09) in the MVP. |
 | `legal.terms_url`, `legal.privacy_url` | `{frontend_url}/{lang}/terms` and `{frontend_url}/{lang}/privacy`, in the request's language. |
 | `legal.terms_version`, `legal.privacy_version` | `config('legal.terms_version')` and `config('legal.privacy_version')`. |
 | `support.whatsapp_number` | `Setting::getValue('contact.whatsapp_number')`, in E.164. |
@@ -765,7 +794,7 @@ Deletes the current token only. **200** with `data: {}`.
 
 ### 4.7 `GET /auth/me` 🔒
 
-Used by Splash (when a token is stored), Profile (11), and the read-only phone and email on Checkout (04).
+Used by Splash (when a token is stored) and Profile (11). Checkout (04) doesn't call it: its read-only phone comes from `contact` in §6.1.
 
 ```json
 "data": {
@@ -793,16 +822,12 @@ Edit account (11.2). The phone can't be changed here.
 | Field | Rules |
 |---|---|
 | `name` | Optional, string, 2–100 characters. |
-| `email` | Optional, email. Must be unique among verified users other than this one. |
+| `email` | Optional, email, max 255. Must not belong to any other user: the same check as sign-up (§4.1, `CustomerRegistrationService::availability()`). |
 | `current_password` | **Required when `email` changes**; ignored otherwise. |
 
 **200:** `{ "user": { /* User */ } }`
 
-**Errors:**
-- 403 `wrong_password`
-- 409 `email_taken`
-- 429 `too_many_attempts`: 5 wrong passwords lock it for 15 minutes. The same limit is shared with 5.2 and 5.4.
-- 422 `validation_failed`
+**Errors:** 403 `wrong_password`, 409 `email_taken`, 429 `too_many_attempts` (5 wrong passwords lock it for 15 minutes; the same limit is shared with 5.2 and 5.4), 422 `validation_failed`.
 
 ### 5.2 `PUT /profile/password` 🔒
 
@@ -839,7 +864,8 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
    - `deleted_at = now()`
 
    After this, the same phone and email can register again.
-3. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
+3. Deletes the user's `phone_otps` row, so no code or reset token outlives the account.
+4. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
 
 ✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4, checked with `MobileOrderStatus::scopeTo()`), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
 - `message` (ar): "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم."
@@ -858,14 +884,15 @@ The check runs after the password check, so a wrong password still gives `wrong_
 
 ### 6.1 `GET /checkout/options` 🔒
 
-Checkout (04). Returns the price for each payment method.
+Checkout (04). Returns the price breakdown for each payment method, with an optional promo code.
 
 **Query:**
 
 | Param | Rules |
 |---|---|
 | `package_id` | Required, integer. |
-| `days` | Required for an eSIM Access unlimited package (`data_type = 2`), `in:3,7,14,30`. Ignored for every other package, including Roamify unlimited. |
+| `days` | Optional, integer, `in:3,7,14,30`. **The app always sends the offer's `days`.** The server uses it only for an eSIM Access unlimited package (`data_type = 2`), where it's required, and ignores it for every other package, including Roamify unlimited. |
+| `coupon_code` | Optional, string, max 50. Trimmed and upper-cased (`Coupon::normalizeCode()`); an empty value means no code. |
 
 ```json
 "data": {
@@ -875,26 +902,50 @@ Checkout (04). Returns the price for each payment method.
       "method": "cliq",
       "available": true,
       "unavailable_reason": null,
-      "price": { "amount": 9.5, "currency": "JOD" },
-      "discount": { "amount": 0.5, "currency": "JOD" },
-      "discount_percent": 5,
-      "total": { "amount": 9.0, "currency": "JOD" }
+      "original": { "amount": 10.0, "currency": "JOD" },
+      "package_discount": { "amount": 0.0, "currency": "JOD" },
+      "coupon_discount": { "amount": 1.0, "currency": "JOD" },
+      "payment_discount": { "amount": 0.45, "currency": "JOD" },
+      "payment_discount_percent": 5,
+      "total": { "amount": 8.55, "currency": "JOD" },
+      "coupon": { "applied": true, "reason": null, "percentage": 10, "reduced_by_floor": false }
     }
   ],
-  "contact": { "phone": "+962791234567", "email": "omar@example.com" }
+  "coupon": { "code": "SUMMER10" },
+  "contact": { "phone": "+962791234567" }
 }
 ```
 
 | Field | Rule |
 |---|---|
 | `methods` | **MVP: only `cliq`.** Post-MVP, `card` will be added behind `features.card_payment`. While the flag is `false`, `card` is left out of the list entirely rather than listed as unavailable. |
-| `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. The app shows a message for the specific reason under the CliQ card and disables "Pay now". |
-| `price` | `Package.price`, after the package discount. |
-| `discount`, `discount_percent` | The CliQ payment-method discount from `DiscountService::forQuote(…, 'cliq')`, or `0` and `0` when there isn't one. |
-| `total` | What the customer will transfer. It equals the `display_price` that `POST /orders` will store. |
-| `contact` | The WhatsApp number and email shown read-only on 04. |
+| `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. **The app always shows the CliQ card, disabled, with a message for the reason**, and disables "Pay now". No reason hides the card. |
+| `original` | The price before any discount: `PackagePriceService::b2c()` in JOD, `× days` for eSIM Access unlimited. |
+| `package_discount` | The package's own discount. `0` when there's none, or when a coupon replaced it. |
+| `coupon_discount` | What the coupon takes off, after the minimum-price floor. `0` when no code was sent or the coupon wasn't applied. |
+| `payment_discount`, `payment_discount_percent` | The CliQ payment-method discount, or `0` and `0` when there isn't one. |
+| `total` | What the customer will transfer. It equals the `display_price` that `POST /orders` will store for the same `package_id`, `days` and `coupon_code`. |
+| `coupon` (per method) | `null` when no `coupon_code` was sent. Otherwise `{applied, reason, percentage, reduced_by_floor}` for this method. `reason` is `null` when applied, else one of the coupon reasons below. `reduced_by_floor` is `true` when the minimum price cut the coupon's saving. |
+| `coupon` (top level) | `{code}`, the normalised code, or `null` when none was sent. |
+| `contact` | The WhatsApp number shown read-only on 04 (`users.phone`). The email isn't returned or shown. |
 
-**Errors:** 404 `package_not_found` (the package is unknown, inactive, daily, has no price, or isn't from its location's chosen provider), 422 `days_required` (an eSIM Access unlimited package without a valid `days`).
+**Prices come from one shared service.** The breakdown is built by the same code the website's quote uses (`CheckoutQuoteService`, extracted from `Customer\CheckoutController@quote`, BACKEND_TASKS B-7.1): `PackagePriceService::b2c()`, then `CouponService::validate()` when a code is sent, then `DiscountService::forQuote($agent, $package, $quote, $days, 'cliq', $coupon)`. The money fields come from its `display` block. A coupon **replaces** the package discount only when it saves strictly more; it never stacks with it.
+
+**Coupon reasons.** An unusable or non-winning code **doesn't fail this request**: it returns 200 with `coupon.applied = false` and a `reason`, so the app can show the message under the promo field and the price without the coupon.
+
+| `reason` | Meaning | Comes from |
+|---|---|---|
+| `coupon_invalid` | Unknown, switched off, not started yet, or for another store. | `CouponService::validate()` |
+| `coupon_expired` | Past its end date. | same |
+| `coupon_used_up` | Every use is taken. | same |
+| `coupon_customer_limit` | This customer already used it the allowed number of times. | same |
+| `coupon_not_for_package` | Doesn't cover this package or destination. | same |
+| `coupon_not_for_payment_method` | Not valid for CliQ. | same |
+| `coupon_package_offer_better` | Valid, but the package's own discount saves more, so that's used. | `DiscountService::forQuote()` |
+| `coupon_no_saving` | Valid, but it saves nothing at this price. | same |
+| `coupon_below_minimum_price` | Valid, but the minimum price leaves nothing of it. | same |
+
+**Errors:** 404 `package_not_found` (the package is unknown, inactive, daily, has no price, needs a travel date, or isn't from its location's chosen provider), 422 `days_required` (an eSIM Access unlimited package without a valid `days`), 422 `validation_failed`.
 
 ### 6.2 `POST /orders` 🔒
 
@@ -905,15 +956,17 @@ The "Pay now" button on 04, which leads to 04b.
 | Field | Rules |
 |---|---|
 | `package_id` | Required, integer. |
-| `days` | Same as in 6.1. |
+| `days` | Same as in 6.1. The app always sends it. |
 | `payment_method` | Required. `in:cliq` in the MVP. |
+| `coupon_code` | Optional, same rules as in 6.1. The app sends the code only when 6.1 returned `coupon.applied = true` for CliQ; otherwise it sends none. |
 
-The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip)`, which does the following:
-- Locks the user row.
-- Checks `cliq_enabled` and the daily limit again.
-- Creates the order with `customer_status = pending`, `payment_method = wallet`, a new 6-digit `payment_ref`, and the JOD price snapshot.
+The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale, $couponCode)` (the signature on the base branch), which does the following:
+- Checks `unavailableReason()`, `days` and the JOD currency.
+- Validates the coupon with `CouponService::forCheckout()`. A code that can't be used stops the checkout with its reason (see the errors below).
+- Prices with `DiscountService::forQuote(..., 'cliq', $coupon)`. If the coupon doesn't win against the package discount, the order is created **without** it, at the price 6.1 showed.
+- In one transaction: locks the user row, checks `cliq_enabled` and the daily limit again, creates the order with `customer_status = pending`, `payment_method = wallet`, a new 6-digit `payment_ref`, the JOD price snapshot, `discount_snapshot` and `coupon_id`, and, when the coupon applied, takes one use with `CouponService::reserve()` under a lock on the coupon row. If `reserve()` refuses (for example the last use was just taken), the whole order is rolled back.
 
-The endpoint passes the request language as the `$locale` argument that `start()` takes on the base branch, so `orders.locale` is set and the eSIM is delivered on WhatsApp in the user's language. (`Order::checkoutLocale()` reads an `X-Locale` header on the website; the mobile controller passes `ar` or `en` from `Accept-Language`.)
+`$locale` is the request language (`ar` or `en` from `Accept-Language`), so `orders.locale` is set and the eSIM is delivered on WhatsApp in the user's language. (`Order::checkoutLocale()` reads an `X-Locale` header on the website; the mobile controller passes the language itself.)
 
 **201:** `{ "order": { /* Order, status awaiting_payment, cliq filled */ } }`
 
@@ -927,6 +980,12 @@ The endpoint passes the request language as the `$locale` argument that `start()
 | 409 | `package_not_supported` | |
 | 409 | `cliq_disabled` | |
 | 429 | `cliq_daily_limit` | Don't retry automatically. |
+| 422 | `coupon_invalid` | The coupon reasons from `CouponService::forCheckout()` or `reserve()`. Same HTTP status as the website's CliQ checkout. The app shows the message under the promo field, clears the code and reloads 6.1. |
+| 422 | `coupon_expired` | |
+| 422 | `coupon_used_up` | |
+| 422 | `coupon_customer_limit` | |
+| 422 | `coupon_not_for_package` | |
+| 422 | `coupon_not_for_payment_method` | |
 | 503 | `currency_unavailable` | |
 | 404 | `package_not_found` | |
 | 422 | `days_required` | |
@@ -965,6 +1024,8 @@ Used by Order details (11.1.1a, b and c), Pending (06) and Success (06a).
 - When `status` becomes `ready` or `active`, the app moves to 06a.
 - When `status` becomes `cancelled` or `failed`, the app shows the failure state.
 
+**Polling for install data on 06a and 11.1.1b:** an order can be `ready` before its profile is delivered (`esim.install.available = false`; Roamify can deliver late, §2.4). While the order is `ready` and `install.available` is `false`, the app keeps polling this endpoint every 15 seconds, only while the screen is visible, and stops once `install.available` is `true` or the status changes.
+
 The "Complete payment" button on 11.1.1a needs no extra call, because the `cliq` block is already part of the order.
 
 **Errors:** 404 `order_not_found`, which is also returned when the order belongs to another user.
@@ -991,6 +1052,8 @@ Checked against `origin/getroamify-integration`. **Only one change is needed.** 
 | `orders` | `provider`, `locale`, `android_quick_install`, `install_token`, `with_top_up`, `provider_expired_at` |
 | `user_devices` | `device_model`, `os_version` |
 | `personal_access_tokens` | The whole table (Laravel skeleton migration from the initial commit), used through Sanctum |
+| `coupons`, `coupon_targets`, `coupon_redemptions` | The whole tables (PR #146), used through `CouponService` |
+| `orders` | `coupon_id` (PR #146), set by `CliqCheckoutService::start()` when a coupon applied |
 
 **Deliberately not added,** because only Post-MVP features need them:
 - `users.currency_code`: the MVP uses JOD only.
@@ -1023,7 +1086,7 @@ This section says what the code shows each provider supports. "Live test" means 
 | **Travel date** | `requirements.travelDate` on some packages; `POST /api/esim/apply` would need `startDate`. | `requires_travel_date`. Nothing sends a start date. | ⚠️ Leave these packages out (§2.3) until the backend sends a start date. |
 | **Refunds** | `POST /api/refund`, `GET /api/refund`, webhooks `refund.refunded` / `refund.rejected`. | `provider_refund_*` columns. Admin only. | Not used by the app. |
 
-### 8.2 eSIM Access (unchanged from `main`)
+### 8.2 eSIM Access (as before the Roamify integration)
 
 | Topic | Status |
 |---|---|
@@ -1061,8 +1124,8 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 - **Other items:**
   - Order cancellation by the customer.
   - Invoices (`InvoiceService`).
-  - Promo codes.
   - Apple Pay and Google Pay.
+  - Coupons on card payments and top-ups (the MVP applies them to CliQ orders only).
   - FAQ content from the API.
   - Multiple currencies.
 
@@ -1076,10 +1139,11 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 01 / 01a Store | `GET /home`, and `GET /destinations?type=` for each tab |
 | 01.1 All destinations | `GET /destinations?type=&search=` |
 | 02 / 03 Packages, covered-countries sheet | `GET /destinations/{slug}` |
-| 04 Checkout, 04a | `GET /checkout/options`, `GET /auth/me` |
-| 04b CliQ | `POST /orders`, which returns `order.cliq` (alias, amount and reference) |
+| 04 Checkout, 04a, promo-code row | `GET /checkout/options` (with `coupon_code` once a code is applied) |
+| 04b CliQ | `POST /orders` (with `coupon_code` when applied), which returns `order.cliq` (alias, amount and reference) |
+| 06a Success | `GET /esims/{id}` (polling while `ready` and `install.available = false`) |
 | 06 Pending → 06a Success | `GET /esims/{id}` (polling) |
-| 09 Device check | A web view of the website's device page (MVP) |
+| 09 Device check | A web view of `app-config.links.devices_url` (MVP) |
 | 10 Login | `POST /auth/login` |
 | 10.1 Sign up | `POST /auth/register` |
 | 10.1.1 / 10.1.1b OTP sheet | `POST /auth/otp/send` with `purpose=register` |
@@ -1089,7 +1153,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 10.4 Legal | URLs from `GET /app-config` |
 | 11 Profile | `GET /auth/me`, `POST /auth/logout`, `POST /account/delete` |
 | 11.1 / 11.1a Orders | `GET /esims` |
-| 11.1.1a/b/c Details | `GET /esims/{id}`, `GET /tutorials?stage=install` |
+| 11.1.1a/b/c Details | `GET /esims/{id}` (11.1.1b polls while `install.available = false`), `GET /tutorials?stage=install` |
 | 11.2 Edit | `PATCH /profile` |
 | 11.3 Language | `PATCH /settings` |
 | 11.4 Password | `PUT /profile/password` |
@@ -1099,7 +1163,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 
 ## 11. Build order for Laravel
 
-Work on branch **`mobile-v1`**, created from `origin/getroamify-integration`. Each group ends with its feature tests passing, and can be merged, deployed and used by the app on its own. Each group depends only on the groups before it.
+Work on branch **`mobile-app-v1`**, created from the latest `origin/getroamify-integration` (pinned commit in the header). Each group ends with its feature tests passing, and can be merged, deployed and used by the app on its own. Each group depends only on the groups before it. **Before starting each group,** compare the base branch tip with the pinned commit and re-check the services the group reuses (see "Sources" at the top).
 
 Where the code goes:
 - Controllers in `app/Http/Controllers/Api/V1/Mobile/`
@@ -1121,14 +1185,14 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
   - a `MobileResponse` helper for success responses;
   - an exception renderer for the `/api/v1/mobile/*` prefix, so that **every** error (validation, 404, 429, 500 and maintenance) has the shape `{status:false, message, error_code, errors?, data?}`.
 - A `Money` resource helper (§1.3).
-- `config/mobile.php` and `GET /app-config`.
+- `config/mobile.php` and `GET /app-config` (including `links.devices_url`).
 
 **Tests:**
 - The envelope for a success and for each common error code.
 - Missing headers give 422.
 - An old app version gives 426, except on `/app-config`.
 - The feature flags default to `false`.
-- The legal URLs follow the request's language.
+- The legal URLs and `links.devices_url` follow the request's language.
 
 **What it enables in the app:** Phase 0 networking and 00 Splash.
 
@@ -1173,7 +1237,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 - A wrong password and an unknown phone return the same `invalid_credentials`.
 - The 6th failure gives `too_many_attempts`.
 - Phone verification isn't checked at login (the website doesn't check it either).
-- A suspended user gets 403.
+- A suspended user gets 403 `account_suspended`, at login and with an existing token on a 🔒 endpoint.
 - A user linked to an agent is rejected.
 - A 6th token deletes the least recently used one.
 - A Sanctum token issued to a non-customer user (for example an agent) is rejected by `auth.mobile`.
@@ -1197,7 +1261,7 @@ To use this group before Group 4 exists, seed a verified test user.
 **Tests:** fake the SMS and WhatsApp jobs.
 - Register writes nothing. An existing phone gives `phone_taken`, an existing email gives `email_taken`.
 - `otp/send` with `purpose=register` for a registered phone gives `phone_taken`.
-- Sending repeatedly gives `otp_cooldown` (with `resend_cooldown` counting down), and after 4 sends gives `otp_blocked` with `blocked_until`.
+- Sending again within 60 seconds gives `otp_cooldown` (with `resend_cooldown` counting down), never a generic `too_many_requests`, and after 4 sends gives `otp_blocked` with `blocked_until`.
 - A wrong code returns `attempts_remaining`.
 - Verifying for `register` creates the user with `phone_verified_at`, the verification method, the terms and privacy versions and `signup_source = mobile`; links unlinked agent orders for the same phone; and returns a token.
 - A taken email at verify gives `email_taken` without using an attempt. A phone registered in between gives `phone_taken`.
@@ -1216,6 +1280,7 @@ To use this group before Group 4 exists, seed a verified test user.
 
 **Tests:**
 - Changing the email requires `current_password`; changing only the name doesn't.
+- An email used by any other user, verified or not, gives `email_taken`.
 - A password change keeps the current token, revokes the others and clears `users.api_token`.
 - `password_unchanged` is returned when the new password equals the current one.
 - Deletion:
@@ -1239,6 +1304,7 @@ To use this group before Group 4 exists, seed a verified test user.
 **Tests:** these use factories, so no checkout is needed.
 - Each `status` value comes from the right combination of columns.
 - `price` comes from `display_price`, never from `orders.price`.
+- `discount` is `null` for an undiscounted order; for an order with a coupon it has `coupon_code` and the amounts from `discount_snapshot`, and `original` minus the three discounts equals `price`. An order created before coupons existed gives `coupon_discount = 0`.
 - `cliq` appears only on CliQ orders.
 - `esim` is `null` until `success`.
 - `esim.expires_at` is `null` before activation and set after it.
@@ -1254,18 +1320,25 @@ To use this group before Group 4 exists, seed a verified test user.
 ### Group 7: CliQ checkout
 
 **Build:**
-- `GET /checkout/options`.
-- `POST /orders` for CliQ, which calls `CliqCheckoutService::start()` with the request language. No migration, no scheduled job.
+- Move the website's quote logic (`Customer\CheckoutController@quote`, including its coupon handling) into `CheckoutQuoteService`. The website tests must pass unchanged.
+- `GET /checkout/options` with the optional `coupon_code`.
+- `POST /orders` for CliQ, which calls `CliqCheckoutService::start()` with the request language and the coupon code. No migration, no scheduled job.
 
 **Tests:**
 - Each `unavailable_reason` is returned in its case:
   - a phone outside Jordan;
   - a Jordan package;
-  - a daily package;
   - `cliq_enabled = false`;
   - a second order on the same day (Asia/Amman time);
   - a missing alias.
-- `total` in the options equals the stored `display_price`.
+- A daily package gives 404 `package_not_found` on both endpoints (it never reaches `unavailableReason()`).
+- `total` in the options equals the stored `display_price`, with and without a coupon.
+- Coupons:
+  - a valid code that beats the package discount: `coupon.applied = true`, `coupon_discount` filled, `package_discount = 0`;
+  - a code beaten by the package discount: 200 with `coupon_package_offer_better`, and the order is created without the coupon;
+  - each `CouponService` reason in the options (200) and on `POST /orders` (422 with that code);
+  - an applied coupon creates one `coupon_redemptions` row and sets `orders.coupon_id`;
+  - two parallel orders for a coupon with one use left: one succeeds, the other gets `coupon_used_up` and no order is left behind.
 - An eSIM Access unlimited package requires `days`; a Roamify unlimited package ignores it.
 - The order gets `orders.locale` from `Accept-Language`.
 - A package from the location's other provider gives 404 `package_not_found`.
