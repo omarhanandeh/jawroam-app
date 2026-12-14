@@ -11,5 +11,7 @@
   "tabStore": "Store",
   "tabEsims": "My eSIMs",
   "tabAccount": "Account",
-  "sessionExpiredMessage": "Your session has expired. Please sign in again."
+  "sessionExpiredMessage": "Your session has expired. Please sign in again.",
+  "buttonLoading": "Sending…",
+  "ctaTotal": "Total"
 }

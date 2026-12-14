@@ -75,5 +75,13 @@
   "sessionExpiredMessage": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
   "@sessionExpiredMessage": {
     "description": "Shown on Login (10) after the server ended the session (401 unauthenticated)."
+  },
+  "buttonLoading": "جاري الإرسال...",
+  "@buttonLoading": {
+    "description": "Default text next to the spinner on a button while its action runs."
+  },
+  "ctaTotal": "الإجمالي",
+  "@ctaTotal": {
+    "description": "Label above the total price in the sticky bottom bar, e.g. on checkout."
   }
 }

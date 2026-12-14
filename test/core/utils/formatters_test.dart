@@ -54,6 +54,17 @@ void main() {
       expect(formatMoney(1250, 'JOD', en), '1,250.00 JOD');
     });
 
+    test('isolateNumber wraps only the number in an LTR isolate', () {
+      expect(
+        formatMoney(6.5, 'JOD', ar, isolateNumber: true),
+        '\u20666.50\u2069 د.أ',
+      );
+      expect(
+        formatMoney(1.3, 'JOD', ar, negative: true, isolateNumber: true),
+        '\u2066-1.30\u2069 د.أ',
+      );
+    });
+
     test('discount lines are negative', () {
       expect(formatMoney(1.3, 'JOD', ar, negative: true), '-1.30 د.أ');
       expect(formatMoney(-1.3, 'JOD', en, negative: true), '-1.30 JOD');

@@ -72,4 +72,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get buttonLoading => 'جاري الإرسال...';
+
+  @override
+  String get ctaTotal => 'الإجمالي';
 }

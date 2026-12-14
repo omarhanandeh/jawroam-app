@@ -169,6 +169,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.'**
   String get sessionExpiredMessage;
+
+  /// Default text next to the spinner on a button while its action runs.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الإرسال...'**
+  String get buttonLoading;
+
+  /// Label above the total price in the sticky bottom bar, e.g. on checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get ctaTotal;
 }
 
 class _AppLocalizationsDelegate

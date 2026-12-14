@@ -44,9 +44,19 @@ class Money {
   bool get isPositive => amount > 0;
 
   /// "9.50 د.أ" / "9.50 JOD". Set [negative] for a discount line
-  /// ("-1.30 د.أ").
-  String format(Locale locale, {bool negative = false}) =>
-      formatMoney(amount, currency, locale, negative: negative);
+  /// ("-1.30 د.أ"), and [isolateNumber] to wrap the number in an LTR isolate
+  /// (see [formatMoney]).
+  String format(
+    Locale locale, {
+    bool negative = false,
+    bool isolateNumber = false,
+  }) => formatMoney(
+    amount,
+    currency,
+    locale,
+    negative: negative,
+    isolateNumber: isolateNumber,
+  );
 
   Map<String, dynamic> toJson() => {'amount': amount, 'currency': currency};
 

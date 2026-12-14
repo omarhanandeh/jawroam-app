@@ -68,4 +68,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Your session has expired. Please sign in again.';
+
+  @override
+  String get buttonLoading => 'Sending…';
+
+  @override
+  String get ctaTotal => 'Total';
 }

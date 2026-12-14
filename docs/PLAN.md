@@ -325,7 +325,7 @@ The designs use **Material Symbols Outlined** at weight 500, with FILL 1 for act
 | `ConfirmDialog` | cancel order, delete card, delete account, logout | |
 | `GuestLoginPrompt` | 11.1, 11 (guest) | Built on `EmptyState`, with a "Log in" button that returns to the same tab. The same widget on both tabs. |
 | `PromoCodeRow` | 04 | Collapsed "عندك كود خصم؟" row; expands to a field and "Apply"; applied state shows the code with "Remove"; a message under the field for each coupon reason. |
-| `PriceText` | everywhere | Formats "6.50 د.أ" / "6.50 JOD" with Western digits and LTR. |
+| `PriceText` | everywhere | Formats "6.50 د.أ" / "6.50 JOD" with Western digits. Follows the text direction (in Arabic it reads from the right, as in Stitch); only the number is an LTR isolate. |
 
 ---
 

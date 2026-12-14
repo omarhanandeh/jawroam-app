@@ -9,6 +9,7 @@ import 'dart:ui' show Locale;
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'bidi.dart';
 
 /// Replaces Arabic-Indic (U+0660–U+0669) and Extended Arabic-Indic
 /// (U+06F0–U+06F9) digits with Western digits (0-9). Other characters are
@@ -38,15 +39,21 @@ final NumberFormat _integer = NumberFormat('#,##0', 'en');
 ///
 /// Set [negative] to show a discount as "-1.30 د.أ"; pass the discount as a
 /// positive amount. A currency other than JOD shows its ISO code.
+///
+/// Set [isolateNumber] for text laid out in the paragraph's direction: the
+/// number is wrapped in an LTR isolate, so in RTL it reads "6.50 د.أ" from
+/// the right (as in Stitch) and a minus sign stays before the digits.
 String formatMoney(
   num amount,
   String currency,
   Locale locale, {
   bool negative = false,
+  bool isolateNumber = false,
 }) {
   final value = negative ? -amount.abs() : amount;
   final number = _money.format(value);
-  return '$number ${currencySymbol(currency, locale)}';
+  final shown = isolateNumber ? ltrIsolate(number) : number;
+  return '$shown ${currencySymbol(currency, locale)}';
 }
 
 /// The symbol for [currency] in [locale]: "د.أ" / "JOD" for JOD, otherwise

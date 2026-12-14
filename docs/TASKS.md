@@ -19,6 +19,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
 5. **No hard-coded strings.** Every label is in both `app_ar.arb` and `app_en.arb`.
 6. **Data screens have loading (`Skeleton`), error (`ErrorView` with retry) and empty states** where they apply.
 7. **Works with the mock API** (`USE_MOCK_API=true`). Once the matching backend group from API.md §11 is deployed, it also works with the real API.
+8. For widget and screen tasks, the relevant Stitch frames were opened via the MCP and compared before the task is ticked.
 
 ### Mock and real API
 
@@ -236,7 +237,7 @@ Rules:
     - These are covered by router tests.
     - Each tab keeps its own stack.
 
-- [ ] **T-0.15: Buttons, CTA bar, toast, price**
+- [x] **T-0.15: Buttons, CTA bar, toast, price**
   - **Files:** in `lib/core/widgets/`: `app_button.dart` (primary, secondary, text, danger, whatsapp; loading and disabled states), `sticky_cta_bar.dart`, `app_toast.dart`, `price_text.dart`.
   - **Screens:** used everywhere (for example 02, 04, 10). **API:** `Money` (§1.3). **Depends on:** T-0.2, T-0.3.
   - **Done when:**
@@ -747,7 +748,7 @@ Rules:
 - [ ] **T-5.2: Profile (11)**
   - **Files:** `lib/core/widgets/menu_list.dart`, `menu_tile.dart`; `lib/features/account/presentation/profile_page.dart`.
   - **What it shows:**
-    - The avatar with `initials` and a verified badge, the name, the phone (LTR), and "Edit account".
+    - The avatar with `initials` and a verified badge, the name, the phone (LTR), and "Edit account" (`AppButton.accentOutline`: the 40px teal outline, as in Stitch 11).
     - The menu: My orders, Language, Change password, Help.
       - Notifications is hidden (Post-MVP).
       - Saved payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
