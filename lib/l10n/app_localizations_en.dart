@@ -74,4 +74,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ctaTotal => 'Total';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get actionCancel => 'Cancel';
 }

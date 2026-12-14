@@ -194,6 +194,18 @@ Several Stitch frames are titled differently from the numbers in this plan. Use 
 | 11.5 / 11.5a / 11.5.1 | `4a0f965c`, `51b8ba2f`, `198618cb` | 11.5 / 11.5a / 11.5.1 | Post-MVP. |
 | 11.6 - Help / 11.7 - Notifications | `53a8884a`, `ac577a51` | 11.6 / 11.7 | 11.7 is Post-MVP. |
 
+#### Stitch inconsistencies to fix in the designs
+
+Places where frames disagree with each other, found while building the shared widgets. The app uses one value everywhere; the designs should be updated to match it.
+
+| Frame | What the frame shows | What the other frames show | Value the app uses |
+|---|---|---|---|
+| 01 (tab bar) | 72px bar, cyan active colour, 24px icons, 20×4 active pill. | 11, 11.1, 11.6: 64px bar, teal, 22px icons. 11.1 draws the pill 16×2 and 11.6 has none. | 64px bar (plus the bottom inset), active tab **secondary `#006972`** with a filled icon and bold label, 22px icons, **16×4** pill under the label. |
+| 02 (top bar) | Title beside the back button, with a bottom border. | Every other pushed screen (04, 11.1, 11.1.1a, 11.6): title centred, soft shadow, no border. | 56px bar, **centred** 18px bold title, soft shadow, 48px round back button. |
+| 10.1.1 (sheet handle) | 48×6 handle in cyanLight. | 11.3, 11.5.1: 40×4 grey handle. | **40×4**, `outlineVariant` grey. |
+| 11.3 (language sheet) | 16px top corners, black scrim. | 10.1.1, 11.5.1: 24px top corners, navy scrim. | **24px** top corners, scrim **navyDark at 50%** (also used behind dialogs). |
+| 04 (payment option cards) | Radio at the start of the card; selected border in secondary `#006972`. | 10.1.1, 11.3: indicator at the end; selected border in accent. | Indicator at the **end** of the card; selected card has a 2px **accent `#00A6B4`** border on `#F0FDFA` (§0 #5). |
+
 ---
 
 ## 2. Theme

@@ -83,5 +83,21 @@
   "ctaTotal": "الإجمالي",
   "@ctaTotal": {
     "description": "Label above the total price in the sticky bottom bar, e.g. on checkout."
+  },
+  "passwordShow": "إظهار كلمة المرور",
+  "@passwordShow": {
+    "description": "Tooltip of the eye button that shows a hidden password."
+  },
+  "passwordHide": "إخفاء كلمة المرور",
+  "@passwordHide": {
+    "description": "Tooltip of the eye button that hides a shown password."
+  },
+  "searchClear": "مسح البحث",
+  "@searchClear": {
+    "description": "Tooltip of the X button that clears a search field."
+  },
+  "actionCancel": "إلغاء",
+  "@actionCancel": {
+    "description": "Cancel button of a confirm dialog."
   }
 }

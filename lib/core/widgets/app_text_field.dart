@@ -1,0 +1,275 @@
+// The app's text field (PLAN §3), from Stitch 10, 10.1, 11.2 and 11.4
+// (bordered) and 04, 10.2 (filled).
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../network/api_exception.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import '../theme/app_tokens.dart';
+
+/// The look of an [AppTextField].
+enum AppTextFieldVariant {
+  /// White with a 1px border (10, 10.1, 11.4). The default.
+  bordered,
+
+  /// `surfaceLow` fill with a 1px border (04, 10.2).
+  filled,
+}
+
+/// A labelled text field: the label above, a 48px box with radius 12, and an
+/// error or helper line below.
+///
+/// - The error comes from [errorText], or else from a 422 `validation_failed`
+///   [apiError] for the field named [apiField] (API.md §1.2). It turns the
+///   border red and shows under the box.
+/// - [obscure] makes it a password field with a show/hide toggle.
+/// - [ltr] keeps the text, hint and cursor left-to-right in Arabic too: use
+///   it for emails, passwords, codes and numbers.
+/// - [labelTrailing] sits at the end of the label row (11.4 "نسيت كلمة
+///   المرور؟", 11.2 "موثّق").
+class AppTextField extends StatefulWidget {
+  const AppTextField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.label,
+    this.labelTrailing,
+    this.hint,
+    this.helperText,
+    this.errorText,
+    this.apiError,
+    this.apiField,
+    this.variant = AppTextFieldVariant.bordered,
+    this.leadingIcon,
+    this.obscure = false,
+    this.ltr = false,
+    this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+
+  /// The label above the box, already translated.
+  final String? label;
+  final Widget? labelTrailing;
+  final String? hint;
+
+  /// A muted line under the box, hidden while there's an error.
+  final String? helperText;
+
+  /// A message to show as the field's error. Wins over [apiError].
+  final String? errorText;
+
+  /// A 422 response whose `errors` map may hold a message for [apiField].
+  final ApiException? apiError;
+
+  /// The API field name, such as `phone` or `email`.
+  final String? apiField;
+
+  final AppTextFieldVariant variant;
+  final IconData? leadingIcon;
+  final bool obscure;
+  final bool ltr;
+  final bool enabled;
+  final bool readOnly;
+  final bool autofocus;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// The error shown for the given values: [errorText], or else
+  /// `apiError.fieldError(apiField)`.
+  static String? resolveError({
+    String? errorText,
+    ApiException? apiError,
+    String? apiField,
+  }) {
+    if (errorText != null && errorText.isNotEmpty) return errorText;
+    if (apiError == null || apiField == null) return null;
+    return apiError.fieldError(apiField);
+  }
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  late bool _hidden = widget.obscure;
+
+  @override
+  void didUpdateWidget(AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.obscure != oldWidget.obscure) _hidden = widget.obscure;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final t = AppLocalizations.of(context)!;
+    final error = AppTextField.resolveError(
+      errorText: widget.errorText,
+      apiError: widget.apiError,
+      apiField: widget.apiField,
+    );
+    final hasError = error != null;
+
+    OutlineInputBorder border(Color color, [double width = 1]) {
+      return OutlineInputBorder(
+        borderRadius: AppRadius.rLg,
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    final idle = border(hasError ? colors.error : colors.border);
+    // PLAN §0 #5: focus rings use `accent`.
+    final focused = border(hasError ? colors.error : colors.accent, 2);
+    final textDirection = widget.ltr ? TextDirection.ltr : null;
+
+    Widget? suffix;
+    if (widget.obscure) {
+      suffix = IconButton(
+        tooltip: _hidden ? t.passwordShow : t.passwordHide,
+        onPressed: () => setState(() => _hidden = !_hidden),
+        icon: Icon(
+          _hidden ? Symbols.visibility_off : Symbols.visibility,
+          size: 20,
+          color: _hidden ? colors.textMuted : colors.secondary,
+        ),
+      );
+    }
+
+    final field = TextField(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      obscureText: _hidden,
+      enableSuggestions: !widget.obscure,
+      autocorrect: !widget.obscure,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textDirection: textDirection,
+      textAlign: widget.ltr ? TextAlign.left : TextAlign.start,
+      style: AppTextStyles.bodyLg.copyWith(color: colors.textPrimary),
+      cursorColor: colors.accent,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        hintTextDirection: textDirection,
+        hintStyle: AppTextStyles.bodyLg.copyWith(color: colors.outlineVariant),
+        filled: true,
+        fillColor: widget.variant == AppTextFieldVariant.filled
+            ? colors.surfaceLow
+            : colors.surface,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 12,
+        ),
+        constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+        prefixIcon: widget.leadingIcon == null
+            ? null
+            : Icon(widget.leadingIcon, size: 20, color: colors.textMuted),
+        prefixIconConstraints: const BoxConstraints.tightFor(
+          width: 44,
+          height: AppSpacing.minTouchTarget,
+        ),
+        suffixIcon: suffix,
+        suffixIconConstraints: const BoxConstraints.tightFor(
+          width: AppSpacing.minTouchTarget,
+          height: AppSpacing.minTouchTarget,
+        ),
+        border: idle,
+        enabledBorder: idle,
+        disabledBorder: border(colors.border),
+        focusedBorder: focused,
+        errorBorder: idle,
+        focusedErrorBorder: focused,
+      ),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.label != null || widget.labelTrailing != null) ...[
+          Row(
+            children: [
+              if (widget.label != null)
+                Expanded(
+                  child: Text(
+                    widget.label!,
+                    style: AppTextStyles.labelLg.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+              if (widget.labelTrailing != null) widget.labelTrailing!,
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
+        field,
+        if (hasError)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              top: 6,
+              start: AppSpacing.xs,
+            ),
+            child: Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Symbols.error, size: 16, color: colors.error),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      error,
+                      style: AppTextStyles.labelMd.copyWith(
+                        color: colors.error,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (widget.helperText != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              top: 6,
+              start: AppSpacing.xs,
+            ),
+            child: Text(
+              widget.helperText!,
+              style: AppTextStyles.labelMd.copyWith(
+                color: colors.textMuted,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

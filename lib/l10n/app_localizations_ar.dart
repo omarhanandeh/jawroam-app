@@ -78,4 +78,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ctaTotal => 'الإجمالي';
+
+  @override
+  String get passwordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get passwordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get searchClear => 'مسح البحث';
+
+  @override
+  String get actionCancel => 'إلغاء';
 }

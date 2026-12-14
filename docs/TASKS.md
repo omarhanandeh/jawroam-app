@@ -254,7 +254,7 @@ Rules:
     - Back points the right way in both directions.
     - The layout matches the tab bar and top bars in Stitch.
 
-- [ ] **T-0.17: Text and search fields**
+- [x] **T-0.17: Text and search fields**
   - **Files:** `lib/core/widgets/app_text_field.dart` (label, fill and bordered variants, focus ring, error text, obscure toggle, LTR option), `lib/core/widgets/search_field.dart` (debounced, with a clear button).
   - **Screens:** 01, 01.1, 10, 11.2. **API:** none. **Depends on:** T-0.2.
   - **Done when:**
@@ -262,7 +262,7 @@ Rules:
     - Search is debounced (tested).
     - LTR fields stay LTR in Arabic.
 
-- [ ] **T-0.18: Sheets, option cards and dialogs**
+- [x] **T-0.18: Sheets, option cards and dialogs**
   - **Files:** `lib/core/widgets/app_bottom_sheet.dart` (with `showAppSheet()`), `selectable_option_card.dart` (radio style, badge, expandable body), `confirm_dialog.dart`.
   - **Screens:** 03 (sheet), 10.1.1, 11.3, 04. **API:** none. **Depends on:** T-0.2.
   - **Done when:**

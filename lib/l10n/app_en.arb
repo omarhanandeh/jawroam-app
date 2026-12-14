@@ -13,5 +13,9 @@
   "tabAccount": "Account",
   "sessionExpiredMessage": "Your session has expired. Please sign in again.",
   "buttonLoading": "Sending…",
-  "ctaTotal": "Total"
+  "ctaTotal": "Total",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "searchClear": "Clear search",
+  "actionCancel": "Cancel"
 }

@@ -181,6 +181,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجمالي'**
   String get ctaTotal;
+
+  /// Tooltip of the eye button that shows a hidden password.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get passwordShow;
+
+  /// Tooltip of the eye button that hides a shown password.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get passwordHide;
+
+  /// Tooltip of the X button that clears a search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get searchClear;
+
+  /// Cancel button of a confirm dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get actionCancel;
 }
 
 class _AppLocalizationsDelegate
