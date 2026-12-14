@@ -1,4 +1,21 @@
 {
   "@@locale": "ar",
-  "appTitle": "جوروم"
+  "appTitle": "جوروم",
+  "currencyJod": "د.أ",
+  "@currencyJod": {
+    "description": "Symbol shown after JOD amounts, e.g. 9.50 د.أ."
+  },
+  "daysLeft": "{count, plural, =0{انتهت مدة الباقة} =1{متبقي يوم واحد على انتهاء الباقة} =2{متبقي يومين على انتهاء الباقة} few{متبقي {count} أيام على انتهاء الباقة} other{متبقي {count} يوم على انتهاء الباقة}}",
+  "@daysLeft": {
+    "description": "Days left before an active eSIM expires (11.1.1c). 0 means it has expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataUnlimited": "غير محدودة",
+  "@dataUnlimited": {
+    "description": "Data amount of an unlimited plan, in place of \"5 GB\"."
+  }
 }

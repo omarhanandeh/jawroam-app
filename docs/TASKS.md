@@ -80,7 +80,7 @@ Rules:
       - English uses IBM Plex Sans, with IBM Plex Sans Arabic as fallback.
     - The theme tests cover both locales.
 
-- [ ] **T-0.3: Formatters and bidi helpers**
+- [x] **T-0.3: Formatters and bidi helpers**
   - **Files:** `lib/core/utils/formatters.dart`, `lib/core/utils/bidi.dart`, `test/core/utils/formatters_test.dart`.
   - **What they handle:**
     - Money `{amount, currency}` → "9.50 د.أ" / "9.50 JOD".

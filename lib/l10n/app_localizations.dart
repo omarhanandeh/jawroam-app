@@ -103,6 +103,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جوروم'**
   String get appTitle;
+
+  /// Symbol shown after JOD amounts, e.g. 9.50 د.أ.
+  ///
+  /// In ar, this message translates to:
+  /// **'د.أ'**
+  String get currencyJod;
+
+  /// Days left before an active eSIM expires (11.1.1c). 0 means it has expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{انتهت مدة الباقة} =1{متبقي يوم واحد على انتهاء الباقة} =2{متبقي يومين على انتهاء الباقة} few{متبقي {count} أيام على انتهاء الباقة} other{متبقي {count} يوم على انتهاء الباقة}}'**
+  String daysLeft(int count);
+
+  /// Data amount of an unlimited plan, in place of "5 GB".
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدودة'**
+  String get dataUnlimited;
 }
 
 class _AppLocalizationsDelegate

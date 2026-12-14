@@ -1,4 +1,7 @@
 {
   "@@locale": "en",
-  "appTitle": "Jawroam"
+  "appTitle": "Jawroam",
+  "currencyJod": "JOD",
+  "daysLeft": "{count, plural, =0{Plan expired} =1{1 day left on your plan} other{{count} days left on your plan}}",
+  "dataUnlimited": "Unlimited"
 }
