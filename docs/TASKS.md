@@ -189,7 +189,7 @@ Rules:
     - A mock repository can return a success fixture's `data` or throw an error fixture as `ApiException`, with one line each.
     - The delay is configurable, and set to 0 in tests.
 
-- [ ] **T-0.11: Token storage and session**
+- [x] **T-0.11: Token storage and session**
   - **Files:** `lib/core/storage/secure_storage.dart` (the token **and the last known `User` as JSON**, saved together), `lib/core/session/session_provider.dart` (states: unknown, guest, signed in with `User`; methods to sign in with a token and user, update the cached user, sign out, and expire), `lib/core/models/user.dart` (with `toJson` for the cache).
   - **Screens:** none. **API:** the `User` object (API.md §2.1); token rules (§1.6). **Depends on:** T-0.7, T-0.9.
   - **Done when:**
@@ -198,7 +198,7 @@ Rules:
     - T-0.7's `onSignedOut` callback is wired here: `401 unauthenticated` moves the session to guest with a "session expired" reason; `403 account_suspended` moves it to guest with a "suspended" reason and the server's `message`.
     - `User` parses `auth_me.json` and round-trips through the cache.
 
-- [ ] **T-0.12: Locale**
+- [x] **T-0.12: Locale**
   - **Files:** `lib/core/locale/locale_provider.dart` (Arabic by default, saved in `shared_preferences`), `lib/app/app.dart` (`MaterialApp.router` with theme and locale).
   - **Screens:** none. **API:** none yet (`PATCH /settings` is wired in T-5.4). **Depends on:** T-0.2, T-0.7.
   - **Done when:**

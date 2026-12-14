@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../locale/locale_provider.dart';
+import '../session/session_provider.dart';
 import 'interceptors/api_error_interceptor.dart';
 import 'interceptors/auth_token_interceptor.dart';
 import 'interceptors/client_headers_interceptor.dart';
@@ -73,15 +75,23 @@ final clientInfoProvider = Provider<ClientInfo>((ref) {
   );
 });
 
-/// The language sent as `Accept-Language`. T-0.12 wires it to the locale.
-final apiLanguageCodeProvider = Provider<String>((ref) => 'ar');
+/// The language sent as `Accept-Language`: the app's current language.
+final apiLanguageCodeProvider = Provider<String>(
+  (ref) => ref.watch(localeProvider.select((l) => l.languageCode)),
+);
 
-/// The session token, or `null` for a guest. T-0.11 wires it to the
-/// session.
-final apiTokenProvider = Provider<String?>((ref) => null);
+/// The session token, or `null` for a guest.
+final apiTokenProvider = Provider<String?>(
+  (ref) => ref.watch(sessionProvider.select((s) => s.token)),
+);
 
-/// Called when the server ends the session. T-0.11 wires it to the session.
-final onSignedOutProvider = Provider<OnSignedOut>((ref) => (_, _) {});
+/// Called when the server ends the session: moves the session to guest with
+/// the reason (and, for `account_suspended`, the server's message).
+final onSignedOutProvider = Provider<OnSignedOut>(
+  (ref) =>
+      (reason, message) =>
+          ref.read(sessionProvider.notifier).expire(reason, message),
+);
 
 /// Called on 426 `update_required`. T-0.14 wires it to the router.
 final onUpdateRequiredProvider = Provider<void Function()>((ref) => () {});
