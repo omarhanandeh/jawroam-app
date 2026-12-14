@@ -55,4 +55,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tabStore => 'Store';
+
+  @override
+  String get tabEsims => 'My eSIMs';
+
+  @override
+  String get tabAccount => 'Account';
+
+  @override
+  String get sessionExpiredMessage =>
+      'Your session has expired. Please sign in again.';
 }

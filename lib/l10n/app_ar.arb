@@ -59,5 +59,21 @@
         "type": "int"
       }
     }
+  },
+  "tabStore": "المتجر",
+  "@tabStore": {
+    "description": "Bottom tab 1: the Store (01)."
+  },
+  "tabEsims": "شرائحي",
+  "@tabEsims": {
+    "description": "Bottom tab 2: My eSIMs (11.1)."
+  },
+  "tabAccount": "حسابي",
+  "@tabAccount": {
+    "description": "Bottom tab 3: Account / Profile (11)."
+  },
+  "sessionExpiredMessage": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  "@sessionExpiredMessage": {
+    "description": "Shown on Login (10) after the server ended the session (401 unauthenticated)."
   }
 }

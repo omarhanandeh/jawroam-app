@@ -59,4 +59,17 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tabStore => 'المتجر';
+
+  @override
+  String get tabEsims => 'شرائحي';
+
+  @override
+  String get tabAccount => 'حسابي';
+
+  @override
+  String get sessionExpiredMessage =>
+      'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.';
 }

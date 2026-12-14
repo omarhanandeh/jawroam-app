@@ -36,7 +36,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 ```
 
 - A missing `features` object or a missing key counts as **`false`**. A non-boolean value also counts as `false`.
-- `appConfigProvider` (in `lib/core/config/`) holds the parsed config: legal URLs, WhatsApp URL and features. **Splash loads it** before routing. If the request fails, the app continues with defaults (all flags `false`), so the MVP (CliQ only) behaviour is the safe fallback.
+- `remoteAppConfigProvider` (in `lib/core/config/app_config_provider.dart`) holds the parsed server config: legal URLs, WhatsApp URL and features. **Splash loads it** before routing. If the request fails, the app continues with defaults (all flags `false`), so the MVP (CliQ only) behaviour is the safe fallback. (Not to be confused with `appConfigProvider` in `app_config.dart`: the build config, `API_BASE_URL` and the mock flag.)
 - The router, checkout and Profile read the flags from this provider. No other code reads the flags directly.
 
 | Flag | When `false` (MVP default) | When `true` |
@@ -54,7 +54,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 
 | # | Screen | What it does | Route |
 |---|---|---|---|
-| 00 | Splash | Navy gradient with the emblem, wordmark, tagline, a loader and the version. Loads `app-config` into `appConfigProvider` (links and feature flags), then the stored token and `auth/me`, then routes to the Store. Shows "update required" when `min_app_version` is above the app version, or when any call returns 426 `update_required`. | `/splash` |
+| 00 | Splash | Navy gradient with the emblem, wordmark, tagline, a loader and the version. Loads `app-config` into `remoteAppConfigProvider` (links and feature flags), then the stored token and `auth/me`, then routes to the Store. Shows "update required" when `min_app_version` is above the app version, or when any call returns 426 `update_required`. | `/splash` |
 | 01 | Store (guest) | Header with logo and a **Login** button, search, device-compat banner, promo carousel, and Countries / Regions / Global tabs with a "Most popular" list. "Show all countries (+190)" leads to 01.1. Floating WhatsApp button. | `/store` (tab 1) |
 | 01a | Store (logged in) | Same as 01, but the Login button becomes a **notifications bell** with an unread dot. | `/store` |
 | 01.1 | All destinations | Full catalogue with sticky search, 3 tabs, a count line, rows, and a no-results state with links to the other tabs. | `/store/destinations?tab=` |
@@ -135,7 +135,7 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
 
 - **Auth guard:** a `redirect` reads `sessionProvider`. Routes marked `[auth]` send guests to `/auth/login?from=<location>`, and successful login returns to `from`. The order is Package → Checkout → (Login) → back to Checkout.
 - **Guest tabs:** the شرائحي (`/esims`) and حسابي (`/account`) tab roots are **not** redirected. Guests stay in the tab and see the same in-tab login prompt (`GuestLoginPrompt`); logging in from it returns to that tab.
-- **Feature-flag guard:** the same `redirect` reads `appConfigProvider`. Routes marked `[flag: …]` redirect when their flag is `false`: card routes go to `/store`, payment-methods routes to `/account`. Deep links and notifications can't reach a feature that is turned off.
+- **Feature-flag guard:** the same `redirect` reads `remoteAppConfigProvider`. Routes marked `[flag: …]` redirect when their flag is `false`: card routes go to `/store`, payment-methods routes to `/account`. Deep links and notifications can't reach a feature that is turned off.
 - **Payment deep link:** `com.jawroam.app.payments://result` (see §0, 9c), registered in the Android intent filter and in the iOS `CFBundleURLSchemes`. Only needed once `card_payment` ships.
 - **Session expiry and suspension:** a Dio interceptor that receives `401 unauthenticated` clears the token and cached user and routes to login with a "session expired" message. A `403 account_suspended` does the same and shows the server's message. A `426 update_required` routes to the update screen.
 - **Main flows:**
@@ -341,7 +341,8 @@ lib/
 ├── core/
 │   ├── config/        app_config.dart (API_BASE_URL via --dart-define),
 │   │                  remote_app_config.dart (links + features, tolerant parsing),
-│   │                  app_config_provider.dart (loaded at Splash; defaults when it fails)
+│   │                  app_config_provider.dart (remoteAppConfigProvider: loaded at Splash;
+│   │                  defaults when it fails)
 │   ├── network/       dio_provider.dart, api_response.dart (status/message/data),
 │   │                  api_exception.dart (error_code, errors map, HTTP),
 │   │                  interceptors/ (auth_token, client_headers, session_expiry, logging)
@@ -453,13 +454,13 @@ Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loadin
 2. Theme: `app_colors`, `app_text_styles`, `app_tokens`, `app_shadows`, `app_theme` from §2.
 3. Network: `AppConfig` (`--dart-define=API_BASE_URL`), `dioProvider`, client-headers, auth-token, session-expiry (401 and 403 `account_suspended`) and update-required interceptors, `ApiException` mapping. Port only these interceptors from the old app (§4).
 4. `secure_storage` token and cached-user store, `sessionProvider`, `localeProvider` (persisted, ar default).
-5. `appConfigProvider` with tolerant parsing of `features.card_payment` and `features.saved_cards` (default `false`), plus unit tests for missing and invalid values.
+5. `remoteAppConfigProvider` with tolerant parsing of `features.card_payment` and `features.saved_cards` (default `false`), plus unit tests for missing and invalid values.
 6. `go_router` with the shell and 3 placeholder tabs, the auth redirect (guest tabs show an in-tab login prompt instead), the feature-flag redirect (§0.1), and the update-required route.
 7. Core widgets: `AppButton`, `AppTopBar`, `AppBottomTabBar`, `AppTextField`, `AppBottomSheet`, `EmptyState`, `GuestLoginPrompt`, `ErrorView`, `Skeleton`, `AppToast`, `PriceText`, `StatusBadge`, `WhatsAppFab`.
 
 **Phase 1: Browse (guest)**
 
-8. **00 Splash** and the **update-required** screen: loads `GET /app-config` into `appConfigProvider` (falls back to defaults if it fails), shows update-required when the version is below `min_app_version` or after any 426, then the token check and `/auth/me` (the cached user when offline).
+8. **00 Splash** and the **update-required** screen: loads `GET /app-config` into `remoteAppConfigProvider` (falls back to defaults if it fails), shows update-required when the version is below `min_app_version` or after any 426, then the token check and `/auth/me` (the cached user when offline).
 9. **01 Store** (guest) with `SearchField`, `PromoCarousel`, `UnderlineTabs`, `DestinationRow`, `CompatBanner` and `GET /home`. There's no device-check API in the MVP, so the banner uses the "unknown" variant.
 10. **01.1 All destinations**, using `GET /destinations` with search and the empty state.
 11. **02 Country packages** with `HeroStrip`, `DurationChips`, `PackageCard`, `BestValueBadge`, `StickyCtaBar` and the 02a/02b banners.

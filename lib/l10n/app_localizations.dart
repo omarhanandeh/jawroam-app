@@ -145,6 +145,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}}'**
   String packageDays(int count);
+
+  /// Bottom tab 1: the Store (01).
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get tabStore;
+
+  /// Bottom tab 2: My eSIMs (11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'شرائحي'**
+  String get tabEsims;
+
+  /// Bottom tab 3: Account / Profile (11).
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get tabAccount;
+
+  /// Shown on Login (10) after the server ended the session (401 unauthenticated).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.'**
+  String get sessionExpiredMessage;
 }
 
 class _AppLocalizationsDelegate

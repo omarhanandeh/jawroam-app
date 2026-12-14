@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../config/update_required_provider.dart';
 import '../locale/locale_provider.dart';
 import '../session/session_provider.dart';
 import 'interceptors/api_error_interceptor.dart';
@@ -93,8 +94,12 @@ final onSignedOutProvider = Provider<OnSignedOut>(
           ref.read(sessionProvider.notifier).expire(reason, message),
 );
 
-/// Called on 426 `update_required`. T-0.14 wires it to the router.
-final onUpdateRequiredProvider = Provider<void Function()>((ref) => () {});
+/// Called on 426 `update_required`: sets [updateRequiredProvider], and the
+/// router then shows `/update-required`.
+final onUpdateRequiredProvider = Provider<void Function()>(
+  (ref) =>
+      () => ref.read(updateRequiredProvider.notifier).require(),
+);
 
 /// The API client. Only the real (Dio) repositories read it; in mock mode
 /// there may be no `API_BASE_URL`.

@@ -210,7 +210,7 @@ Rules:
   - **Files:**
     - `lib/core/config/remote_app_config.dart`: tolerant parsing of `features`, `links` (`devices_url`), `legal`, `support`, `min_app_version` and `store_urls`.
     - `lib/features/splash/data/app_config_repository.dart`: interface, mock and Dio implementations.
-    - `lib/core/config/app_config_provider.dart`.
+    - `lib/core/config/app_config_provider.dart`: `remoteAppConfigProvider` (the build config from T-0.5 keeps the name `appConfigProvider`).
     - Tests.
   - **Screens:** 00 (used by). **API:** `GET /app-config` (API.md §3.1). **Depends on:** T-0.10, T-0.7.
   - **Done when:**
@@ -219,7 +219,7 @@ Rules:
     - A failed request falls back to defaults.
     - `isUpdateRequired(appVersion, platform)` is tested.
 
-- [ ] **T-0.14: Router, shell and guards**
+- [x] **T-0.14: Router, shell and guards**
   - **Files:** `lib/app/router.dart`, `lib/app/app_shell.dart`, and placeholder pages for every MVP route in PLAN §1.2.
   - **What it covers:**
     - A `StatefulShellRoute` with 3 tabs: المتجر, شرائحي, حسابي.

@@ -1,33 +1,265 @@
-// The app's routes. T-0.14 replaces this with the full router, shell and
-// guards.
+// The app's routes and guards (PLAN §1.2).
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../l10n/app_localizations.dart';
+import '../core/config/app_config_provider.dart';
+import '../core/config/update_required_provider.dart';
+import '../core/session/session_provider.dart';
+import 'app_shell.dart';
+import 'placeholder_pages.dart';
+
+/// Route paths, and helpers that build locations.
+abstract final class AppRoutes {
+  static const String splash = '/splash';
+  static const String store = '/store';
+  static const String esims = '/esims';
+  static const String account = '/account';
+  static const String accountPaymentMethods = '/account/payment-methods';
+  static const String deviceCheck = '/device-check';
+  static const String checkout = '/checkout';
+  static const String checkoutCard = '/checkout/card';
+  static const String checkoutProcessing = '/checkout/processing';
+  static const String updateRequired = '/update-required';
+  static const String login = '/auth/login';
+  static const String auth = '/auth';
+
+  /// `/auth/login?from=…&reason=…`.
+  ///
+  /// Every auth screen (login, register, verify, forgot, reset) passes `from`
+  /// on to the next, so the user ends up where they started once signed in.
+  static String loginLocation({String? from, SignedOutReason? reason}) => Uri(
+    path: login,
+    queryParameters: {'from': ?from, 'reason': ?reason?.name},
+  ).toString();
+
+  /// Pushed routes that need a signed-in customer (`[auth]` in PLAN §1.2).
+  ///
+  /// The `/esims` and `/account` tab roots aren't here: guests see an in-tab
+  /// login prompt there instead. All of `/checkout` is here: checkout itself
+  /// is `[auth]`, and the order pages after it read the user's orders.
+  static bool needsAuth(String path) =>
+      _under(path, '$esims/') ||
+      _under(path, '/account/edit') ||
+      _under(path, '/account/password') ||
+      _under(path, accountPaymentMethods) ||
+      _under(path, checkout);
+
+  /// [from] if it's a safe in-app location to return to after sign-in or
+  /// Splash: an absolute path that isn't an auth, splash or update screen.
+  static String? safeFrom(String? from) {
+    if (from == null || !from.startsWith('/') || from.startsWith('//')) {
+      return null;
+    }
+    final path = Uri.tryParse(from)?.path;
+    if (path == null ||
+        _under(path, auth) ||
+        _under(path, splash) ||
+        _under(path, updateRequired)) {
+      return null;
+    }
+    return from;
+  }
+
+  /// Whether [path] is [base] or below it (`/checkout` matches
+  /// `/checkout/card/9`, not `/checkouts`).
+  static bool _under(String path, String base) => base.endsWith('/')
+      ? path.startsWith(base)
+      : path == base || path.startsWith('$base/');
+}
+
+/// The guards, in order. Returns where to go instead of [uri], or `null` to
+/// stay.
+///
+/// 1. Update required: everything goes to `/update-required`.
+/// 2. Session not read yet: Splash first, then back to [uri].
+/// 3. `/account/orders` → `/esims`.
+/// 4. Feature flags (PLAN §0.1): card routes → `/store` without
+///    `card_payment`; payment-methods routes → `/account` without
+///    `saved_cards`.
+/// 5. `[auth]` routes send guests to login, with `from`.
+/// 6. Auth screens send a signed-in user on to `from` (or the Store): this is
+///    how sign-in returns.
+String? appRedirect({
+  required Uri uri,
+  required SessionState session,
+  required FeatureFlags features,
+  required bool updateRequired,
+}) {
+  final path = uri.path;
+  final here = uri.toString();
+
+  if (updateRequired) {
+    return path == AppRoutes.updateRequired ? null : AppRoutes.updateRequired;
+  }
+  if (path == AppRoutes.updateRequired) return null;
+
+  if (session is SessionUnknown) {
+    if (path == AppRoutes.splash) return null;
+    return Uri(
+      path: AppRoutes.splash,
+      queryParameters: {'from': here},
+    ).toString();
+  }
+
+  if (AppRoutes._under(path, '/account/orders')) return AppRoutes.esims;
+
+  if (!features.cardPayment &&
+      (AppRoutes._under(path, AppRoutes.checkoutCard) ||
+          AppRoutes._under(path, AppRoutes.checkoutProcessing))) {
+    return AppRoutes.store;
+  }
+  if (!features.savedCards &&
+      AppRoutes._under(path, AppRoutes.accountPaymentMethods)) {
+    return AppRoutes.account;
+  }
+
+  if (!session.isSignedIn && AppRoutes.needsAuth(path)) {
+    return AppRoutes.loginLocation(from: here);
+  }
+
+  if (session.isSignedIn && AppRoutes._under(path, AppRoutes.auth)) {
+    return AppRoutes.safeFrom(uri.queryParameters['from']) ?? AppRoutes.store;
+  }
+  return null;
+}
+
+final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// The app's [GoRouter].
+///
+/// It re-runs [appRedirect] when the session, the feature flags or the
+/// update-required flag change. When the server ends the session (401 or
+/// 403 `account_suspended`), it goes to login with the reason, from any
+/// route, and returns there after sign-in.
 final routerProvider = Provider<GoRouter>((ref) {
-  final router = GoRouter(
-    routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomePlaceholder()),
-    ],
+  final refresh = ValueNotifier<int>(0);
+  late final GoRouter router;
+
+  ref.listen(sessionProvider, (previous, next) {
+    if (previous is SessionSignedIn &&
+        next is SessionGuest &&
+        next.reason != null) {
+      final here = router.routerDelegate.currentConfiguration.uri;
+      router.go(
+        AppRoutes.loginLocation(
+          from: AppRoutes.safeFrom(here.toString()),
+          reason: next.reason,
+        ),
+      );
+    } else {
+      refresh.value++;
+    }
+  });
+  ref.listen(
+    remoteAppConfigProvider.select((c) => c.features),
+    (_, _) => refresh.value++,
   );
-  ref.onDispose(router.dispose);
+  ref.listen(updateRequiredProvider, (_, _) => refresh.value++);
+
+  router = GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) => appRedirect(
+      uri: state.uri,
+      session: ref.read(sessionProvider),
+      features: ref.read(remoteAppConfigProvider).features,
+      updateRequired: ref.read(updateRequiredProvider),
+    ),
+    routes: _routes,
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });
 
-/// A placeholder home until the shell exists (T-0.14).
-class HomePlaceholder extends StatelessWidget {
-  const HomePlaceholder({super.key});
+GoRoute _page(
+  String path,
+  String screen, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  routes: routes,
+  builder: (context, state) => PlaceholderPage(screen: screen, uri: state.uri),
+);
 
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.appTitle)),
-      body: Center(child: Text(t.appTitle)),
-    );
-  }
-}
+final List<RouteBase> _routes = [
+  GoRoute(
+    path: AppRoutes.splash,
+    builder: (context, state) =>
+        SplashPlaceholder(from: state.uri.queryParameters['from']),
+  ),
+  StatefulShellRoute.indexedStack(
+    builder: (context, state, shell) => AppShell(navigationShell: shell),
+    branches: [
+      StatefulShellBranch(
+        routes: [
+          _page(
+            AppRoutes.store,
+            '01',
+            routes: [
+              _page('destinations', '01.1'),
+              _page('country/:slug', '02'),
+              _page('region/:slug', '03'),
+            ],
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          _page(AppRoutes.esims, '11.1', routes: [_page(':id', '11.1.1')]),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          _page(
+            AppRoutes.account,
+            '11',
+            routes: [
+              // Redirected to /esims by appRedirect.
+              _page('orders', '11.1'),
+              _page('edit', '11.2'),
+              _page('password', '11.4'),
+              _page('payment-methods', '11.5'),
+              _page('help', '11.6'),
+            ],
+          ),
+        ],
+      ),
+    ],
+  ),
+  _page(AppRoutes.deviceCheck, '09'),
+  _page(
+    AppRoutes.checkout,
+    '04',
+    routes: [
+      _page('card/:orderId', '04c'),
+      _page('processing/:orderId', '04d'),
+      _page('pending/:orderId', '06'),
+      _page('success/:orderId', '06a'),
+      _page('failed/:orderId', '06-failed'),
+    ],
+  ),
+  _page(AppRoutes.updateRequired, 'update-required'),
+  GoRoute(
+    path: AppRoutes.login,
+    builder: (context, state) => LoginPlaceholder(uri: state.uri),
+  ),
+  _page('/auth/register', '10.1'),
+  _page('/auth/verify', '10.1.2'),
+  _page('/auth/forgot', '10.2'),
+  _page('/auth/reset-password', '10.3'),
+  GoRoute(
+    path: '/legal/:doc',
+    redirect: (context, state) =>
+        const {'terms', 'privacy'}.contains(state.pathParameters['doc'])
+        ? null
+        : AppRoutes.store,
+    builder: (context, state) =>
+        PlaceholderPage(screen: '10.4', uri: state.uri),
+  ),
+];

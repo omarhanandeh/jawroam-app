@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,27 +8,9 @@ import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 
+import '../../helpers/memory_session_store.dart';
+
 import '../network/dio_client_test.dart' show FakeAdapter, testClient;
-
-/// Keeps the session in memory, like secure storage across a restart.
-class MemorySessionStore implements SessionStore {
-  String? saved;
-  int writes = 0;
-
-  @override
-  Future<StoredSession?> read() async => saved == null
-      ? null
-      : StoredSession.fromJson(jsonDecode(saved!) as Map<String, dynamic>);
-
-  @override
-  Future<void> write(StoredSession session) async {
-    writes++;
-    saved = jsonEncode(session.toJson());
-  }
-
-  @override
-  Future<void> clear() async => saved = null;
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
