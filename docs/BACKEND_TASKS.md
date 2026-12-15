@@ -185,7 +185,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Each row has a test in ar and en.
     - The website's `api/*` error shapes are unchanged (the existing tests pass).
 
-- [ ] **B-1.5: Mobile config**
+- [x] **B-1.5: Mobile config**
   - **Files:** `config/mobile.php` (`min_app_version.{ios,android}`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, all read from env with safe defaults: flags `false`, versions `1.0.0`).
   - **API:** §3.1, §7 (config). **Depends on:** none.
   - **Done when:** a config test confirms the defaults with no env set, and the flags come out as real booleans.

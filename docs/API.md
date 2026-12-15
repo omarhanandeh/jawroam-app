@@ -473,7 +473,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 
 | Field | Source |
 |---|---|
-| `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. |
+| `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. Versions default to `1.0.0`. A store URL that isn't set is `null`, and the app then hides its store button. |
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
 | `links.devices_url` | `{frontend_url}/{lang}/devices`, the website's device-compatibility page, in the request's language. The app opens it in a web view for Device check (09) in the MVP. |
