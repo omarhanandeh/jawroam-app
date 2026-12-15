@@ -336,7 +336,7 @@ Rules:
     - Tapping a banner follows the rules above for every `link.type`, including `package` (tested with a `home.json` fixture that has one banner of each type).
     - The carousel works in RTL.
 
-- [ ] **T-1.6: Compat banner**
+- [x] **T-1.6: Compat banner**
   - **Files:** `lib/core/widgets/compat_banner.dart` (supported, unknown, unsupported), `lib/features/device_check/domain/compat_state.dart`.
   - **Screens:** 01, 02a, 02b, 03a, 03b. **API:** none (the MVP has no device-check API); `app-config.links.devices_url` decides whether "Check" shows. **Depends on:** T-0.15, T-0.13.
   - **Done when:** all 3 variants match Stitch, the MVP always shows "unknown", tapping opens `/device-check`, and the banner's "Check" link is hidden when `links.devices_url` is `null`.

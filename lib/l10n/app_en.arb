@@ -53,5 +53,12 @@
   "destinationRowLabel": "{name}, from {price}",
   "flagStackMoreLabel": "{count, plural, =1{and 1 more country} other{and {count} more countries}}",
   "linkOpenFailed": "Couldn’t open the link",
-  "promoCarouselSlideLabel": "{title}, {index} of {count}"
+  "promoCarouselSlideLabel": "{title}, {index} of {count}",
+  "compatSupported": "Your phone supports eSIM",
+  "compatSupportedDevice": "Your {device} supports eSIM",
+  "compatUnknown": "Does your phone support eSIM?",
+  "compatUnsupported": "Your phone doesn’t support eSIM",
+  "compatUnsupportedDevice": "Your {device} doesn’t support eSIM",
+  "compatCheck": "Check",
+  "compatCheckAnother": "Check another device"
 }

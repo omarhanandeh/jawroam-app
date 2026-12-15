@@ -272,5 +272,45 @@
         "type": "int"
       }
     }
+  },
+  "compatSupported": "جهازك بيدعم eSIM",
+  "@compatSupported": {
+    "description": "Compat banner (01, 02): this phone supports eSIM, model unknown."
+  },
+  "compatSupportedDevice": "جهازك {device} بيدعم eSIM",
+  "@compatSupportedDevice": {
+    "description": "Compat banner: this phone, named, supports eSIM.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "iPhone 15 Pro"
+      }
+    }
+  },
+  "compatUnknown": "هل جهازك بيدعم eSIM؟",
+  "@compatUnknown": {
+    "description": "Compat banner (02a, 03b): support not known yet. The MVP always shows this one."
+  },
+  "compatUnsupported": "جهازك ما بيدعم eSIM",
+  "@compatUnsupported": {
+    "description": "Compat banner (02b, 03a): this phone doesn't support eSIM, model unknown."
+  },
+  "compatUnsupportedDevice": "جهازك {device} ما بيدعم eSIM",
+  "@compatUnsupportedDevice": {
+    "description": "Compat banner: this phone, named, doesn't support eSIM.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "iPhone 15 Pro"
+      }
+    }
+  },
+  "compatCheck": "افحص",
+  "@compatCheck": {
+    "description": "Compat banner link that opens the device check (unknown state)."
+  },
+  "compatCheckAnother": "فحص جهاز آخر",
+  "@compatCheckAnother": {
+    "description": "Compat banner link that opens the device check (supported and unsupported states)."
   }
 }

@@ -421,6 +421,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {index} من {count}'**
   String promoCarouselSlideLabel(String title, int index, int count);
+
+  /// Compat banner (01, 02): this phone supports eSIM, model unknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك بيدعم eSIM'**
+  String get compatSupported;
+
+  /// Compat banner: this phone, named, supports eSIM.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك {device} بيدعم eSIM'**
+  String compatSupportedDevice(String device);
+
+  /// Compat banner (02a, 03b): support not known yet. The MVP always shows this one.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل جهازك بيدعم eSIM؟'**
+  String get compatUnknown;
+
+  /// Compat banner (02b, 03a): this phone doesn't support eSIM, model unknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك ما بيدعم eSIM'**
+  String get compatUnsupported;
+
+  /// Compat banner: this phone, named, doesn't support eSIM.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك {device} ما بيدعم eSIM'**
+  String compatUnsupportedDevice(String device);
+
+  /// Compat banner link that opens the device check (unknown state).
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص'**
+  String get compatCheck;
+
+  /// Compat banner link that opens the device check (supported and unsupported states).
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص جهاز آخر'**
+  String get compatCheckAnother;
 }
 
 class _AppLocalizationsDelegate

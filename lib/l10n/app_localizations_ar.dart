@@ -226,4 +226,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String promoCarouselSlideLabel(String title, int index, int count) {
     return '$title، $index من $count';
   }
+
+  @override
+  String get compatSupported => 'جهازك بيدعم eSIM';
+
+  @override
+  String compatSupportedDevice(String device) {
+    return 'جهازك $device بيدعم eSIM';
+  }
+
+  @override
+  String get compatUnknown => 'هل جهازك بيدعم eSIM؟';
+
+  @override
+  String get compatUnsupported => 'جهازك ما بيدعم eSIM';
+
+  @override
+  String compatUnsupportedDevice(String device) {
+    return 'جهازك $device ما بيدعم eSIM';
+  }
+
+  @override
+  String get compatCheck => 'افحص';
+
+  @override
+  String get compatCheckAnother => 'فحص جهاز آخر';
 }

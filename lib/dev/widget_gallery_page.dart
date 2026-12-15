@@ -22,6 +22,7 @@ import '../core/widgets/app_button.dart';
 import '../core/widgets/app_text_field.dart';
 import '../core/widgets/app_toast.dart';
 import '../core/widgets/app_top_bar.dart';
+import '../core/widgets/compat_banner.dart';
 import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/error_view.dart';
@@ -62,6 +63,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Status badge, WhatsApp', _statusWhatsApp),
     ('Flags, destination rows', _flagsAndRows),
     ('Tabs, promo carousel', _tabsAndCarousel),
+    ('Compat banner', _compatBanners),
   ];
 
   @override
@@ -769,4 +771,24 @@ class _TabsSampleState extends State<_TabsSample> {
     selected: _selected,
     onChanged: (i) => setState(() => _selected = i),
   );
+}
+
+// T-1.6 ----------------------------------------------------------------------
+
+Widget _compatBanners(BuildContext context) {
+  void check() => AppToast.show(context, '/device-check');
+  return _column([
+    const _Label('Supported, with the device name'),
+    CompatBanner(
+      variant: CompatBannerVariant.supported,
+      deviceName: 'iPhone 15 Pro',
+      onCheck: check,
+    ),
+    const _Label('Unknown (what the MVP always shows)'),
+    CompatBanner(variant: CompatBannerVariant.unknown, onCheck: check),
+    const _Label('Unsupported'),
+    CompatBanner(variant: CompatBannerVariant.unsupported, onCheck: check),
+    const _Label('Unknown, no links.devices_url: no "Check"'),
+    const CompatBanner(variant: CompatBannerVariant.unknown),
+  ]);
 }
