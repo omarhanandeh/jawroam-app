@@ -78,6 +78,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
 
 - Laravel 10, PHP 8.1. Use PHPUnit 10 attributes (`#[Test]`, `#[DataProvider]`) with `RefreshDatabase` on MySQL `laravel_test`.
 - **PHP version:** Production and the Docker container run PHP 8.2.31. Tests run on the host PHP (8.5) for now, so never use PHP 8.3+ features (typed class constants, `#[\Override]`, `json_validate()`, dynamic class constant fetch, etc.). Before any deploy, run the full suite inside Docker once.
+- **Arabic messages:** every Arabic text in `lang/ar/mobile.php` is in Jordanian Arabic, in the same friendly tone as the app: short, informal, second person (for example "سجّل دخولك عشان تكمّل.", "ما لقينا اللي بتدوّر عليه.", "محاولات كثيرة. استنى شوي وجرّب مرة ثانية."). No formal Modern Standard phrasing such as "يرجى". When a message asks the user to contact us, say how where it's known (for example "تواصل معنا على واتساب").
 - **Money:** use bcmath only, never floats. Floats appear only where the JSON `amount` is written.
 - **Providers:** `EsimAccessService` and `RoamifyService` are always mocked. No real HTTP calls.
 - **Test data:** seed it with Eloquent. Only `UserFactory` exists, and the mobile test helpers (B-1.2) add builders.
@@ -120,7 +121,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** none. **Depends on:** B-1.1.
   - **Done when:** a smoke test uses each builder, and nothing outside `tests/` changes.
 
-- [ ] **B-1.3: Envelope helpers and the Money resource**
+- [x] **B-1.3: Envelope helpers and the Money resource**
   - **Files:** `app/Support/Mobile/MobileResponse.php` (`ok`, `created` and `error($code, $status, $messageKey, $data = null, $errors = null)`), `app/Support/Mobile/MobileException.php` (carries `error_code`, HTTP status, message key and `data`), `app/Http/Resources/Mobile/MoneyResource.php`, and the message files `lang/ar/mobile.php` and `lang/en/mobile.php` (new files, so the website's `messages.php` isn't touched). They start with the messages for the common error codes in API.md §1.7; every later task adds its own keys.
   - **What they do:**
     - `data` is always an object; an empty result is `{}`, never `[]` or `null`.
