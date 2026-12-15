@@ -328,4 +328,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heroChipStartsOnFirstUse => 'تبدأ عند أول استخدام';
+
+  @override
+  String get packageCardUnlimited => 'غير محدودة ∞';
+
+  @override
+  String packageCardValidity(String days) {
+    return 'صالحة $days';
+  }
+
+  @override
+  String packageCardCap(String data) {
+    return '$data بسرعة عالية';
+  }
+
+  @override
+  String packageCardCapDaily(String data) {
+    return '$data بسرعة عالية يومياً';
+  }
+
+  @override
+  String packageCardCapThen(String cap, String speed) {
+    return '$cap، بعدها $speed';
+  }
+
+  @override
+  String get bestValueBadge => 'أفضل قيمة';
+
+  @override
+  String get durationChipAll => 'الكل';
+
+  @override
+  String packageOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count باقة',
+      few: '$count باقات',
+      two: 'باقتين',
+      one: 'باقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationChipLabel(String duration, String plans) {
+    return '$duration، $plans';
+  }
 }

@@ -22,6 +22,7 @@ import '../core/widgets/app_button.dart';
 import '../core/widgets/app_text_field.dart';
 import '../core/widgets/app_toast.dart';
 import '../core/widgets/app_top_bar.dart';
+import '../core/widgets/duration_chips.dart';
 import '../core/widgets/compat_banner.dart';
 import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/empty_state.dart';
@@ -31,6 +32,7 @@ import '../core/widgets/glass_chip.dart';
 import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/hero_strip.dart';
 import '../core/widgets/info_chip.dart';
+import '../core/widgets/package_card.dart';
 import '../core/widgets/price_text.dart';
 import '../core/widgets/promo_carousel.dart';
 import '../core/widgets/result_screen.dart';
@@ -42,6 +44,8 @@ import '../core/widgets/sticky_cta_bar.dart';
 import '../core/widgets/underline_tabs.dart';
 import '../core/widgets/whatsapp_fab.dart';
 import '../core/widgets/whatsapp_support_card.dart';
+import '../features/packages/domain/package.dart';
+import '../features/packages/domain/package_offers.dart';
 import '../features/store/domain/destination.dart';
 import '../features/store/presentation/widgets/destination_tile.dart';
 import '../l10n/app_localizations.dart';
@@ -69,6 +73,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Tabs, promo carousel', _tabsAndCarousel),
     ('Compat banner', _compatBanners),
     ('Hero strip, chips', _heroAndChips),
+    ('Package cards, duration chips', _packageCards),
   ];
 
   @override
@@ -836,4 +841,102 @@ Widget _heroAndChips(BuildContext context) {
       ],
     ),
   ]);
+}
+
+// T-1.10 ---------------------------------------------------------------------
+
+Package _galleryPackage(
+  int days,
+  num price, {
+  num? gb,
+  DailyCap? cap,
+  num? original,
+  bool bestValue = false,
+}) => Package(
+  offerId: '$days:$gb:$price',
+  packageId: days,
+  type: gb == null ? PackageType.unlimited : PackageType.data,
+  name: 'Sample',
+  days: days,
+  dataGb: gb,
+  dataMb: gb == null ? null : (gb * 1024).round(),
+  dailyCap: cap,
+  price: Money(price, 'JOD'),
+  originalPrice: original == null ? null : Money(original, 'JOD'),
+  bestValue: bestValue,
+  popular: false,
+  speed: '4G/5G',
+  operators: const [],
+  topupSupported: false,
+  validityStarts: null,
+  coveredCountriesCount: 1,
+);
+
+final _galleryOffers = PackageOffers([
+  _galleryPackage(7, 2.5, gb: 0.49),
+  _galleryPackage(7, 4.5, gb: 3),
+  _galleryPackage(15, 6.5, gb: 5),
+  _galleryPackage(30, 9.5, gb: 10, original: 12, bestValue: true),
+  _galleryPackage(
+    7,
+    21,
+    cap: const DailyCap(
+      dataGb: 1,
+      dataMb: 1024,
+      afterCap: '512 Kbps',
+      perDay: true,
+    ),
+  ),
+  _galleryPackage(
+    10,
+    16.5,
+    cap: const DailyCap(
+      dataGb: 1,
+      dataMb: 1024,
+      afterCap: '384 Kbps',
+      perDay: false,
+    ),
+  ),
+]);
+
+Widget _packageCards(BuildContext context) => const _PackageCardsSample();
+
+/// Tabs are left to T-1.11: the sample filters both lists with one row of
+/// chips per type.
+class _PackageCardsSample extends StatefulWidget {
+  const _PackageCardsSample();
+
+  @override
+  State<_PackageCardsSample> createState() => _PackageCardsSampleState();
+}
+
+class _PackageCardsSampleState extends State<_PackageCardsSample> {
+  int? _days;
+  String? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (final type in _galleryOffers.tabs) {
+      children.add(_Label(type.wire));
+      children.add(
+        DurationChips(
+          durations: _galleryOffers.durations(type),
+          total: _galleryOffers.ofType(type).length,
+          selected: _days,
+          onChanged: (days) => setState(() => _days = days),
+        ),
+      );
+      for (final p in _galleryOffers.filter(type, days: _days)) {
+        children.add(
+          PackageCard(
+            package: p,
+            selected: _selected == p.offerId,
+            onTap: () => setState(() => _selected = p.offerId),
+          ),
+        );
+      }
+    }
+    return _column(children);
+  }
 }

@@ -77,5 +77,14 @@
   "allDestinationsNoResultsHint": "Try searching in another tab",
   "heroStripCountries": "{countries} on one eSIM",
   "heroStripOperatorsLabel": "Networks: {operators}",
-  "heroChipStartsOnFirstUse": "Starts on first use"
+  "heroChipStartsOnFirstUse": "Starts on first use",
+  "packageCardUnlimited": "Unlimited ∞",
+  "packageCardValidity": "Valid for {days}",
+  "packageCardCap": "{data} high speed",
+  "packageCardCapDaily": "{data} high speed per day",
+  "packageCardCapThen": "{cap}, then {speed}",
+  "bestValueBadge": "Best value",
+  "durationChipAll": "All",
+  "packageOffersCount": "{count, plural, =1{1 plan} other{{count} plans}}",
+  "durationChipLabel": "{duration}, {plans}"
 }

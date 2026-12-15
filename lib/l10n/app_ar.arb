@@ -410,5 +410,85 @@
   "heroChipStartsOnFirstUse": "تبدأ عند أول استخدام",
   "@heroChipStartsOnFirstUse": {
     "description": "Glass chip with a green dot on the hero strip of 02 and 03, shown only when every package of the destination has validity_starts = on_first_use (API.md §2.3): the days start counting on first use."
+  },
+  "packageCardUnlimited": "غير محدودة ∞",
+  "@packageCardUnlimited": {
+    "description": "Package card (02, 03): the data line of an unlimited package (Stitch: \"غير محدودة ∞\")."
+  },
+  "packageCardValidity": "صالحة {days}",
+  "@packageCardValidity": {
+    "description": "Package card (02, 03): how long the package lasts (Stitch: \"صالحة 7 أيام\"). days is packageDays.",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "7 أيام"
+      }
+    }
+  },
+  "packageCardCap": "{data} بسرعة عالية",
+  "@packageCardCap": {
+    "description": "Package card, unlimited: the high-speed allowance when daily_cap.period isn't \"day\" (the period is unknown, API.md §2.3). data is \"1 GB\" in an LTR isolate.",
+    "placeholders": {
+      "data": {
+        "type": "String",
+        "example": "1 GB"
+      }
+    }
+  },
+  "packageCardCapDaily": "{data} بسرعة عالية يومياً",
+  "@packageCardCapDaily": {
+    "description": "Package card, unlimited: the high-speed allowance when daily_cap.period = \"day\". data is \"1 GB\" in an LTR isolate.",
+    "placeholders": {
+      "data": {
+        "type": "String",
+        "example": "1 GB"
+      }
+    }
+  },
+  "packageCardCapThen": "{cap}، بعدها {speed}",
+  "@packageCardCapThen": {
+    "description": "Package card, unlimited: the cap followed by the speed after it (daily_cap.after_cap, in an LTR isolate), for example \"1 GB بسرعة عالية يومياً، بعدها 512 Kbps\".",
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "1 GB بسرعة عالية يومياً"
+      },
+      "speed": {
+        "type": "String",
+        "example": "512 Kbps"
+      }
+    }
+  },
+  "bestValueBadge": "أفضل قيمة",
+  "@bestValueBadge": {
+    "description": "Gold badge on a package card whose package has badge = best_value (Stitch 02, 03)."
+  },
+  "durationChipAll": "الكل",
+  "@durationChipAll": {
+    "description": "Duration chips (02, 03): the first chip, showing every package of the tab."
+  },
+  "packageOffersCount": "{count, plural, =1{باقة واحدة} =2{باقتين} few{{count} باقات} other{{count} باقة}}",
+  "@packageOffersCount": {
+    "description": "How many packages a duration chip covers, for screen readers (the chip shows \"(2)\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "durationChipLabel": "{duration}، {plans}",
+  "@durationChipLabel": {
+    "description": "Screen-reader label of a duration chip: the duration (\"7 أيام\" or \"الكل\") and packageOffersCount.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "7 أيام"
+      },
+      "plans": {
+        "type": "String",
+        "example": "باقتين"
+      }
+    }
   }
 }

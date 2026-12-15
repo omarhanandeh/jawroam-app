@@ -565,6 +565,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تبدأ عند أول استخدام'**
   String get heroChipStartsOnFirstUse;
+
+  /// Package card (02, 03): the data line of an unlimited package (Stitch: "غير محدودة ∞").
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدودة ∞'**
+  String get packageCardUnlimited;
+
+  /// Package card (02, 03): how long the package lasts (Stitch: "صالحة 7 أيام"). days is packageDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة {days}'**
+  String packageCardValidity(String days);
+
+  /// Package card, unlimited: the high-speed allowance when daily_cap.period isn't "day" (the period is unknown, API.md §2.3). data is "1 GB" in an LTR isolate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{data} بسرعة عالية'**
+  String packageCardCap(String data);
+
+  /// Package card, unlimited: the high-speed allowance when daily_cap.period = "day". data is "1 GB" in an LTR isolate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{data} بسرعة عالية يومياً'**
+  String packageCardCapDaily(String data);
+
+  /// Package card, unlimited: the cap followed by the speed after it (daily_cap.after_cap, in an LTR isolate), for example "1 GB بسرعة عالية يومياً، بعدها 512 Kbps".
+  ///
+  /// In ar, this message translates to:
+  /// **'{cap}، بعدها {speed}'**
+  String packageCardCapThen(String cap, String speed);
+
+  /// Gold badge on a package card whose package has badge = best_value (Stitch 02, 03).
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل قيمة'**
+  String get bestValueBadge;
+
+  /// Duration chips (02, 03): the first chip, showing every package of the tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get durationChipAll;
+
+  /// How many packages a duration chip covers, for screen readers (the chip shows "(2)").
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقة واحدة} =2{باقتين} few{{count} باقات} other{{count} باقة}}'**
+  String packageOffersCount(int count);
+
+  /// Screen-reader label of a duration chip: the duration ("7 أيام" or "الكل") and packageOffersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{duration}، {plans}'**
+  String durationChipLabel(String duration, String plans);
 }
 
 class _AppLocalizationsDelegate

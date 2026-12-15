@@ -363,7 +363,7 @@ Rules:
   - **Screens:** 02, 03. **API:** `Destination.image_url`, `flag_url`, `countries_count`; `Package.operators`, `speed`. **Depends on:** T-1.4.
   - **Done when:** it matches Stitch with and without an image, in both directions.
 
-- [ ] **T-1.10: Package card and duration chips**
+- [x] **T-1.10: Package card and duration chips**
   - **Files:** `lib/core/widgets/package_card.dart`, `best_value_badge.dart`, `duration_chips.dart`.
   - **What the card shows:**
     - The data amount (LTR), or "غير محدودة ∞".
