@@ -350,5 +350,41 @@
   "storeDestinationsFailed": "ما قدرنا نحمّل الوجهات",
   "@storeDestinationsFailed": {
     "description": "Store (01) when the Regions or Global list fails to load, above the try-again button."
+  },
+  "allDestinationsTitle": "كل الوجهات",
+  "@allDestinationsTitle": {
+    "description": "All destinations (01.1) title."
+  },
+  "allDestinationsSearchHint": "ابحث عن وجهة...",
+  "@allDestinationsSearchHint": {
+    "description": "All destinations (01.1) search box placeholder."
+  },
+  "allDestinationsRegionsCount": "{count, plural, =1{منطقة واحدة} =2{منطقتين} few{{count} مناطق} other{{count} منطقة}}",
+  "@allDestinationsRegionsCount": {
+    "description": "All destinations (01.1) count line on the Regions tab (results of the current search).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "allDestinationsGlobalCount": "{count, plural, =1{باقة عالمية واحدة} =2{باقتين عالميتين} few{{count} باقات عالمية} other{{count} باقة عالمية}}",
+  "@allDestinationsGlobalCount": {
+    "description": "All destinations (01.1) count line on the Global tab (results of the current search).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "allDestinationsNoResults": "ما لقينا نتيجة",
+  "@allDestinationsNoResults": {
+    "description": "All destinations (01.1) title when a search finds nothing on this tab."
+  },
+  "allDestinationsNoResultsHint": "جرّب تبحث بتاب ثاني",
+  "@allDestinationsNoResultsHint": {
+    "description": "All destinations (01.1) under the no-results title, above links to the other tabs."
   }
 }

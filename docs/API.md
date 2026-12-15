@@ -218,6 +218,7 @@ Comes from `countries`. It's used in the lists on 01 and 01.1 and in the header 
   "code": "TR",
   "slug": "turkey",
   "name": "تركيا",
+  "name_alt": "Turkey",
   "flag_url": "https://…/flags/tr.svg",
   "image_url": "https://…/countries/turkey.jpg",
   "countries_count": null,
@@ -232,6 +233,7 @@ Comes from `countries`. It's used in the lists on 01 and 01.1 and in the header 
 | `code` | `countries.code`. For a region this is the region code, for example `EU-42`. |
 | `slug` | `countries.slug`. The English slug is used in both languages, so routes stay the same when the user switches language. |
 | `name` | `name_ar` for `ar`, `name` for `en`. |
+| `name_alt` | The name in the other language: `countries.name` for `ar`, `name_ar` for `en`. Sent on every `Destination` (lists, `home.popular`, the header of 02 and 03, `covering_regions`). It's the second line of the rows on 01.1, so a customer can find a country by either name; the server's `search` already matches both (§3.3). `null` only when that column is empty. |
 | `flag_url` | Built from `code` for countries. `null` for regions. |
 | `image_url` | `countries.banner_image` as an absolute URL, or `null`. |
 | `countries_count` | For regions, `count(sub_locations)`. `null` for countries. |

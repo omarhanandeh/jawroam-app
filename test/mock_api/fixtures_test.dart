@@ -27,6 +27,7 @@ const destinationKeys = {
   'code',
   'slug',
   'name',
+  'name_alt',
   'flag_url',
   'image_url',
   'countries_count',

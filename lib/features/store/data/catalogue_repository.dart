@@ -80,13 +80,12 @@ class MockCatalogueRepository implements CatalogueRepository {
     return DestinationList(items: items, total: items.length);
   }
 
-  /// The server matches `name`, `name_ar` and `code`. The fixtures hold only
-  /// the Arabic name, so the English slug stands in for the English name.
+  /// The server matches `name`, `name_ar` and `code`: in the fixtures that's
+  /// the Arabic `name`, the English `name_alt` and `code`.
   static bool _matches(Destination d, String query) =>
       d.name.toLowerCase().contains(query) ||
-      d.code.toLowerCase().contains(query) ||
-      d.slug.replaceAll('-', ' ').contains(query) ||
-      d.slug.contains(query);
+      (d.nameAlt?.toLowerCase().contains(query) ?? false) ||
+      d.code.toLowerCase().contains(query);
 
   @override
   Future<DestinationDetails> fetchDestination(String slug) async {

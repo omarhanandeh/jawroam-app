@@ -3,6 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/utils/bidi.dart';
 
 void main() {
+  test('autoIsolate wraps the value in FSI…PDI', () {
+    expect(autoIsolate('Turkey'), '\u2068Turkey\u2069');
+    expect(stripBidiMarks(autoIsolate('تركيا')), 'تركيا');
+  });
+
   test('ltrIsolate wraps the value in LRI…PDI', () {
     expect(ltrIsolate('+962791234567'), '\u2066+962791234567\u2069');
   });

@@ -142,6 +142,7 @@ void main() {
       // home.json: 4 popular countries, 6 countries in all.
       expect(find.byType(DestinationRow), findsNWidgets(4));
       expect(find.text('تركيا'), findsOneWidget);
+      expect(find.textContaining('Turkey'), findsNothing, reason: '01.1 only');
       expect(find.text('عرض كل الدول (\u2066+6\u2069)'), findsOneWidget);
       expect(find.byType(WhatsAppLogo), findsOneWidget);
     });

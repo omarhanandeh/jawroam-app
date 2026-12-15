@@ -36,6 +36,7 @@ class Destination {
     required this.code,
     required this.slug,
     required this.name,
+    this.nameAlt,
     required this.flagUrl,
     required this.imageUrl,
     required this.countriesCount,
@@ -59,6 +60,7 @@ class Destination {
       code: readString(json['code']) ?? '',
       slug: slug,
       name: name,
+      nameAlt: readNonEmptyString(readString(json['name_alt'])?.trim()),
       flagUrl: readNonEmptyString(json['flag_url']),
       imageUrl: readNonEmptyString(json['image_url']),
       countriesCount: readInt(json['countries_count']),
@@ -80,6 +82,10 @@ class Destination {
   /// Localised by the API from `Accept-Language`.
   final String name;
 
+  /// The name in the other language (English in Arabic, Arabic in English),
+  /// the second line on 01.1. `null` when the API has none.
+  final String? nameAlt;
+
   /// `null` for regions and global.
   final String? flagUrl;
   final String? imageUrl;
@@ -100,6 +106,7 @@ class Destination {
       other.code == code &&
       other.slug == slug &&
       other.name == name &&
+      other.nameAlt == nameAlt &&
       other.flagUrl == flagUrl &&
       other.imageUrl == imageUrl &&
       other.countriesCount == countriesCount &&
@@ -113,6 +120,7 @@ class Destination {
     code,
     slug,
     name,
+    nameAlt,
     flagUrl,
     imageUrl,
     countriesCount,

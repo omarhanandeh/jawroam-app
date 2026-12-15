@@ -511,6 +511,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نحمّل الوجهات'**
   String get storeDestinationsFailed;
+
+  /// All destinations (01.1) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الوجهات'**
+  String get allDestinationsTitle;
+
+  /// All destinations (01.1) search box placeholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن وجهة...'**
+  String get allDestinationsSearchHint;
+
+  /// All destinations (01.1) count line on the Regions tab (results of the current search).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{منطقة واحدة} =2{منطقتين} few{{count} مناطق} other{{count} منطقة}}'**
+  String allDestinationsRegionsCount(int count);
+
+  /// All destinations (01.1) count line on the Global tab (results of the current search).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقة عالمية واحدة} =2{باقتين عالميتين} few{{count} باقات عالمية} other{{count} باقة عالمية}}'**
+  String allDestinationsGlobalCount(int count);
+
+  /// All destinations (01.1) title when a search finds nothing on this tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا نتيجة'**
+  String get allDestinationsNoResults;
+
+  /// All destinations (01.1) under the no-results title, above links to the other tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تبحث بتاب ثاني'**
+  String get allDestinationsNoResultsHint;
 }
 
 class _AppLocalizationsDelegate

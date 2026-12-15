@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/bidi.dart';
 import '../../../../core/widgets/destination_row.dart';
 import '../../../../core/widgets/flag_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -37,6 +38,7 @@ class DestinationTile extends StatelessWidget {
     super.key,
     required this.destination,
     this.showPopularBadge = false,
+    this.showAltName = false,
     this.onTap,
   });
 
@@ -45,17 +47,25 @@ class DestinationTile extends StatelessWidget {
   /// Shows "الأكثر طلباً" when the destination `is_popular`. Off on the
   /// Store's "most popular" list (01), where every row is popular.
   final bool showPopularBadge;
+
+  /// Puts the name in the other language (`name_alt`) first on the second
+  /// line: "Turkey", or "Europe • 42 دولة" for a region. On 01.1 only.
+  final bool showAltName;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final count = destination.countriesCount;
+    final altName = showAltName ? destination.nameAlt : null;
+    final parts = [
+      if (altName != null) autoIsolate(altName),
+      if (destination.type.isRegionLike && count != null && count > 0)
+        AppLocalizations.of(context)!.destinationCountriesCount(count),
+    ];
     return DestinationRow(
       leading: destinationFlag(destination),
       name: destination.name,
-      subtitle: destination.type.isRegionLike && count != null && count > 0
-          ? AppLocalizations.of(context)!.destinationCountriesCount(count)
-          : null,
+      subtitle: parts.isEmpty ? null : parts.join(' • '),
       fromPrice: destination.fromPrice,
       popular: showPopularBadge && destination.isPopular,
       onTap: onTap,

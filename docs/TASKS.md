@@ -350,7 +350,7 @@ Rules:
     - Skeleton and error states work.
     - Rows open `/store/country/:slug` or `/store/region/:slug`.
 
-- [ ] **T-1.8: All destinations (01.1)**
+- [x] **T-1.8: All destinations (01.1)**
   - **Files:** `lib/features/store/presentation/all_destinations_page.dart`, `all_destinations_controller.dart`.
   - **Screens:** 01.1. **API:** `GET /destinations?type=&search=` (§3.3). **Depends on:** T-1.7.
   - **Done when:**

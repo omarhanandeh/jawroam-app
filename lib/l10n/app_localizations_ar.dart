@@ -277,4 +277,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeDestinationsFailed => 'ما قدرنا نحمّل الوجهات';
+
+  @override
+  String get allDestinationsTitle => 'كل الوجهات';
+
+  @override
+  String get allDestinationsSearchHint => 'ابحث عن وجهة...';
+
+  @override
+  String allDestinationsRegionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة',
+      few: '$count مناطق',
+      two: 'منطقتين',
+      one: 'منطقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allDestinationsGlobalCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count باقة عالمية',
+      few: '$count باقات عالمية',
+      two: 'باقتين عالميتين',
+      one: 'باقة عالمية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allDestinationsNoResults => 'ما لقينا نتيجة';
+
+  @override
+  String get allDestinationsNoResultsHint => 'جرّب تبحث بتاب ثاني';
 }

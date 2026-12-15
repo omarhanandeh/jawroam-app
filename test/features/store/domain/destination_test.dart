@@ -9,6 +9,7 @@ Map<String, dynamic> _json({Object? type = 'country', Object? slug = 'x'}) => {
   'code': 'XX',
   'slug': slug,
   'name': 'X',
+  'name_alt': null,
   'flag_url': null,
   'image_url': null,
   'countries_count': null,
@@ -34,6 +35,7 @@ void main() {
     expect(turkey.code, 'TR');
     expect(turkey.slug, 'turkey');
     expect(turkey.name, 'تركيا');
+    expect(turkey.nameAlt, 'Turkey');
     expect(turkey.flagUrl, 'https://jawroam.com/storage/flags/tr.svg');
     expect(turkey.imageUrl, isNotNull);
     expect(turkey.countriesCount, isNull);
@@ -54,6 +56,7 @@ void main() {
         isTrue,
       );
       expect(regions.items.first.countriesCount, 42);
+      expect(regions.items.first.nameAlt, 'Europe');
       expect(regions.items.first.flagUrl, isNull);
       expect(regions.items.first.type.isRegionLike, isTrue);
 
@@ -65,6 +68,21 @@ void main() {
       expect(global.items.single.countriesCount, 120);
     },
   );
+
+  test('name_alt is optional: missing, null or blank is null', () {
+    expect(Destination.fromJson(_json()).nameAlt, isNull);
+    expect(
+      Destination.fromJson({..._json(), 'name_alt': '  '}).nameAlt,
+      isNull,
+    );
+    expect(
+      Destination.fromJson({..._json()}..remove('name_alt')).nameAlt,
+      isNull,
+    );
+    final named = Destination.fromJson({..._json(), 'name_alt': 'Iks'});
+    expect(named.nameAlt, 'Iks');
+    expect(named == Destination.fromJson(_json()), isFalse);
+  });
 
   test('an unknown or missing type counts as a country', () {
     expect(

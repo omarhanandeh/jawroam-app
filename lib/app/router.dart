@@ -12,6 +12,8 @@ import '../dev/widget_gallery_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
+import '../features/store/presentation/all_destinations_controller.dart';
+import '../features/store/presentation/all_destinations_page.dart';
 import '../features/store/presentation/store_page.dart';
 import 'app_shell.dart';
 import 'placeholder_pages.dart';
@@ -256,7 +258,14 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
             path: AppRoutes.store,
             builder: (context, state) => const StorePage(),
             routes: [
-              _page('destinations', '01.1'),
+              GoRoute(
+                path: 'destinations',
+                builder: (context, state) => AllDestinationsPage(
+                  args: AllDestinationsArgs.fromQuery(
+                    state.uri.queryParameters,
+                  ),
+                ),
+              ),
               _page('country/:slug', '02'),
               _page('region/:slug', '03'),
             ],

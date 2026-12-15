@@ -400,6 +400,62 @@ void main() {
       );
     });
 
+    testWidgets('a subtitle is never cut for the badge: the badge sits '
+        'beside it when both fit, otherwise on its own line', (tester) async {
+      useGoldenPhone(tester);
+      const longSubtitle = 'United Arab Emirates';
+      await pumpWidgetInApp(
+        tester,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            children: [
+              DestinationRow(
+                leading: const FlagAvatar(code: 'AE'),
+                name: 'جمهورية البوسنة والهرسك الاتحادية',
+                subtitle: longSubtitle,
+                popular: true,
+                fromPrice: const Money(3.5, 'JOD'),
+              ),
+              DestinationRow(
+                leading: const FlagAvatar(code: 'TR'),
+                name: 'جمهورية البوسنة والهرسك الاتحادية',
+                subtitle: 'UAE',
+                popular: true,
+                fromPrice: const Money(3.5, 'JOD'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final badges = find.text('الأكثر طلباً');
+      expect(badges, findsNWidgets(2));
+      // The name has no room for the badge on its line.
+      final names = find.text('جمهورية البوسنة والهرسك الاتحادية');
+      expect(
+        tester.getTopLeft(badges.first).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(names.first).dy),
+      );
+
+      final long = find.text(longSubtitle);
+      expect(
+        tester.renderObject<RenderParagraph>(long).didExceedMaxLines,
+        isFalse,
+      );
+      // Under the subtitle.
+      expect(
+        tester.getTopLeft(badges.first).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(long).dy),
+      );
+
+      // A short subtitle keeps the badge beside it.
+      final short = find.text('UAE');
+      expect(
+        tester.getCenter(badges.last).dy,
+        moreOrLessEquals(tester.getCenter(short).dy, epsilon: 2),
+      );
+    });
+
     for (final locale in goldenLocales) {
       final ar = locale.languageCode == 'ar';
       testWidgets('popular badge placement, ${locale.languageCode}', (

@@ -31,39 +31,45 @@ CDN = "https://jawroam.com/storage"
 # ---------------------------------------------------------------- destinations
 
 
-def country(id_, code, slug, name, price, popular=True, image=True):
+# `name` is the Arabic name (the fixtures answer as `Accept-Language: ar`);
+# `name_alt` is the name in the other language, English (API.md §2.2).
+
+
+def country(id_, code, slug, name, name_alt, price, popular=True, image=True):
     return {
         "id": id_, "type": "country", "code": code, "slug": slug, "name": name,
+        "name_alt": name_alt,
         "flag_url": f"{CDN}/flags/{code.lower()}.svg",
         "image_url": f"{CDN}/countries/{slug}.jpg" if image else None,
         "countries_count": None, "from_price": money(price), "is_popular": popular,
     }
 
 
-def region(id_, type_, code, slug, name, count, price, popular=False):
+def region(id_, type_, code, slug, name, name_alt, count, price, popular=False):
     return {
         "id": id_, "type": type_, "code": code, "slug": slug, "name": name,
+        "name_alt": name_alt,
         "flag_url": None, "image_url": f"{CDN}/countries/{slug}.jpg",
         "countries_count": count, "from_price": money(price), "is_popular": popular,
     }
 
 
-TURKEY = country(7, "TR", "turkey", "تركيا", 2.5)
+TURKEY = country(7, "TR", "turkey", "تركيا", "Turkey", 2.5)
 COUNTRIES = [
     TURKEY,
-    country(12, "AE", "united-arab-emirates", "الإمارات العربية المتحدة", 3.5),
-    country(15, "SA", "saudi-arabia", "السعودية", 4.0),
-    country(21, "EG", "egypt", "مصر", 3.0),
-    country(33, "GB", "united-kingdom", "المملكة المتحدة", 5.0, popular=False),
-    country(48, "TH", "thailand", "تايلاند", 4.5, popular=False, image=False),
+    country(12, "AE", "united-arab-emirates", "الإمارات العربية المتحدة", "United Arab Emirates", 3.5),
+    country(15, "SA", "saudi-arabia", "السعودية", "Saudi Arabia", 4.0),
+    country(21, "EG", "egypt", "مصر", "Egypt", 3.0),
+    country(33, "GB", "united-kingdom", "المملكة المتحدة", "United Kingdom", 5.0, popular=False),
+    country(48, "TH", "thailand", "تايلاند", "Thailand", 4.5, popular=False, image=False),
 ]
-EUROPE = region(40, "region", "EU-42", "europe", "أوروبا", 42, 6.0, popular=True)
+EUROPE = region(40, "region", "EU-42", "europe", "أوروبا", "Europe", 42, 6.0, popular=True)
 REGIONS = [
     EUROPE,
-    region(41, "region", "ME-12", "middle-east", "الشرق الأوسط", 12, 7.5),
-    region(42, "region", "AS-14", "asia", "آسيا", 14, 8.0),
+    region(41, "region", "ME-12", "middle-east", "الشرق الأوسط", "Middle East", 12, 7.5),
+    region(42, "region", "AS-14", "asia", "آسيا", "Asia", 14, 8.0),
 ]
-GLOBAL = region(90, "global", "GL-120", "global", "عالمي", 120, 15.0)
+GLOBAL = region(90, "global", "GL-120", "global", "عالمي", "Global", 120, 15.0)
 
 write("destinations_country.json", ok({"items": COUNTRIES, "total": len(COUNTRIES)}))
 write("destinations_region.json", ok({"items": REGIONS, "total": len(REGIONS)}))

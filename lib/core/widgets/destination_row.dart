@@ -39,7 +39,8 @@ class DestinationRow extends StatelessWidget {
   final Money? fromPrice;
 
   /// Shows the "الأكثر طلباً" badge: after the name when both fit on one
-  /// line, otherwise on the subtitle line. The name is never cut for it.
+  /// line, otherwise after the subtitle when both fit there, otherwise on a
+  /// line of its own. Neither the name nor the subtitle is cut for it.
   final bool popular;
   final VoidCallback? onTap;
 
@@ -143,16 +144,17 @@ class _Name extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: nameStyle,
     );
+    final subtitleStyle = AppTextStyles.labelMd.copyWith(
+      fontWeight: FontWeight.w400,
+      color: colors.textMuted,
+    );
     final subtitleText = subtitle == null
         ? null
         : Text(
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelMd.copyWith(
-              fontWeight: FontWeight.w400,
-              color: colors.textMuted,
-            ),
+            style: subtitleStyle,
           );
 
     if (!row.popular) {
@@ -164,9 +166,9 @@ class _Name extends StatelessWidget {
     }
 
     final badge = _PopularBadge(label: t.destinationPopularBadge);
-    // The badge must never cut or wrap the name: it sits after the name when
-    // both fit on one line, and otherwise moves to the subtitle line, which
-    // gives the name the whole width.
+    // The badge must never cut or wrap the name, nor cut the subtitle: it
+    // sits after the name when both fit on one line, otherwise after the
+    // subtitle when both fit there, and otherwise on a line of its own.
     return LayoutBuilder(
       builder: (context, constraints) {
         // Measure as `Text` paints: merged with the inherited style, which
@@ -188,6 +190,12 @@ class _Name extends StatelessWidget {
         );
         final inline =
             nameWidth + _badgeGap + badgeWidth <= constraints.maxWidth;
+        final besideSubtitle =
+            subtitle == null ||
+            _textWidth(subtitle, base.merge(subtitleStyle), scaler, direction) +
+                    _badgeGap +
+                    badgeWidth <=
+                constraints.maxWidth;
         if (inline) {
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -202,6 +210,13 @@ class _Name extends StatelessWidget {
               ),
               ?subtitleText,
             ],
+          );
+        }
+        if (!besideSubtitle) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [name, ?subtitleText, const SizedBox(height: 2), badge],
           );
         }
         return Column(

@@ -236,6 +236,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Rules:**
     - `type`: `REGION` → `region`; a region is `global` when its packages have `esim_packages.region = 'global'`; anything else is `country`.
     - `name` comes from `name_ar` / `name`.
+    - `name_alt` is the name in the other language: `name` (English) for an `ar` request, `name_ar` for `en`; `null` when that column is empty. It's on every `DestinationResource`, wherever it's used (lists, `home.popular`, the 02/03 header, `covering_regions`). The app shows it as the second line of the 01.1 rows.
     - `flag_url` is built from `code` for countries.
     - `image_url` comes from `banner_image`.
     - `countries_count` is the size of `sub_locations`.
@@ -244,7 +245,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Package-to-location matching uses `Country::matchesPackage()`.
     - Caching is optional. If used, clear it on the same events as `LocationSuppliers::forget()`.
   - **API:** §2.2. **Depends on:** B-2.3.
-  - **Done when:** tests cover each type, hiding a destination with only daily packages, `from_price` being the lowest offer, and the ar/en names.
+  - **Done when:** tests cover each type, hiding a destination with only daily packages, `from_price` being the lowest offer, and the ar/en names (`name` and `name_alt` swap with the language).
 
 - [ ] **B-2.5: `GET /destinations`**
   - **Files:** `Mobile/DestinationController@index`, `Requests/Mobile/DestinationIndexRequest.php`, a route.

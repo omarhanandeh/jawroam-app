@@ -68,5 +68,11 @@
   "storeMostPopular": "Most popular",
   "storeShowAllCountries": "Show all countries ({count})",
   "storeListEmpty": "No destinations here yet",
-  "storeDestinationsFailed": "We couldn’t load the destinations"
+  "storeDestinationsFailed": "We couldn’t load the destinations",
+  "allDestinationsTitle": "All destinations",
+  "allDestinationsSearchHint": "Search for a destination…",
+  "allDestinationsRegionsCount": "{count, plural, =1{1 region} other{{count} regions}}",
+  "allDestinationsGlobalCount": "{count, plural, =1{1 global plan} other{{count} global plans}}",
+  "allDestinationsNoResults": "No results",
+  "allDestinationsNoResultsHint": "Try searching in another tab"
 }

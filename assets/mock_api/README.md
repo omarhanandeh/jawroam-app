@@ -25,7 +25,7 @@ There are three kinds of file:
 | `GET /destinations?type=country` | 200 | `destinations_country.json` |
 | `GET /destinations?type=region` | 200 | `destinations_region.json` |
 | `GET /destinations?type=global` | 200 | `destinations_global.json` |
-| `GET /destinations?type=…&search=…` | 200 | The list above, filtered by the mock on `name`, `code` and `slug` (case-insensitive). The fixtures hold only Arabic names, so the English slug stands in for the English name. |
+| `GET /destinations?type=…&search=…` | 200 | The list above, filtered by the mock on `name`, `name_alt` and `code` (case-insensitive), as the server matches `name`, `name_ar` and `code`. Rows carry the Arabic `name` and the English `name_alt`. |
 | `GET /destinations/turkey` (and any country) | 200 | `destination_country.json`: data packages, eSIM Access unlimited offers for 3/7/14/30 days (`daily_cap.period = "day"`), `covering_regions` |
 | `GET /destinations/europe` (and any region or global) | 200 | `destination_region.json`: `covered_countries`, a Roamify unlimited offer (`daily_cap.period = null`) |
 

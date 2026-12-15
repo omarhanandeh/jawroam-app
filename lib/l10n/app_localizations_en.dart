@@ -270,4 +270,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeDestinationsFailed => 'We couldn’t load the destinations';
+
+  @override
+  String get allDestinationsTitle => 'All destinations';
+
+  @override
+  String get allDestinationsSearchHint => 'Search for a destination…';
+
+  @override
+  String allDestinationsRegionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allDestinationsGlobalCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count global plans',
+      one: '1 global plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allDestinationsNoResults => 'No results';
+
+  @override
+  String get allDestinationsNoResultsHint => 'Try searching in another tab';
 }
