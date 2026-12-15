@@ -392,7 +392,7 @@ Rules:
     - Duration chips show on both the Data and Unlimited tabs, the same as on 02 (eSIM Access regional unlimited packages come as 4 offers each, so the chips filter them).
     - It matches Stitch 03 and the banner variants.
 
-- [ ] **T-1.13: In-app web view and the device-check entry (09)**
+- [x] **T-1.13: In-app web view and the device-check entry (09)**
   - **Files:** `lib/core/widgets/app_web_view_page.dart` (close button, centred title, 3 px progress bar, error state with retry), `lib/features/device_check/presentation/device_check_page.dart`.
   - **Screens:** 09 (MVP web-view entry), 10.4b (the error state, reused in T-2.12). **API:** `app-config.links.devices_url` (§3.1), already localised by the server. **Depends on:** T-0.16, T-0.19, T-0.13.
   - **Done when:**

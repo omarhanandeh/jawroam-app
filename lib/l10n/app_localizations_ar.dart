@@ -418,4 +418,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get coveredCountriesNote =>
       'الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول';
+
+  @override
+  String get deviceCheckTitle => 'فحص توافق الجهاز';
+
+  @override
+  String get webViewErrorTitle => 'ما قدرنا نفتح الصفحة';
 }

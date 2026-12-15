@@ -405,4 +405,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coveredCountriesNote =>
       'The eSIM switches to the local network on its own as you move between countries';
+
+  @override
+  String get deviceCheckTitle => 'Device check';
+
+  @override
+  String get webViewErrorTitle => 'Couldn\'t open the page';
 }

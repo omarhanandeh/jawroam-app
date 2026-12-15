@@ -691,6 +691,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول'**
   String get coveredCountriesNote;
+
+  /// Title of the device check (09): the website's device page in the in-app web view.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص توافق الجهاز'**
+  String get deviceCheckTitle;
+
+  /// In-app web view when the page can't load (10.4b, Stitch: "ما قدرنا نفتح الصفحة"). The message under it is errorOfflineMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح الصفحة'**
+  String get webViewErrorTitle;
 }
 
 class _AppLocalizationsDelegate

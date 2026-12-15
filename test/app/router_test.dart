@@ -8,6 +8,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
 import 'package:jawroam_app/features/store/presentation/store_page.dart';
@@ -18,6 +19,7 @@ import '../helpers/test_app.dart';
 
 const _flagsOn = RemoteAppConfig(
   features: FeatureFlags(cardPayment: true, savedCards: true),
+  links: AppLinks(devicesUrl: 'https://jawroam.com/ar/devices'),
 );
 
 void main() {
@@ -46,6 +48,7 @@ void main() {
     );
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
+    if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
     final packages = tester.widgetList<DestinationPackagesPage>(
       find.byType(DestinationPackagesPage),
     );
@@ -67,11 +70,13 @@ void main() {
       SessionState session = const SessionGuest(),
       FeatureFlags features = const FeatureFlags(),
       bool updateRequired = false,
+      bool deviceCheckAvailable = true,
     }) => appRedirect(
       uri: Uri.parse(location),
       session: session,
       features: features,
       updateRequired: updateRequired,
+      deviceCheckAvailable: deviceCheckAvailable,
     );
 
     final signedIn = SessionSignedIn(
@@ -144,6 +149,19 @@ void main() {
         redirect('/account/payment-methods/add', session: session),
         '/account',
       );
+    });
+
+    test('without links.devices_url, /device-check → /store', () {
+      expect(redirect('/device-check', deviceCheckAvailable: false), '/store');
+      expect(
+        redirect(
+          '/device-check',
+          session: signedIn,
+          deviceCheckAvailable: false,
+        ),
+        '/store',
+      );
+      expect(redirect('/device-check'), isNull);
     });
 
     test('flags on: card and payment-methods routes open', () {

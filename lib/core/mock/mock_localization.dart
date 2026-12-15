@@ -8,6 +8,9 @@
 //   and `order.package.destination`) get the English name for their code:
 //   the `name_alt` of the destination rows in `destinations_*.json`, or
 //   [MockLocalization.extraEnglishNames] for countries no list has.
+// - Website links (`*_url` values on jawroam.com, such as
+//   `links.devices_url`) move from `/ar/` to `/en/`, as the server sends
+//   them in the request's language.
 //
 // Nothing else is translated: messages and banner titles stay Arabic.
 
@@ -90,6 +93,22 @@ abstract final class MockLocalization {
     return names;
   }
 
+  /// [url] in English when it's a page of the website in Arabic
+  /// (`https://jawroam.com/ar/…` → `https://jawroam.com/en/…`); any other
+  /// URL as it is.
+  static String englishSiteUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.host != 'jawroam.com' ||
+        uri.pathSegments.isEmpty ||
+        uri.pathSegments.first != 'ar') {
+      return url;
+    }
+    return uri
+        .replace(pathSegments: ['en', ...uri.pathSegments.skip(1)])
+        .toString();
+  }
+
   /// Rewrites every name in [json] in place, using [englishNames] for
   /// objects without `name_alt`. Returns [json].
   static T toEnglish<T>(T json, Map<String, String> englishNames) {
@@ -119,6 +138,11 @@ abstract final class MockLocalization {
       } else if (node['code'] case final String code) {
         final english = names[code];
         if (english != null) node['name'] = english;
+      }
+    }
+    for (final key in [...node.keys]) {
+      if (node[key] case final String url when key.endsWith('_url')) {
+        node[key] = englishSiteUrl(url);
       }
     }
     for (final value in node.values) {

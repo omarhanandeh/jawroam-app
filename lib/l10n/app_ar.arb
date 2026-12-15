@@ -556,5 +556,13 @@
   "coveredCountriesNote": "الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول",
   "@coveredCountriesNote": {
     "description": "Info note at the bottom of the covered-countries sheet (03): one eSIM works as you cross borders."
+  },
+  "deviceCheckTitle": "فحص توافق الجهاز",
+  "@deviceCheckTitle": {
+    "description": "Title of the device check (09): the website's device page in the in-app web view."
+  },
+  "webViewErrorTitle": "ما قدرنا نفتح الصفحة",
+  "@webViewErrorTitle": {
+    "description": "In-app web view when the page can't load (10.4b, Stitch: \"ما قدرنا نفتح الصفحة\"). The message under it is errorOfflineMessage."
   }
 }

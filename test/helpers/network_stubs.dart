@@ -1,7 +1,7 @@
 // Keeps whole-screen tests off the network: banner and hero photos never
 // load (the slides show their titles, the hero its gradient), flags draw a
-// plain two-stripe SVG, and the promo carousel stays still so
-// `pumpAndSettle` can finish.
+// plain two-stripe SVG, web pages use [FakeWebEngine], and the promo
+// carousel stays still so `pumpAndSettle` can finish.
 
 import 'dart:async';
 
@@ -10,9 +10,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/widgets/app_web_view_page.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/core/widgets/hero_strip.dart';
 import 'package:jawroam_app/core/widgets/promo_carousel.dart';
+
+import 'fake_web_engine.dart';
 
 /// An image that never finishes loading.
 class PendingImage extends ImageProvider<PendingImage> {
@@ -38,7 +41,10 @@ void stubNetworkImages() {
   heroImageProvider = (_) => const PendingImage();
   flagSvgLoader = (_) => const SvgStringLoader(_stubFlag);
   PromoCarousel.autoAdvance = false;
+  FakeWebEngine.reset();
+  appWebEngineFactory = FakeWebEngine.new;
   addTearDown(() {
+    appWebEngineFactory = WebViewEngine.new;
     promoImageProvider = CachedNetworkImageProvider.new;
     heroImageProvider = CachedNetworkImageProvider.new;
     flagSvgLoader = SvgNetworkLoader.new;
