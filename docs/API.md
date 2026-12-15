@@ -156,6 +156,7 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
 |---|---|---|
 | 401 | `unauthenticated` | There's no token, the token is unknown, or it was revoked. The app clears the token and goes to Login. |
 | 403 | `account_suspended` | `users.status = suspended`, on login and on every 🔒 endpoint. The app signs the user out and shows the message. |
+| 403 | `forbidden` | The request is understood but not allowed (an authorization check refused it). The app shows the message and stays on the screen. |
 | 404 | `not_found` | Unknown route or record. Some endpoints use a more specific code, listed with the endpoint. |
 | 409 | (per endpoint) | A business rule refused the request, for example `cliq_jordan_only`. |
 | 422 | `validation_failed` | The form request failed. The response includes `errors`. |

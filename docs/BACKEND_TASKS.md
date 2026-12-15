@@ -129,7 +129,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §1.2, §1.3. **Depends on:** B-1.1.
   - **Done when:** unit tests cover the success and error envelopes, `data: {}` on empty results, and money with 0, 3 decimals and rounding as `PriceQuote::amount()` does.
 
-- [ ] **B-1.4: Mobile exception renderer**
+- [x] **B-1.4: Mobile exception renderer**
   - **Files:** `app/Exceptions/Handler.php` (one branch at the top for `api/v1/mobile/*`, before the existing `api/*` branch), `app/Support/Mobile/MobileExceptionRenderer.php`.
   - **How each exception maps:**
 
@@ -185,6 +185,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev` (no new packages).
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys** (names only):
   - `MOBILE_MIN_APP_VERSION_IOS`, `MOBILE_MIN_APP_VERSION_ANDROID`
   - `MOBILE_LATEST_APP_VERSION_IOS`, `MOBILE_LATEST_APP_VERSION_ANDROID`
@@ -292,6 +293,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`. If B-2.4 adds caching, also run `php artisan cache:clear`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none new.
 - **Smoke test:**
   ```bash
@@ -384,6 +386,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** run `php artisan migrate:status` and confirm `2019_12_14_000001_create_personal_access_tokens_table` has run. If it hasn't, `php artisan migrate` creates the table; no other migration is pending in this group.
 - **Composer:** `composer install --no-dev` (installs `laravel/sanctum`).
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none needed. `SANCTUM_STATEFUL_DOMAINS` isn't used.
 - **Smoke test** (with a verified test customer):
   ```bash
@@ -479,6 +482,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none new. The SMS and WhatsApp credentials are already in `settings`.
 - **Queue:** the queue workers (Supervisor) must be running, because the OTP SMS and WhatsApp messages are queued jobs. Run `php artisan queue:restart` after deploying.
 - **Smoke test** (use a staging phone you control):
@@ -556,6 +560,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** `php artisan migrate`, which adds `users.deleted_at`.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none new.
 - **Smoke test** (with `$TOKEN` from a test customer):
   ```bash
@@ -629,6 +634,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none new. Check that `APP_FRONTEND_URL` (or whatever key `config('app.frontend_url')` reads) is set, because `share_url` and the legal URLs use it.
 - **Smoke test** (with a customer who has a delivered order, from both providers if possible):
   ```bash
@@ -702,6 +708,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - **Migrations:** none.
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
 - **Env keys:** none new. Check in admin settings that `contact.cliq_number` is set, and that the main store exists. Without them, CliQ is `cliq_unavailable`. Create a test coupon (super-admin coupons page) for the smoke test, limited to one use, and switch it off afterwards.
 - **Queue:** workers running (provider provisioning after approval is queued).
 - **Smoke test** (with a Jordanian test customer and a cheap non-Jordan package):
