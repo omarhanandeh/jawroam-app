@@ -109,5 +109,20 @@ void main() {
         ),
       );
     });
+
+    test('data the parser rejects throws server_error', () {
+      expect(
+        () => ApiResponse.parse(
+          {'status': true, 'data': <String, dynamic>{}},
+          (_) => throw const FormatException('bad'),
+          statusCode: 200,
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.errorCode, 'errorCode', ApiErrorCode.serverError)
+              .having((e) => e.statusCode, 'statusCode', 200),
+        ),
+      );
+    });
   });
 }

@@ -36,9 +36,16 @@ class ApiResponse<T> {
     final data = rawData == null
         ? <String, dynamic>{}
         : Map<String, dynamic>.from(rawData as Map);
+    final T parsed;
+    try {
+      parsed = parseData(data);
+    } on FormatException {
+      // A `data` the model can't read is a broken response, not a crash.
+      throw ApiException.serverError(statusCode: statusCode);
+    }
     final message = json['message'];
     return ApiResponse(
-      data: parseData(data),
+      data: parsed,
       message: message is String && message.isNotEmpty ? message : null,
     );
   }

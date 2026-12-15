@@ -302,7 +302,7 @@ Rules:
     - Unknown enum values don't crash.
     - Offers are grouped into the Data and Unlimited tabs and into duration-chip counts (tested).
 
-- [ ] **T-1.2: Catalogue repository**
+- [x] **T-1.2: Catalogue repository**
   - **Files:** `lib/features/store/data/catalogue_repository.dart` (interface, `MockCatalogueRepository`, `DioCatalogueRepository`, provider).
   - **Screens:** 01, 01.1, 02, 03. **API:** `GET /home`, `GET /destinations?type=&search=`, `GET /destinations/{slug}` (§3.2–3.4). **Depends on:** T-1.1, T-0.10, T-0.7.
   - **Done when:**
