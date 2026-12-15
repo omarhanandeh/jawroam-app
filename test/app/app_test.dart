@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/core/locale/locale_provider.dart';
+import 'package:jawroam_app/features/store/presentation/store_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 
 void main() {
   BuildContext page(WidgetTester tester) =>
-      tester.element(find.byType(PlaceholderPage));
+      tester.element(find.byType(StorePage));
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 

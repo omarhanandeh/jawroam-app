@@ -62,12 +62,12 @@ void main() {
       return app;
     }
 
-    testWidgets('opens from the Store placeholder in debug builds', (
+    testWidgets('opens from a long press on the Store logo in debug builds', (
       tester,
     ) async {
       final app = await pumpTestApp(tester, config: _config);
       expect(app.location, AppRoutes.store);
-      await tester.tap(find.text('Widget gallery'));
+      await tester.longPress(find.text('جوروم'));
       await _settle(tester);
       expect(find.byType(WidgetGalleryPage), findsOneWidget);
     });

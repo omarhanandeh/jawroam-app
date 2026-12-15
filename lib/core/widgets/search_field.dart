@@ -14,10 +14,13 @@ import '../theme/app_tokens.dart';
 
 /// A search field that reports the query through [onChanged] once typing
 /// pauses for [debounce]. Clearing and submitting report at once.
+///
+/// [SearchField.button] looks the same but can't be typed in: tapping it
+/// runs `onTap`, for example to open the full search (01 → 01.1).
 class SearchField extends StatefulWidget {
   const SearchField({
     super.key,
-    required this.onChanged,
+    required ValueChanged<String> this.onChanged,
     this.controller,
     this.focusNode,
     this.hint,
@@ -25,13 +28,30 @@ class SearchField extends StatefulWidget {
     this.debounce = defaultDebounce,
     this.height = AppSpacing.minTouchTarget,
     this.autofocus = false,
-  });
+  }) : onTap = null;
+
+  /// A field that only opens the search: no keyboard, no text, announced as
+  /// a button labelled with [hint].
+  const SearchField.button({
+    super.key,
+    required VoidCallback this.onTap,
+    this.hint,
+    this.height = AppSpacing.minTouchTarget,
+  }) : onChanged = null,
+       controller = null,
+       focusNode = null,
+       onSubmitted = null,
+       debounce = defaultDebounce,
+       autofocus = false;
 
   /// The pause after the last keystroke before [onChanged] runs.
   static const Duration defaultDebounce = Duration(milliseconds: 300);
 
-  /// The query, trimmed, after the debounce.
-  final ValueChanged<String> onChanged;
+  /// The query, trimmed, after the debounce. `null` for [SearchField.button].
+  final ValueChanged<String>? onChanged;
+
+  /// Set only by [SearchField.button].
+  final VoidCallback? onTap;
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -94,7 +114,7 @@ class _SearchFieldState extends State<SearchField> {
     final query = value.trim();
     if (query == _lastReported) return;
     _lastReported = query;
-    widget.onChanged(query);
+    widget.onChanged?.call(query);
   }
 
   void _clear() {
@@ -116,12 +136,16 @@ class _SearchFieldState extends State<SearchField> {
 
     final iconBox = BoxConstraints.tightFor(width: 44, height: widget.height);
 
-    return SizedBox(
+    final onTap = widget.onTap;
+    final field = SizedBox(
       height: widget.height,
       child: TextField(
         controller: _controller,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
+        readOnly: onTap != null,
+        canRequestFocus: onTap == null,
+        enableInteractiveSelection: onTap == null,
         textInputAction: TextInputAction.search,
         onChanged: _scheduleReport,
         onSubmitted: (value) {
@@ -156,6 +180,18 @@ class _SearchFieldState extends State<SearchField> {
           // PLAN §0 #5: focus rings use `accent`.
           focusedBorder: border(colors.accent, 2),
         ),
+      ),
+    );
+    if (onTap == null) return field;
+    return Semantics(
+      button: true,
+      label: widget.hint,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: IgnorePointer(child: field),
       ),
     );
   }

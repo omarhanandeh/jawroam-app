@@ -1,7 +1,9 @@
 // Pumps the whole app with in-memory storage and a fake app config.
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jawroam_app/app/app.dart';
@@ -14,6 +16,7 @@ import 'package:jawroam_app/features/splash/data/app_config_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'memory_session_store.dart';
+import 'network_stubs.dart';
 
 /// Always answers with [config].
 class FixedAppConfigRepository implements AppConfigRepository {
@@ -51,12 +54,15 @@ const ClientInfo testAppClient = ClientInfo(
   deviceModel: 'Pixel 8',
 );
 
-/// Starts the app (through Splash) and waits until it settles.
+/// Starts the app (through Splash) and waits until it settles. Network
+/// images are stubbed and the promo carousel stays still
+/// ([stubNetworkImages]).
 ///
 /// Call `SharedPreferences.setMockInitialValues` first to set saved values.
 /// Each call is a fresh start, like an app restart; [store] keeps the
 /// session across starts when passed again. [configRepository] replaces the
-/// one answering [config]. With [settle] `false` it returns while Splash is
+/// one answering [config]; [overrides] replace any other provider, such as a
+/// repository. With [settle] `false` it returns while Splash is
 /// still showing (its loader never settles).
 Future<TestApp> pumpTestApp(
   WidgetTester tester, {
@@ -64,8 +70,14 @@ Future<TestApp> pumpTestApp(
   RemoteAppConfig config = RemoteAppConfig.defaults,
   ClientInfo client = testAppClient,
   AppConfigRepository? configRepository,
+  List<Override> overrides = const [],
   bool settle = true,
 }) async {
+  stubNetworkImages();
+  // The mock API reads its fixtures through rootBundle, which caches each
+  // load. A load cached in an earlier test's fake-async zone never completes
+  // in this one, so start with an empty cache.
+  rootBundle.clear();
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
     overrides: [
@@ -75,6 +87,7 @@ Future<TestApp> pumpTestApp(
       appConfigRepositoryProvider.overrideWithValue(
         configRepository ?? FixedAppConfigRepository(config),
       ),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

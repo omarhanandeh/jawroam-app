@@ -244,4 +244,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compatCheckAnother => 'Check another device';
+
+  @override
+  String get storeSearchHint => 'Where do you need an eSIM?';
+
+  @override
+  String get storeTabCountries => 'Countries';
+
+  @override
+  String get storeTabRegions => 'Regions';
+
+  @override
+  String get storeTabGlobal => 'Global';
+
+  @override
+  String get storeMostPopular => 'Most popular';
+
+  @override
+  String storeShowAllCountries(String count) {
+    return 'Show all countries ($count)';
+  }
+
+  @override
+  String get storeListEmpty => 'No destinations here yet';
+
+  @override
+  String get storeDestinationsFailed => 'We couldn’t load the destinations';
 }

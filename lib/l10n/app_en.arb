@@ -60,5 +60,13 @@
   "compatUnsupported": "Your phone doesn’t support eSIM",
   "compatUnsupportedDevice": "Your {device} doesn’t support eSIM",
   "compatCheck": "Check",
-  "compatCheckAnother": "Check another device"
+  "compatCheckAnother": "Check another device",
+  "storeSearchHint": "Where do you need an eSIM?",
+  "storeTabCountries": "Countries",
+  "storeTabRegions": "Regions",
+  "storeTabGlobal": "Global",
+  "storeMostPopular": "Most popular",
+  "storeShowAllCountries": "Show all countries ({count})",
+  "storeListEmpty": "No destinations here yet",
+  "storeDestinationsFailed": "We couldn’t load the destinations"
 }

@@ -7,6 +7,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/features/store/presentation/store_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/memory_session_store.dart';
@@ -34,11 +35,13 @@ void main() {
     ..saved = null
     ..write(StoredSession(token: '7|abc', user: user));
 
+  /// The screen on top: a placeholder's number, or `01` for the Store.
   String? screen(WidgetTester tester) {
     final pages = tester.widgetList<PlaceholderPage>(
       find.byType(PlaceholderPage),
     );
-    return pages.isEmpty ? null : pages.last.screen;
+    if (pages.isNotEmpty) return pages.last.screen;
+    return find.byType(StorePage).evaluate().isEmpty ? null : '01';
   }
 
   group('appRedirect', () {
@@ -183,7 +186,9 @@ void main() {
   });
 
   group('routes', () {
-    testWidgets('every MVP route opens its placeholder', (tester) async {
+    testWidgets('every MVP route opens its page or placeholder', (
+      tester,
+    ) async {
       final app = await pumpTestApp(
         tester,
         store: signedInStore(),

@@ -59,6 +59,11 @@ class PromoCarousel extends StatefulWidget {
 
   static const double height = 96;
 
+  /// Whether carousels move on their own. Tests of whole screens turn it
+  /// off: a carousel that keeps moving never lets `pumpAndSettle` finish.
+  @visibleForTesting
+  static bool autoAdvance = true;
+
   /// A slide's width, as a share of the carousel's.
   static const double slideFraction = 0.88;
   static const double gap = 12;
@@ -106,7 +111,9 @@ class _PromoCarouselState extends State<PromoCarousel> {
   void _restart() {
     _timer?.cancel();
     _timer = null;
-    if (_count < 2 || _touching || !_visible) return;
+    if (!PromoCarousel.autoAdvance || _count < 2 || _touching || !_visible) {
+      return;
+    }
     _timer = Timer.periodic(widget.interval, (_) => _advance());
   }
 

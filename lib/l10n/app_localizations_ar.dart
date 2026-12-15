@@ -251,4 +251,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get compatCheckAnother => 'فحص جهاز آخر';
+
+  @override
+  String get storeSearchHint => 'وين بدك شريحة eSIM؟';
+
+  @override
+  String get storeTabCountries => 'دول';
+
+  @override
+  String get storeTabRegions => 'مناطق';
+
+  @override
+  String get storeTabGlobal => 'عالمية';
+
+  @override
+  String get storeMostPopular => 'الأكثر طلباً';
+
+  @override
+  String storeShowAllCountries(String count) {
+    return 'عرض كل الدول ($count)';
+  }
+
+  @override
+  String get storeListEmpty => 'ما في وجهات هون حالياً';
+
+  @override
+  String get storeDestinationsFailed => 'ما قدرنا نحمّل الوجهات';
 }

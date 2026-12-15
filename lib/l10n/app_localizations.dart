@@ -463,6 +463,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فحص جهاز آخر'**
   String get compatCheckAnother;
+
+  /// Store (01) search box placeholder; tapping it opens All destinations (01.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'وين بدك شريحة eSIM؟'**
+  String get storeSearchHint;
+
+  /// Store and All destinations tab: countries.
+  ///
+  /// In ar, this message translates to:
+  /// **'دول'**
+  String get storeTabCountries;
+
+  /// Store and All destinations tab: regions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناطق'**
+  String get storeTabRegions;
+
+  /// Store and All destinations tab: global plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عالمية'**
+  String get storeTabGlobal;
+
+  /// Store (01) heading over the popular countries list.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلباً'**
+  String get storeMostPopular;
+
+  /// Store (01) link under the popular countries to All destinations (01.1). count is "+190" (the number of countries with packages), already in Western digits and an LTR isolate.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل الدول ({count})'**
+  String storeShowAllCountries(String count);
+
+  /// Store (01) when a tab has no destinations.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في وجهات هون حالياً'**
+  String get storeListEmpty;
+
+  /// Store (01) when the Regions or Global list fails to load, above the try-again button.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحمّل الوجهات'**
+  String get storeDestinationsFailed;
 }
 
 class _AppLocalizationsDelegate

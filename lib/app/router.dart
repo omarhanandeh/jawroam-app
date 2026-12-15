@@ -12,6 +12,7 @@ import '../dev/widget_gallery_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
+import '../features/store/presentation/store_page.dart';
 import 'app_shell.dart';
 import 'placeholder_pages.dart';
 
@@ -30,6 +31,7 @@ abstract final class AppRoutes {
   static const String login = '/auth/login';
   static const String auth = '/auth';
 
+  static const String storeDestinations = '/store/destinations';
   static const String storeCountry = '/store/country';
   static const String storeRegion = '/store/region';
 
@@ -49,6 +51,27 @@ abstract final class AppRoutes {
     final path = '$base/${Uri.encodeComponent(slug)}';
     return packageId == null ? path : '$path?$packageIdParam=$packageId';
   }
+
+  /// The `?tab=` value of All destinations (01.1) for each tab.
+  static String destinationsTab(DestinationType type) => switch (type) {
+    DestinationType.country => 'countries',
+    DestinationType.region => 'regions',
+    DestinationType.global => 'global',
+  };
+
+  /// All destinations (01.1) on the [tab] tab: `/store/destinations?tab=`.
+  /// With [focusSearch], `&focus=search` asks the page to focus its search
+  /// box (the Store's search opens it this way).
+  static String allDestinations(
+    DestinationType tab, {
+    bool focusSearch = false,
+  }) => Uri(
+    path: storeDestinations,
+    queryParameters: {
+      'tab': destinationsTab(tab),
+      if (focusSearch) 'focus': 'search',
+    },
+  ).toString();
 
   /// The widget gallery (T-0.21). Only routed in debug builds.
   static const String devGallery = '/dev/gallery';
@@ -229,9 +252,9 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
     branches: [
       StatefulShellBranch(
         routes: [
-          _page(
-            AppRoutes.store,
-            '01',
+          GoRoute(
+            path: AppRoutes.store,
+            builder: (context, state) => const StorePage(),
             routes: [
               _page('destinations', '01.1'),
               _page('country/:slug', '02'),

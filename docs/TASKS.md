@@ -341,7 +341,7 @@ Rules:
   - **Screens:** 01, 02a, 02b, 03a, 03b. **API:** none (the MVP has no device-check API); `app-config.links.devices_url` decides whether "Check" shows. **Depends on:** T-0.15, T-0.13.
   - **Done when:** all 3 variants match Stitch, the MVP always shows "unknown", tapping opens `/device-check`, and the banner's "Check" link is hidden when `links.devices_url` is `null`.
 
-- [ ] **T-1.7: Store, guest (01)**
+- [x] **T-1.7: Store, guest (01)**
   - **Files:** `lib/features/store/presentation/store_page.dart`, `store_controller.dart`, `widgets/`.
   - **What it shows:** the header with a Login button, search (opens 01.1), the compat banner, the carousel, the Countries / Regions / Global tabs with the popular list, "Show all countries (+N)" from `tabs.countries.count`, and the WhatsApp FAB.
   - **Screens:** 01. **API:** `GET /home`, `GET /destinations?type=` (§3.2, §3.3). **Depends on:** T-1.2, T-1.4, T-1.5, T-1.6, T-0.17, T-0.20.
