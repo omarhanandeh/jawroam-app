@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "رمز الخصم غير صالح للدفع عبر CliQ.",
+    "message": "كود الخصم ما بينفع مع الدفع بـ CliQ.",
     "error_code": "coupon_not_for_payment_method"
   }
 }

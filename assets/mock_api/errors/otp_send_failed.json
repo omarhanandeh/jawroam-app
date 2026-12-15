@@ -2,7 +2,7 @@
   "http_status": 503,
   "body": {
     "status": false,
-    "message": "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى.",
+    "message": "ما قدرنا نبعتلك الرمز. جرّب مرة ثانية.",
     "error_code": "otp_send_failed"
   }
 }

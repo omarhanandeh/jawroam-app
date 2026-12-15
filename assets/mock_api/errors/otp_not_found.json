@@ -2,7 +2,7 @@
   "http_status": 404,
   "body": {
     "status": false,
-    "message": "لا يوجد رمز لهذا الرقم. اطلب رمزاً جديداً.",
+    "message": "ما في رمز لهالرقم. اطلب رمز جديد.",
     "error_code": "otp_not_found"
   }
 }

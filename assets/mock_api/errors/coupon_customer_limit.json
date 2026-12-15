@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "لقد استخدمت رمز الخصم هذا من قبل.",
+    "message": "استخدمت هالكود قبل.",
     "error_code": "coupon_customer_limit"
   }
 }

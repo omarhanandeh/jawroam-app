@@ -2,7 +2,7 @@
   "http_status": 426,
   "body": {
     "status": false,
-    "message": "يتوفر إصدار أحدث من التطبيق. يرجى التحديث للمتابعة.",
+    "message": "في إصدار جديد من التطبيق. حدّثه عشان تكمّل.",
     "error_code": "update_required"
   }
 }

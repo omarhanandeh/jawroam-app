@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "طلبات كثيرة. يرجى المحاولة بعد قليل.",
+    "message": "محاولات كثيرة. استنى شوي وجرّب مرة ثانية.",
     "error_code": "too_many_requests",
     "data": {
       "retry_after": 30

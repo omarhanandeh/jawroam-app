@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "تجاوزت عدد المحاولات المسموح. اطلب رمزاً جديداً.",
+    "message": "جرّبت الرمز كثير. اطلب رمز جديد.",
     "error_code": "otp_max_attempts"
   }
 }

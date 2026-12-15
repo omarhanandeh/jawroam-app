@@ -2,7 +2,7 @@
   "http_status": 503,
   "body": {
     "status": false,
-    "message": "الخدمة قيد الصيانة حالياً. يرجى المحاولة بعد قليل.",
+    "message": "عم نعمل صيانة سريعة. جرّب بعد شوي.",
     "error_code": "maintenance"
   }
 }

@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "تم إيقاف إرسال الرموز لهذا الرقم مؤقتاً.",
+    "message": "وقفنا إرسال الرموز لهالرقم مؤقتًا. جرّب بعدين.",
     "error_code": "otp_blocked",
     "data": {
       "resend_cooldown": null,

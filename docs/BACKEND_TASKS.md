@@ -83,6 +83,42 @@ A task is done when all of these are true, in addition to its own "Done when" it
 - **Providers:** `EsimAccessService` and `RoamifyService` are always mocked. No real HTTP calls.
 - **Test data:** seed it with Eloquent. Only `UserFactory` exists, and the mobile test helpers (B-1.2) add builders.
 - **Settings:** read them with `Setting::getValue()`. Read provider and HyperPay settings through their config classes.
+- **Endpoint error messages:** the task that adds one of these codes puts this wording in `lang/{ar,en}/mobile.php` under `errors.<code>`. The Flutter mock fixtures (`tool/gen_mock_fixtures.py`) use the same Arabic. The common codes (API.md §1.7) are already in the lang files (B-1.3, B-1.4).
+
+  | Code | Arabic | English |
+  |---|---|---|
+  | `destination_not_found` | ما لقينا هالوجهة. | We couldn’t find this destination. |
+  | `phone_taken` | هالرقم مسجّل عنا من قبل. سجّل دخولك بدل ما تعمل حساب جديد. | This number is already registered. Sign in instead. |
+  | `email_taken` | هالإيميل مستخدم بحساب ثاني. | This email is used by another account. |
+  | `otp_send_failed` | ما قدرنا نبعتلك الرمز. جرّب مرة ثانية. | We couldn’t send the code. Please try again. |
+  | `otp_expired` | الرمز خلصت صلاحيته. اطلب رمز جديد. | The code has expired. Request a new one. |
+  | `otp_max_attempts` | جرّبت الرمز كثير. اطلب رمز جديد. | Too many wrong codes. Request a new one. |
+  | `otp_not_found` | ما في رمز لهالرقم. اطلب رمز جديد. | There’s no code for this number. Request a new one. |
+  | `otp_cooldown` | استنى شوي قبل ما تطلب رمز جديد. | Wait a moment before requesting a new code. |
+  | `otp_blocked` | وقفنا إرسال الرموز لهالرقم مؤقتًا. جرّب بعدين. | We’ve paused codes for this number for now. Try again later. |
+  | `otp_invalid` | الرمز غلط. | The code is incorrect. |
+  | `invalid_credentials` | الرقم أو كلمة السر غلط. | The phone number or password is incorrect. |
+  | `too_many_attempts` | محاولات كثيرة. جرّب بعد ربع ساعة. | Too many attempts. Try again in 15 minutes. |
+  | `invalid_reset_token` | طلب تغيير كلمة السر خلص وقته. ابدأ من جديد. | Your password reset has expired. Please start again. |
+  | `wrong_password` | كلمة السر الحالية غلط. | Your current password is incorrect. |
+  | `password_unchanged` | كلمة السر الجديدة نفس القديمة. اختار وحدة ثانية. | The new password is the same as the current one. Choose another. |
+  | `account_has_open_orders` | ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب. | You can’t delete your account while an order is awaiting payment or being prepared. Wait until it’s done or cancelled, or contact us on WhatsApp. |
+  | `package_not_found` | هالباقة مش متوفرة هلأ. | This package isn’t available right now. |
+  | `days_required` | اختار عدد أيام الباقة. | Choose the number of days. |
+  | `cliq_unavailable` | الدفع بـ CliQ مش متاح هلأ. | CliQ payment isn’t available right now. |
+  | `cliq_jordan_only` | الدفع بـ CliQ بس للأرقام الأردنية. | CliQ payment is for Jordanian numbers only. |
+  | `cliq_jordan_package` | الدفع بـ CliQ مش متاح لباقات الأردن. | CliQ payment isn’t available for Jordan packages. |
+  | `package_not_supported` | هالباقة ما بتنفع تندفع بـ CliQ. | This package can’t be paid with CliQ. |
+  | `cliq_disabled` | الدفع بـ CliQ مش مفعّل على حسابك. تواصل معنا على واتساب. | CliQ payment isn’t enabled on your account. Contact us on WhatsApp. |
+  | `cliq_daily_limit` | بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب. | You can place one CliQ order a day. Try again tomorrow or contact us on WhatsApp. |
+  | `currency_unavailable` | الأسعار مش متاحة هلأ. جرّب بعد شوي. | Prices aren’t available right now. Try again shortly. |
+  | `coupon_invalid` | كود الخصم مش صحيح. | This promo code isn’t valid. |
+  | `coupon_expired` | كود الخصم خلصت صلاحيته. | This promo code has expired. |
+  | `coupon_used_up` | كود الخصم خلص. | This promo code has been used up. |
+  | `coupon_customer_limit` | استخدمت هالكود قبل. | You’ve already used this promo code. |
+  | `coupon_not_for_package` | كود الخصم ما بيشمل هالباقة. | This promo code doesn’t cover this package. |
+  | `coupon_not_for_payment_method` | كود الخصم ما بينفع مع الدفع بـ CliQ. | This promo code can’t be used with CliQ. |
+  | `order_not_found` | ما لقينا هالطلب. | We couldn’t find this order. |
 
 ### Reuse rules
 

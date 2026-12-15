@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "محاولات كثيرة. يرجى المحاولة بعد 15 دقيقة.",
+    "message": "محاولات كثيرة. جرّب بعد ربع ساعة.",
     "error_code": "too_many_attempts",
     "data": {
       "retry_after": 900

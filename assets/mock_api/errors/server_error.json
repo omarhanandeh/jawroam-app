@@ -2,7 +2,7 @@
   "http_status": 500,
   "body": {
     "status": false,
-    "message": "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.",
+    "message": "صار خطأ. جرّب مرة ثانية.",
     "error_code": "server_error"
   }
 }

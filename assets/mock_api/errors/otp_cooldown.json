@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "يرجى الانتظار قبل طلب رمز جديد.",
+    "message": "استنى شوي قبل ما تطلب رمز جديد.",
     "error_code": "otp_cooldown",
     "data": {
       "resend_cooldown": 42,

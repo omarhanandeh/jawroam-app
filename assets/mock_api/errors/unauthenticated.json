@@ -2,7 +2,7 @@
   "http_status": 401,
   "body": {
     "status": false,
-    "message": "انتهت جلستك، يرجى تسجيل الدخول مرة أخرى.",
+    "message": "سجّل دخولك عشان تكمّل.",
     "error_code": "unauthenticated"
   }
 }

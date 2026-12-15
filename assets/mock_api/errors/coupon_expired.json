@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "انتهت صلاحية رمز الخصم.",
+    "message": "كود الخصم خلصت صلاحيته.",
     "error_code": "coupon_expired"
   }
 }

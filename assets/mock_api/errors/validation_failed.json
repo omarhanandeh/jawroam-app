@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "البيانات المدخلة غير صحيحة.",
+    "message": "تأكد من الحقول المحددة.",
     "error_code": "validation_failed",
     "errors": {
       "phone": [

@@ -2,7 +2,7 @@
   "http_status": 409,
   "body": {
     "status": false,
-    "message": "رقم الهاتف مسجّل مسبقاً.",
+    "message": "هالرقم مسجّل عنا من قبل. سجّل دخولك بدل ما تعمل حساب جديد.",
     "error_code": "phone_taken"
   }
 }

@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "انتهت صلاحية الرمز. اطلب رمزاً جديداً.",
+    "message": "الرمز خلصت صلاحيته. اطلب رمز جديد.",
     "error_code": "otp_expired"
   }
 }

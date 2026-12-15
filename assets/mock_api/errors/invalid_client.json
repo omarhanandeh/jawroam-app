@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "إصدار التطبيق أو المنصة غير صالح.",
+    "message": "صار خطأ بالاتصال. حدّث التطبيق، وإذا ضلت المشكلة تواصل معنا.",
     "error_code": "invalid_client"
   }
 }

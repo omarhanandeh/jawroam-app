@@ -2,7 +2,7 @@
   "http_status": 409,
   "body": {
     "status": false,
-    "message": "الدفع عبر CliQ متاح للأرقام الأردنية فقط.",
+    "message": "الدفع بـ CliQ بس للأرقام الأردنية.",
     "error_code": "cliq_jordan_only"
   }
 }

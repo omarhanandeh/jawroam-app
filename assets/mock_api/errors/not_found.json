@@ -2,7 +2,7 @@
   "http_status": 404,
   "body": {
     "status": false,
-    "message": "العنصر المطلوب غير موجود.",
+    "message": "ما لقينا اللي بتدوّر عليه.",
     "error_code": "not_found"
   }
 }

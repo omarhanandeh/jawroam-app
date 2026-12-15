@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "تم استخدام رمز الخصم بالكامل.",
+    "message": "كود الخصم خلص.",
     "error_code": "coupon_used_up"
   }
 }

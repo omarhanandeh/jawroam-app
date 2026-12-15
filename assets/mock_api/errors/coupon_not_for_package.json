@@ -2,7 +2,7 @@
   "http_status": 422,
   "body": {
     "status": false,
-    "message": "رمز الخصم لا يشمل هذه الباقة.",
+    "message": "كود الخصم ما بيشمل هالباقة.",
     "error_code": "coupon_not_for_package"
   }
 }

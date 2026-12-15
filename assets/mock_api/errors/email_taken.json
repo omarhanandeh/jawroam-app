@@ -2,7 +2,7 @@
   "http_status": 409,
   "body": {
     "status": false,
-    "message": "البريد الإلكتروني مسجّل مسبقاً.",
+    "message": "هالإيميل مستخدم بحساب ثاني.",
     "error_code": "email_taken"
   }
 }

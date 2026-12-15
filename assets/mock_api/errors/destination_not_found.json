@@ -2,7 +2,7 @@
   "http_status": 404,
   "body": {
     "status": false,
-    "message": "الوجهة غير موجودة.",
+    "message": "ما لقينا هالوجهة.",
     "error_code": "destination_not_found"
   }
 }

@@ -2,7 +2,7 @@
   "http_status": 404,
   "body": {
     "status": false,
-    "message": "الباقة غير متاحة.",
+    "message": "هالباقة مش متوفرة هلأ.",
     "error_code": "package_not_found"
   }
 }

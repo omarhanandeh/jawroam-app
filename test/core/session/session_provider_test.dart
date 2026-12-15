@@ -166,7 +166,7 @@ void main() {
       await call();
       final state = c.read(sessionProvider) as SessionGuest;
       expect(state.reason, SignedOutReason.suspended);
-      expect(state.message, 'تم إيقاف حسابك. يرجى التواصل مع الدعم.');
+      expect(state.message, 'حسابك موقوف. تواصل معنا على واتساب.');
       expect(store.saved, isNull);
       expect(c.read(apiTokenProvider), isNull);
     });

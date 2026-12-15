@@ -2,7 +2,7 @@
   "http_status": 409,
   "body": {
     "status": false,
-    "message": "الدفع عبر CliQ غير متاح لباقات الأردن.",
+    "message": "الدفع بـ CliQ مش متاح لباقات الأردن.",
     "error_code": "cliq_jordan_package"
   }
 }

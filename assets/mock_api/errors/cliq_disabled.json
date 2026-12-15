@@ -2,7 +2,7 @@
   "http_status": 409,
   "body": {
     "status": false,
-    "message": "الدفع عبر CliQ غير مفعّل لحسابك.",
+    "message": "الدفع بـ CliQ مش مفعّل على حسابك. تواصل معنا على واتساب.",
     "error_code": "cliq_disabled"
   }
 }

@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "يمكنك إنشاء طلب CliQ واحد فقط في اليوم.",
+    "message": "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب.",
     "error_code": "cliq_daily_limit"
   }
 }
