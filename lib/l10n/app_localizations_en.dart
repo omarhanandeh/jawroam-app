@@ -178,4 +178,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateRequiredStoreFailed =>
       'We couldn’t open the store. Please update the app from the store directly.';
+
+  @override
+  String get priceFrom => 'from';
+
+  @override
+  String destinationCountriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries',
+      one: '1 country',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get destinationPopularBadge => 'Popular';
+
+  @override
+  String destinationRowLabel(String name, String price) {
+    return '$name, from $price';
+  }
+
+  @override
+  String flagStackMoreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more countries',
+      one: 'and 1 more country',
+    );
+    return '$_temp0';
+  }
 }

@@ -379,6 +379,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.'**
   String get updateRequiredStoreFailed;
+
+  /// Before a starting price on destination rows: "من 3.00 د.أ".
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get priceFrom;
+
+  /// How many countries a region or global plan covers (Stitch 01: "35 دولة", "6 دول").
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دولة واحدة} =2{دولتين} few{{count} دول} other{{count} دولة}}'**
+  String destinationCountriesCount(int count);
+
+  /// Badge on a popular destination row.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلباً'**
+  String get destinationPopularBadge;
+
+  /// Screen-reader label of a destination row.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، من {price}'**
+  String destinationRowLabel(String name, String price);
+
+  /// Screen-reader label for the "+29" after a stack of flags.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ودولة أخرى} =2{ودولتين أخريين} few{و{count} دول أخرى} other{و{count} دولة أخرى}}'**
+  String flagStackMoreLabel(int count);
 }
 
 class _AppLocalizationsDelegate

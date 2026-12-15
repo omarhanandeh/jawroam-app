@@ -25,6 +25,7 @@ import '../core/widgets/app_top_bar.dart';
 import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/error_view.dart';
+import '../core/widgets/flag_avatar.dart';
 import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/price_text.dart';
 import '../core/widgets/result_screen.dart';
@@ -35,6 +36,8 @@ import '../core/widgets/status_badge.dart';
 import '../core/widgets/sticky_cta_bar.dart';
 import '../core/widgets/whatsapp_fab.dart';
 import '../core/widgets/whatsapp_support_card.dart';
+import '../features/store/domain/destination.dart';
+import '../features/store/presentation/widgets/destination_tile.dart';
 
 /// Picks the Arabic or English sample text for the current locale.
 String _s(BuildContext context, String ar, String en) =>
@@ -55,6 +58,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Empty, error, loading', _feedback),
     ('Result screen, guest prompt', _resultAndGuest),
     ('Status badge, WhatsApp', _statusWhatsApp),
+    ('Flags, destination rows', _flagsAndRows),
   ];
 
   @override
@@ -580,5 +584,122 @@ Widget _statusWhatsApp(BuildContext context) => _column([
       'We’ll send the order number with your message',
     ),
     message: 'JW-20261211-0042',
+  ),
+]);
+
+// T-1.4 ----------------------------------------------------------------------
+
+Destination _destination(
+  BuildContext context, {
+  required int id,
+  required DestinationType type,
+  required String code,
+  required String ar,
+  required String en,
+  String? flag,
+  int? countries,
+  required num from,
+  bool popular = false,
+}) => Destination(
+  id: id,
+  type: type,
+  code: code,
+  slug: en.toLowerCase(),
+  name: _s(context, ar, en),
+  flagUrl: flag,
+  imageUrl: null,
+  countriesCount: countries,
+  fromPrice: Money(from, 'JOD'),
+  isPopular: popular,
+);
+
+Widget _flagsAndRows(BuildContext context) => _column([
+  const _Label('FlagAvatar: 24, 28, 32, 36 (image, emoji fallback, icons)'),
+  _wrap([
+    for (final size in const [
+      FlagSize.xs,
+      FlagSize.sm,
+      FlagSize.md,
+      FlagSize.lg,
+    ])
+      FlagAvatar(
+        url: 'https://jawroam.com/storage/flags/tr.svg',
+        code: 'TR',
+        size: size,
+      ),
+    const FlagAvatar(code: 'JO'),
+    const FlagAvatar(icon: FlagAvatar.regionIcon),
+    const FlagAvatar(icon: FlagAvatar.globalIcon),
+  ]),
+  const _Label('FlagStack (03): five flags and "+29"'),
+  const Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: FlagStack(
+      flags: [
+        (url: null, code: 'DE'),
+        (url: null, code: 'FR'),
+        (url: null, code: 'IT'),
+        (url: null, code: 'ES'),
+        (url: null, code: 'GB'),
+      ],
+      total: 34,
+    ),
+  ),
+  const _Label('DestinationRow: country, popular badge, region, global'),
+  DestinationTile(
+    destination: _destination(
+      context,
+      id: 7,
+      type: DestinationType.country,
+      code: 'TR',
+      ar: 'تركيا',
+      en: 'Turkey',
+      flag: 'https://jawroam.com/storage/flags/tr.svg',
+      from: 2.5,
+    ),
+    onTap: () {},
+  ),
+  const SizedBox(height: AppSpacing.sm),
+  DestinationTile(
+    destination: _destination(
+      context,
+      id: 12,
+      type: DestinationType.country,
+      code: 'AE',
+      ar: 'الإمارات العربية المتحدة',
+      en: 'United Arab Emirates',
+      from: 3.5,
+      popular: true,
+    ),
+    showPopularBadge: true,
+    onTap: () {},
+  ),
+  const SizedBox(height: AppSpacing.sm),
+  DestinationTile(
+    destination: _destination(
+      context,
+      id: 40,
+      type: DestinationType.region,
+      code: 'EU-42',
+      ar: 'أوروبا',
+      en: 'Europe',
+      countries: 42,
+      from: 6,
+    ),
+    onTap: () {},
+  ),
+  const SizedBox(height: AppSpacing.sm),
+  DestinationTile(
+    destination: _destination(
+      context,
+      id: 90,
+      type: DestinationType.global,
+      code: 'GL-120',
+      ar: 'عالمي',
+      en: 'Global',
+      countries: 120,
+      from: 15,
+    ),
+    onTap: () {},
   ),
 ]);

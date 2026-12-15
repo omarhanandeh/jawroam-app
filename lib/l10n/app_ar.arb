@@ -215,5 +215,43 @@
   "updateRequiredStoreFailed": "ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.",
   "@updateRequiredStoreFailed": {
     "description": "Toast when the store page could not be opened."
+  },
+  "priceFrom": "من",
+  "@priceFrom": {
+    "description": "Before a starting price on destination rows: \"من 3.00 د.أ\"."
+  },
+  "destinationCountriesCount": "{count, plural, =1{دولة واحدة} =2{دولتين} few{{count} دول} other{{count} دولة}}",
+  "@destinationCountriesCount": {
+    "description": "How many countries a region or global plan covers (Stitch 01: \"35 دولة\", \"6 دول\").",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "destinationPopularBadge": "الأكثر طلباً",
+  "@destinationPopularBadge": {
+    "description": "Badge on a popular destination row."
+  },
+  "destinationRowLabel": "{name}، من {price}",
+  "@destinationRowLabel": {
+    "description": "Screen-reader label of a destination row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "flagStackMoreLabel": "{count, plural, =1{ودولة أخرى} =2{ودولتين أخريين} few{و{count} دول أخرى} other{و{count} دولة أخرى}}",
+  "@flagStackMoreLabel": {
+    "description": "Screen-reader label for the \"+29\" after a stack of flags.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

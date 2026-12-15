@@ -46,5 +46,10 @@
   "updateRequiredTitle": "Update required",
   "updateRequiredSubtitle": "This version is no longer supported. Update Jawroam from the store to keep using it.",
   "updateRequiredAction": "Update app",
-  "updateRequiredStoreFailed": "We couldn’t open the store. Please update the app from the store directly."
+  "updateRequiredStoreFailed": "We couldn’t open the store. Please update the app from the store directly.",
+  "priceFrom": "from",
+  "destinationCountriesCount": "{count, plural, =1{1 country} other{{count} countries}}",
+  "destinationPopularBadge": "Popular",
+  "destinationRowLabel": "{name}, from {price}",
+  "flagStackMoreLabel": "{count, plural, =1{and 1 more country} other{and {count} more countries}}"
 }

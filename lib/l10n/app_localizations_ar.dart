@@ -181,4 +181,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get updateRequiredStoreFailed =>
       'ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.';
+
+  @override
+  String get priceFrom => 'من';
+
+  @override
+  String destinationCountriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دولة',
+      few: '$count دول',
+      two: 'دولتين',
+      one: 'دولة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get destinationPopularBadge => 'الأكثر طلباً';
+
+  @override
+  String destinationRowLabel(String name, String price) {
+    return '$name، من $price';
+  }
+
+  @override
+  String flagStackMoreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count دولة أخرى',
+      few: 'و$count دول أخرى',
+      two: 'ودولتين أخريين',
+      one: 'ودولة أخرى',
+    );
+    return '$_temp0';
+  }
 }

@@ -319,7 +319,7 @@ Rules:
     - If `/app-config` fails, the app still continues.
     - *(Restoring the session is added in T-2.3.)*
 
-- [ ] **T-1.4: Flags and destination rows**
+- [x] **T-1.4: Flags and destination rows**
   - **Files:** `lib/core/widgets/flag_avatar.dart` (sizes and overlapping stack), `destination_row.dart` ("من X د.أ", popular badge, chevron).
   - **Screens:** 01, 01.1, 02 (regional plans). **API:** `Destination.flag_url`, `from_price`, `is_popular`. **Depends on:** T-0.15, T-1.1.
   - **Done when:** it matches Stitch and handles a missing flag (regions show an icon).
