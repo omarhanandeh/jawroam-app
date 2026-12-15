@@ -20,6 +20,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
 6. **Data screens have loading (`Skeleton`), error (`ErrorView` with retry) and empty states** where they apply.
 7. **Works with the mock API** (`USE_MOCK_API=true`). Once the matching backend group from API.md §11 is deployed, it also works with the real API.
 8. For widget and screen tasks, the relevant Stitch frames were opened via the MCP and compared before the task is ticked.
+9. For screen tasks, render the screen to PNG in Arabic and English at a 390×844 phone size (golden test), open the images, and compare them with the Stitch frames before ticking. Keep the images in test/goldens/.
 
 ### Mock and real API
 
@@ -293,7 +294,7 @@ Rules:
 
 ## Phase 1: Browse (guest)
 
-- [ ] **T-1.1: Catalogue models**
+- [x] **T-1.1: Catalogue models**
   - **Files:** `lib/features/store/domain/destination.dart`, `home_data.dart` (banners, popular, tab counts), `lib/features/packages/domain/package.dart` (type, days, data_gb/mb, `daily_cap` with `period`, price, original price, best_value, popular, speed, operators, validity_starts), `destination_details.dart`, and tests.
   - **Screens:** 01, 01.1, 02, 03. **API:** `Destination` (§2.2), `Package` (§2.3), `GET /home`, `GET /destinations/{slug}` (§3.2, §3.4). **Depends on:** T-0.9.
   - **Done when:**
