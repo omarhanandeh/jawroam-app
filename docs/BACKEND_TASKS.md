@@ -60,7 +60,8 @@ A task is done when all of these are true, in addition to its own "Done when" it
    - prices as `{amount, currency}`.
 3. **`error_code` values match API.md**, along with the HTTP status for each.
 4. **Messages are in Arabic and English**, chosen by `Accept-Language`. Each test checks at least one message in both languages.
-5. **The whole existing test suite still passes unchanged.** No website test is edited to make it pass, and no website route, response or behaviour changes. The mobile API only adds.
+5. **The whole existing test suite still passes unchanged.** No website test is edited to make it pass (one approved exception: `EndpointSweepTest` skips `api/v1/mobile/*`, see 6), and no website route, response or behaviour changes. The mobile API only adds.
+6. **The mobile route sweep passes.** `tests/Feature/Mobile/Security/MobileEndpointSweepTest` walks every `api/v1/mobile/*` route (the website's `EndpointSweepTest` skips them). A task that adds a 🔓 endpoint adds it to its `PUBLIC` list with a reason; a task that adds a login, register, OTP or reset endpoint adds it to `MUST_BE_THROTTLED`. A 🔒 route counts as protected when it has `auth:sanctum` (`AUTH_MIDDLEWARE`); if B-3.1 protects routes another way, it updates that constant.
 
 ### Where the code goes
 
@@ -200,7 +201,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §1.1, §1.7. **Depends on:** B-1.4, B-1.5.
   - **Done when:** there are tests for a missing header, a bad version, equal / lower / higher versions, and `/app-config` being exempt from both checks: one with an old version (200, no 426) and **one with no client headers at all (200, no 422)**.
 
-- [ ] **B-1.7: `GET /app-config`**
+- [x] **B-1.7: `GET /app-config`**
   - **Files:** `app/Http/Controllers/Api/V1/Mobile/AppConfigController.php`, `app/Http/Resources/Mobile/AppConfigResource.php`, a route.
   - **What it returns:**
     - Versions, store URLs and features from `config/mobile.php`.
