@@ -619,6 +619,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{duration}، {plans}'**
   String durationChipLabel(String duration, String plans);
+
+  /// Country page (02): the tab with fixed-data packages.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقات البيانات'**
+  String get packagesTabData;
+
+  /// Country page (02): the tab with unlimited packages.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدودة'**
+  String get packagesTabUnlimited;
+
+  /// Sticky button on 02 / 03 that goes to checkout with the selected package; price is "6.50 د.أ".
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة • {price}'**
+  String packagesContinue(String price);
+
+  /// Country page (02) when the destination has no packages.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في باقات لهاي الوجهة حالياً'**
+  String get packagesEmpty;
+
+  /// Heading over the regional and global plans that also cover the country (02, Stitch: "باقات إقليمية بتشمل تركيا").
+  ///
+  /// In ar, this message translates to:
+  /// **'باقات إقليمية بتشمل {country}'**
+  String coveringRegionsTitle(String country);
+
+  /// Feature icon at the bottom of 02 / 03: the eSIM installs with a QR code.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت بـ QR'**
+  String get packagesFeatureQr;
+
+  /// Feature icon at the bottom of 02 / 03: WhatsApp support around the clock.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعم واتساب 24/7'**
+  String get packagesFeatureSupport;
+
+  /// Feature icon at the bottom of 02 / 03: turn the eSIM on when you land.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل أول ما توصل'**
+  String get packagesFeatureArrival;
 }
 
 class _AppLocalizationsDelegate

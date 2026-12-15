@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
@@ -53,6 +54,15 @@ abstract final class AppRoutes {
     final path = '$base/${Uri.encodeComponent(slug)}';
     return packageId == null ? path : '$path?$packageIdParam=$packageId';
   }
+
+  /// Checkout (04) for one offer: `/checkout?package_id=&days=`. `days` is
+  /// always sent; the server ignores it when the package doesn't need it
+  /// (API.md §6.1).
+  static String checkoutLocation({required int packageId, required int days}) =>
+      Uri(
+        path: checkout,
+        queryParameters: {'package_id': '$packageId', 'days': '$days'},
+      ).toString();
 
   /// The `?tab=` value of All destinations (01.1) for each tab.
   static String destinationsTab(DestinationType type) => switch (type) {
@@ -266,7 +276,15 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                   ),
                 ),
               ),
-              _page('country/:slug', '02'),
+              GoRoute(
+                path: 'country/:slug',
+                builder: (context, state) => DestinationPackagesPage(
+                  slug: state.pathParameters['slug']!,
+                  packageId: int.tryParse(
+                    state.uri.queryParameters[AppRoutes.packageIdParam] ?? '',
+                  ),
+                ),
+              ),
               _page('region/:slug', '03'),
             ],
           ),

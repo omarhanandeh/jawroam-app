@@ -375,4 +375,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String durationChipLabel(String duration, String plans) {
     return '$duration، $plans';
   }
+
+  @override
+  String get packagesTabData => 'باقات البيانات';
+
+  @override
+  String get packagesTabUnlimited => 'غير محدودة';
+
+  @override
+  String packagesContinue(String price) {
+    return 'متابعة • $price';
+  }
+
+  @override
+  String get packagesEmpty => 'ما في باقات لهاي الوجهة حالياً';
+
+  @override
+  String coveringRegionsTitle(String country) {
+    return 'باقات إقليمية بتشمل $country';
+  }
+
+  @override
+  String get packagesFeatureQr => 'تثبيت بـ QR';
+
+  @override
+  String get packagesFeatureSupport => 'دعم واتساب 24/7';
+
+  @override
+  String get packagesFeatureArrival => 'تفعيل أول ما توصل';
 }

@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_response.dart';
+import '../network/dio_provider.dart';
 import 'mock_delay.dart';
+import 'mock_localization.dart';
 
 // So that importing this file is enough for `fail`.
 export 'mock_errors.dart';
@@ -23,13 +25,23 @@ export 'mock_errors.dart';
 ///
 /// Both wait [MockDelay] first. File names and formats are listed in
 /// `assets/mock_api/README.md`.
+///
+/// Like the server, the fixtures answer in the language [languageCode]
+/// gives at the time of each call (the app's language, as sent in
+/// `Accept-Language`): in English, destination and country names are
+/// rewritten by [MockLocalization]. Without [languageCode] they stay as the
+/// files have them, in Arabic.
 class MockFixtures {
-  MockFixtures({AssetBundle? bundle}) : bundle = bundle ?? rootBundle;
+  MockFixtures({AssetBundle? bundle, this.languageCode})
+    : bundle = bundle ?? rootBundle;
 
   /// Where the fixtures are.
   static const String root = 'assets/mock_api';
 
   final AssetBundle bundle;
+
+  /// The language to answer in, read on every load; `null` is Arabic.
+  final String Function()? languageCode;
 
   /// Waits [MockDelay], then returns the success fixture [name]'s `data`
   /// parsed by [parse], exactly as a real repository parses a response.
@@ -54,8 +66,13 @@ class MockFixtures {
   /// file throws the bundle's error: both are mistakes in the mock, not API
   /// errors.
   Future<Map<String, dynamic>> load(String name, {String? variant}) async {
-    final text = await bundle.loadString('$root/$name');
-    final json = jsonDecode(text) as Map<String, dynamic>;
+    final json = await _decode(name);
+    if (MockLocalization.needed(languageCode?.call())) {
+      final lists = [
+        for (final list in MockLocalization.listFixtures) await _decode(list),
+      ];
+      MockLocalization.toEnglish(json, MockLocalization.englishNames(lists));
+    }
     if (variant == null) return json;
     final body = json[variant];
     if (body is! Map<String, dynamic>) {
@@ -67,7 +84,13 @@ class MockFixtures {
     }
     return body;
   }
+
+  Future<Map<String, dynamic>> _decode(String name) async =>
+      jsonDecode(await bundle.loadString('$root/$name'))
+          as Map<String, dynamic>;
 }
 
-/// The fixtures every mock repository reads.
-final mockFixturesProvider = Provider<MockFixtures>((ref) => MockFixtures());
+/// The fixtures every mock repository reads, in the app's language.
+final mockFixturesProvider = Provider<MockFixtures>(
+  (ref) => MockFixtures(languageCode: () => ref.read(apiLanguageCodeProvider)),
+);

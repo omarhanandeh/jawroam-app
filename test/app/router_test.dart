@@ -7,6 +7,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
 import 'package:jawroam_app/features/store/presentation/store_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +45,9 @@ void main() {
     );
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
+    if (find.byType(DestinationPackagesPage).evaluate().isNotEmpty) {
+      return '02';
+    }
     return find.byType(StorePage).evaluate().isEmpty ? null : '01';
   }
 

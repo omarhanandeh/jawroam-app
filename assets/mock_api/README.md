@@ -1,6 +1,6 @@
 # Mock API fixtures
 
-The mock repositories (T-0.10 and each feature's `Mock…Repository`) answer from these files. Each one is shaped **exactly** like [docs/API.md](../../docs/API.md): the full response body, envelope included. Messages and localised names are in Arabic, the API's default language.
+The mock repositories (T-0.10 and each feature's `Mock…Repository`) answer from these files. Each one is shaped **exactly** like [docs/API.md](../../docs/API.md): the full response body, envelope included. Messages and localised names are in Arabic, the API's default language. When the app's language is English, the mock answers like the server would (`MockFixtures` + `lib/core/mock/mock_localization.dart`, not the files): every `Destination` swaps `name` and `name_alt`, and `covered_countries` and `order.package.destination` get the English name for their `code` (from the `name_alt` of the `destinations_*.json` rows, or a small table in the mock for countries no list has). Messages and banner titles stay Arabic.
 
 Tests check the fixtures against API.md (`test/mock_api/`). When API.md changes, update the fixture in the same commit.
 

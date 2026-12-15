@@ -362,4 +362,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationChipLabel(String duration, String plans) {
     return '$duration, $plans';
   }
+
+  @override
+  String get packagesTabData => 'Data plans';
+
+  @override
+  String get packagesTabUnlimited => 'Unlimited';
+
+  @override
+  String packagesContinue(String price) {
+    return 'Continue • $price';
+  }
+
+  @override
+  String get packagesEmpty => 'No plans for this destination yet';
+
+  @override
+  String coveringRegionsTitle(String country) {
+    return 'Regional plans that include $country';
+  }
+
+  @override
+  String get packagesFeatureQr => 'Install with QR';
+
+  @override
+  String get packagesFeatureSupport => '24/7 WhatsApp support';
+
+  @override
+  String get packagesFeatureArrival => 'Turn it on when you land';
 }

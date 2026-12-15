@@ -1,0 +1,93 @@
+// Makes the mock answer in the app's language, as the server does through
+// `Accept-Language` (API.md §2.2). The fixtures carry Arabic names, the
+// API's default; in English the mock rewrites them while it loads a fixture.
+//
+// - A `Destination` (any object with `name_alt`: lists, `home.popular`, the
+//   header of 02 and 03, `covering_regions`) swaps `name` and `name_alt`.
+// - Objects with a `code` and a `name` but no `name_alt` (`covered_countries`
+//   and `order.package.destination`) get the English name for their code:
+//   the `name_alt` of the destination rows in `destinations_*.json`, or
+//   [MockLocalization.extraEnglishNames] for countries no list has.
+//
+// Nothing else is translated: messages and banner titles stay Arabic.
+
+/// Rewrites decoded fixtures for a language.
+abstract final class MockLocalization {
+  /// The list fixtures whose rows give each code's English name.
+  static const List<String> listFixtures = [
+    'destinations_country.json',
+    'destinations_region.json',
+    'destinations_global.json',
+  ];
+
+  /// English names of the countries that appear only in `covered_countries`
+  /// (they have no row, so no `name_alt`, in any list fixture).
+  static const Map<String, String> extraEnglishNames = {
+    'DE': 'Germany',
+    'FR': 'France',
+    'IT': 'Italy',
+    'ES': 'Spain',
+    'NL': 'Netherlands',
+  };
+
+  /// Whether [languageCode] needs the fixtures rewritten. Arabic is what
+  /// they hold.
+  static bool needed(String? languageCode) =>
+      languageCode != null && languageCode != 'ar';
+
+  /// Code → English name, from the decoded [lists] (`destinations_*.json`
+  /// bodies) and [extraEnglishNames].
+  static Map<String, String> englishNames(
+    Iterable<Map<String, dynamic>> lists,
+  ) {
+    final names = <String, String>{...extraEnglishNames};
+    for (final body in lists) {
+      final items = (body['data'] as Map<String, dynamic>?)?['items'];
+      if (items is! List) continue;
+      for (final row in items.whereType<Map<String, dynamic>>()) {
+        final code = row['code'];
+        final alt = row['name_alt'];
+        if (code is String && alt is String && alt.isNotEmpty) {
+          names[code] = alt;
+        }
+      }
+    }
+    return names;
+  }
+
+  /// Rewrites every name in [json] in place, using [englishNames] for
+  /// objects without `name_alt`. Returns [json].
+  static T toEnglish<T>(T json, Map<String, String> englishNames) {
+    _walk(json, englishNames);
+    return json;
+  }
+
+  static void _walk(Object? node, Map<String, String> names) {
+    if (node is List) {
+      for (final item in node) {
+        _walk(item, names);
+      }
+      return;
+    }
+    if (node is! Map<String, dynamic>) return;
+
+    final name = node['name'];
+    if (name is String) {
+      if (node.containsKey('name_alt')) {
+        final alt = node['name_alt'];
+        // A row without an English name keeps the Arabic one, which is what
+        // the app then shows in both places.
+        if (alt is String && alt.isNotEmpty) {
+          node['name'] = alt;
+          node['name_alt'] = name;
+        }
+      } else if (node['code'] case final String code) {
+        final english = names[code];
+        if (english != null) node['name'] = english;
+      }
+    }
+    for (final value in node.values) {
+      _walk(value, names);
+    }
+  }
+}

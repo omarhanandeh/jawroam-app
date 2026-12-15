@@ -1,6 +1,7 @@
-// Keeps whole-screen tests off the network: banner images never load (the
-// slides show their titles), flags draw a plain two-stripe SVG, and the
-// promo carousel stays still so `pumpAndSettle` can finish.
+// Keeps whole-screen tests off the network: banner and hero photos never
+// load (the slides show their titles, the hero its gradient), flags draw a
+// plain two-stripe SVG, and the promo carousel stays still so
+// `pumpAndSettle` can finish.
 
 import 'dart:async';
 
@@ -10,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
+import 'package:jawroam_app/core/widgets/hero_strip.dart';
 import 'package:jawroam_app/core/widgets/promo_carousel.dart';
 
 /// An image that never finishes loading.
@@ -33,10 +35,12 @@ const String _stubFlag =
 /// Installs the stubs for the current test and removes them after it.
 void stubNetworkImages() {
   promoImageProvider = (_) => const PendingImage();
+  heroImageProvider = (_) => const PendingImage();
   flagSvgLoader = (_) => const SvgStringLoader(_stubFlag);
   PromoCarousel.autoAdvance = false;
   addTearDown(() {
     promoImageProvider = CachedNetworkImageProvider.new;
+    heroImageProvider = CachedNetworkImageProvider.new;
     flagSvgLoader = SvgNetworkLoader.new;
     PromoCarousel.autoAdvance = true;
   });

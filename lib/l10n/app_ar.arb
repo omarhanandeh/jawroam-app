@@ -490,5 +490,49 @@
         "example": "باقتين"
       }
     }
+  },
+  "packagesTabData": "باقات البيانات",
+  "@packagesTabData": {
+    "description": "Country page (02): the tab with fixed-data packages."
+  },
+  "packagesTabUnlimited": "غير محدودة",
+  "@packagesTabUnlimited": {
+    "description": "Country page (02): the tab with unlimited packages."
+  },
+  "packagesContinue": "متابعة • {price}",
+  "@packagesContinue": {
+    "description": "Sticky button on 02 / 03 that goes to checkout with the selected package; price is \"6.50 د.أ\".",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "6.50 د.أ"
+      }
+    }
+  },
+  "packagesEmpty": "ما في باقات لهاي الوجهة حالياً",
+  "@packagesEmpty": {
+    "description": "Country page (02) when the destination has no packages."
+  },
+  "coveringRegionsTitle": "باقات إقليمية بتشمل {country}",
+  "@coveringRegionsTitle": {
+    "description": "Heading over the regional and global plans that also cover the country (02, Stitch: \"باقات إقليمية بتشمل تركيا\").",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "تركيا"
+      }
+    }
+  },
+  "packagesFeatureQr": "تثبيت بـ QR",
+  "@packagesFeatureQr": {
+    "description": "Feature icon at the bottom of 02 / 03: the eSIM installs with a QR code."
+  },
+  "packagesFeatureSupport": "دعم واتساب 24/7",
+  "@packagesFeatureSupport": {
+    "description": "Feature icon at the bottom of 02 / 03: WhatsApp support around the clock."
+  },
+  "packagesFeatureArrival": "تفعيل أول ما توصل",
+  "@packagesFeatureArrival": {
+    "description": "Feature icon at the bottom of 02 / 03: turn the eSIM on when you land."
   }
 }

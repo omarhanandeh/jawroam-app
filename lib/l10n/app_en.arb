@@ -86,5 +86,13 @@
   "bestValueBadge": "Best value",
   "durationChipAll": "All",
   "packageOffersCount": "{count, plural, =1{1 plan} other{{count} plans}}",
-  "durationChipLabel": "{duration}, {plans}"
+  "durationChipLabel": "{duration}, {plans}",
+  "packagesTabData": "Data plans",
+  "packagesTabUnlimited": "Unlimited",
+  "packagesContinue": "Continue • {price}",
+  "packagesEmpty": "No plans for this destination yet",
+  "coveringRegionsTitle": "Regional plans that include {country}",
+  "packagesFeatureQr": "Install with QR",
+  "packagesFeatureSupport": "24/7 WhatsApp support",
+  "packagesFeatureArrival": "Turn it on when you land"
 }

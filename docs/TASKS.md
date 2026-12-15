@@ -374,7 +374,7 @@ Rules:
   - **Screens:** 02, 03. **API:** `Package` (§2.3). **Depends on:** T-0.15, T-1.1.
   - **Done when:** the card covers data, data under 1 GB, unlimited with `period = "day"`, unlimited with `period = null`, and best value; and the chips show counts.
 
-- [ ] **T-1.11: Country packages (02, 02a, 02b)**
+- [x] **T-1.11: Country packages (02, 02a, 02b)**
   - **Files:** `lib/features/packages/presentation/destination_packages_page.dart`, `destination_packages_controller.dart`, `widgets/covering_regions.dart`.
   - **What it shows:** the hero, the compat banner, the Data / Unlimited tabs, duration chips, selectable package cards, the "regional plans that cover this country" list, feature icons, and the sticky "Continue • price" CTA.
   - **Screens:** 02, 02a, 02b. **API:** `GET /destinations/{slug}` (§3.4). **Depends on:** T-1.9, T-1.10, T-1.6.

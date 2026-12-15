@@ -86,7 +86,12 @@ void main() {
   });
 
   test('the mock repository is used in mock mode', () async {
-    final container = ProviderContainer();
+    // The mock answers in the app's language, which is a saved preference.
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
     addTearDown(container.dispose);
     expect(
       container.read(appConfigRepositoryProvider),
