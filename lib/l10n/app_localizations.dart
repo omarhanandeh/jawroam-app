@@ -337,6 +337,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نفتح واتساب'**
   String get whatsappOpenFailed;
+
+  /// Arabic half of the splash wordmark (brand lockup, the same in both languages).
+  ///
+  /// In ar, this message translates to:
+  /// **'جـوروم'**
+  String get brandWordmarkArabic;
+
+  /// Latin half of the splash wordmark (brand lockup, the same in both languages).
+  ///
+  /// In ar, this message translates to:
+  /// **'JAWROAM'**
+  String get brandWordmarkLatin;
+
+  /// Tagline under the wordmark on Splash (00).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنترنت معك وين ما تسافر'**
+  String get splashTagline;
+
+  /// Title of the update-required screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم تحديث التطبيق'**
+  String get updateRequiredTitle;
+
+  /// Subtitle of the update-required screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.'**
+  String get updateRequiredSubtitle;
+
+  /// Button that opens the app's store page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التطبيق'**
+  String get updateRequiredAction;
+
+  /// Toast when the store page could not be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.'**
+  String get updateRequiredStoreFailed;
 }
 
 class _AppLocalizationsDelegate

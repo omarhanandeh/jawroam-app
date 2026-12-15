@@ -187,5 +187,33 @@
   "whatsappOpenFailed": "ما قدرنا نفتح واتساب",
   "@whatsappOpenFailed": {
     "description": "Toast when WhatsApp could not be opened."
+  },
+  "brandWordmarkArabic": "جـوروم",
+  "@brandWordmarkArabic": {
+    "description": "Arabic half of the splash wordmark (brand lockup, the same in both languages)."
+  },
+  "brandWordmarkLatin": "JAWROAM",
+  "@brandWordmarkLatin": {
+    "description": "Latin half of the splash wordmark (brand lockup, the same in both languages)."
+  },
+  "splashTagline": "إنترنت معك وين ما تسافر",
+  "@splashTagline": {
+    "description": "Tagline under the wordmark on Splash (00)."
+  },
+  "updateRequiredTitle": "يلزم تحديث التطبيق",
+  "@updateRequiredTitle": {
+    "description": "Title of the update-required screen."
+  },
+  "updateRequiredSubtitle": "هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.",
+  "@updateRequiredSubtitle": {
+    "description": "Subtitle of the update-required screen."
+  },
+  "updateRequiredAction": "تحديث التطبيق",
+  "@updateRequiredAction": {
+    "description": "Button that opens the app's store page."
+  },
+  "updateRequiredStoreFailed": "ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.",
+  "@updateRequiredStoreFailed": {
+    "description": "Toast when the store page could not be opened."
   }
 }

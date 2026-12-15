@@ -309,7 +309,7 @@ Rules:
     - The mock filters `search` locally and returns 404 `destination_not_found` for an unknown slug.
     - A Dio test with a mocked adapter parses the same fixtures.
 
-- [ ] **T-1.3: Splash (00) and update-required**
+- [x] **T-1.3: Splash (00) and update-required**
   - **Files:** `lib/features/splash/presentation/splash_screen.dart`, `update_required_page.dart` (built on `ResultScreen`).
   - **Screens:** 00. **API:** `GET /app-config` (§3.1). **Depends on:** T-0.13, T-0.14, T-0.19.
   - **Done when:**

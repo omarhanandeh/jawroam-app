@@ -155,4 +155,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsappOpenFailed => 'Couldn’t open WhatsApp';
+
+  @override
+  String get brandWordmarkArabic => 'جـوروم';
+
+  @override
+  String get brandWordmarkLatin => 'JAWROAM';
+
+  @override
+  String get splashTagline => 'Internet with you wherever you travel';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredSubtitle =>
+      'This version is no longer supported. Update Jawroam from the store to keep using it.';
+
+  @override
+  String get updateRequiredAction => 'Update app';
+
+  @override
+  String get updateRequiredStoreFailed =>
+      'We couldn’t open the store. Please update the app from the store directly.';
 }

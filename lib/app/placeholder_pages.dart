@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/config/app_config_provider.dart';
 import '../core/session/session_provider.dart';
 import '../core/widgets/app_top_bar.dart';
 import '../l10n/app_localizations.dart';
@@ -73,38 +72,5 @@ class LoginPlaceholder extends ConsumerWidget {
       _ => null,
     };
     return PlaceholderPage(screen: '10', uri: uri, message: message);
-  }
-}
-
-/// Splash (00) placeholder: loads the app config and the stored session,
-/// then goes to [from] or the Store. T-1.3 builds the real screen.
-class SplashPlaceholder extends ConsumerStatefulWidget {
-  const SplashPlaceholder({super.key, this.from});
-
-  final String? from;
-
-  @override
-  ConsumerState<SplashPlaceholder> createState() => _SplashPlaceholderState();
-}
-
-class _SplashPlaceholderState extends ConsumerState<SplashPlaceholder> {
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
-
-  Future<void> _start() async {
-    await Future.wait([
-      ref.read(remoteAppConfigProvider.notifier).load(),
-      ref.read(sessionProvider.notifier).restore(),
-    ]);
-    if (!mounted) return;
-    context.go(AppRoutes.safeFrom(widget.from) ?? AppRoutes.store);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

@@ -158,4 +158,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsappOpenFailed => 'ما قدرنا نفتح واتساب';
+
+  @override
+  String get brandWordmarkArabic => 'جـوروم';
+
+  @override
+  String get brandWordmarkLatin => 'JAWROAM';
+
+  @override
+  String get splashTagline => 'إنترنت معك وين ما تسافر';
+
+  @override
+  String get updateRequiredTitle => 'يلزم تحديث التطبيق';
+
+  @override
+  String get updateRequiredSubtitle =>
+      'هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.';
+
+  @override
+  String get updateRequiredAction => 'تحديث التطبيق';
+
+  @override
+  String get updateRequiredStoreFailed =>
+      'ما قدرنا نفتح المتجر. حدّث التطبيق من المتجر مباشرة.';
 }

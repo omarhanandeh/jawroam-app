@@ -9,6 +9,8 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/splash/presentation/splash_screen.dart';
+import '../features/splash/presentation/update_required_page.dart';
 import 'app_shell.dart';
 import 'placeholder_pages.dart';
 
@@ -199,7 +201,7 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   GoRoute(
     path: AppRoutes.splash,
     builder: (context, state) =>
-        SplashPlaceholder(from: state.uri.queryParameters['from']),
+        SplashScreen(from: state.uri.queryParameters['from']),
   ),
   StatefulShellRoute.indexedStack(
     builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -252,7 +254,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
       _page('failed/:orderId', '06-failed'),
     ],
   ),
-  _page(AppRoutes.updateRequired, 'update-required'),
+  GoRoute(
+    path: AppRoutes.updateRequired,
+    builder: (context, state) => const UpdateRequiredPage(),
+  ),
   GoRoute(
     path: AppRoutes.login,
     builder: (context, state) => LoginPlaceholder(uri: state.uri),

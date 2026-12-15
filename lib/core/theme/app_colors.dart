@@ -124,10 +124,15 @@ abstract final class AppPalette {
     colors: [Color(0xFF0B325E), Color(0xFF00A6B4)],
   );
 
-  /// Splash radial gradient: `#0E3D70 → #0B325E → #06182C`.
+  /// Splash radial gradient: `#0E3D70 → #0B325E → #06182C`, from Stitch 00:
+  /// `radial-gradient(circle at 50% 35%, #0e3d70 0%, #0B325E 45%,
+  /// #06182c 100%)`. CSS sizes the circle to the farthest corner, about 1.5×
+  /// the width of a 390×844 phone.
   static const RadialGradient splashGradient = RadialGradient(
-    radius: 1.0,
+    center: Alignment(0, -0.3),
+    radius: 1.5,
     colors: [Color(0xFF0E3D70), Color(0xFF0B325E), Color(0xFF06182C)],
+    stops: [0, 0.45, 1],
   );
 }
 

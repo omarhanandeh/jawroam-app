@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:jawroam_app/app/app.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
+import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/storage/prefs.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/features/splash/data/app_config_repository.dart';
@@ -43,23 +44,36 @@ class TestApp {
   }
 }
 
+/// The device the test app runs as: Android, version 1.0.0.
+const ClientInfo testAppClient = ClientInfo(
+  platform: 'android',
+  appVersion: '1.0.0',
+  deviceModel: 'Pixel 8',
+);
+
 /// Starts the app (through Splash) and waits until it settles.
 ///
 /// Call `SharedPreferences.setMockInitialValues` first to set saved values.
 /// Each call is a fresh start, like an app restart; [store] keeps the
-/// session across starts when passed again.
+/// session across starts when passed again. [configRepository] replaces the
+/// one answering [config]. With [settle] `false` it returns while Splash is
+/// still showing (its loader never settles).
 Future<TestApp> pumpTestApp(
   WidgetTester tester, {
   SessionStore? store,
   RemoteAppConfig config = RemoteAppConfig.defaults,
+  ClientInfo client = testAppClient,
+  AppConfigRepository? configRepository,
+  bool settle = true,
 }) async {
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
+      clientInfoProvider.overrideWithValue(client),
       sessionStoreProvider.overrideWithValue(store ?? MemorySessionStore()),
       appConfigRepositoryProvider.overrideWithValue(
-        FixedAppConfigRepository(config),
+        configRepository ?? FixedAppConfigRepository(config),
       ),
     ],
   );
@@ -71,6 +85,6 @@ Future<TestApp> pumpTestApp(
       child: const JawroamApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
   return TestApp(tester, container);
 }

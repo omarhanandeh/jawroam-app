@@ -39,5 +39,12 @@
   "whatsappCardSubtitle": "Our team is here to help 24/7",
   "whatsappCardAction": "Start chat",
   "whatsappContactUs": "Contact us",
-  "whatsappOpenFailed": "Couldn’t open WhatsApp"
+  "whatsappOpenFailed": "Couldn’t open WhatsApp",
+  "brandWordmarkArabic": "جـوروم",
+  "brandWordmarkLatin": "JAWROAM",
+  "splashTagline": "Internet with you wherever you travel",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredSubtitle": "This version is no longer supported. Update Jawroam from the store to keep using it.",
+  "updateRequiredAction": "Update app",
+  "updateRequiredStoreFailed": "We couldn’t open the store. Please update the app from the store directly."
 }
