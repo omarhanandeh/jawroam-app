@@ -190,7 +190,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §3.1, §7 (config). **Depends on:** none.
   - **Done when:** a config test confirms the defaults with no env set, and the flags come out as real booleans.
 
-- [ ] **B-1.6: `MobileClient` middleware**
+- [x] **B-1.6: `MobileClient` middleware**
   - **Files:** `app/Http/Middleware/MobileClient.php`; `app/Http/Kernel.php` (add it to the `mobile` group).
   - **What it does:**
     - Requires `X-Platform` to be `ios` or `android`, and `X-App-Version` to be valid semver; otherwise 422 `invalid_client`.
