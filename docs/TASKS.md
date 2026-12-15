@@ -358,7 +358,7 @@ Rules:
     - The no-results state links to the other tabs.
     - The `?tab=` query opens the right tab.
 
-- [ ] **T-1.9: Hero strip and chips**
+- [x] **T-1.9: Hero strip and chips**
   - **Files:** `lib/core/widgets/hero_strip.dart`, `glass_chip.dart`, `info_chip.dart`.
   - **Screens:** 02, 03. **API:** `Destination.image_url`, `flag_url`, `countries_count`; `Package.operators`, `speed`. **Depends on:** T-1.4.
   - **Done when:** it matches Stitch with and without an image, in both directions.

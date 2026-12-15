@@ -77,6 +77,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
 ### Conventions (from `~/esim/CLAUDE.md`)
 
 - Laravel 10, PHP 8.1. Use PHPUnit 10 attributes (`#[Test]`, `#[DataProvider]`) with `RefreshDatabase` on MySQL `laravel_test`.
+- **PHP version:** Production and the Docker container run PHP 8.2.31. Tests run on the host PHP (8.5) for now, so never use PHP 8.3+ features (typed class constants, `#[\Override]`, `json_validate()`, dynamic class constant fetch, etc.). Before any deploy, run the full suite inside Docker once.
 - **Money:** use bcmath only, never floats. Floats appear only where the JSON `amount` is written.
 - **Providers:** `EsimAccessService` and `RoamifyService` are always mocked. No real HTTP calls.
 - **Test data:** seed it with Eloquent. Only `UserFactory` exists, and the mobile test helpers (B-1.2) add builders.
@@ -112,7 +113,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - The 121st request in a minute gets 429 `too_many_requests` with `retry_after`.
     - The `/api/v1/*` website routes and their limits are unchanged (the existing suite passes).
 
-- [ ] **B-1.2: Mobile test helpers**
+- [x] **B-1.2: Mobile test helpers**
   - **Files:**
     - `tests/Feature/Mobile/MobileTestCase.php`: default mobile headers, `actingAsMobile($user)` (later Sanctum), and envelope assertions such as `assertMobileOk` and `assertMobileError($code, $status)`.
     - `tests/Concerns/BuildsMobileData.php`: builders for countries (country, region, global; with `supplier`), packages (eSIM Access data / `data_type 2` / `data_type 3`; Roamify data / `is_unlimited` / `requires_travel_date`), customers, and orders in every state from API.md §2.4, for both providers.
