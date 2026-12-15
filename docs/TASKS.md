@@ -324,7 +324,7 @@ Rules:
   - **Screens:** 01, 01.1, 02 (regional plans). **API:** `Destination.flag_url`, `from_price`, `is_popular`. **Depends on:** T-0.15, T-1.1.
   - **Done when:** it matches Stitch and handles a missing flag (regions show an icon).
 
-- [ ] **T-1.5: Tabs and promo carousel**
+- [x] **T-1.5: Tabs and promo carousel**
   - **Files:** `lib/core/widgets/underline_tabs.dart`, `promo_carousel.dart` (auto-advance every 5 s, pauses on touch, dots).
   - **Screens:** 01, 01.1, 02, 03. **API:** `home.banners[]` with `link` (§3.2). **Depends on:** T-0.2, T-0.8, T-0.14, T-1.1.
   - **Banner links** (API.md §3.2):

@@ -218,4 +218,12 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get linkOpenFailed => 'ما قدرنا نفتح الرابط';
+
+  @override
+  String promoCarouselSlideLabel(String title, int index, int count) {
+    return '$title، $index من $count';
+  }
 }

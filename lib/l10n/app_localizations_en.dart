@@ -211,4 +211,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get linkOpenFailed => 'Couldn’t open the link';
+
+  @override
+  String promoCarouselSlideLabel(String title, int index, int count) {
+    return '$title, $index of $count';
+  }
 }

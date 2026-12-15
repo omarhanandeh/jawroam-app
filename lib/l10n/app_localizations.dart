@@ -409,6 +409,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{ودولة أخرى} =2{ودولتين أخريين} few{و{count} دول أخرى} other{و{count} دولة أخرى}}'**
   String flagStackMoreLabel(int count);
+
+  /// Toast when a web link (for example from a promo banner) could not be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح الرابط'**
+  String get linkOpenFailed;
+
+  /// Screen-reader label of a promo banner: its title and position, e.g. "تركيا بأسعار مميزة، 1 من 5".
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، {index} من {count}'**
+  String promoCarouselSlideLabel(String title, int index, int count);
 }
 
 class _AppLocalizationsDelegate

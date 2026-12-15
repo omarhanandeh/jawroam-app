@@ -51,5 +51,7 @@
   "destinationCountriesCount": "{count, plural, =1{1 country} other{{count} countries}}",
   "destinationPopularBadge": "Popular",
   "destinationRowLabel": "{name}, from {price}",
-  "flagStackMoreLabel": "{count, plural, =1{and 1 more country} other{and {count} more countries}}"
+  "flagStackMoreLabel": "{count, plural, =1{and 1 more country} other{and {count} more countries}}",
+  "linkOpenFailed": "Couldn’t open the link",
+  "promoCarouselSlideLabel": "{title}, {index} of {count}"
 }

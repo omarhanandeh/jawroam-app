@@ -253,5 +253,24 @@
         "type": "int"
       }
     }
+  },
+  "linkOpenFailed": "ما قدرنا نفتح الرابط",
+  "@linkOpenFailed": {
+    "description": "Toast when a web link (for example from a promo banner) could not be opened."
+  },
+  "promoCarouselSlideLabel": "{title}، {index} من {count}",
+  "@promoCarouselSlideLabel": {
+    "description": "Screen-reader label of a promo banner: its title and position, e.g. \"تركيا بأسعار مميزة، 1 من 5\".",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

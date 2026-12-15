@@ -28,12 +28,14 @@ import '../core/widgets/error_view.dart';
 import '../core/widgets/flag_avatar.dart';
 import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/price_text.dart';
+import '../core/widgets/promo_carousel.dart';
 import '../core/widgets/result_screen.dart';
 import '../core/widgets/search_field.dart';
 import '../core/widgets/selectable_option_card.dart';
 import '../core/widgets/skeleton.dart';
 import '../core/widgets/status_badge.dart';
 import '../core/widgets/sticky_cta_bar.dart';
+import '../core/widgets/underline_tabs.dart';
 import '../core/widgets/whatsapp_fab.dart';
 import '../core/widgets/whatsapp_support_card.dart';
 import '../features/store/domain/destination.dart';
@@ -59,6 +61,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Result screen, guest prompt', _resultAndGuest),
     ('Status badge, WhatsApp', _statusWhatsApp),
     ('Flags, destination rows', _flagsAndRows),
+    ('Tabs, promo carousel', _tabsAndCarousel),
   ];
 
   @override
@@ -703,3 +706,67 @@ Widget _flagsAndRows(BuildContext context) => _column([
     onTap: () {},
   ),
 ]);
+
+// T-1.5 ----------------------------------------------------------------------
+
+Widget _tabsAndCarousel(BuildContext context) {
+  void tap(String title) => AppToast.show(context, title);
+  PromoSlide slide(String name, String ar, String en) {
+    final title = _s(context, ar, en);
+    return PromoSlide(
+      imageUrl: 'https://jawroam.com/storage/banners/$name.jpg',
+      title: title,
+      onTap: () => tap(title),
+    );
+  }
+
+  return _column([
+    const _Label('PromoCarousel: 3 slides (titles show until images load)'),
+    PromoCarousel(
+      slides: [
+        slide('welcome', 'خصم 20% على أول شريحة', '20% off your first eSIM'),
+        slide('europe', 'باقة أوروبا الموحّدة', 'One plan for all of Europe'),
+        slide('gulf', 'مسافر للخليج؟', 'Travelling to the Gulf?'),
+      ],
+    ),
+    const _Label('PromoCarousel: one slide (no dots, no auto-advance)'),
+    PromoCarousel(
+      slides: [slide('turkey', 'تركيا بأسعار مميزة', 'Turkey for less')],
+    ),
+    const _Label('UnderlineTabs: 3 tabs'),
+    _TabsSample(
+      labels: [
+        _s(context, 'دول', 'Countries'),
+        _s(context, 'مناطق', 'Regions'),
+        _s(context, 'عالمية', 'Global'),
+      ],
+    ),
+    const _Label('UnderlineTabs: 2 tabs'),
+    _TabsSample(
+      labels: [
+        _s(context, 'باقات البيانات', 'Data plans'),
+        _s(context, 'غير محدودة', 'Unlimited'),
+      ],
+    ),
+  ]);
+}
+
+class _TabsSample extends StatefulWidget {
+  const _TabsSample({required this.labels});
+
+  final List<String> labels;
+
+  @override
+  State<_TabsSample> createState() => _TabsSampleState();
+}
+
+class _TabsSampleState extends State<_TabsSample> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) => UnderlineTabs(
+    labels: widget.labels,
+    selected: _selected,
+    onChanged: (i) => setState(() => _selected = i),
+  );
+}

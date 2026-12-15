@@ -92,7 +92,13 @@ void main() {
           );
           expect(find.text(title), findsOneWidget);
         }
-        // The last section is on screen: every status and both cards.
+        // Back to the status and WhatsApp section: every status and both
+        // cards.
+        await tester.scrollUntilVisible(
+          find.text('Status badge, WhatsApp'),
+          -300,
+          scrollable: list,
+        );
         await tester.scrollUntilVisible(
           find.byType(WhatsAppSupportCard).last,
           300,

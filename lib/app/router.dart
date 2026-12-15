@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
 import 'app_shell.dart';
@@ -28,6 +29,26 @@ abstract final class AppRoutes {
   static const String updateRequired = '/update-required';
   static const String login = '/auth/login';
   static const String auth = '/auth';
+
+  static const String storeCountry = '/store/country';
+  static const String storeRegion = '/store/region';
+
+  /// The query parameter that preselects a package on a destination page
+  /// (from a package banner, T-1.5).
+  static const String packageIdParam = 'package_id';
+
+  /// A destination page: `/store/country/:slug` for a country (02), and
+  /// `/store/region/:slug` for a region or the global plan (03). With
+  /// [packageId], `?package_id=` asks the page to preselect that package.
+  static String destination(
+    DestinationType type,
+    String slug, {
+    int? packageId,
+  }) {
+    final base = type == DestinationType.country ? storeCountry : storeRegion;
+    final path = '$base/${Uri.encodeComponent(slug)}';
+    return packageId == null ? path : '$path?$packageIdParam=$packageId';
+  }
 
   /// The widget gallery (T-0.21). Only routed in debug builds.
   static const String devGallery = '/dev/gallery';
