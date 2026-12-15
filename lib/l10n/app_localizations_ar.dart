@@ -315,4 +315,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allDestinationsNoResultsHint => 'جرّب تبحث بتاب ثاني';
+
+  @override
+  String heroStripCountries(String countries) {
+    return '$countries بشريحة وحدة';
+  }
+
+  @override
+  String heroStripOperatorsLabel(String operators) {
+    return 'الشبكات: $operators';
+  }
+
+  @override
+  String get heroChipStartsOnFirstUse => 'تبدأ عند أول استخدام';
 }

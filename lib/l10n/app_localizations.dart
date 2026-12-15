@@ -547,6 +547,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرّب تبحث بتاب ثاني'**
   String get allDestinationsNoResultsHint;
+
+  /// Hero strip of a region or global page (03): how many countries one eSIM covers (Stitch 03: "34 دولة بشريحة وحدة"). countries is destinationCountriesCount, for example "34 دولة".
+  ///
+  /// In ar, this message translates to:
+  /// **'{countries} بشريحة وحدة'**
+  String heroStripCountries(String countries);
+
+  /// Screen-reader label of the operators line on the hero strip of a country page (02). operators is the operator names joined with " • ".
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبكات: {operators}'**
+  String heroStripOperatorsLabel(String operators);
+
+  /// Glass chip with a green dot on the hero strip of 02 and 03, shown only when every package of the destination has validity_starts = on_first_use (API.md §2.3): the days start counting on first use.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ عند أول استخدام'**
+  String get heroChipStartsOnFirstUse;
 }
 
 class _AppLocalizationsDelegate

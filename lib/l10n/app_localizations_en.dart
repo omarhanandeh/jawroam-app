@@ -304,4 +304,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allDestinationsNoResultsHint => 'Try searching in another tab';
+
+  @override
+  String heroStripCountries(String countries) {
+    return '$countries on one eSIM';
+  }
+
+  @override
+  String heroStripOperatorsLabel(String operators) {
+    return 'Networks: $operators';
+  }
+
+  @override
+  String get heroChipStartsOnFirstUse => 'Starts on first use';
 }

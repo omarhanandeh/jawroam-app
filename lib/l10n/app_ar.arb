@@ -386,5 +386,29 @@
   "allDestinationsNoResultsHint": "جرّب تبحث بتاب ثاني",
   "@allDestinationsNoResultsHint": {
     "description": "All destinations (01.1) under the no-results title, above links to the other tabs."
+  },
+  "heroStripCountries": "{countries} بشريحة وحدة",
+  "@heroStripCountries": {
+    "description": "Hero strip of a region or global page (03): how many countries one eSIM covers (Stitch 03: \"34 دولة بشريحة وحدة\"). countries is destinationCountriesCount, for example \"34 دولة\".",
+    "placeholders": {
+      "countries": {
+        "type": "String",
+        "example": "34 دولة"
+      }
+    }
+  },
+  "heroStripOperatorsLabel": "الشبكات: {operators}",
+  "@heroStripOperatorsLabel": {
+    "description": "Screen-reader label of the operators line on the hero strip of a country page (02). operators is the operator names joined with \" • \".",
+    "placeholders": {
+      "operators": {
+        "type": "String",
+        "example": "Turkcell • Vodafone"
+      }
+    }
+  },
+  "heroChipStartsOnFirstUse": "تبدأ عند أول استخدام",
+  "@heroChipStartsOnFirstUse": {
+    "description": "Glass chip with a green dot on the hero strip of 02 and 03, shown only when every package of the destination has validity_starts = on_first_use (API.md §2.3): the days start counting on first use."
   }
 }

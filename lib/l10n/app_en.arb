@@ -74,5 +74,8 @@
   "allDestinationsRegionsCount": "{count, plural, =1{1 region} other{{count} regions}}",
   "allDestinationsGlobalCount": "{count, plural, =1{1 global plan} other{{count} global plans}}",
   "allDestinationsNoResults": "No results",
-  "allDestinationsNoResultsHint": "Try searching in another tab"
+  "allDestinationsNoResultsHint": "Try searching in another tab",
+  "heroStripCountries": "{countries} on one eSIM",
+  "heroStripOperatorsLabel": "Networks: {operators}",
+  "heroChipStartsOnFirstUse": "Starts on first use"
 }

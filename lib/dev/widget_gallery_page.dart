@@ -27,7 +27,10 @@ import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/error_view.dart';
 import '../core/widgets/flag_avatar.dart';
+import '../core/widgets/glass_chip.dart';
 import '../core/widgets/guest_login_prompt.dart';
+import '../core/widgets/hero_strip.dart';
+import '../core/widgets/info_chip.dart';
 import '../core/widgets/price_text.dart';
 import '../core/widgets/promo_carousel.dart';
 import '../core/widgets/result_screen.dart';
@@ -41,6 +44,7 @@ import '../core/widgets/whatsapp_fab.dart';
 import '../core/widgets/whatsapp_support_card.dart';
 import '../features/store/domain/destination.dart';
 import '../features/store/presentation/widgets/destination_tile.dart';
+import '../l10n/app_localizations.dart';
 
 /// Picks the Arabic or English sample text for the current locale.
 String _s(BuildContext context, String ar, String en) =>
@@ -64,6 +68,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Flags, destination rows', _flagsAndRows),
     ('Tabs, promo carousel', _tabsAndCarousel),
     ('Compat banner', _compatBanners),
+    ('Hero strip, chips', _heroAndChips),
   ];
 
   @override
@@ -790,5 +795,45 @@ Widget _compatBanners(BuildContext context) {
     CompatBanner(variant: CompatBannerVariant.unsupported, onCheck: check),
     const _Label('Unknown, no links.devices_url: no "Check"'),
     const CompatBanner(variant: CompatBannerVariant.unknown),
+  ]);
+}
+
+// T-1.9 ----------------------------------------------------------------------
+
+Widget _heroAndChips(BuildContext context) {
+  final t = AppLocalizations.of(context)!;
+  final instant = GlassChip(
+    label: t.heroChipStartsOnFirstUse,
+    dot: AppColors.of(context).success,
+  );
+  const speed = GlassChip(label: '4G/5G', ltr: true);
+  return _column([
+    const _Label('Country (02): photo, flag, operators'),
+    HeroStrip(
+      name: _s(context, 'تركيا', 'Turkey'),
+      nameAlt: _s(context, 'Turkey', 'تركيا'),
+      imageUrl: 'https://jawroam.com/storage/countries/turkey.jpg',
+      flagUrl: 'https://jawroam.com/storage/flags/tr.svg',
+      flagCode: 'TR',
+      operators: const ['Turkcell', 'Vodafone', 'Türk Telekom'],
+      chips: [instant, speed],
+    ),
+    const _Label('Region (03): icon and country count, no photo'),
+    HeroStrip(
+      name: _s(context, 'أوروبا', 'Europe'),
+      nameAlt: _s(context, 'Europe', 'أوروبا'),
+      icon: FlagAvatar.regionIcon,
+      countriesCount: 34,
+      chips: [instant, speed],
+    ),
+    const _Label('Info chips (11.1.x)'),
+    Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        const InfoChip(label: '5 GB', ltr: true),
+        InfoChip(label: _s(context, '15 يوم', '15 days')),
+      ],
+    ),
   ]);
 }
