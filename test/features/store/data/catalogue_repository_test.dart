@@ -185,8 +185,8 @@ void main() {
 
       adapter.reply(200, await fixtures.load('destination_region.json'));
       final europe = await repo.fetchDestination('europe');
-      expect(europe.coveredCountries, hasLength(6));
-      expect(europe.offers.ofType(PackageType.unlimited).single.days, 10);
+      expect(europe.coveredCountries, hasLength(42));
+      expect(europe.offers.durations(PackageType.unlimited), hasLength(5));
     });
 
     test('maps errors to ApiException', () async {

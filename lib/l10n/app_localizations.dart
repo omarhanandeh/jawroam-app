@@ -667,6 +667,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفعيل أول ما توصل'**
   String get packagesFeatureArrival;
+
+  /// Region / global page (03): the button that opens the covered-countries sheet, and that sheet's title (Stitch: "الدول المشمولة (34)").
+  ///
+  /// In ar, this message translates to:
+  /// **'الدول المشمولة ({count})'**
+  String coveredCountriesTitle(int count);
+
+  /// Placeholder of the search field in the covered-countries sheet (03).
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على دولة'**
+  String get coveredCountriesSearchHint;
+
+  /// Covered-countries sheet (03) when the search matches no country.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا دولة بهالاسم'**
+  String get coveredCountriesNoResults;
+
+  /// Info note at the bottom of the covered-countries sheet (03): one eSIM works as you cross borders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول'**
+  String get coveredCountriesNote;
 }
 
 class _AppLocalizationsDelegate

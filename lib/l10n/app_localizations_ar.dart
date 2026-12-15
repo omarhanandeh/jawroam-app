@@ -403,4 +403,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get packagesFeatureArrival => 'تفعيل أول ما توصل';
+
+  @override
+  String coveredCountriesTitle(int count) {
+    return 'الدول المشمولة ($count)';
+  }
+
+  @override
+  String get coveredCountriesSearchHint => 'دوّر على دولة';
+
+  @override
+  String get coveredCountriesNoResults => 'ما لقينا دولة بهالاسم';
+
+  @override
+  String get coveredCountriesNote =>
+      'الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول';
 }

@@ -79,7 +79,7 @@ void main() {
     final details = await load('destination_region.json');
     expect(details.destination.type, DestinationType.region);
     expect(details.destination.countriesCount, 42);
-    expect(details.coveredCountries, hasLength(6));
+    expect(details.coveredCountries, hasLength(42));
     expect(details.coveredCountries.first.code, 'DE');
     expect(details.coveredCountries.first.name, 'ألمانيا');
     expect(details.coveredCountries.first.flagUrl, isNotNull);
@@ -89,7 +89,24 @@ void main() {
       DurationChip(days: 15, count: 1),
       DurationChip(days: 30, count: 1),
     ]);
-    final roamify = details.offers.ofType(PackageType.unlimited).single;
+    // eSIM Access: one offer per period, capped per day; Roamify: one
+    // offer, cap period unknown.
+    expect(details.offers.durations(PackageType.unlimited), const [
+      DurationChip(days: 3, count: 1),
+      DurationChip(days: 7, count: 1),
+      DurationChip(days: 10, count: 1),
+      DurationChip(days: 14, count: 1),
+      DurationChip(days: 30, count: 1),
+    ]);
+    final unlimited = details.offers.ofType(PackageType.unlimited);
+    expect(unlimited.where((p) => p.packageId == 460).map((p) => p.days), [
+      3,
+      7,
+      14,
+      30,
+    ]);
+    expect(unlimited.first.dailyCap!.perDay, isTrue);
+    final roamify = unlimited.singleWhere((p) => p.packageId == 450);
     expect(roamify.days, 10);
     expect(roamify.dailyCap!.perDay, isFalse);
     expect(roamify.validityStarts, isNull);

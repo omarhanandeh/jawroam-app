@@ -70,9 +70,21 @@ void main() {
     () async {
       final region = await data('en', 'destination_region.json');
       expect(
-        [for (final c in region['covered_countries']) c['name']],
-        ['Germany', 'France', 'Italy', 'Spain', 'Netherlands', 'Turkey'],
+        [for (final c in region['covered_countries'].take(7)) c['name']],
+        [
+          'Germany',
+          'France',
+          'Italy',
+          'Spain',
+          'Netherlands',
+          'Turkey',
+          'United Kingdom',
+        ],
       );
+      // Every covered country has an English name.
+      for (final c in region['covered_countries']) {
+        expect(c['name'], matches(RegExp(r'^[A-Za-z ]+$')), reason: c['code']);
+      }
       // The API sends no name_alt there, and the mock doesn't add one.
       expect(region['covered_countries'][0].containsKey('name_alt'), isFalse);
 

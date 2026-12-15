@@ -390,4 +390,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packagesFeatureArrival => 'Turn it on when you land';
+
+  @override
+  String coveredCountriesTitle(int count) {
+    return 'Covered countries ($count)';
+  }
+
+  @override
+  String get coveredCountriesSearchHint => 'Search for a country';
+
+  @override
+  String get coveredCountriesNoResults => 'No country matches your search';
+
+  @override
+  String get coveredCountriesNote =>
+      'The eSIM switches to the local network on its own as you move between countries';
 }

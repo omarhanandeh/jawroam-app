@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
+import 'package:jawroam_app/core/widgets/app_bottom_sheet.dart';
 import 'package:jawroam_app/core/widgets/destination_row.dart';
+import 'package:jawroam_app/core/widgets/duration_chips.dart';
 import 'package:jawroam_app/core/widgets/empty_state.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
 import 'package:jawroam_app/core/widgets/package_card.dart';
@@ -14,6 +17,7 @@ import 'package:jawroam_app/core/widgets/underline_tabs.dart';
 import 'package:jawroam_app/features/packages/domain/destination_details.dart';
 import 'package:jawroam_app/features/packages/domain/package.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
+import 'package:jawroam_app/features/packages/presentation/widgets/covered_countries_sheet.dart';
 import 'package:jawroam_app/features/store/data/catalogue_repository.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
 import 'package:jawroam_app/features/store/domain/home_data.dart';
@@ -268,5 +272,118 @@ void main() {
     expect(find.text('Turkey'), findsWidgets, reason: 'top bar and hero');
     expect(find.text('Regional plans that include Turkey'), findsOneWidget);
     expect(find.text('Europe'), findsOneWidget);
+  });
+
+  group('region (03)', () {
+    testWidgets('shows the covered countries, no covering regions', (
+      tester,
+    ) async {
+      await open(tester, '/store/region/europe');
+      expect(find.byType(DestinationPackagesPage), findsOneWidget);
+      expect(find.byType(CoveredCountriesButton), findsOneWidget);
+      expect(find.text('الدول المشمولة (42)'), findsOneWidget);
+      expect(find.text('+37'), findsOneWidget, reason: '5 flags shown');
+      expect(find.textContaining('باقات إقليمية'), findsNothing);
+      expect(find.byType(DestinationRow), findsNothing);
+      expect(cards(tester), ['401', '402', '*401']);
+    });
+
+    testWidgets('a country page has no covered-countries button', (
+      tester,
+    ) async {
+      await open(tester, '/store/country/turkey');
+      expect(find.byType(CoveredCountriesButton), findsNothing);
+    });
+
+    testWidgets('the Unlimited tab has duration chips that filter', (
+      tester,
+    ) async {
+      await open(tester, '/store/region/europe');
+      await tester.tap(find.text('غير محدودة'));
+      await tester.pumpAndSettle();
+      final chips = tester.widget<DurationChips>(find.byType(DurationChips));
+      expect([for (final d in chips.durations) d.days], [3, 7, 10, 14, 30]);
+      expect(chips.total, 5);
+      expect(cards(tester), [
+        '460:3',
+        '460:7',
+        '450:10',
+        '460:14',
+        '460:30',
+        '*460:3',
+      ]);
+
+      await tester.ensureVisible(find.text('14 يوم'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('14 يوم'));
+      await tester.pumpAndSettle();
+      expect(cards(tester), ['460:14', '*460:14']);
+      expect(find.text('متابعة • \u206632.00\u2069 د.أ'), findsOneWidget);
+    });
+
+    testWidgets('the button opens the sheet, and its search filters', (
+      tester,
+    ) async {
+      await open(tester, '/store/region/europe');
+      await tester.tap(find.byType(CoveredCountriesButton));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(CoveredCountriesSheet);
+      expect(sheet, findsOneWidget);
+      // The title in the sheet, and the button under it.
+      expect(find.text('الدول المشمولة (42)'), findsNWidgets(2));
+      expect(
+        find.descendant(of: sheet, matching: find.text('ألمانيا')),
+        findsOneWidget,
+      );
+
+      // "المانيا" without the hamza still finds ألمانيا.
+      await tester.enterText(
+        find.descendant(of: sheet, matching: find.byType(TextField)),
+        'المانيا',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: sheet, matching: find.text('ألمانيا')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('فرنسا')),
+        findsNothing,
+      );
+
+      await tester.enterText(
+        find.descendant(of: sheet, matching: find.byType(TextField)),
+        'زززز',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text('ما لقينا دولة بهالاسم'), findsOneWidget);
+
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(AppBottomSheet),
+              matching: find.byIcon(Symbols.close),
+            )
+            .first, // The second one clears the search.
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CoveredCountriesSheet), findsNothing);
+    });
+
+    testWidgets('works in English', (tester) async {
+      SharedPreferences.setMockInitialValues({'locale': 'en'});
+      tester.view.physicalSize = const Size(390, 1600) * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final app = await pumpTestApp(tester, config: config);
+      await app.go('/store/region/europe');
+      expect(find.text('Covered countries (42)'), findsOneWidget);
+      await tester.tap(find.byType(CoveredCountriesButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Germany'), findsOneWidget);
+      expect(find.text('Search for a country'), findsOneWidget);
+    });
   });
 }

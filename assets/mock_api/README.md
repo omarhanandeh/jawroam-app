@@ -27,7 +27,7 @@ There are three kinds of file:
 | `GET /destinations?type=global` | 200 | `destinations_global.json` |
 | `GET /destinations?type=…&search=…` | 200 | The list above, filtered by the mock on `name`, `name_alt` and `code` (case-insensitive), as the server matches `name`, `name_ar` and `code`. Rows carry the Arabic `name` and the English `name_alt`. |
 | `GET /destinations/turkey` (and any country) | 200 | `destination_country.json`: data packages, eSIM Access unlimited offers for 3/7/14/30 days (`daily_cap.period = "day"`), `covering_regions` |
-| `GET /destinations/europe` (and any region or global) | 200 | `destination_region.json`: `covered_countries`, a Roamify unlimited offer (`daily_cap.period = null`) |
+| `GET /destinations/europe` (and any region or global) | 200 | `destination_region.json`: 42 `covered_countries`, eSIM Access unlimited offers for 3/7/14/30 days (`daily_cap.period = "day"`) and a Roamify unlimited offer for 10 days (`daily_cap.period = null`). A real region sells from one provider only; the mock has both so the page shows both cap texts. |
 
 For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` for the matching row of `destinations_*.json`, so every slug shows its own name, flag and price.
 | `GET /tutorials` | 200 | `tutorials_install_ios.json`, `tutorials_install_android.json` (by `platform`) |

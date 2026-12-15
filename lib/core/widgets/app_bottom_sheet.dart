@@ -16,18 +16,23 @@ Color appScrimColor(BuildContext context) =>
 
 /// Opens [child] in an [AppBottomSheet] and returns what the sheet pops.
 ///
-/// The sheet grows with its content up to 90% of the screen and moves up
-/// with the keyboard. Set [isDismissible] to `false` for a sheet that must
-/// be answered.
+/// The sheet opens over the whole app, tab bar included. It grows with its
+/// content up to 90% of the screen and moves up with the keyboard. Set [isDismissible] to `false` for a sheet that must
+/// be answered. With [scrollable] `false` the sheet doesn't scroll [child]
+/// itself: give it a `Column` with a `Flexible` list, so a header such as a
+/// search field stays put while the list scrolls.
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required Widget child,
   String? title,
   bool showClose = true,
   bool isDismissible = true,
+  bool scrollable = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    // Over the tab bar too: the scrim covers the whole screen.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     isDismissible: isDismissible,
@@ -36,8 +41,12 @@ Future<T?> showAppSheet<T>({
     backgroundColor: Colors.transparent,
     elevation: 0,
     barrierColor: appScrimColor(context),
-    builder: (context) =>
-        AppBottomSheet(title: title, showClose: showClose, child: child),
+    builder: (context) => AppBottomSheet(
+      title: title,
+      showClose: showClose,
+      scrollable: scrollable,
+      child: child,
+    ),
   );
 }
 
@@ -48,9 +57,14 @@ class AppBottomSheet extends StatelessWidget {
     required this.child,
     this.title,
     this.showClose = true,
+    this.scrollable = true,
   });
 
   final Widget child;
+
+  /// Scrolls [child] when it's taller than the sheet. Turn it off when
+  /// [child] scrolls its own list.
+  final bool scrollable;
 
   /// The title, already translated.
   final String? title;
@@ -135,7 +149,11 @@ class AppBottomSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
-                  Flexible(child: SingleChildScrollView(child: child)),
+                  Flexible(
+                    child: scrollable
+                        ? SingleChildScrollView(child: child)
+                        : child,
+                  ),
                 ],
               ),
             ),

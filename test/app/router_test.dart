@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
@@ -45,8 +46,17 @@ void main() {
     );
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
-    if (find.byType(DestinationPackagesPage).evaluate().isNotEmpty) {
-      return '02';
+    final packages = tester.widgetList<DestinationPackagesPage>(
+      find.byType(DestinationPackagesPage),
+    );
+    if (packages.isNotEmpty) {
+      // Both pages are the same widget; the route tells them apart.
+      return GoRouterState.of(tester.element(find.byWidget(packages.last)))
+              .uri
+              .path
+              .startsWith('/store/region/')
+          ? '03'
+          : '02';
     }
     return find.byType(StorePage).evaluate().isEmpty ? null : '01';
   }

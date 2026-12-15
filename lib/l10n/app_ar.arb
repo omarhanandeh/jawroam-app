@@ -534,5 +534,27 @@
   "packagesFeatureArrival": "تفعيل أول ما توصل",
   "@packagesFeatureArrival": {
     "description": "Feature icon at the bottom of 02 / 03: turn the eSIM on when you land."
+  },
+  "coveredCountriesTitle": "الدول المشمولة ({count})",
+  "@coveredCountriesTitle": {
+    "description": "Region / global page (03): the button that opens the covered-countries sheet, and that sheet's title (Stitch: \"الدول المشمولة (34)\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
+  "coveredCountriesSearchHint": "دوّر على دولة",
+  "@coveredCountriesSearchHint": {
+    "description": "Placeholder of the search field in the covered-countries sheet (03)."
+  },
+  "coveredCountriesNoResults": "ما لقينا دولة بهالاسم",
+  "@coveredCountriesNoResults": {
+    "description": "Covered-countries sheet (03) when the search matches no country."
+  },
+  "coveredCountriesNote": "الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول",
+  "@coveredCountriesNote": {
+    "description": "Info note at the bottom of the covered-countries sheet (03): one eSIM works as you cross borders."
   }
 }

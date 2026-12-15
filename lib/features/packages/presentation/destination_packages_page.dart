@@ -1,11 +1,15 @@
-// A country's packages (02, 02a, 02b; Stitch `52a5384c`, `3dd0d92d`,
-// `5a83e53d`).
+// A destination's packages: a country (02, 02a, 02b; Stitch `52a5384c`,
+// `3dd0d92d`, `5a83e53d`), or a region or the global plan (03, 03a, 03b;
+// Stitch `5e4d1421`, `8704018e`, `d7d1d2b0`).
 //
 // Top to bottom, 20px apart: the hero strip, the compat banner (its three
-// states are 02, 02a and 02b; the CTA stays enabled when the phone isn't
-// supported, PLAN §0 #10), the Data / Unlimited tabs with the duration
-// chips and the package cards, "regional plans that cover this country",
-// and the three feature icons. The sticky bar says "متابعة • 6.50 د.أ" and
+// states are 02 / 02a / 02b and 03 / 03a / 03b; the CTA stays enabled when
+// the phone isn't supported, PLAN §0 #10), for regions the "الدول المشمولة
+// (34)" button that opens the covered-countries sheet, the Data / Unlimited
+// tabs with the duration chips and the package cards, for countries
+// "regional plans that cover this country", and the three feature icons.
+// The duration chips show on both tabs: eSIM Access regional unlimited
+// packages come as one offer per period (API.md §2.3). The sticky bar says "متابعة • 6.50 د.أ" and
 // goes to checkout with the selected offer.
 //
 // A tab with no packages is hidden. While the page loads it shows
@@ -35,9 +39,11 @@ import '../../../core/widgets/underline_tabs.dart';
 import '../../../core/widgets/whatsapp_fab.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../device_check/presentation/widgets/device_compat_banner.dart';
+import '../../store/domain/destination.dart';
 import '../domain/destination_details.dart';
 import '../domain/package.dart';
 import 'destination_packages_controller.dart';
+import 'widgets/covered_countries_sheet.dart';
 import 'widgets/covering_regions.dart';
 import 'widgets/destination_hero.dart';
 
@@ -153,6 +159,14 @@ class _DestinationPackagesPageState
         const SizedBox(height: DestinationPackagesPage.blockGap),
         const Padding(padding: margin, child: DeviceCompatBanner()),
         const SizedBox(height: DestinationPackagesPage.blockGap),
+        if (details.destination.type != DestinationType.country &&
+            details.coveredCountries.isNotEmpty) ...[
+          Padding(
+            padding: margin,
+            child: CoveredCountriesButton(countries: details.coveredCountries),
+          ),
+          const SizedBox(height: DestinationPackagesPage.blockGap),
+        ],
         if (tab == null)
           Padding(
             padding: margin,

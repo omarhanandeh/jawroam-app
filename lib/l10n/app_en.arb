@@ -94,5 +94,9 @@
   "coveringRegionsTitle": "Regional plans that include {country}",
   "packagesFeatureQr": "Install with QR",
   "packagesFeatureSupport": "24/7 WhatsApp support",
-  "packagesFeatureArrival": "Turn it on when you land"
+  "packagesFeatureArrival": "Turn it on when you land",
+  "coveredCountriesTitle": "Covered countries ({count})",
+  "coveredCountriesSearchHint": "Search for a country",
+  "coveredCountriesNoResults": "No country matches your search",
+  "coveredCountriesNote": "The eSIM switches to the local network on its own as you move between countries"
 }

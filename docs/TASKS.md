@@ -384,7 +384,7 @@ Rules:
     - Continue goes to `/checkout?package_id=&days=`, **always with the offer's `days`** (the server ignores it when it isn't needed, API.md §6.1). The app never parses `offer_id`; it's only a list key.
     - A tab with no packages is hidden.
 
-- [ ] **T-1.12: Region and global packages (03, 03a, 03b) and the covered-countries sheet**
+- [x] **T-1.12: Region and global packages (03, 03a, 03b) and the covered-countries sheet**
   - **Files:** `lib/features/packages/presentation/widgets/covered_countries_sheet.dart` (with search), plus region handling in the T-1.11 page.
   - **Screens:** 03, 03a, 03b. **API:** `GET /destinations/{slug}` (`covered_countries`) (§3.4). **Depends on:** T-1.11, T-0.18.
   - **Done when:**

@@ -285,7 +285,15 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                   ),
                 ),
               ),
-              _page('region/:slug', '03'),
+              GoRoute(
+                path: 'region/:slug',
+                builder: (context, state) => DestinationPackagesPage(
+                  slug: state.pathParameters['slug']!,
+                  packageId: int.tryParse(
+                    state.uri.queryParameters[AppRoutes.packageIdParam] ?? '',
+                  ),
+                ),
+              ),
             ],
           ),
         ],

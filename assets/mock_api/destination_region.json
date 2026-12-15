@@ -48,6 +48,186 @@
         "code": "TR",
         "name": "تركيا",
         "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
+      {
+        "code": "GB",
+        "name": "بريطانيا",
+        "flag_url": "https://jawroam.com/storage/flags/gb.svg"
+      },
+      {
+        "code": "PT",
+        "name": "البرتغال",
+        "flag_url": "https://jawroam.com/storage/flags/pt.svg"
+      },
+      {
+        "code": "BE",
+        "name": "بلجيكا",
+        "flag_url": "https://jawroam.com/storage/flags/be.svg"
+      },
+      {
+        "code": "AT",
+        "name": "النمسا",
+        "flag_url": "https://jawroam.com/storage/flags/at.svg"
+      },
+      {
+        "code": "CH",
+        "name": "سويسرا",
+        "flag_url": "https://jawroam.com/storage/flags/ch.svg"
+      },
+      {
+        "code": "GR",
+        "name": "اليونان",
+        "flag_url": "https://jawroam.com/storage/flags/gr.svg"
+      },
+      {
+        "code": "IE",
+        "name": "أيرلندا",
+        "flag_url": "https://jawroam.com/storage/flags/ie.svg"
+      },
+      {
+        "code": "PL",
+        "name": "بولندا",
+        "flag_url": "https://jawroam.com/storage/flags/pl.svg"
+      },
+      {
+        "code": "SE",
+        "name": "السويد",
+        "flag_url": "https://jawroam.com/storage/flags/se.svg"
+      },
+      {
+        "code": "NO",
+        "name": "النرويج",
+        "flag_url": "https://jawroam.com/storage/flags/no.svg"
+      },
+      {
+        "code": "DK",
+        "name": "الدنمارك",
+        "flag_url": "https://jawroam.com/storage/flags/dk.svg"
+      },
+      {
+        "code": "FI",
+        "name": "فنلندا",
+        "flag_url": "https://jawroam.com/storage/flags/fi.svg"
+      },
+      {
+        "code": "CZ",
+        "name": "التشيك",
+        "flag_url": "https://jawroam.com/storage/flags/cz.svg"
+      },
+      {
+        "code": "HU",
+        "name": "هنغاريا",
+        "flag_url": "https://jawroam.com/storage/flags/hu.svg"
+      },
+      {
+        "code": "RO",
+        "name": "رومانيا",
+        "flag_url": "https://jawroam.com/storage/flags/ro.svg"
+      },
+      {
+        "code": "BG",
+        "name": "بلغاريا",
+        "flag_url": "https://jawroam.com/storage/flags/bg.svg"
+      },
+      {
+        "code": "HR",
+        "name": "كرواتيا",
+        "flag_url": "https://jawroam.com/storage/flags/hr.svg"
+      },
+      {
+        "code": "SI",
+        "name": "سلوفينيا",
+        "flag_url": "https://jawroam.com/storage/flags/si.svg"
+      },
+      {
+        "code": "SK",
+        "name": "سلوفاكيا",
+        "flag_url": "https://jawroam.com/storage/flags/sk.svg"
+      },
+      {
+        "code": "LU",
+        "name": "لوكسمبورغ",
+        "flag_url": "https://jawroam.com/storage/flags/lu.svg"
+      },
+      {
+        "code": "MT",
+        "name": "مالطا",
+        "flag_url": "https://jawroam.com/storage/flags/mt.svg"
+      },
+      {
+        "code": "CY",
+        "name": "قبرص",
+        "flag_url": "https://jawroam.com/storage/flags/cy.svg"
+      },
+      {
+        "code": "EE",
+        "name": "إستونيا",
+        "flag_url": "https://jawroam.com/storage/flags/ee.svg"
+      },
+      {
+        "code": "LV",
+        "name": "لاتفيا",
+        "flag_url": "https://jawroam.com/storage/flags/lv.svg"
+      },
+      {
+        "code": "LT",
+        "name": "ليتوانيا",
+        "flag_url": "https://jawroam.com/storage/flags/lt.svg"
+      },
+      {
+        "code": "IS",
+        "name": "آيسلندا",
+        "flag_url": "https://jawroam.com/storage/flags/is.svg"
+      },
+      {
+        "code": "LI",
+        "name": "ليختنشتاين",
+        "flag_url": "https://jawroam.com/storage/flags/li.svg"
+      },
+      {
+        "code": "UA",
+        "name": "أوكرانيا",
+        "flag_url": "https://jawroam.com/storage/flags/ua.svg"
+      },
+      {
+        "code": "RS",
+        "name": "صربيا",
+        "flag_url": "https://jawroam.com/storage/flags/rs.svg"
+      },
+      {
+        "code": "ME",
+        "name": "الجبل الأسود",
+        "flag_url": "https://jawroam.com/storage/flags/me.svg"
+      },
+      {
+        "code": "MK",
+        "name": "مقدونيا الشمالية",
+        "flag_url": "https://jawroam.com/storage/flags/mk.svg"
+      },
+      {
+        "code": "AL",
+        "name": "ألبانيا",
+        "flag_url": "https://jawroam.com/storage/flags/al.svg"
+      },
+      {
+        "code": "BA",
+        "name": "البوسنة والهرسك",
+        "flag_url": "https://jawroam.com/storage/flags/ba.svg"
+      },
+      {
+        "code": "MD",
+        "name": "مولدوفا",
+        "flag_url": "https://jawroam.com/storage/flags/md.svg"
+      },
+      {
+        "code": "MC",
+        "name": "موناكو",
+        "flag_url": "https://jawroam.com/storage/flags/mc.svg"
+      },
+      {
+        "code": "AD",
+        "name": "أندورا",
+        "flag_url": "https://jawroam.com/storage/flags/ad.svg"
       }
     ],
     "packages": [
@@ -104,6 +284,68 @@
         "covered_countries_count": 42
       },
       {
+        "offer_id": "460:3",
+        "package_id": 460,
+        "type": "unlimited",
+        "name": "Europe Unlimited",
+        "days": 3,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 2,
+          "data_mb": 2048,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 12.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_install",
+        "covered_countries_count": 42
+      },
+      {
+        "offer_id": "460:7",
+        "package_id": 460,
+        "type": "unlimited",
+        "name": "Europe Unlimited",
+        "days": 7,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 2,
+          "data_mb": 2048,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 19.5,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_install",
+        "covered_countries_count": 42
+      },
+      {
         "offer_id": "450:10",
         "package_id": 450,
         "type": "unlimited",
@@ -132,6 +374,68 @@
         ],
         "topup_supported": false,
         "validity_starts": null,
+        "covered_countries_count": 42
+      },
+      {
+        "offer_id": "460:14",
+        "package_id": 460,
+        "type": "unlimited",
+        "name": "Europe Unlimited",
+        "days": 14,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 2,
+          "data_mb": 2048,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 32.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_install",
+        "covered_countries_count": 42
+      },
+      {
+        "offer_id": "460:30",
+        "package_id": 460,
+        "type": "unlimited",
+        "name": "Europe Unlimited",
+        "days": 30,
+        "data_gb": null,
+        "data_mb": null,
+        "daily_cap": {
+          "data_gb": 2,
+          "data_mb": 2048,
+          "after_cap": "512 Kbps",
+          "period": "day"
+        },
+        "price": {
+          "amount": 55.0,
+          "currency": "JOD"
+        },
+        "original_price": null,
+        "best_value": false,
+        "popular": false,
+        "speed": "4G/5G",
+        "operators": [
+          "Vodafone",
+          "Orange",
+          "Telekom"
+        ],
+        "topup_supported": false,
+        "validity_starts": "on_install",
         "covered_countries_count": 42
       }
     ],
