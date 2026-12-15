@@ -1,13 +1,13 @@
 # Jawroam Mobile API v1: Target Contract (MVP)
 
-**Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-app-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**. (The branch name `mobile-v1` is already taken by an unrelated device-check change, PR #145, and isn't used for this work.)
+**Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**.
 
 **Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, notifications, the native device check, invoices, and order cancellation by the customer. **Usage is in the MVP** (§2.4).
 
 **Sources:**
 - Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
-- **Pinned base commit:** `origin/getroamify-integration` **`43d52b4`** (2026-12-13, "Merge pull request #146 from omarhanandeh/coupons"). It includes the coupons feature (PR #146) that §6.1 and §6.2 use.
-- **The base branch moves fast.** Before starting each backend group (§11), fetch, compare the branch tip with the pinned commit (`git log 43d52b4..origin/getroamify-integration`), re-check the services that group reuses, then update the pinned commit here.
+- **Pinned base commit:** `origin/getroamify-integration` **`e6769f2`** (2026-12-15, "Merge pull request #148 from omarhanandeh/legal-name-footer"). It includes the coupons feature (PR #146) that §6.1 and §6.2 use. PRs #147 and #148 (legal business name in the footer, terms, privacy and SEO JSON-LD) only touch `frontend/`, so the contract is unchanged; `config/legal.php` is untouched.
+- **The base branch moves fast.** Before starting each backend group (§11), fetch, compare the branch tip with the pinned commit (`git log e6769f2..origin/getroamify-integration`), re-check the services that group reuses, then update the pinned commit here.
 - That branch sells packages from **two eSIM providers**: eSIM Access and **Roamify**. Each location picks one provider in `countries.supplier`, and `EsimPackage::fromSelectedSupplier()` applies that choice. The contract hides the provider from the app; where the providers behave differently, this document says so.
 - The old `mobile-api` branch was read only to understand the business logic. Nothing in this contract depends on it.
 
@@ -1167,7 +1167,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 
 ## 11. Build order for Laravel
 
-Work on branch **`mobile-app-v1`**, created from the latest `origin/getroamify-integration` (pinned commit in the header). Each group ends with its feature tests passing, and can be merged, deployed and used by the app on its own. Each group depends only on the groups before it. **Before starting each group,** compare the base branch tip with the pinned commit and re-check the services the group reuses (see "Sources" at the top).
+Work on branch **`mobile-v1`**, created from the latest `origin/getroamify-integration` (pinned commit in the header). Each group ends with its feature tests passing, and can be merged, deployed and used by the app on its own. Each group depends only on the groups before it. **Before starting each group,** compare the base branch tip with the pinned commit and re-check the services the group reuses (see "Sources" at the top).
 
 Where the code goes:
 - Controllers in `app/Http/Controllers/Api/V1/Mobile/`

@@ -3,10 +3,10 @@
 This file breaks the backend MVP from [API.md](API.md) §11 into small tasks, done in order. Each task is one endpoint, middleware, resource or service, small enough to finish and test in one session.
 
 - **Repository:** `~/esim`
-- **Branch:** `mobile-app-v1`, created from the latest `origin/getroamify-integration`. (`mobile-v1` already exists for an unrelated device-check change, PR #145; don't use it.)
+- **Branch:** `mobile-v1`, created from the latest `origin/getroamify-integration`.
 - **Contract:** [API.md](API.md). The app-side tasks are in [TASKS.md](TASKS.md).
 
-Everything here was checked against `origin/getroamify-integration` at **`43d52b4`** (2026-12-13, after the coupons merge, PR #146), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
+Everything here was checked against `origin/getroamify-integration` at **`e6769f2`** (2026-12-15, after PRs #147 and #148, which only change `frontend/`; `config/legal.php` is unchanged), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
 
 ---
 
@@ -27,7 +27,7 @@ A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.
 
 | ID | Decision | Tasks affected |
 |---|---|---|
-| **R1** | The branch is **`mobile-app-v1`**, from the latest `origin/getroamify-integration`, pinned at `43d52b4`. `mobile-v1` is taken (PR #145). The pin is re-checked before each group. | Setup |
+| **R1** | The branch is **`mobile-v1`**, from the latest `origin/getroamify-integration`, pinned at `e6769f2`. The pin is re-checked before each group. | Setup |
 | **R2** | **Promo codes are in the MVP.** `GET /checkout/options` and `POST /orders` take an optional `coupon_code`, using the coupons from PR #146 (`CouponService`, `DiscountService::forQuote(..., $coupon)`, `CliqCheckoutService::start(..., $couponCode)`). | B-7.1, B-7.2, B-7.3, B-7.4 |
 | **R3** | No per-phone `mobile-otp` limiter, so `otp_cooldown` always reaches the app. | B-1.1, B-4.5 |
 | **R4** | A suspended user gets **403 `account_suspended`** everywhere, including on 🔒 endpoints with a valid token. | B-3.3 |
@@ -43,8 +43,8 @@ A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.
 
 ### Setup
 
-1. In `~/esim`, run `git fetch`, then `git switch -c mobile-app-v1 origin/getroamify-integration`. Always branch from `origin`, never from a local branch that may be behind.
-2. **Before each group:** run `git fetch` and `git log <pinned>..origin/getroamify-integration`. If the base moved, re-read the services and controllers the group reuses (named in its tasks), merge the base into `mobile-app-v1`, fix the contract if anything changed, and update the pinned commit in API.md "Sources".
+1. In `~/esim`, run `git fetch`, then `git switch -C mobile-v1 origin/getroamify-integration` (or `git switch mobile-v1` if it already points at the tip). Always branch from `origin`, never from a local branch that may be behind.
+2. **Before each group:** run `git fetch` and `git log <pinned>..origin/getroamify-integration`. If the base moved, re-read the services and controllers the group reuses (named in its tasks), merge the base into `mobile-v1`, fix the contract if anything changed, and update the pinned commit in API.md "Sources".
 3. Tests use MySQL `laravel_test`, as described in `~/esim/CLAUDE.md`.
 4. **Never read or copy `.env`.** Config values are named in the deploy checklists only.
 
@@ -102,7 +102,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 1: Foundation and config
 
-- [ ] **B-1.1: Mobile route group and rate limiters**
+- [x] **B-1.1: Mobile route group and rate limiters**
   - **Files:** `routes/api/mobile.php`; `app/Providers/RouteServiceProvider.php` (register the file with prefix `api/v1/mobile` and the new `mobile` middleware group, plus the limiters `mobile`, `mobile-auth`, `mobile-register` and `mobile-checkout`; there's deliberately **no** per-phone `mobile-otp` limiter, see API.md §1.8); `app/Http/Kernel.php` (the `mobile` middleware group).
   - **Why a separate group:** routes inside `routes/api.php` get `throttle:api` (60/min). Its `tokenPrincipal()` only knows `api_token` values, so every Sanctum token would fall into a shared per-IP bucket. The mobile group uses `SubstituteBindings`, `SetLocale` (reused) and `throttle:mobile`.
   - Each limiter returns the mobile error envelope itself, with `error_code: too_many_requests` and `data.retry_after`. This is needed because `Handler` passes `HttpResponseException` responses through unchanged.

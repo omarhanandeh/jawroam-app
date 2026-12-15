@@ -423,7 +423,7 @@ Conventions:
 
 ## 5. API endpoints per screen (`{BASE_URL}/api/v1/mobile`)
 
-The full contract is in **[API.md](API.md)**. It's a **target design** for a new API that will be built from scratch on the backend branch `mobile-app-v1`, created from the latest `origin/getroamify-integration` (the backend's real main line), pinned at `43d52b4` in API.md and re-checked before each backend group. That branch sells packages from two eSIM providers, eSIM Access and Roamify; the API hides which provider a package comes from. The old `mobile-api` branch is used only to understand business logic. This section maps each screen to its endpoints and lists the rules the app depends on.
+The full contract is in **[API.md](API.md)**. It's a **target design** for a new API that will be built from scratch on the backend branch `mobile-v1`, created from the latest `origin/getroamify-integration` (the backend's real main line), pinned at `e6769f2` in API.md and re-checked before each backend group. That branch sells packages from two eSIM providers, eSIM Access and Roamify; the API hides which provider a package comes from. The old `mobile-api` branch is used only to understand business logic. This section maps each screen to its endpoints and lists the rules the app depends on.
 
 **Rules the app depends on** (details in API.md §1):
 
