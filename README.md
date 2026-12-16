@@ -35,6 +35,18 @@ flutter run \
 
 Replace the URL with the backend you want, for example staging. `USE_MOCK_API=false` without an `API_BASE_URL` still uses the mock.
 
+### With a local backend (Android, debug builds)
+
+Run the backend on your laptop so it listens on the network (for example `php artisan serve --host=0.0.0.0 --port=8000`), connect the phone or emulator to the same Wi-Fi, and pass the laptop's IP:
+
+```sh
+flutter run --debug \
+  --dart-define=USE_MOCK_API=false \
+  --dart-define=API_BASE_URL=http://<laptop-ip>:<port>
+```
+
+Plain `http://` works only in Android **debug** builds: `android/app/src/debug/res/xml/network_security_config.xml` allows cleartext traffic there. Release and profile builds don't include it, so they keep Android's default and refuse cleartext HTTP. On the Android emulator, `http://10.0.2.2:<port>` reaches the laptop's `localhost`. iOS isn't covered: its App Transport Security still blocks plain HTTP.
+
 ## Tests and checks
 
 ```sh
