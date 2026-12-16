@@ -432,7 +432,7 @@ Rules:
     - A 403 `account_suspended` from `/auth/me` signs the user out and shows the server's message.
     - Logout clears everything.
 
-- [ ] **T-2.4: Phone and password fields**
+- [x] **T-2.4: Phone and password fields**
   - **Files:** `lib/core/widgets/phone_field.dart` (+962 block, 9-digit LTR input, read-only "موثّق" variant, normalises to E.164), `password_field.dart`, `password_strength_meter.dart`, `match_hint.dart`, `rule_chip.dart`, `lib/core/utils/phone.dart`, and tests.
   - **Screens:** 10, 10.1, 10.2, 10.3, 11.2, 11.4. **API:** phone input rules (§4 intro). **Depends on:** T-0.17.
   - **Done when:**

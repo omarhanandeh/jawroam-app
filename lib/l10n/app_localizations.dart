@@ -703,6 +703,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نفتح الصفحة'**
   String get webViewErrorTitle;
+
+  /// Phone field hint (10, 10.1, 10.2, 11.2). Latin digits in both languages.
+  ///
+  /// In ar, this message translates to:
+  /// **'7X XXX XXXX'**
+  String get phoneHint;
+
+  /// Screen-reader label of the fixed +962 block of the phone field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأردن +962'**
+  String get phoneCountryJordan;
+
+  /// Chip next to the read-only, verified phone (11.2, Stitch: "موثّق").
+  ///
+  /// In ar, this message translates to:
+  /// **'موثّق'**
+  String get phoneVerified;
+
+  /// Phone field error when the number isn't a complete Jordanian mobile.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخّل رقم موبايل أردني صحيح، مثل 79 123 4567'**
+  String get phoneInvalid;
+
+  /// Password field hint (10.1, 10.3, Stitch: "8 أحرف على الأقل").
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل'**
+  String get passwordHint;
+
+  /// Password strength level (10.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة'**
+  String get passwordStrengthWeak;
+
+  /// Password strength level (10.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get passwordStrengthMedium;
+
+  /// Password strength level (10.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية'**
+  String get passwordStrengthStrong;
+
+  /// Tip at the end of the strength row, weak.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيد أرقام وأحرف كبيرة ورموز عشان تصير أقوى'**
+  String get passwordStrengthWeakTip;
+
+  /// Tip at the end of the strength row, medium.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبولة، والرموز بتخليها أقوى'**
+  String get passwordStrengthMediumTip;
+
+  /// Tip at the end of the strength row, strong.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز، كلمة مرور قوية'**
+  String get passwordStrengthStrongTip;
+
+  /// Screen-reader label of the strength meter.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور: {level}'**
+  String passwordStrengthLabel(String level);
+
+  /// Under the confirm field when both passwords match (10.1, 10.3, 11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتين المرور متطابقات'**
+  String get passwordsMatch;
+
+  /// Under the confirm field when the passwords differ.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتين المرور مش متطابقات'**
+  String get passwordsDontMatch;
+
+  /// Caption above the password rule chips (10.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط كلمة المرور:'**
+  String get passwordRulesTitle;
+
+  /// The password rule chip (PLAN §3: at least 8 characters including a number).
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل وفيها رقم'**
+  String get passwordRuleLengthNumber;
 }
 
 class _AppLocalizationsDelegate

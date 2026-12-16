@@ -411,4 +411,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webViewErrorTitle => 'Couldn\'t open the page';
+
+  @override
+  String get phoneHint => '7X XXX XXXX';
+
+  @override
+  String get phoneCountryJordan => 'Jordan +962';
+
+  @override
+  String get phoneVerified => 'Verified';
+
+  @override
+  String get phoneInvalid =>
+      'Enter a valid Jordanian mobile number, like 79 123 4567';
+
+  @override
+  String get passwordHint => 'At least 8 characters';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthMedium => 'Medium';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get passwordStrengthWeakTip =>
+      'Add numbers, capitals and symbols to make it stronger';
+
+  @override
+  String get passwordStrengthMediumTip => 'Okay. Symbols make it stronger';
+
+  @override
+  String get passwordStrengthStrongTip => 'Great, that’s a strong password';
+
+  @override
+  String passwordStrengthLabel(String level) {
+    return 'Password strength: $level';
+  }
+
+  @override
+  String get passwordsMatch => 'Passwords match';
+
+  @override
+  String get passwordsDontMatch => 'Passwords don’t match';
+
+  @override
+  String get passwordRulesTitle => 'Password rules:';
+
+  @override
+  String get passwordRuleLengthNumber => 'At least 8 characters with a number';
 }

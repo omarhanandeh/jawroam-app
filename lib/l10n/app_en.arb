@@ -100,5 +100,21 @@
   "coveredCountriesNoResults": "No country matches your search",
   "coveredCountriesNote": "The eSIM switches to the local network on its own as you move between countries",
   "deviceCheckTitle": "Device check",
-  "webViewErrorTitle": "Couldn't open the page"
+  "webViewErrorTitle": "Couldn't open the page",
+  "phoneHint": "7X XXX XXXX",
+  "phoneCountryJordan": "Jordan +962",
+  "phoneVerified": "Verified",
+  "phoneInvalid": "Enter a valid Jordanian mobile number, like 79 123 4567",
+  "passwordHint": "At least 8 characters",
+  "passwordStrengthWeak": "Weak",
+  "passwordStrengthMedium": "Medium",
+  "passwordStrengthStrong": "Strong",
+  "passwordStrengthWeakTip": "Add numbers, capitals and symbols to make it stronger",
+  "passwordStrengthMediumTip": "Okay. Symbols make it stronger",
+  "passwordStrengthStrongTip": "Great, that’s a strong password",
+  "passwordStrengthLabel": "Password strength: {level}",
+  "passwordsMatch": "Passwords match",
+  "passwordsDontMatch": "Passwords don’t match",
+  "passwordRulesTitle": "Password rules:",
+  "passwordRuleLengthNumber": "At least 8 characters with a number"
 }

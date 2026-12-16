@@ -32,10 +32,15 @@ import '../core/widgets/glass_chip.dart';
 import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/hero_strip.dart';
 import '../core/widgets/info_chip.dart';
+import '../core/widgets/match_hint.dart';
 import '../core/widgets/package_card.dart';
+import '../core/widgets/password_field.dart';
+import '../core/widgets/password_strength_meter.dart';
+import '../core/widgets/phone_field.dart';
 import '../core/widgets/price_text.dart';
 import '../core/widgets/promo_carousel.dart';
 import '../core/widgets/result_screen.dart';
+import '../core/widgets/rule_chip.dart';
 import '../core/widgets/search_field.dart';
 import '../core/widgets/selectable_option_card.dart';
 import '../core/widgets/skeleton.dart';
@@ -74,6 +79,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Compat banner', _compatBanners),
     ('Hero strip, chips', _heroAndChips),
     ('Package cards, duration chips', _packageCards),
+    ('Phone and password fields', _phoneAndPassword),
   ];
 
   @override
@@ -939,4 +945,63 @@ class _PackageCardsSampleState extends State<_PackageCardsSample> {
     }
     return _column(children);
   }
+}
+
+// T-2.4 ----------------------------------------------------------------------
+
+Widget _phoneAndPassword(BuildContext context) => _column([
+  const _Label('PhoneField: bordered (type 07…, or paste +962…)'),
+  PhoneField(label: _s(context, 'رقم الهاتف', 'Phone number')),
+  const _Label('PhoneField: filled'),
+  PhoneField(
+    label: _s(context, 'رقم الهاتف', 'Phone number'),
+    variant: AppTextFieldVariant.filled,
+  ),
+  const _Label('PhoneField: read-only, verified'),
+  PhoneField(
+    label: _s(context, 'رقم الهاتف', 'Phone number'),
+    value: '+962791234567',
+    readOnly: true,
+    verified: true,
+  ),
+  const _Label('PasswordField + meter + match hint + rules (type to try)'),
+  const _PasswordSample(),
+  const _Label('RuleChip: met / not met'),
+  _wrap([
+    RuleChip(label: _s(context, 'قاعدة متحققة', 'Rule met'), met: true),
+    RuleChip(label: _s(context, 'قاعدة ناقصة', 'Rule not met'), met: false),
+  ]),
+]);
+
+class _PasswordSample extends StatefulWidget {
+  const _PasswordSample();
+
+  @override
+  State<_PasswordSample> createState() => _PasswordSampleState();
+}
+
+class _PasswordSampleState extends State<_PasswordSample> {
+  String _password = '';
+  String _confirmation = '';
+
+  @override
+  Widget build(BuildContext context) => _column([
+    PasswordField(
+      label: _s(context, 'كلمة المرور الجديدة', 'New password'),
+      newPassword: true,
+      onChanged: (v) => setState(() => _password = v),
+    ),
+    const SizedBox(height: 12),
+    PasswordStrengthMeter(password: _password),
+    const SizedBox(height: AppSpacing.lg),
+    PasswordField(
+      label: _s(context, 'تأكيد كلمة المرور', 'Confirm password'),
+      hint: _s(context, 'أعد كتابة كلمة المرور', 'Type the password again'),
+      newPassword: true,
+      onChanged: (v) => setState(() => _confirmation = v),
+    ),
+    MatchHint(password: _password, confirmation: _confirmation),
+    const SizedBox(height: AppSpacing.lg),
+    PasswordRulesBox(password: _password),
+  ]);
 }

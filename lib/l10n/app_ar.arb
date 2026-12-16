@@ -564,5 +564,74 @@
   "webViewErrorTitle": "ما قدرنا نفتح الصفحة",
   "@webViewErrorTitle": {
     "description": "In-app web view when the page can't load (10.4b, Stitch: \"ما قدرنا نفتح الصفحة\"). The message under it is errorOfflineMessage."
+  },
+  "phoneHint": "7X XXX XXXX",
+  "@phoneHint": {
+    "description": "Phone field hint (10, 10.1, 10.2, 11.2). Latin digits in both languages."
+  },
+  "phoneCountryJordan": "الأردن +962",
+  "@phoneCountryJordan": {
+    "description": "Screen-reader label of the fixed +962 block of the phone field."
+  },
+  "phoneVerified": "موثّق",
+  "@phoneVerified": {
+    "description": "Chip next to the read-only, verified phone (11.2, Stitch: \"موثّق\")."
+  },
+  "phoneInvalid": "دخّل رقم موبايل أردني صحيح، مثل 79 123 4567",
+  "@phoneInvalid": {
+    "description": "Phone field error when the number isn't a complete Jordanian mobile."
+  },
+  "passwordHint": "8 أحرف على الأقل",
+  "@passwordHint": {
+    "description": "Password field hint (10.1, 10.3, Stitch: \"8 أحرف على الأقل\")."
+  },
+  "passwordStrengthWeak": "ضعيفة",
+  "@passwordStrengthWeak": {
+    "description": "Password strength level (10.3)."
+  },
+  "passwordStrengthMedium": "متوسطة",
+  "@passwordStrengthMedium": {
+    "description": "Password strength level (10.3)."
+  },
+  "passwordStrengthStrong": "قوية",
+  "@passwordStrengthStrong": {
+    "description": "Password strength level (10.3)."
+  },
+  "passwordStrengthWeakTip": "زيد أرقام وأحرف كبيرة ورموز عشان تصير أقوى",
+  "@passwordStrengthWeakTip": {
+    "description": "Tip at the end of the strength row, weak."
+  },
+  "passwordStrengthMediumTip": "مقبولة، والرموز بتخليها أقوى",
+  "@passwordStrengthMediumTip": {
+    "description": "Tip at the end of the strength row, medium."
+  },
+  "passwordStrengthStrongTip": "ممتاز، كلمة مرور قوية",
+  "@passwordStrengthStrongTip": {
+    "description": "Tip at the end of the strength row, strong."
+  },
+  "passwordStrengthLabel": "قوة كلمة المرور: {level}",
+  "@passwordStrengthLabel": {
+    "description": "Screen-reader label of the strength meter.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordsMatch": "كلمتين المرور متطابقات",
+  "@passwordsMatch": {
+    "description": "Under the confirm field when both passwords match (10.1, 10.3, 11.4)."
+  },
+  "passwordsDontMatch": "كلمتين المرور مش متطابقات",
+  "@passwordsDontMatch": {
+    "description": "Under the confirm field when the passwords differ."
+  },
+  "passwordRulesTitle": "شروط كلمة المرور:",
+  "@passwordRulesTitle": {
+    "description": "Caption above the password rule chips (10.3)."
+  },
+  "passwordRuleLengthNumber": "8 أحرف على الأقل وفيها رقم",
+  "@passwordRuleLengthNumber": {
+    "description": "The password rule chip (PLAN §3: at least 8 characters including a number)."
   }
 }

@@ -31,6 +31,11 @@ enum AppTextFieldVariant {
 ///   it for emails, passwords, codes and numbers.
 /// - [labelTrailing] sits at the end of the label row (11.4 "نسيت كلمة
 ///   المرور؟", 11.2 "موثّق").
+/// - [prefix] is a widget at the start of the box, sized to its content (the
+///   phone field's +962 block). It wins over [leadingIcon].
+/// - [ltrBox] lays the whole box out left-to-right in Arabic too, so the
+///   [prefix] sits on the left (the phone field). The label and error keep
+///   the app's direction.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -45,6 +50,8 @@ class AppTextField extends StatefulWidget {
     this.apiField,
     this.variant = AppTextFieldVariant.bordered,
     this.leadingIcon,
+    this.prefix,
+    this.ltrBox = false,
     this.obscure = false,
     this.ltr = false,
     this.enabled = true,
@@ -54,6 +61,7 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.inputFormatters,
+    this.letterSpacing,
     this.onChanged,
     this.onSubmitted,
   });
@@ -80,6 +88,8 @@ class AppTextField extends StatefulWidget {
 
   final AppTextFieldVariant variant;
   final IconData? leadingIcon;
+  final Widget? prefix;
+  final bool ltrBox;
   final bool obscure;
   final bool ltr;
   final bool enabled;
@@ -89,6 +99,9 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Extra spacing between the typed characters (the phone digits).
+  final double? letterSpacing;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -138,7 +151,9 @@ class _AppTextFieldState extends State<AppTextField> {
     final idle = border(hasError ? colors.error : colors.border);
     // PLAN §0 #5: focus rings use `accent`.
     final focused = border(hasError ? colors.error : colors.accent, 2);
-    final textDirection = widget.ltr ? TextDirection.ltr : null;
+    final textDirection = widget.ltr || widget.ltrBox
+        ? TextDirection.ltr
+        : null;
 
     Widget? suffix;
     if (widget.obscure) {
@@ -153,7 +168,7 @@ class _AppTextFieldState extends State<AppTextField> {
       );
     }
 
-    final field = TextField(
+    Widget field = TextField(
       controller: widget.controller,
       focusNode: widget.focusNode,
       enabled: widget.enabled,
@@ -169,8 +184,11 @@ class _AppTextFieldState extends State<AppTextField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       textDirection: textDirection,
-      textAlign: widget.ltr ? TextAlign.left : TextAlign.start,
-      style: AppTextStyles.bodyLg.copyWith(color: colors.textPrimary),
+      textAlign: widget.ltr || widget.ltrBox ? TextAlign.left : TextAlign.start,
+      style: AppTextStyles.bodyLg.copyWith(
+        color: colors.textPrimary,
+        letterSpacing: widget.letterSpacing,
+      ),
       cursorColor: colors.accent,
       decoration: InputDecoration(
         hintText: widget.hint,
@@ -186,13 +204,17 @@ class _AppTextFieldState extends State<AppTextField> {
           vertical: 12,
         ),
         constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
-        prefixIcon: widget.leadingIcon == null
-            ? null
-            : Icon(widget.leadingIcon, size: 20, color: colors.textMuted),
-        prefixIconConstraints: const BoxConstraints.tightFor(
-          width: 44,
-          height: AppSpacing.minTouchTarget,
-        ),
+        prefixIcon:
+            widget.prefix ??
+            (widget.leadingIcon == null
+                ? null
+                : Icon(widget.leadingIcon, size: 20, color: colors.textMuted)),
+        prefixIconConstraints: widget.prefix != null
+            ? const BoxConstraints(minHeight: AppSpacing.minTouchTarget)
+            : const BoxConstraints.tightFor(
+                width: 44,
+                height: AppSpacing.minTouchTarget,
+              ),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints.tightFor(
           width: AppSpacing.minTouchTarget,
@@ -206,6 +228,10 @@ class _AppTextFieldState extends State<AppTextField> {
         focusedErrorBorder: focused,
       ),
     );
+
+    if (widget.ltrBox) {
+      field = Directionality(textDirection: TextDirection.ltr, child: field);
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,

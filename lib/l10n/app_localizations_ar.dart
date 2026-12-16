@@ -424,4 +424,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get webViewErrorTitle => 'ما قدرنا نفتح الصفحة';
+
+  @override
+  String get phoneHint => '7X XXX XXXX';
+
+  @override
+  String get phoneCountryJordan => 'الأردن +962';
+
+  @override
+  String get phoneVerified => 'موثّق';
+
+  @override
+  String get phoneInvalid => 'دخّل رقم موبايل أردني صحيح، مثل 79 123 4567';
+
+  @override
+  String get passwordHint => '8 أحرف على الأقل';
+
+  @override
+  String get passwordStrengthWeak => 'ضعيفة';
+
+  @override
+  String get passwordStrengthMedium => 'متوسطة';
+
+  @override
+  String get passwordStrengthStrong => 'قوية';
+
+  @override
+  String get passwordStrengthWeakTip =>
+      'زيد أرقام وأحرف كبيرة ورموز عشان تصير أقوى';
+
+  @override
+  String get passwordStrengthMediumTip => 'مقبولة، والرموز بتخليها أقوى';
+
+  @override
+  String get passwordStrengthStrongTip => 'ممتاز، كلمة مرور قوية';
+
+  @override
+  String passwordStrengthLabel(String level) {
+    return 'قوة كلمة المرور: $level';
+  }
+
+  @override
+  String get passwordsMatch => 'كلمتين المرور متطابقات';
+
+  @override
+  String get passwordsDontMatch => 'كلمتين المرور مش متطابقات';
+
+  @override
+  String get passwordRulesTitle => 'شروط كلمة المرور:';
+
+  @override
+  String get passwordRuleLengthNumber => '8 أحرف على الأقل وفيها رقم';
 }
