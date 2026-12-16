@@ -691,7 +691,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 7: CliQ checkout
 
-- [ ] **B-7.1: Extract the checkout quote, with coupons** 🔁
+- [x] **B-7.1: Extract the checkout quote, with coupons** 🔁
   - **Re-checked against `43d52b4`:** after PR #146, the quote logic lives inline in `Customer\CheckoutController@quote` and now handles coupons: `Coupon::normalizeCode()`, `CouponService::validate()` per method, then `DiscountService::forQuote($agent, $package, $quote, $days, $method, $coupon)`, whose `display` block has `original`, `package_discount`, `payment_discount`, `coupon_discount` and `final`, plus a `coupon` block (`applied`, `reason`, `reduced_by_floor`, `percentage`). The main store comes from `CustomerCheckoutService::mainStore()`. There's no service to reuse yet, so the extraction is still needed, and it must now include the coupon part.
   - **Files:** `app/Services/Payments/CheckoutQuoteService.php` (new; `forMethod(User $customer, EsimPackage $package, ?int $days, string $method, string $currencyCode, ?string $couponCode): array` returns the priced `PriceQuote`, the `display` breakdown, the payment-discount info and the coupon state `{applied, reason, reduced_by_floor, percentage}` or `null` when no code was given), `Customer/CheckoutController@quote` (calls the service once per method; its response stays byte-for-byte the same).
   - **What moves, unchanged:** `PackagePriceService::b2c()->times(days)`, coupon validation (`validate()` returning a reason string or a `Coupon`), `DiscountService::forQuote()` with the coupon, `coupon_discount = 0.00` when the code isn't usable, and the `payment_discount_info` block.
