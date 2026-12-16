@@ -446,7 +446,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 4: Registration and OTP *(follows C1 and C3)*
 
-- [ ] **B-4.1: Extract customer creation** 🔁 *(C1)*
+- [x] **B-4.1: Extract customer creation** 🔁 *(C1)*
   - **Files:** `app/Services/Customer/CustomerRegistrationService.php` (new; `availability(phone, email)` and `create(data, phone, region, otpChannel, source)`), `CustomerAuthController` (its `verifyOtp` / `createCustomer` / email-taken checks call the service).
   - **What moves, unchanged:**
     - the email-taken and phone-taken checks, including agent-linked phones;
