@@ -459,8 +459,8 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Depends on:** B-3.2.
   - **Done when:** every `tests/Feature/Auth/Customer*` test passes unchanged, and the service has unit tests, including agent-order linking (an unlinked agent order for the phone is linked; an order that already has a customer, a B2C order, and an order for another phone are not).
 
-- [ ] **B-4.2: Extract the reset-token steps** 🔁
-  - **Files:** `app/Services/Customer/CustomerPasswordResetService.php` (new; `issueToken(phone, channel)` after a successful OTP verify, and `consume(phone, token, newPassword)`), `CustomerPasswordController` (calls the service).
+- [x] **B-4.2: Extract the reset-token steps** 🔁
+  - **Files:** `app/Services/Customer/CustomerPasswordResetService.php` (new; `issueToken(phone)` after a successful OTP verify, and `consume(phone, token, newPassword)`), `CustomerPasswordController` (calls the service).
   - **What moves, unchanged:** the 60-character token hashed with `Hash::make` into `phone_otps.reset_token_hash`, the `RESET_TOKEN_TTL_MINUTES` check, setting the password, clearing `api_token`, `markPhoneVerified`, and deleting the OTP row.
   - **Depends on:** B-1.2.
   - **Done when:** `CustomerForgotPasswordTest` and the related tests pass unchanged, and the service has unit tests (an expired token, a reused token).
