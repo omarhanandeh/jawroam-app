@@ -90,14 +90,19 @@ The mock repositories return an error fixture for these inputs, so every error s
 | | Phone `123` | 422 `validation_failed` |
 | | Email `ratelimit@example.com` | 429 `too_many_requests` |
 | | Phone `790000004` | 200 with `whatsapp_available: false` |
+| | `accept_terms` `false` | 422 `validation_failed` on `accept_terms` |
 | `POST /auth/otp/send` | Phone `790000000` (`purpose=register`) | 409 `phone_taken` |
 | | Phone `790000001` | 429 `otp_cooldown` |
 | | Phone `790000002` | 429 `otp_blocked` |
 | | Phone `790000003` | 503 `otp_send_failed` |
+| | Phone `790000004` | 200 with `channel: sms` (no WhatsApp) |
+| | Any phone, a second send within 60 s | 429 `otp_cooldown` with the seconds left |
+| | Any phone, a 5th send within the hour | 429 `otp_blocked` (`blocked_until` = 1 h after the 4th send) |
 | `POST /auth/otp/verify` | Code `000000` | 422 `otp_invalid` |
 | | Code `111111` | 422 `otp_expired` |
 | | Code `222222` | 429 `otp_max_attempts` |
 | | Code `333333` | 404 `otp_not_found` |
+| | A code that isn't 6 digits | 422 `validation_failed` on `code` |
 | | Phone `790000000` (`purpose=register`) | 409 `phone_taken` |
 | | Email `taken@example.com` (`purpose=register`) | 409 `email_taken` |
 | `POST /auth/login` | Password `wrong-pass` | 401 `invalid_credentials` |
@@ -106,7 +111,7 @@ The mock repositories return an error fixture for these inputs, so every error s
 | `POST /auth/reset-password` | Phone `790000005` | 422 `invalid_reset_token` |
 | | Password shorter than 8 characters | 422 `validation_failed` |
 
-Any other code on `otp/verify` succeeds.
+Any other code on `otp/verify` succeeds. `register` creates no account; a successful `otp/verify` with `purpose=register` does, and after that the same phone gets `phone_taken` on register, `otp/send` and `otp/verify`, as on the server. The mock forgets its accounts and send counts when the app restarts.
 
 ### Account
 

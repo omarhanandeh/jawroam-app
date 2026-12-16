@@ -411,7 +411,7 @@ Rules:
     - Every auth fixture parses.
     - The `data` timing on `otp_cooldown` / `otp_blocked` errors is readable from `ApiException`.
 
-- [ ] **T-2.2: Auth repository**
+- [x] **T-2.2: Auth repository**
   - **Files:** `lib/features/auth/data/auth_repository.dart` (interface, `MockAuthRepository`, `DioAuthRepository`, provider). Methods: register, sendOtp, verifyOtp, login, resetPassword, logout, me.
   - **Sign-up is two calls** (API.md §4.1, §4.3): `register(RegistrationDraft)` only checks the form and returns `{phone, whatsappAvailable}`; `verifyOtp(phone, code, purpose, {RegistrationDraft? draft})` sends the draft's fields with the code when `purpose = register`, and returns `{token, user}`. The draft is required for `register` and not sent for `reset`.
   - **How the mock behaves:**
