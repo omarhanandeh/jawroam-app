@@ -698,7 +698,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Depends on:** B-1.2.
   - **Done when:** the website quote, checkout, discount and coupon tests pass unchanged (`CheckoutQuotePackageTest`, `CheckoutQuoteTopUpFlagTest`, `CustomerCheckoutTest`, `CustomerOrderDiscountTest`, `B2cDiscountTest`, `B2cDiscountQaTest`, `CouponCheckoutTest`, `CouponTest`), and the service has unit tests for no code, an applied coupon, a coupon beaten by the package discount, and each `CouponService` reason.
 
-- [ ] **B-7.2: `GET /checkout/options`**
+- [x] **B-7.2: `GET /checkout/options`**
   - **Files:** `Mobile/CheckoutController@options`, `Requests/Mobile/CheckoutOptionsRequest.php` (`package_id`, `days` optional `in:3,7,14,30`, `coupon_code` optional string max 50), `Resources/Mobile/CheckoutOptionsResource.php`.
   - **What it does:**
     - Finds the package through `PurchasablePackages` (B-2.1). Anything else gives 404 `package_not_found`, including daily, travel-date and other-supplier packages.
