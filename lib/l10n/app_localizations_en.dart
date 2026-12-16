@@ -699,4 +699,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyStartAgain => 'Please fill in your details again';
+
+  @override
+  String get whatsappHelpTitle => 'Need help?';
+
+  @override
+  String get whatsappHelpSubtitle => 'Our team is on WhatsApp 24/7';
+
+  @override
+  String get forgotTitle => 'Forgot your password?';
+
+  @override
+  String get forgotSubtitle =>
+      'Enter your phone number and we’ll send you a code';
+
+  @override
+  String get forgotContinue => 'Continue';
+
+  @override
+  String get forgotBackToLogin => 'Back to login';
 }

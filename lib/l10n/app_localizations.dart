@@ -1177,6 +1177,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عبّي بياناتك مرة ثانية لو سمحت'**
   String get verifyStartAgain;
+
+  /// Title of the WhatsApp help row on 10.2 and 10.3.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج مساعدة؟'**
+  String get whatsappHelpTitle;
+
+  /// Subtitle of the WhatsApp help row on 10.2 and 10.3.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريقنا متاح 24/7 على واتساب'**
+  String get whatsappHelpSubtitle;
+
+  /// 10.2 title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotTitle;
+
+  /// 10.2 subtitle under the title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخّل رقم هاتفك وبنبعتلك رمز تحقق'**
+  String get forgotSubtitle;
+
+  /// 10.2 button: opens the OTP method sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get forgotContinue;
+
+  /// 10.2 link back to login (10).
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع لتسجيل الدخول'**
+  String get forgotBackToLogin;
 }
 
 class _AppLocalizationsDelegate

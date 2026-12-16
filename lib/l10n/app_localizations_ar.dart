@@ -715,4 +715,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verifyStartAgain => 'عبّي بياناتك مرة ثانية لو سمحت';
+
+  @override
+  String get whatsappHelpTitle => 'محتاج مساعدة؟';
+
+  @override
+  String get whatsappHelpSubtitle => 'فريقنا متاح 24/7 على واتساب';
+
+  @override
+  String get forgotTitle => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotSubtitle => 'دخّل رقم هاتفك وبنبعتلك رمز تحقق';
+
+  @override
+  String get forgotContinue => 'متابعة';
+
+  @override
+  String get forgotBackToLogin => 'رجوع لتسجيل الدخول';
 }

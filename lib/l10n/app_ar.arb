@@ -910,5 +910,29 @@
   "verifyStartAgain": "عبّي بياناتك مرة ثانية لو سمحت",
   "@verifyStartAgain": {
     "description": "Toast when 10.1.2 opens without the sign-up form in memory (for example after an app restart) and goes back to 10.1."
+  },
+  "whatsappHelpTitle": "محتاج مساعدة؟",
+  "@whatsappHelpTitle": {
+    "description": "Title of the WhatsApp help row on 10.2 and 10.3."
+  },
+  "whatsappHelpSubtitle": "فريقنا متاح 24/7 على واتساب",
+  "@whatsappHelpSubtitle": {
+    "description": "Subtitle of the WhatsApp help row on 10.2 and 10.3."
+  },
+  "forgotTitle": "نسيت كلمة المرور؟",
+  "@forgotTitle": {
+    "description": "10.2 title."
+  },
+  "forgotSubtitle": "دخّل رقم هاتفك وبنبعتلك رمز تحقق",
+  "@forgotSubtitle": {
+    "description": "10.2 subtitle under the title."
+  },
+  "forgotContinue": "متابعة",
+  "@forgotContinue": {
+    "description": "10.2 button: opens the OTP method sheet."
+  },
+  "forgotBackToLogin": "رجوع لتسجيل الدخول",
+  "@forgotBackToLogin": {
+    "description": "10.2 link back to login (10)."
   }
 }

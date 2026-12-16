@@ -328,6 +328,61 @@ void main() {
       expect(launcher.uris.single.queryParameters['text'], 'JW-20261211-0042');
     });
 
+    testWidgets('10.2 help row: grey pill, 32px white button, opens', (
+      tester,
+    ) async {
+      final launcher = _Launcher();
+      await _pumpWithConfig(
+        tester,
+        url: _waUrl,
+        child: SizedBox(
+          width: 360,
+          child: WhatsAppSupportCard.help(launcher: launcher.call),
+        ),
+      );
+      expect(find.text('محتاج مساعدة؟'), findsOneWidget);
+      expect(find.text('فريقنا متاح 24/7 على واتساب'), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('whatsappHelpCircle'))),
+        const Size(32, 32),
+      );
+      final button = find.byKey(const ValueKey('whatsappHelpButton'));
+      expect(tester.getSize(button).height, 32);
+      final target = find.ancestor(
+        of: button,
+        matching: find.byType(GestureDetector),
+      );
+      expect(tester.getSize(target.first).height, greaterThanOrEqualTo(48));
+      await tester.tap(find.text('تواصل معنا'));
+      await tester.pump();
+      expect(launcher.uris.single.toString(), _waUrl);
+    });
+
+    testWidgets('10.3 help card (raised): white, the whole card opens', (
+      tester,
+    ) async {
+      final launcher = _Launcher();
+      await _pumpWithConfig(
+        tester,
+        url: _waUrl,
+        child: SizedBox(
+          width: 360,
+          child: WhatsAppSupportCard.help(
+            raised: true,
+            launcher: launcher.call,
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(const ValueKey('whatsappHelpCircle'))),
+        const Size(36, 36),
+      );
+      expect(find.byKey(const ValueKey('whatsappHelpButton')), findsNothing);
+      await tester.tap(find.text('محتاج مساعدة؟'));
+      await tester.pump();
+      expect(launcher.uris.single.toString(), _waUrl);
+    });
+
     testWidgets('hidden when the URL is missing', (tester) async {
       await _pumpWithConfig(
         tester,
@@ -341,6 +396,12 @@ void main() {
         child: const WhatsAppSupportCard.compact(title: 'x'),
       );
       expect(find.text('x'), findsNothing);
+      await _pumpWithConfig(
+        tester,
+        url: null,
+        child: const WhatsAppSupportCard.help(),
+      );
+      expect(find.text('محتاج مساعدة؟'), findsNothing);
     });
   });
 }

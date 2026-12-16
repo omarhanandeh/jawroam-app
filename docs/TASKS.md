@@ -491,7 +491,7 @@ Rules:
     - Errors are handled: `otp_invalid` shows the attempts left, `otp_expired` offers resend, `otp_max_attempts` requires a new code, `otp_not_found` goes back.
     - "Send by SMS instead" works.
 
-- [ ] **T-2.10: Forgot password (10.2)**
+- [x] **T-2.10: Forgot password (10.2)**
   - **Files:** `lib/features/auth/presentation/forgot_password_page.dart`.
   - **Screens:** 10.2. **API:** `POST /auth/otp/send` with `purpose=reset` (§4.2). **Depends on:** T-2.8, T-2.9.
   - **Done when:** Continue opens the OTP sheet with both channels and then 10.1.2 with `purpose=reset`; it has the WhatsApp support pill; and it matches Stitch.

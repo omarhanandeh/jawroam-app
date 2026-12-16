@@ -179,5 +179,11 @@
   "verifyMaxAttempts": "Too many wrong tries. Request a new code.",
   "verifyCodeGone": "There’s no active code for this number. Request a new one.",
   "verifyResent": "We sent you a new code",
-  "verifyStartAgain": "Please fill in your details again"
+  "verifyStartAgain": "Please fill in your details again",
+  "whatsappHelpTitle": "Need help?",
+  "whatsappHelpSubtitle": "Our team is on WhatsApp 24/7",
+  "forgotTitle": "Forgot your password?",
+  "forgotSubtitle": "Enter your phone number and we’ll send you a code",
+  "forgotContinue": "Continue",
+  "forgotBackToLogin": "Back to login"
 }
