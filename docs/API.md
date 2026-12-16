@@ -370,9 +370,13 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 - `rejected`: `customer_status = rejected`, meaning an admin cancelled the CliQ order (`CliqOrderService::reject()`), for example because the transfer never arrived.
 - `cancelled`: any other cancellation.
 
-**`payment_method`** is always `cliq` in the MVP. CliQ orders are identified by `customer_status !== null` (`Order::isCliq()`), **not** by `orders.payment_method`, which is `wallet` for CliQ orders on the base branch. Post-MVP, card orders will return `card`.
+**`payment_method`** is never `null`. It's one of three values, checked in this order (✅ **Decided 2026-12-16**):
+- `cliq`: a CliQ order. CliQ orders are identified by `customer_status !== null` (`Order::isCliq()`), **not** by `orders.payment_method`, which is `wallet` for CliQ orders on the base branch. Every order the app creates in the MVP is `cliq`.
+- `agent`: an order placed through the admin or agent panel (`buyer_type = agent`) and linked to the customer by phone (`CustomerOrderLinker`). The customer didn't pay it in the app or on the website.
+- `card`: any other customer order, which is a card payment on the website (HyperPay). Post-MVP, card orders from the app use it too.
 
 **`price`** is what the customer pays: `display_price` and `display_currency`, both set from `PriceQuote::snapshot()` at checkout. `orders.price` is the USD amount charged to the store's wallet and is **never** shown.
+- `price` is **`null`** for legacy orders without `display_price` (✅ **Decided 2026-12-16**). The server never falls back to `orders.price`. The app then shows no price, and `cliq.amount` is `null` too.
 
 **`paid_at`** is `orders.paid_at`, the time an admin marked the CliQ transfer as received (`CliqOrderService::markPaid`).
 
@@ -399,7 +403,7 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 |---|---|
 | `payment_ref` | `orders.payment_ref`, 6 digits. The customer writes it in the transfer note. |
 | `alias` | `Setting::getValue('contact.cliq_number')` (`CliqCheckoutService::alias()`). This is where the customer sends the money. |
-| `amount` | The same as `price`. |
+| `amount` | The same as `price`, so `null` when `price` is `null`. |
 | `status` | `customer_status`: `pending`, `approved` or `rejected`. |
 
 **CliQ orders have no expiry.** A CliQ order stays `pending` until an admin approves it or cancels it manually; there's no payment window, no countdown and no scheduled job (§6.3).
