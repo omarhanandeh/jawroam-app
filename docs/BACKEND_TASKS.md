@@ -511,7 +511,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `POST /auth/otp/verify`, API.md §4.3. **Depends on:** B-4.2, B-4.6.
   - **Done when:** tests cover a valid code (token returned), a wrong code, and that there's no reset token for a phone with no account.
 
-- [ ] **B-4.8: `POST /auth/reset-password`** *(C3)*
+- [x] **B-4.8: `POST /auth/reset-password`** *(C3)*
   - **Files:** `Mobile/Auth/ResetPasswordController`, `Requests/Mobile/ResetPasswordRequest.php`, a route with `throttle:mobile-auth`.
   - **What it does:**
     - Calls `CustomerPasswordResetService::consume()`, which already clears `users.api_token` (C3).
@@ -706,6 +706,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Lists only `cliq` in `methods`: `available` / `unavailable_reason` from `CliqCheckoutService::unavailableReason()`; `original`, `package_discount`, `coupon_discount`, `payment_discount`, `payment_discount_percent`, `total` and `coupon` from `CheckoutQuoteService::forMethod(..., 'cliq', 'JOD', $couponCode)`, as `{amount, currency}`.
     - An unusable or non-winning coupon never fails the request: 200 with `coupon.applied = false` and the reason (API.md §6.1).
     - Adds the `package` offer, the top-level `coupon: {code}` (or `null`), and `contact: {phone}`. **No email.**
+    - **The response must include `destination: {slug, type, name, name_alt, flag_url}`** (API.md §6.1): the package's `countries` row with the same values as the §2.2 `Destination` fields, `name` in the request's language. The app's order summary reads the name and flag from it; without it the app can only fall back to its `slug` query parameter or the package name.
     - Adds ar/en messages for every coupon reason to `lang/*/mobile.php`, including the three non-error ones (`coupon_package_offer_better`, `coupon_no_saving`, `coupon_below_minimum_price`) that the website has no message for.
   - **Endpoint:** `GET /checkout/options` 🔒, API.md §6.1. **Depends on:** B-7.1, B-2.3.
   - **Done when:** tests cover:
@@ -715,6 +716,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `total` equal to the website quote's CliQ `final` for the same input, with and without a coupon;
     - a coupon that applies, one beaten by the package discount, and each `CouponService` reason, all as 200;
     - no `email` key in `contact`;
+    - `destination` present with `slug`, `type`, `name`, `name_alt` and `flag_url` (`null` for a region), `name` following the request language;
     - a guest (401).
 
 - [ ] **B-7.3: `POST /orders` (CliQ, with coupon)**
