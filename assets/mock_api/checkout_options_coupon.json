@@ -28,6 +28,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -98,6 +105,13 @@
         "topup_supported": false,
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
+      },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
       },
       "methods": [
         {
@@ -170,6 +184,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -240,6 +261,13 @@
         "topup_supported": false,
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
+      },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
       },
       "methods": [
         {
@@ -312,6 +340,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -383,6 +418,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -453,6 +495,13 @@
         "topup_supported": false,
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
+      },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
       },
       "methods": [
         {
@@ -528,6 +577,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -599,6 +655,13 @@
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
       },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
+      },
       "methods": [
         {
           "method": "cliq",
@@ -669,6 +732,13 @@
         "topup_supported": false,
         "validity_starts": "on_first_use",
         "covered_countries_count": 1
+      },
+      "destination": {
+        "slug": "turkey",
+        "type": "country",
+        "name": "تركيا",
+        "name_alt": "Turkey",
+        "flag_url": "https://jawroam.com/storage/flags/tr.svg"
       },
       "methods": [
         {

@@ -822,7 +822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutCompleteOrder => 'Complete order';
 
   @override
-  String get checkoutSecureFootnote => 'Secure, encrypted payment';
+  String get checkoutCliqFootnote => 'You pay from your bank app via CliQ';
 
   @override
   String get cliqUnavailableUnavailable =>

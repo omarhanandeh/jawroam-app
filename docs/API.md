@@ -904,6 +904,13 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
 ```json
 "data": {
   "package": { /* Package, for this package_id + days */ },
+  "destination": {
+    "slug": "turkey",
+    "type": "country",
+    "name": "تركيا",
+    "name_alt": "Turkey",
+    "flag_url": "https://…/flags/tr.svg"
+  },
   "methods": [
     {
       "method": "cliq",
@@ -925,6 +932,7 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
 
 | Field | Rule |
 |---|---|
+| `destination` | The package's destination, for the order summary's name and flag on 04: `{slug, type, name, name_alt, flag_url}`, with the same values as the `Destination` fields of §2.2 (`name` in the request's language, `flag_url` `null` for regions). It's the package's `countries` row, the one whose page (02 or 03) lists the offer. Always present. |
 | `methods` | **MVP: only `cliq`.** Post-MVP, `card` will be added behind `features.card_payment`. While the flag is `false`, `card` is left out of the list entirely rather than listed as unavailable. |
 | `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. **The app always shows the CliQ card, disabled, with a message for the reason**, and disables "Pay now". No reason hides the card. |
 | `original` | The price before any discount: `PackagePriceService::b2c()` in JOD, `× days` for eSIM Access unlimited. |

@@ -250,9 +250,18 @@ def method(original, package_discount, coupon_discount, payment_discount, total,
 
 
 CONTACT = {"phone": USER["phone"]}
+
+
+def checkout_dest(d):
+    """`data.destination` of `GET /checkout/options` (API.md §6.1)."""
+    return {k: d[k] for k in ("slug", "type", "name", "name_alt", "flag_url")}
+
+
+CHECKOUT_TR = checkout_dest(TURKEY)
 # 3 GB, 15 days: 9.00 − 5 % CliQ discount (0.45) = 8.55
 write("checkout_options.json", ok({
     "package": PKG_3GB,
+    "destination": CHECKOUT_TR,
     "methods": [method(9.0, 0, 0, 0.45, 8.55)],
     "coupon": None,
     "contact": CONTACT,
@@ -261,7 +270,7 @@ write("checkout_options.json", ok({
 UNAVAILABLE = ["cliq_unavailable", "cliq_jordan_only", "cliq_jordan_package",
                "package_not_supported", "cliq_disabled", "cliq_daily_limit"]
 write("checkout_options_unavailable.json", {
-    r: ok({"package": PKG_3GB,
+    r: ok({"package": PKG_3GB, "destination": CHECKOUT_TR,
            "methods": [method(9.0, 0, 0, 0.45, 8.55, available=False, reason=r)],
            "coupon": None, "contact": CONTACT})
     for r in UNAVAILABLE
@@ -274,7 +283,8 @@ def coupon_state(applied, reason, percentage, floor=False):
 
 
 def coupon_variant(code, m, package=PKG_3GB):
-    return ok({"package": package, "methods": [m], "coupon": {"code": code},
+    return ok({"package": package, "destination": CHECKOUT_TR, "methods": [m],
+               "coupon": {"code": code},
                "contact": CONTACT})
 
 

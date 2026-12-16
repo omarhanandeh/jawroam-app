@@ -835,7 +835,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutCompleteOrder => 'إتمام الطلب';
 
   @override
-  String get checkoutSecureFootnote => 'دفع آمن ومشفّر';
+  String get checkoutCliqFootnote => 'الدفع بيتم من تطبيق بنكك عبر CliQ';
 
   @override
   String get cliqUnavailableUnavailable =>

@@ -1072,9 +1072,9 @@
   "@checkoutCompleteOrder": {
     "description": "Checkout CTA once the CliQ order exists."
   },
-  "checkoutSecureFootnote": "دفع آمن ومشفّر",
-  "@checkoutSecureFootnote": {
-    "description": "Footnote under the checkout CTA."
+  "checkoutCliqFootnote": "الدفع بيتم من تطبيق بنكك عبر CliQ",
+  "@checkoutCliqFootnote": {
+    "description": "Footnote under the checkout CTA: payment happens in the bank app, not in Jawroam."
   },
   "cliqUnavailableUnavailable": "الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.",
   "@cliqUnavailableUnavailable": {

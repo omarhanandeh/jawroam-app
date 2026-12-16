@@ -1400,11 +1400,11 @@ abstract class AppLocalizations {
   /// **'إتمام الطلب'**
   String get checkoutCompleteOrder;
 
-  /// Footnote under the checkout CTA.
+  /// Footnote under the checkout CTA: payment happens in the bank app, not in Jawroam.
   ///
   /// In ar, this message translates to:
-  /// **'دفع آمن ومشفّر'**
-  String get checkoutSecureFootnote;
+  /// **'الدفع بيتم من تطبيق بنكك عبر CliQ'**
+  String get checkoutCliqFootnote;
 
   /// unavailable_reason cliq_unavailable.
   ///

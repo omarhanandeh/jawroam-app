@@ -217,7 +217,7 @@
   "checkoutPayNow": "Pay now",
   "checkoutPaying": "Preparing your order…",
   "checkoutCompleteOrder": "Complete order",
-  "checkoutSecureFootnote": "Secure, encrypted payment",
+  "checkoutCliqFootnote": "You pay from your bank app via CliQ",
   "cliqUnavailableUnavailable": "CliQ isn’t available right now. Try again later or message us on WhatsApp.",
   "cliqUnavailableJordanOnly": "CliQ is only for accounts with a Jordanian number.",
   "cliqUnavailableJordanPackage": "CliQ isn’t available for Jordan packages.",

@@ -149,7 +149,7 @@ Any other code on `otp/verify` succeeds. `register` creates no account; a succes
 
 Any other coupon code gives `coupon_invalid`.
 
-The mock shows the requested offer: it looks the `package_id` up in `destination_country.json` and `destination_region.json` (for eSIM Access unlimited, the offer with the same `days`) and works the price lines out from that offer's price: the coupon (10 % of the original price for `SAVE10` and `LASTUSE`) replaces the package discount only when it saves strictly more, otherwise the reason is `coupon_package_offer_better`; then the 5 % CliQ discount. A `package_id` in neither file keeps the fixture's package and prices. `contact.phone` is the signed-in phone.
+The mock shows the requested offer: it looks the `package_id` up in `destination_country.json` and `destination_region.json` (for eSIM Access unlimited, the offer with the same `days`) and works the price lines out from that offer's price: the coupon (10 % of the original price for `SAVE10` and `LASTUSE`) replaces the package discount only when it saves strictly more, otherwise the reason is `coupon_package_offer_better`; then the 5 % CliQ discount. `destination` is that file's destination (`slug`, `type`, `name`, `name_alt`, `flag_url`). A `package_id` in neither file keeps the fixture's package, destination (Turkey) and prices. `contact.phone` is the signed-in phone.
 
 After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`.
 

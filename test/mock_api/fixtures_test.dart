@@ -516,11 +516,19 @@ void main() {
     void checkOptions(Json data, String where) {
       expect(data.keys.toSet(), {
         'package',
+        'destination',
         'methods',
         'coupon',
         'contact',
       }, reason: where);
       checkPackage(data['package'], '$where.package');
+      expectKeys(data['destination'], {
+        'slug',
+        'type',
+        'name',
+        'name_alt',
+        'flag_url',
+      }, '$where.destination');
       final methods = data['methods'] as List;
       expect(methods, hasLength(1), reason: 'MVP: only cliq');
       checkMethod(methods.single, '$where.methods[0]');

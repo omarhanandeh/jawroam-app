@@ -43,8 +43,9 @@ class CheckoutRequest {
   final int packageId;
   final int? days;
 
-  /// The destination page the offer comes from, for the summary's name and
-  /// flag. `null` when unknown (for example an old link).
+  /// The destination page the offer comes from. Only a fallback for the
+  /// summary's name and flag while the server doesn't send the options'
+  /// `destination` yet. `null` when unknown (for example an old link).
   final String? slug;
 
   @override

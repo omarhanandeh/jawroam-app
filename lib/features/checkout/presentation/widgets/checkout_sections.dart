@@ -75,9 +75,9 @@ class CheckoutHeading extends StatelessWidget {
 /// the package price at the end; under them, 44px in, the data and days
 /// chips, "data only", and "تغيير" (back to the package).
 ///
-/// [destination] comes from the destination page (`?slug=`), as
-/// `GET /checkout/options` has none; without it the API's package name is
-/// shown instead.
+/// [destination] is the options' `destination` (or, from a server that
+/// doesn't send it yet, the destination of `?slug=`); without it the API's
+/// package name is shown instead.
 class OrderSummaryCard extends StatelessWidget {
   const OrderSummaryCard({
     super.key,
@@ -87,7 +87,7 @@ class OrderSummaryCard extends StatelessWidget {
   });
 
   final Package package;
-  final Destination? destination;
+  final CheckoutDestination? destination;
   final VoidCallback onChange;
 
   @override
@@ -115,9 +115,6 @@ class OrderSummaryCard extends StatelessWidget {
               children: [
                 FlagAvatar(
                   url: destination?.flagUrl,
-                  code: destination?.type == DestinationType.country
-                      ? destination?.code
-                      : null,
                   icon: switch (destination?.type) {
                     DestinationType.country => null,
                     DestinationType.global => Symbols.language,

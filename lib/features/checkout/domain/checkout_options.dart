@@ -4,6 +4,7 @@
 import '../../../core/models/json_read.dart';
 import '../../../core/models/money.dart';
 import '../../packages/domain/package.dart';
+import '../../store/domain/destination.dart';
 
 /// A payment method (`methods[].method`, `Order.payment_method`).
 enum PaymentMethod {
@@ -202,12 +203,51 @@ class PaymentMethodOption {
 }
 
 /// The checkout page's data.
+/// `destination` of the options: the package's destination, for the order
+/// summary's name and flag.
+class CheckoutDestination {
+  const CheckoutDestination({
+    required this.slug,
+    required this.type,
+    required this.name,
+    this.nameAlt,
+    this.flagUrl,
+  });
+
+  /// `null` when [json] isn't an object or has no `name`.
+  static CheckoutDestination? fromJsonOrNull(Object? json) {
+    final map = readMap(json);
+    final name = readNonEmptyString(map?['name']);
+    if (map == null || name == null) return null;
+    return CheckoutDestination(
+      slug: readNonEmptyString(map['slug']),
+      type: DestinationType.parse(map['type']),
+      name: name,
+      nameAlt: readNonEmptyString(map['name_alt']),
+      flagUrl: readNonEmptyString(map['flag_url']),
+    );
+  }
+
+  final String? slug;
+  final DestinationType type;
+
+  /// In the request's language.
+  final String name;
+
+  /// The name in the other language.
+  final String? nameAlt;
+
+  /// `null` for regions.
+  final String? flagUrl;
+}
+
 class CheckoutOptions {
   const CheckoutOptions({
     required this.package,
     required this.methods,
     required this.couponCode,
     required this.contactPhone,
+    this.destination,
   });
 
   /// Throws [FormatException] when `package` is missing or invalid. Methods
@@ -222,6 +262,7 @@ class CheckoutOptions {
       methods: readList(json['methods'], PaymentMethodOption.fromJson),
       couponCode: readNonEmptyString(readMap(json['coupon'])?['code']),
       contactPhone: readNonEmptyString(readMap(json['contact'])?['phone']),
+      destination: CheckoutDestination.fromJsonOrNull(json['destination']),
     );
   }
 
@@ -235,6 +276,10 @@ class CheckoutOptions {
 
   /// The read-only WhatsApp number on 04 (E.164), or `null`.
   final String? contactPhone;
+
+  /// The package's destination, or `null` from a server that doesn't send
+  /// it yet (the page then falls back to `?slug=`).
+  final CheckoutDestination? destination;
 
   /// The option for [method], or `null` when it isn't offered.
   PaymentMethodOption? option(PaymentMethod method) {

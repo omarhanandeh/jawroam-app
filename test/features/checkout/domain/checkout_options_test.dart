@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/money.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
+import 'package:jawroam_app/features/store/domain/destination.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,12 @@ void main() {
       expect(cliq.total, const Money(8.55, 'JOD'));
       expect(cliq.coupon, isNull);
       expect(cliq.couponApplied, isFalse);
+      final destination = options.destination!;
+      expect(destination.slug, 'turkey');
+      expect(destination.type, DestinationType.country);
+      expect(destination.name, 'تركيا');
+      expect(destination.nameAlt, 'Turkey');
+      expect(destination.flagUrl, endsWith('/flags/tr.svg'));
     });
 
     test('every unavailable reason parses', () async {
@@ -150,6 +157,21 @@ void main() {
         PaymentMethod.cliq,
       ]);
       expect(options.option(PaymentMethod.card)!.available, isFalse);
+    });
+
+    test('a missing or nameless destination is null', () async {
+      final json = Map<String, dynamic>.from(
+        (await fixtures.load('checkout_options.json'))['data'] as Map,
+      );
+      json.remove('destination');
+      expect(CheckoutOptions.fromJson(json).destination, isNull);
+      json['destination'] = {'slug': 'turkey', 'name': ''};
+      expect(CheckoutOptions.fromJson(json).destination, isNull);
+      json['destination'] = {'name': 'أوروبا', 'type': 'region'};
+      final region = CheckoutOptions.fromJson(json).destination!;
+      expect(region.type, DestinationType.region);
+      expect(region.slug, isNull);
+      expect(region.flagUrl, isNull);
     });
 
     test('a missing package throws', () {

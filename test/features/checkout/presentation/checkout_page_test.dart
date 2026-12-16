@@ -12,6 +12,7 @@ import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/core/widgets/device_compat_row.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
+import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/core/widgets/selectable_option_card.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
 import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
@@ -19,7 +20,9 @@ import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/memory_session_store.dart';
@@ -31,6 +34,9 @@ class _Checkout implements CheckoutRepository {
 
   final CheckoutRepository inner;
   ApiException? failLoad;
+
+  /// Answers like a server that doesn't send `destination` yet.
+  bool dropDestination = false;
   ApiException? failOrder;
   Completer<void>? holdOrder;
   int loads = 0;
@@ -48,7 +54,18 @@ class _Checkout implements CheckoutRepository {
       failLoad = null;
       throw error;
     }
-    return inner.options(packageId, days, couponCode: couponCode);
+    final options = await inner.options(
+      packageId,
+      days,
+      couponCode: couponCode,
+    );
+    if (!dropDestination) return options;
+    return CheckoutOptions(
+      package: options.package,
+      methods: options.methods,
+      couponCode: options.couponCode,
+      contactPhone: options.contactPhone,
+    );
   }
 
   @override
@@ -139,14 +156,50 @@ void main() {
     expect(find.text('خصم الدفع بـ CliQ'), findsOneWidget);
     expect(cta(tester).label, 'ادفع الآن');
     expect(cta(tester).onPressed, isNotNull);
+    // Payment happens in the bank app, so the footnote says so.
+    expect(find.text('الدفع بيتم من تطبيق بنكك عبر CliQ'), findsOneWidget);
+    expect(find.byIcon(Symbols.account_balance), findsOneWidget);
     // The card option is never shown in the MVP.
     expect(find.byType(SelectableOptionCard), findsOneWidget);
   });
 
-  testWidgets('without slug the API name is shown', (tester) async {
-    await open(tester, '/checkout?package_id=303&days=30');
-    expect(find.byType(CheckoutPage), findsOneWidget);
+  testWidgets('the name and flag come from the options destination', (
+    tester,
+  ) async {
+    // No slug: nothing but the options says where the package is for.
+    await open(tester, '/checkout?package_id=460&days=7');
+    expect(find.text('أوروبا'), findsOneWidget);
+    final flag = tester.widget<FlagAvatar>(
+      find.descendant(
+        of: find.byType(OrderSummaryCard),
+        matching: find.byType(FlagAvatar),
+      ),
+    );
+    expect(flag.url, isNull);
+    expect(flag.icon, Symbols.public);
+  });
+
+  testWidgets('without destination, the slug is the fallback', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      '/checkout?package_id=303&days=30&slug=turkey',
+      setup: (c) => c.dropDestination = true,
+    );
+    expect(find.text('تركيا'), findsOneWidget);
+  });
+
+  testWidgets('without destination or slug, the API name is shown', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      '/checkout?package_id=303&days=30',
+      setup: (c) => c.dropDestination = true,
+    );
     expect(find.text('تركيا'), findsNothing);
+    expect(find.text('Turkey 5GB 30 Days'), findsOneWidget);
   });
 
   testWidgets('a phone without eSIM shows the warning and still pays', (

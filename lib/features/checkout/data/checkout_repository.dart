@@ -124,6 +124,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     final coupon = code == null ? null : await _couponState(code);
     if (offer != null) {
       data['package'] = offer.package;
+      data['destination'] = offer.checkoutDestination;
       final quote = _Quote.of(
         offer.package,
         coupon: coupon,
@@ -241,13 +242,22 @@ class MockCheckoutRepository implements CheckoutRepository {
       ];
       if (offers.isEmpty) continue;
       final destination = data['destination'] as Map<String, dynamic>;
-      final short = {
-        for (final key in const ['code', 'slug', 'name', 'flag_url', 'type'])
-          key: destination[key],
+      Map<String, dynamic> pick(List<String> keys) => {
+        for (final key in keys) key: destination[key],
       };
-      if (offers.length == 1) return _Offer(offers.single, short);
+      final short = pick(const ['code', 'slug', 'name', 'flag_url', 'type']);
+      final forCheckout = pick(const [
+        'slug',
+        'type',
+        'name',
+        'name_alt',
+        'flag_url',
+      ]);
+      if (offers.length == 1) {
+        return _Offer(offers.single, short, forCheckout);
+      }
       for (final offer in offers) {
-        if (offer['days'] == days) return _Offer(offer, short);
+        if (offer['days'] == days) return _Offer(offer, short, forCheckout);
       }
       return _fixtures.fail('days_required');
     }
@@ -286,13 +296,16 @@ class MockCheckoutRepository implements CheckoutRepository {
 }
 
 class _Offer {
-  const _Offer(this.package, this.destination);
+  const _Offer(this.package, this.destination, this.checkoutDestination);
 
   /// The `Package` JSON.
   final Map<String, dynamic> package;
 
   /// The short `order.package.destination` JSON.
   final Map<String, dynamic> destination;
+
+  /// The `destination` JSON of `GET /checkout/options`.
+  final Map<String, dynamic> checkoutDestination;
 }
 
 /// The price lines for one package, as `DiscountService::forQuote()` would

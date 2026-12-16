@@ -10,6 +10,7 @@ import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
 import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
+import 'package:jawroam_app/features/store/domain/destination.dart';
 
 import '../../../core/network/dio_client_test.dart'
     show FakeAdapter, errorBody, testClient;
@@ -67,6 +68,17 @@ void main() {
         expect(cliq.couponDiscount.isZero, isTrue);
         expect(cliq.paymentDiscount, const Money(0.68, _jod));
         expect(cliq.total, const Money(12.82, _jod));
+        expect(options.destination!.slug, 'turkey');
+      });
+
+      test('the destination comes from the offer', () async {
+        final options = await repo.options(460, 7);
+        final destination = options.destination!;
+        expect(destination.slug, 'europe');
+        expect(destination.type, DestinationType.region);
+        expect(destination.name, 'أوروبا');
+        expect(destination.nameAlt, 'Europe');
+        expect(destination.flagUrl, isNull);
       });
 
       test('per-day unlimited picks the offer by days', () async {

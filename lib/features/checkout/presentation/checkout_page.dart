@@ -33,7 +33,6 @@ import '../../../core/widgets/sticky_cta_bar.dart';
 import '../../../core/widgets/whatsapp_support_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../packages/presentation/destination_packages_controller.dart';
-import '../../store/domain/destination.dart';
 import '../domain/checkout_options.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
@@ -65,12 +64,12 @@ class CheckoutPage extends ConsumerWidget {
     if (options != null) {
       final method = state.method;
       if (method == null) {
-        body = _NoMethod(options: options, destination: _destination(ref));
+        body = _NoMethod(options: options, destination: _destination(ref, options));
       } else {
         body = _Loaded(
           options: options,
           method: method,
-          destination: _destination(ref),
+          destination: _destination(ref, options),
           phone: options.contactPhone ?? ref.watch(sessionProvider).user?.phone,
         );
         bar = _PayBar(request: request, state: state, method: method);
@@ -91,11 +90,22 @@ class CheckoutPage extends ConsumerWidget {
     );
   }
 
-  /// The destination of `?slug=`, once the destination page loaded it.
-  Destination? _destination(WidgetRef ref) {
+  /// The options' `destination`. A server that doesn't send it yet falls
+  /// back to the destination of `?slug=`, once it's loaded.
+  CheckoutDestination? _destination(WidgetRef ref, CheckoutOptions options) {
+    final fromOptions = options.destination;
+    if (fromOptions != null) return fromOptions;
     final slug = request.slug;
     if (slug == null) return null;
-    return ref.watch(destinationDetailsProvider(slug)).value?.destination;
+    final d = ref.watch(destinationDetailsProvider(slug)).value?.destination;
+    if (d == null) return null;
+    return CheckoutDestination(
+      slug: d.slug,
+      type: d.type,
+      name: d.name,
+      nameAlt: d.nameAlt,
+      flagUrl: d.flagUrl,
+    );
   }
 }
 
@@ -119,7 +129,7 @@ class _Loaded extends StatelessWidget {
 
   final CheckoutOptions options;
   final PaymentMethodOption method;
-  final Destination? destination;
+  final CheckoutDestination? destination;
   final String? phone;
 
   @override
@@ -170,7 +180,7 @@ class _NoMethod extends StatelessWidget {
   const _NoMethod({required this.options, required this.destination});
 
   final CheckoutOptions options;
-  final Destination? destination;
+  final CheckoutDestination? destination;
 
   @override
   Widget build(BuildContext context) {
@@ -279,11 +289,11 @@ class _PayBar extends ConsumerWidget {
       footnote: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Symbols.lock, size: 14, color: colors.textMuted),
+          Icon(Symbols.account_balance, size: 14, color: colors.textMuted),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
-              t.checkoutSecureFootnote,
+              t.checkoutCliqFootnote,
               style: AppTextStyles.labelSm.copyWith(color: colors.textMuted),
             ),
           ),
