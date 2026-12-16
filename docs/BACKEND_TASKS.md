@@ -84,6 +84,11 @@ A task is done when all of these are true, in addition to its own "Done when" it
 - **Providers:** `EsimAccessService` and `RoamifyService` are always mocked. No real HTTP calls.
 - **Test data:** seed it with Eloquent. Only `UserFactory` exists, and the mobile test helpers (B-1.2) add builders.
 - **Settings:** read them with `Setting::getValue()`. Read provider and HyperPay settings through their config classes.
+- **Validation messages:** every mobile form request extends `App\Http\Requests\Mobile\MobileFormRequest`, never `FormRequest` directly. The base class takes `messages()` and `attributes()` from the `validation` section of `lang/{ar,en}/mobile.php` (`validation.messages`, `validation.attributes`), so field errors never fall back to the website's formal `lang/ar/validation.php`.
+  - **Adding a field or rule:** the task that adds it puts its message and its field name in **both** lang files: in Jordanian Arabic as in "Arabic messages" above, and in plain English. Field names are what the customer reads (for example `type` → "النوع" / "destination type"). Size rules (`max`, `min`) give a message for each type: `string`, `numeric`, `array` and `file`.
+  - **A message for one field only:** merge it into `parent::messages()`; don't replace the shared ones.
+  - **Guard test:** `tests/Unit/Mobile/MobileValidationMessagesTest` fails when a mobile request doesn't extend the base class, when a rule or field it uses has no Arabic or English text, when the two languages have different keys, or when the Arabic uses formal phrasing ("يرجى", "يجب أن", "حقل"). Custom rule objects carry their own message and also use the app's tone.
+  - **Tests:** each endpoint test checks at least one field error in both languages (for example "النوع ناقص." / "The destination type is missing.").
 - **Endpoint error messages:** the task that adds one of these codes puts this wording in `lang/{ar,en}/mobile.php` under `errors.<code>`. The Flutter mock fixtures (`tool/gen_mock_fixtures.py`) use the same Arabic. The common codes (API.md §1.7) are already in the lang files (B-1.3, B-1.4).
 
   | Code | Arabic | English |
