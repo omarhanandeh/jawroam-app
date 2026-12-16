@@ -404,7 +404,7 @@ Rules:
 
 ## Phase 2: Auth
 
-- [ ] **T-2.1: Auth models**
+- [x] **T-2.1: Auth models**
   - **Files:** `lib/features/auth/domain/otp.dart` (`OtpPurpose` register / reset, `OtpChannel`, `OtpSendResult` with `resend_cooldown`, `sends_remaining`, `blocked_until`), `auth_result.dart` (token + user, reset token), `registration.dart` (`RegistrationDraft`: name, email, phone, password, accept_terms; kept in memory between 10.1 and 10.1.2, see T-2.6), and tests.
   - **Screens:** 10–10.3. **API:** API.md §4.1–4.5. **Depends on:** T-0.9, T-0.11.
   - **Done when:**
