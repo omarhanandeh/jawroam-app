@@ -659,7 +659,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `discount` is tested for: an undiscounted order (`null`); an order with a package discount only (`coupon_code = null`); an order with an applied coupon (`coupon_code` set, `package_discount = 0`); a snapshot without `coupon_discount` (gives `0`); and a deleted coupon row (code from the snapshot). In each discounted case, `original` minus the three discounts equals `price`.
     - The order builders in B-1.2 can create orders with a `discount_snapshot` and `coupon_id`, the way `CliqCheckoutService::start()` writes them.
 
-- [ ] **B-6.4: `GET /esims`**
+- [x] **B-6.4: `GET /esims`**
   - **Files:** `Mobile/EsimController@index`, `Requests/Mobile/EsimIndexRequest.php`.
   - **What it does:** returns orders where `customer_user_id` is the current user, using `Order::scopeExcludingUnpaidCardCheckouts`, with an optional `status` filter through `MobileOrderStatus::scopeTo()`, newest first, paginated (`per_page` up to 50, with `has_more`). It loads relations eagerly to avoid N+1 queries.
   - **Endpoint:** `GET /esims` 🔒, API.md §6.4. **Depends on:** B-6.3.
