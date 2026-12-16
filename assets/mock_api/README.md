@@ -149,6 +149,10 @@ Any other code on `otp/verify` succeeds. `register` creates no account; a succes
 
 Any other coupon code gives `coupon_invalid`.
 
+The mock shows the requested offer: it looks the `package_id` up in `destination_country.json` and `destination_region.json` (for eSIM Access unlimited, the offer with the same `days`) and works the price lines out from that offer's price: the coupon (10 % of the original price for `SAVE10` and `LASTUSE`) replaces the package discount only when it saves strictly more, otherwise the reason is `coupon_package_offer_better`; then the 5 % CliQ discount. A `package_id` in neither file keeps the fixture's package and prices. `contact.phone` is the signed-in phone.
+
+After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`.
+
 `POST /orders`:
 
 | Input | Error |
@@ -160,7 +164,11 @@ Any other coupon code gives `coupon_invalid`.
 | eSIM Access unlimited `package_id` `318` without `days` | 422 `days_required` |
 | `payment_method` other than `cliq` | 422 `validation_failed` |
 | Coupon `LASTUSE` (applies on `/checkout/options`, refused here as if the last use was just taken) | 422 `coupon_used_up` |
-| Coupon `EXPIRED`, `USEDUP`, `ONCEONLY`, `EUROPEONLY`, `CARDONLY`, `BADCODE` | 422 with the matching coupon code |
+| Coupon `EXPIRED`, `USEDUP`, `ONCEONLY`, `EUROPEONLY`, `CARDONLY`, `BADCODE`, or any unknown code | 422 with the matching coupon code (`coupon_invalid` for an unknown one) |
+
+A coupon that is valid but doesn't win (`PKGBETTER`, `NOSAVING`, `FLOOR`) is dropped and the order is created without it, as on the server.
+
+A created order is built from `orders_create.json` (or `orders_create_coupon.json` when the coupon applied) with the requested offer, its price lines and a new id from **1301** (order number `JW-<date>-1301`, …). The mock remembers it until the app restarts.
 
 ### Orders
 

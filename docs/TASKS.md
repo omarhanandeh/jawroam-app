@@ -535,7 +535,7 @@ Rules:
     - Unknown statuses and unknown coupon reasons fall back safely.
     - `coupon` may be `null`; `discount`, `esim.expires_at` and `usage` may be `null`.
 
-- [ ] **T-3.2: Checkout repository**
+- [x] **T-3.2: Checkout repository**
   - **Files:** `lib/features/checkout/data/checkout_repository.dart` (interface, mock, Dio, provider). Methods: `options(packageId, days, {couponCode})`, `createOrder(packageId, days, {couponCode})`. Both always send `days`.
   - **How the mock behaves:**
     - It remembers that a CliQ order was created "today" and returns `cliq_daily_limit` (429) for a second one.
