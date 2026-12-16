@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
 """Generates the mock API fixtures in assets/mock_api/ (shapes from docs/API.md).
 
-    python3 tool/gen_mock_fixtures.py
+    python3 tool/gen_mock_fixtures.py          # rewrite the fixtures
+    python3 tool/gen_mock_fixtures.py --check  # fail if they differ
 
 Overwrites every fixture it writes; assets/mock_api/README.md is left alone.
 After running it, `flutter test test/mock_api` checks the result against API.md.
+
+The script is the source of the fixtures: running it on a clean checkout must
+leave git clean. `--check` generates into a temporary folder and compares it
+byte for byte with assets/mock_api (both ways, so a hand-edited fixture or one
+the script doesn't write fails); test/mock_api/generator_test.dart runs it.
 """
 import json
+import shutil
+import sys
+import tempfile
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "assets" / "mock_api"
+FIXTURES = Path(__file__).resolve().parent.parent / "assets" / "mock_api"
+CHECK = "--check" in sys.argv[1:]
+OUT = Path(tempfile.mkdtemp(prefix="mock_api_")) if CHECK else FIXTURES
 (OUT / "errors").mkdir(parents=True, exist_ok=True)
 
 
@@ -121,11 +132,33 @@ write("destination_country.json", ok({
 }))
 
 EU_OPS = ("Vodafone", "Orange", "Telekom")
+# The 42 countries of EU-42 (Arabic names; the English ones come from
+# lib/core/mock/mock_localization.dart).
 EU_COVERED = [
     {"code": c, "name": n, "flag_url": f"{CDN}/flags/{c.lower()}.svg"}
-    for c, n in [("DE", "ألمانيا"), ("FR", "فرنسا"), ("IT", "إيطاليا"), ("ES", "إسبانيا"),
-                 ("NL", "هولندا"), ("TR", "تركيا")]
+    for c, n in [
+        ("DE", "ألمانيا"), ("FR", "فرنسا"), ("IT", "إيطاليا"), ("ES", "إسبانيا"),
+        ("NL", "هولندا"), ("TR", "تركيا"), ("GB", "بريطانيا"), ("PT", "البرتغال"),
+        ("BE", "بلجيكا"), ("AT", "النمسا"), ("CH", "سويسرا"), ("GR", "اليونان"),
+        ("IE", "أيرلندا"), ("PL", "بولندا"), ("SE", "السويد"), ("NO", "النرويج"),
+        ("DK", "الدنمارك"), ("FI", "فنلندا"), ("CZ", "التشيك"), ("HU", "هنغاريا"),
+        ("RO", "رومانيا"), ("BG", "بلغاريا"), ("HR", "كرواتيا"), ("SI", "سلوفينيا"),
+        ("SK", "سلوفاكيا"), ("LU", "لوكسمبورغ"), ("MT", "مالطا"), ("CY", "قبرص"),
+        ("EE", "إستونيا"), ("LV", "لاتفيا"), ("LT", "ليتوانيا"), ("IS", "آيسلندا"),
+        ("LI", "ليختنشتاين"), ("UA", "أوكرانيا"), ("RS", "صربيا"), ("ME", "الجبل الأسود"),
+        ("MK", "مقدونيا الشمالية"), ("AL", "ألبانيا"), ("BA", "البوسنة والهرسك"),
+        ("MD", "مولدوفا"), ("MC", "موناكو"), ("AD", "أندورا"),
+    ]
 ]
+assert len(EU_COVERED) == 42
+
+# eSIM Access regional unlimited: one offer per period, 2 GB a day.
+EU_ESIM_ACCESS_CAP = {"data_gb": 2, "data_mb": 2048, "after_cap": "512 Kbps", "period": "day"}
+EU_UNL = {
+    d: unl_pkg(460, "Europe Unlimited", d, price, EU_ESIM_ACCESS_CAP, operators=EU_OPS,
+               covered=42, validity="on_install")
+    for d, price in ((3, 12.0), (7, 19.5), (14, 32.0), (30, 55.0))
+}
 write("destination_region.json", ok({
     "destination": EUROPE,
     "covered_countries": EU_COVERED,
@@ -134,10 +167,14 @@ write("destination_region.json", ok({
                  validity="on_install", topup=True),
         data_pkg(402, "Europe 10GB 30 Days", 10240, 30, 16.0, best=True, operators=EU_OPS,
                  covered=42, validity="on_install", topup=True),
+        EU_UNL[3],
+        EU_UNL[7],
         # Roamify: one offer for the whole duration; cap without a period.
         unl_pkg(450, "Europe Unlimited 10 Days", 10, 24.0,
                 {"data_gb": 1, "data_mb": 1024, "after_cap": "384 Kbps", "period": None},
                 popular=True, operators=EU_OPS, covered=42, validity=None, speed=None),
+        EU_UNL[14],
+        EU_UNL[30],
     ],
     "covering_regions": [],
 }))
@@ -514,4 +551,24 @@ err("account_has_open_orders", 409,
     data={"open_orders": [{"id": 1201, "order_number": "JW-20261214-0050",
                            "status": "awaiting_payment"}]})
 
-print("ok", len(list(OUT.rglob("*.json"))), "files")
+
+
+def json_files(root):
+    return {p.relative_to(root).as_posix() for p in root.rglob("*.json")}
+
+
+if CHECK:
+    generated, committed = json_files(OUT), json_files(FIXTURES)
+    differ = [n for n in sorted(generated & committed)
+              if (OUT / n).read_bytes() != (FIXTURES / n).read_bytes()]
+    shutil.rmtree(OUT)
+    problems = [f"not generated (hand-only?): {n}" for n in sorted(committed - generated)]
+    problems += [f"generated but missing: {n}" for n in sorted(generated - committed)]
+    problems += [f"differs from the generator: {n}" for n in differ]
+    if problems:
+        print("\n".join(problems))
+        print("Edit tool/gen_mock_fixtures.py, not the JSON, then run it without --check.")
+        sys.exit(1)
+    print("ok", len(generated), "files match")
+else:
+    print("ok", len(json_files(OUT)), "files")
