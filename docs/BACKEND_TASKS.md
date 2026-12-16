@@ -297,7 +297,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `total` matches the item count.
     - The ordering is `sort`, then the localised name.
 
-- [ ] **B-2.6: `GET /destinations/{slug}`** 🔁
+- [x] **B-2.6: `GET /destinations/{slug}`** 🔁
   - **Files:** `Mobile/DestinationController@show`, a route.
   - **Refactor first, if needed:** the "regions covering a country" logic lives in `PublicStoreController` (`buildCoveringGroups` / `packageCoversCountry`). If it can't be reused as it is, move it into `app/Support/CoveringRegions.php` and have `PublicStoreController` call it, with the website tests unchanged.
   - **What it returns:** `destination`, `covered_countries` (from `sub_locations`, names from `countries`), `packages` (the purchasable offers ordered by type, days and price), and `covering_regions`.
