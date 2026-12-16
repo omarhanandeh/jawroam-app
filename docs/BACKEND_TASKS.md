@@ -263,7 +263,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Unit tests cover each volume format, the 4 offers and their prices, the single Roamify offer, and `daily_cap` for both providers and for "no cap".
     - The parser is checked against `EsimPackageData::formatVolume` and `RoamifyPackageSyncService::formatMb` output.
 
-- [ ] **B-2.3: `PackageResource`**
+- [x] **B-2.3: `PackageResource`**
   - **Files:** `app/Http/Resources/Mobile/PackageResource.php`.
   - **What it outputs:**
     - Every field in API.md §2.3: `offer_id`, `type`, `days`, `data_gb` / `data_mb`, `daily_cap`, `price`, `original_price`, `best_value` / `popular` (from `badge`), `speed`, `operators` (`operatorNames()`), `topup_supported`, `validity_starts` and `covered_countries_count`.
