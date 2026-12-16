@@ -250,7 +250,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §2.3 (purchasable rules). **Depends on:** B-1.2.
   - **Done when:** tests cover a daily package, an inactive one, one from the other supplier, a travel-date one and an unpriced one (all excluded); and that switching `countries.supplier` swaps the result.
 
-- [ ] **B-2.2: Package offers and value parsing**
+- [x] **B-2.2: Package offers and value parsing**
   - **Files:** `app/Support/Mobile/PackageOffers.php` (expansion), `app/Support/Mobile/DataVolume.php` (parsing).
   - **What it does:**
     - Expands eSIM Access `data_type 2` packages into `StoreCheckoutService::UNLIMITED_DAYS` offers, each priced with `b2c()->times(days)`.
