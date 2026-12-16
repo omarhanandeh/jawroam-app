@@ -391,7 +391,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - For each case, `of()` and `scopeTo()` agree: the order is found by `scopeTo([of(order)])` and by no other status.
     - Built here because `GET /auth/me` needs it; Groups 5 and 6 reuse it.
 
-- [ ] **B-3.5: `UserResource`**
+- [x] **B-3.5: `UserResource`**
   - **Files:** `app/Http/Resources/Mobile/UserResource.php`.
   - **What it outputs:** `id`, `name`, `initials` (the first letters of the first two words, upper case, and correct for Arabic names), `email` (may be `null`), `phone`, `phone_verified`, `locale`, `created_at`.
   - **API:** §2.1. **Depends on:** B-1.3.
