@@ -30,11 +30,12 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/otp.dart';
 import 'otp_send_controller.dart';
 import 'register_controller.dart';
+import 'register_page.dart';
 import 'widgets/auth_widgets.dart';
 
 /// Opens the sheet for [request]. Returns [OtpSent] once a code was sent,
-/// [OtpPhoneTaken] when sign-up's phone was taken meanwhile, and `null` when
-/// the sheet was closed or "Edit" was tapped (both lead back to the form).
+/// [OtpPhoneTaken] when sign-up's phone was taken meanwhile, [OtpEditPhone]
+/// when "Edit" was tapped, and `null` when the sheet was closed.
 Future<OtpSendOutcome?> showOtpMethodSheet(
   BuildContext context,
   OtpSendRequest request,
@@ -46,8 +47,9 @@ Future<OtpSendOutcome?> showOtpMethodSheet(
 
 /// Sign-up's `onChecked` (T-2.6): opens the sheet for [draft], then 10.1.2
 /// once the code is sent. A phone taken meanwhile goes back to the form
-/// with the error on the phone field.
-Future<void> openSignUpOtpSheet(
+/// with the error on the phone field. Returns [SignUpReturn.editPhone] when
+/// "Edit" was tapped, so the form focuses its phone field.
+Future<SignUpReturn?> openSignUpOtpSheet(
   BuildContext context,
   SignUpDraft draft, {
   String? from,
@@ -56,7 +58,7 @@ Future<void> openSignUpOtpSheet(
     context,
     OtpSendRequest.signUp(draft),
   );
-  if (!context.mounted) return;
+  if (!context.mounted) return null;
   switch (outcome) {
     case OtpSent(:final challenge):
       openVerifyOtp(context, challenge, from: from);
@@ -65,9 +67,12 @@ Future<void> openSignUpOtpSheet(
         context,
         listen: false,
       ).read(registerControllerProvider.notifier).showError(error);
+    case OtpEditPhone():
+      return SignUpReturn.editPhone;
     case OtpNotSent() || null:
       break;
   }
+  return null;
 }
 
 /// Opens 10.1.2 for [challenge], first telling the user when the server
@@ -163,7 +168,7 @@ class _OtpMethodSheetState extends ConsumerState<OtpMethodSheet> {
       children: [
         _PhoneLine(
           phone: widget.request.phone,
-          onEdit: () => Navigator.of(context).pop(),
+          onEdit: () => Navigator.of(context).pop(const OtpEditPhone()),
         ),
         // The row is 48px for the "Edit" tap target, 12px taller than the
         // chip: 8px more makes the frame's 20px gap under the chip.

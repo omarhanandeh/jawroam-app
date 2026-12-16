@@ -166,6 +166,11 @@ class OtpPhoneTaken extends OtpSendOutcome {
   final ApiException error;
 }
 
+/// "Edit" was tapped: back to the form to change the number.
+class OtpEditPhone extends OtpSendOutcome {
+  const OtpEditPhone();
+}
+
 /// Not sent; the sheet shows the state's limit or failure.
 class OtpNotSent extends OtpSendOutcome {
   const OtpNotSent();

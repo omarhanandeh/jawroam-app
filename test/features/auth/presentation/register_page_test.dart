@@ -203,7 +203,10 @@ void main() {
     final container = await openAlone(
       tester,
       fake,
-      onChecked: (_, draft) => checked = draft,
+      onChecked: (_, draft) {
+        checked = draft;
+        return null;
+      },
     );
     await fill(tester, phone: '+962 79 123 4567');
     await submit(tester);

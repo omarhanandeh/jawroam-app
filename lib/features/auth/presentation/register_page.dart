@@ -11,6 +11,8 @@
 // (API.md §4.1). On success the form is kept in memory as a [SignUpDraft]
 // and [RegisterPage.onChecked] is called (T-2.8 opens the OTP sheet).
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,9 +38,18 @@ import '../domain/registration.dart';
 import 'register_controller.dart';
 import 'widgets/auth_widgets.dart';
 
+/// What the form does once [SignUpChecked] is done.
+enum SignUpReturn {
+  /// "Edit" on the OTP sheet: focus the phone field, its text selected.
+  editPhone,
+}
+
 /// Called once the server accepted the form; the draft is already kept in
-/// [registrationDraftProvider].
-typedef SignUpChecked = void Function(BuildContext context, SignUpDraft draft);
+/// [registrationDraftProvider]. It may answer with a [SignUpReturn].
+typedef SignUpChecked = FutureOr<SignUpReturn?> Function(
+  BuildContext context,
+  SignUpDraft draft,
+);
 
 /// The sign-up route, `/auth/register?from=`.
 class RegisterPage extends ConsumerStatefulWidget {
@@ -162,7 +173,19 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final kept = await ref
         .read(registerControllerProvider.notifier)
         .submit(draft);
-    if (kept != null && mounted) widget.onChecked?.call(context, kept);
+    if (kept == null || !mounted) return;
+    final back = await widget.onChecked?.call(context, kept);
+    if (back == SignUpReturn.editPhone && mounted) _focusPhone();
+  }
+
+  /// Focuses the phone field with its text selected, ready to retype.
+  void _focusPhone() {
+    final phone = _c(RegisterField.phone);
+    _focus[RegisterField.phone]!.requestFocus();
+    phone.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: phone.text.length,
+    );
   }
 
   /// Back to login: pop when login is under this page, otherwise open it.

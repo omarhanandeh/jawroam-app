@@ -398,7 +398,7 @@ void main() {
       await tester.tap(find.text('تعديل'));
       await tester.pumpAndSettle();
       expect(find.byType(OtpMethodSheet), findsNothing);
-      expect(outcomes, [null]);
+      expect(outcomes.single, isA<OtpEditPhone>());
       expect(repository.sends, isEmpty);
     });
 
@@ -477,6 +477,38 @@ void main() {
       expect(find.byType(RegisterPage), findsOneWidget);
       expect(app.location, '/auth/register?from=%2Fesims');
       expect(find.text('79 123 4567'), findsOneWidget);
+    });
+
+    testWidgets('Edit focuses the phone field with its text selected', (
+      tester,
+    ) async {
+      await submitForm(tester, '0791234567');
+      // A closed sheet (no Edit) leaves the focus alone.
+      final phone = find.byType(TextField).at(2);
+      expect(tester.widget<TextField>(phone).focusNode!.hasFocus, isFalse);
+
+      await tester.tap(find.text('تعديل'));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(phone);
+      expect(field.focusNode!.hasFocus, isTrue);
+      final value = field.controller!.value;
+      expect(value.text, '79 123 4567');
+      expect(
+        value.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 11),
+      );
+    });
+
+    testWidgets('closing the sheet does not focus the phone field', (
+      tester,
+    ) async {
+      await submitForm(tester, '0791234567');
+      await tester.tap(find.byTooltip('إغلاق'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OtpMethodSheet), findsNothing);
+      final field = tester.widget<TextField>(find.byType(TextField).at(2));
+      expect(field.focusNode!.hasFocus, isFalse);
     });
 
     testWidgets('a blocked number shows the banner over the form', (
