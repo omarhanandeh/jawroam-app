@@ -741,7 +741,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - a guest (401).
     - The `PurchaseConversionService` call the website makes after a CliQ order is either reused or deliberately skipped, with the choice written in the PR.
 
-- [ ] **B-7.4: CliQ lifecycle test**
+- [x] **B-7.4: CliQ lifecycle test**
   - **Files:** `tests/Feature/Mobile/Checkout/CliqLifecycleTest.php` (tests only).
   - **What it covers:** an order created through `POST /orders` reads `awaiting_payment` with no time limit. After `CliqOrderService::approve()` (with the provider mocked) it reads `processing`, then `ready` once the provider delivers. After `reject()` it reads `cancelled` with `cancel_reason = rejected`, still counts toward the daily limit, and gives its coupon use back (`CouponRedemption::counted()` leaves out cancelled orders). `markPaid()` doesn't change the app status.
   - **API:** §6.3. **Depends on:** B-7.3, B-6.5.
