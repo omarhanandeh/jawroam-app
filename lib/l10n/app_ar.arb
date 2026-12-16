@@ -1391,5 +1391,60 @@
   "installQrSemantics": "رمز QR لتثبيت الشريحة",
   "@installQrSemantics": {
     "description": "Screen-reader label of the QR code."
+  },
+  "orderPendingTitle": "استلمنا طلبك",
+  "@orderPendingTitle": {
+    "description": "06 title."
+  },
+  "orderPendingSubtitle": "رح نأكد طلبك أول ما يوصلنا التحويل.",
+  "@orderPendingSubtitle": {
+    "description": "06 subtitle. An admin confirms CliQ transfers by hand, so no time is promised."
+  },
+  "orderAwaitingConfirmation": "بانتظار التأكيد",
+  "@orderAwaitingConfirmation": {
+    "description": "06 status chip for an awaiting_payment order."
+  },
+  "orderTrack": "متابعة الطلب",
+  "@orderTrack": {
+    "description": "06 button that opens the order details."
+  },
+  "orderNoEsim": "حوّلت وما وصلتني الشريحة؟",
+  "@orderNoEsim": {
+    "description": "06 WhatsApp support link."
+  },
+  "orderNoEsimMessage": "مرحبا، حوّلت لطلب رقم {orderNumber} وما وصلتني الشريحة.",
+  "@orderNoEsimMessage": {
+    "description": "Prefilled WhatsApp message from the 06 support link.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBackToStore": "رجوع للمتجر",
+  "@orderBackToStore": {
+    "description": "Link at the bottom of 06 and 06a."
+  },
+  "orderLoadFailed": "ما قدرنا نجيب تفاصيل الطلب.",
+  "@orderLoadFailed": {
+    "description": "06 when the first read of the order fails."
+  },
+  "orderWhatsAppChipSemantics": "رح نبعتلك الشريحة على واتساب {phone}",
+  "@orderWhatsAppChipSemantics": {
+    "description": "Screen-reader label of the WhatsApp phone chip on 06 and 06a.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNumberSemantics": "رقم الطلب {orderNumber}",
+  "@orderNumberSemantics": {
+    "description": "Screen-reader label of the order number.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
   }
 }

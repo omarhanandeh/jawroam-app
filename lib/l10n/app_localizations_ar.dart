@@ -1083,4 +1083,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get installQrSemantics => 'رمز QR لتثبيت الشريحة';
+
+  @override
+  String get orderPendingTitle => 'استلمنا طلبك';
+
+  @override
+  String get orderPendingSubtitle => 'رح نأكد طلبك أول ما يوصلنا التحويل.';
+
+  @override
+  String get orderAwaitingConfirmation => 'بانتظار التأكيد';
+
+  @override
+  String get orderTrack => 'متابعة الطلب';
+
+  @override
+  String get orderNoEsim => 'حوّلت وما وصلتني الشريحة؟';
+
+  @override
+  String orderNoEsimMessage(String orderNumber) {
+    return 'مرحبا، حوّلت لطلب رقم $orderNumber وما وصلتني الشريحة.';
+  }
+
+  @override
+  String get orderBackToStore => 'رجوع للمتجر';
+
+  @override
+  String get orderLoadFailed => 'ما قدرنا نجيب تفاصيل الطلب.';
+
+  @override
+  String orderWhatsAppChipSemantics(String phone) {
+    return 'رح نبعتلك الشريحة على واتساب $phone';
+  }
+
+  @override
+  String orderNumberSemantics(String orderNumber) {
+    return 'رقم الطلب $orderNumber';
+  }
 }

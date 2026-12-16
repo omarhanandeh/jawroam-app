@@ -291,5 +291,15 @@
   "installShareLink": "Share install link",
   "installShareFailed": "We couldn’t open sharing. Try again.",
   "installShareMessage": "Jawroam eSIM install link: {url}",
-  "installQrSemantics": "QR code to install the eSIM"
+  "installQrSemantics": "QR code to install the eSIM",
+  "orderPendingTitle": "We received your order",
+  "orderPendingSubtitle": "We’ll confirm your order as soon as we receive the transfer.",
+  "orderAwaitingConfirmation": "Awaiting confirmation",
+  "orderTrack": "Track order",
+  "orderNoEsim": "Transferred and no eSIM yet?",
+  "orderNoEsimMessage": "Hi, I made the transfer for order {orderNumber} and haven’t received the eSIM.",
+  "orderBackToStore": "Back to store",
+  "orderLoadFailed": "We couldn’t load the order details.",
+  "orderWhatsAppChipSemantics": "We’ll send the eSIM on WhatsApp to {phone}",
+  "orderNumberSemantics": "Order number {orderNumber}"
 }

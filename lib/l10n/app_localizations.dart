@@ -1849,6 +1849,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رمز QR لتثبيت الشريحة'**
   String get installQrSemantics;
+
+  /// 06 title.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا طلبك'**
+  String get orderPendingTitle;
+
+  /// 06 subtitle. An admin confirms CliQ transfers by hand, so no time is promised.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نأكد طلبك أول ما يوصلنا التحويل.'**
+  String get orderPendingSubtitle;
+
+  /// 06 status chip for an awaiting_payment order.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التأكيد'**
+  String get orderAwaitingConfirmation;
+
+  /// 06 button that opens the order details.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get orderTrack;
+
+  /// 06 WhatsApp support link.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّلت وما وصلتني الشريحة؟'**
+  String get orderNoEsim;
+
+  /// Prefilled WhatsApp message from the 06 support link.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، حوّلت لطلب رقم {orderNumber} وما وصلتني الشريحة.'**
+  String orderNoEsimMessage(String orderNumber);
+
+  /// Link at the bottom of 06 and 06a.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للمتجر'**
+  String get orderBackToStore;
+
+  /// 06 when the first read of the order fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نجيب تفاصيل الطلب.'**
+  String get orderLoadFailed;
+
+  /// Screen-reader label of the WhatsApp phone chip on 06 and 06a.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نبعتلك الشريحة على واتساب {phone}'**
+  String orderWhatsAppChipSemantics(String phone);
+
+  /// Screen-reader label of the order number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب {orderNumber}'**
+  String orderNumberSemantics(String orderNumber);
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/pagination.dart';
@@ -24,6 +23,7 @@ import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_details.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
@@ -360,10 +360,10 @@ void main() {
     await tester.tap(find.text('إتمام الطلب'));
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, startsWith('/checkout/pending/'));
-    expect(
-      tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).screen,
-      '06',
-    );
+    expect(find.byType(PaymentPendingPage), findsOneWidget);
+    // Leave 06, which cancels its poll timer.
+    app.router.go('/store');
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a load error retries', (tester) async {
@@ -823,6 +823,9 @@ void main() {
       await tester.tap(find.text('إتمام الطلب'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/checkout/pending/1301');
+      // Leave 06, which cancels its poll timer.
+      app.router.go('/store');
+      await tester.pumpAndSettle();
     });
 
     testWidgets('offline: retry looks for the order before posting again', (

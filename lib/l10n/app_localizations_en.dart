@@ -1077,4 +1077,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installQrSemantics => 'QR code to install the eSIM';
+
+  @override
+  String get orderPendingTitle => 'We received your order';
+
+  @override
+  String get orderPendingSubtitle =>
+      'We’ll confirm your order as soon as we receive the transfer.';
+
+  @override
+  String get orderAwaitingConfirmation => 'Awaiting confirmation';
+
+  @override
+  String get orderTrack => 'Track order';
+
+  @override
+  String get orderNoEsim => 'Transferred and no eSIM yet?';
+
+  @override
+  String orderNoEsimMessage(String orderNumber) {
+    return 'Hi, I made the transfer for order $orderNumber and haven’t received the eSIM.';
+  }
+
+  @override
+  String get orderBackToStore => 'Back to store';
+
+  @override
+  String get orderLoadFailed => 'We couldn’t load the order details.';
+
+  @override
+  String orderWhatsAppChipSemantics(String phone) {
+    return 'We’ll send the eSIM on WhatsApp to $phone';
+  }
+
+  @override
+  String orderNumberSemantics(String orderNumber) {
+    return 'Order number $orderNumber';
+  }
 }

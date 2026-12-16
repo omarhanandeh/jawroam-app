@@ -633,7 +633,7 @@ Rules:
     - "Save image" opens the share sheet with the PNG on Android and iOS, and saving to Photos on iOS shows the permission text in the current language.
     - `share_url` can be shared.
 
-- [ ] **T-3.9: Order received, CliQ pending (06)**
+- [x] **T-3.9: Order received, CliQ pending (06)**
   - **Files:** `lib/features/checkout/presentation/payment_pending_page.dart`, `order_polling_controller.dart`.
   - **What it shows:**
     - `ResultScreen` with the amber clock, "We received your order", and the subtitle **"We'll confirm your order as soon as we receive the transfer."** (ar: "رح نأكد طلبك أول ما يوصلنا التحويل."). The design's "التأكيد بياخذ عادة أقل من دقيقة" (usually under a minute) is not used.
