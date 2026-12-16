@@ -765,7 +765,7 @@ Login doesn't touch `users.api_token`, so the user stays signed in on the websit
 |---|---|---|
 | 401 | `invalid_credentials` | Wrong phone or password, or a phone linked to an agent. All return the same code, so the response doesn't reveal which phones are registered. |
 | 403 | `account_suspended` | |
-| 429 | `too_many_attempts` | `{ "retry_after": 900 }`. After 5 failures for the same phone and IP, login is locked for 15 minutes. This uses Laravel's `RateLimiter`, so no new column is needed. |
+| 429 | `too_many_attempts` | `{ "retry_after": 900 }`. Two locks, both counting failed attempts only (`invalid_credentials`; `account_suspended` doesn't count), each for 15 minutes: **5 failures for the same phone and IP**, and **10 failures for the same phone from any IPs**, so guessing one account's password from many IPs is capped too. Every spelling of a phone counts as the same phone. While either is locked, login is refused even with the right password; `retry_after` is the later of the two. A successful login clears both counts. This uses Laravel's `RateLimiter`, so no new column is needed. |
 
 ### 4.5 `POST /auth/reset-password`
 
@@ -1241,7 +1241,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 **Tests:**
 - Login works with an E.164 phone and with local digits.
 - A wrong password and an unknown phone return the same `invalid_credentials`.
-- The 6th failure gives `too_many_attempts`.
+- The 6th failure from one IP gives `too_many_attempts`, and so does the 11th failure for one phone spread over several IPs.
 - Phone verification isn't checked at login (the website doesn't check it either).
 - A suspended user gets 403 `account_suspended`, at login and with an existing token on a 🔒 endpoint.
 - A user linked to an agent is rejected.

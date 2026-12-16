@@ -402,6 +402,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **What it does:**
     - Uses `CustomerLoginService` (B-3.2), and maps its reasons: `suspended` → 403 `account_suspended`; `invalid_credentials` and `phone_taken` → `invalid_credentials` (see below). A `suspended` result doesn't issue a token and doesn't count as a lockout failure.
     - Applies a lockout of 5 failures per phone + IP for 15 minutes, giving 429 `too_many_attempts` with `data.retry_after`. It can reuse the website's `customer-login` limiter key format.
+    - **Also caps failures per phone across all IPs** (approved 2026-12-16): 10 failures per phone in 15 minutes, same 429 `too_many_attempts` with `retry_after` (the later of the two locks). A success clears both counts.
     - On success: issues a token with `MobileTokens::issue`, records the device with `UserDeviceRecorder` (`EVENT_LOGIN`), and fills `locale` if it's empty.
     - **Doesn't** touch `users.api_token`, so the website session is unaffected.
   - **Endpoint:** `POST /auth/login`, API.md §4.4. **Depends on:** B-3.2, B-3.3, B-3.5.
@@ -410,7 +411,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - A wrong password and an unknown phone give the same `invalid_credentials`.
     - An agent-linked phone gives `invalid_credentials`. It doesn't return `phone_taken`, because that would reveal the account.
     - A suspended user with the right password gets 403 `account_suspended` and no token; with a wrong password, `invalid_credentials`.
-    - The 6th failure gives `too_many_attempts`.
+    - The 6th failure gives `too_many_attempts`; so does the 11th failure for one phone spread over several IPs.
     - 422 for missing fields.
     - The website token still works afterwards.
 
