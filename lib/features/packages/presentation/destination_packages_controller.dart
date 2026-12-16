@@ -126,8 +126,13 @@ class PackagesSelection {
       list.isEmpty ? null : list.first;
 }
 
-/// Where "Continue" goes for [offer]: `/checkout?package_id=&days=`, always
-/// with the offer's `days` (the server ignores it when it isn't needed,
-/// API.md §6.1). The app never parses `offer_id`.
-String checkoutLocationFor(Package offer) =>
-    AppRoutes.checkoutLocation(packageId: offer.packageId, days: offer.days);
+/// Where "Continue" goes for [offer] on the page of [slug]:
+/// `/checkout?package_id=&days=&slug=`, always with the offer's `days` (the
+/// server ignores it when it isn't needed, API.md §6.1). The app never
+/// parses `offer_id`.
+String checkoutLocationFor(Package offer, {String? slug}) =>
+    AppRoutes.checkoutLocation(
+      packageId: offer.packageId,
+      days: offer.days,
+      slug: slug,
+    );

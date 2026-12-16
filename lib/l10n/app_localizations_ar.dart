@@ -779,4 +779,117 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get checkoutDeviceUnknownHint =>
       'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM';
+
+  @override
+  String get checkoutTitle => 'الدفع';
+
+  @override
+  String get checkoutChange => 'تغيير';
+
+  @override
+  String get checkoutDataOnly => 'إنترنت فقط، بدون رقم أو مكالمات';
+
+  @override
+  String get checkoutDeliveryTitle => 'وين نبعتلك الشريحة؟';
+
+  @override
+  String get checkoutWhatsappLabel => 'رقم واتساب';
+
+  @override
+  String get checkoutWhatsappHelper =>
+      'رح نبعتلك الشريحة وخطوات التثبيت على واتساب';
+
+  @override
+  String get checkoutPaymentTitle => 'طريقة الدفع';
+
+  @override
+  String get checkoutCliqSubtitle => 'تحويل فوري من تطبيق بنكك';
+
+  @override
+  String checkoutMethodDiscount(String percent) {
+    return 'خصم $percent%';
+  }
+
+  @override
+  String get checkoutPackagePrice => 'سعر الباقة';
+
+  @override
+  String get checkoutPackageDiscount => 'خصم الباقة';
+
+  @override
+  String get checkoutCouponDiscount => 'خصم الكود';
+
+  @override
+  String get checkoutPaymentDiscount => 'خصم الدفع بـ CliQ';
+
+  @override
+  String get checkoutTotal => 'الإجمالي';
+
+  @override
+  String get checkoutPayNow => 'ادفع الآن';
+
+  @override
+  String get checkoutPaying => 'عم نجهّز طلبك...';
+
+  @override
+  String get checkoutCompleteOrder => 'إتمام الطلب';
+
+  @override
+  String get checkoutSecureFootnote => 'دفع آمن ومشفّر';
+
+  @override
+  String get cliqUnavailableUnavailable =>
+      'الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.';
+
+  @override
+  String get cliqUnavailableJordanOnly =>
+      'الدفع بـ CliQ متاح بس للحسابات برقم أردني.';
+
+  @override
+  String get cliqUnavailableJordanPackage =>
+      'الدفع بـ CliQ مش متاح لباقات الأردن.';
+
+  @override
+  String get cliqUnavailablePackage => 'هالباقة ما بتنفع تندفع بـ CliQ.';
+
+  @override
+  String get cliqUnavailableDisabled =>
+      'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.';
+
+  @override
+  String get cliqUnavailableDailyLimit =>
+      'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.';
+
+  @override
+  String get cliqUnavailableOther => 'الدفع بـ CliQ مش متاح لهالطلب.';
+
+  @override
+  String get checkoutNoMethodTitle => 'ما في طريقة دفع متاحة';
+
+  @override
+  String get checkoutNoMethodSubtitle =>
+      'تواصل معنا على واتساب وبنساعدك تكمّل طلبك.';
+
+  @override
+  String checkoutNoMethodMessage(String package) {
+    return 'مرحبا، بدي أشتري $package وما قدرت أدفع.';
+  }
+
+  @override
+  String get checkoutPackageGoneTitle => 'هالباقة ما عادت متاحة';
+
+  @override
+  String get checkoutPackageGoneSubtitle => 'اختار باقة ثانية من المتجر.';
+
+  @override
+  String get checkoutBadRequestTitle => 'ما قدرنا نفتح هالباقة';
+
+  @override
+  String get checkoutBadRequestSubtitle => 'ارجع للباقة واختارها من جديد.';
+
+  @override
+  String get checkoutBackToStore => 'ارجع للمتجر';
+
+  @override
+  String get checkoutBackToPackage => 'ارجع للباقة';
 }

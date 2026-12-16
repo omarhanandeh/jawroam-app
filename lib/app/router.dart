@@ -12,6 +12,8 @@ import '../dev/widget_gallery_page.dart';
 import '../features/auth/domain/otp.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/checkout/presentation/checkout_controller.dart';
+import '../features/checkout/presentation/checkout_page.dart';
 import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
@@ -71,14 +73,26 @@ abstract final class AppRoutes {
     return packageId == null ? path : '$path?$packageIdParam=$packageId';
   }
 
-  /// Checkout (04) for one offer: `/checkout?package_id=&days=`. `days` is
-  /// always sent; the server ignores it when the package doesn't need it
-  /// (API.md §6.1).
-  static String checkoutLocation({required int packageId, required int days}) =>
-      Uri(
-        path: checkout,
-        queryParameters: {'package_id': '$packageId', 'days': '$days'},
-      ).toString();
+  /// Checkout (04) for one offer: `/checkout?package_id=&days=&slug=`.
+  /// `days` is always sent; the server ignores it when the package doesn't
+  /// need it (API.md §6.1). [slug] is the destination page the offer comes
+  /// from: `GET /checkout/options` returns no destination, so the order
+  /// summary reads its name and flag from that page.
+  static String checkoutLocation({
+    required int packageId,
+    required int days,
+    String? slug,
+  }) => Uri(
+    path: checkout,
+    queryParameters: {
+      'package_id': '$packageId',
+      'days': '$days',
+      if (slug != null && slug.isNotEmpty) 'slug': slug,
+    },
+  ).toString();
+
+  /// Order received, CliQ pending (06): `/checkout/pending/:orderId`.
+  static String checkoutPending(int orderId) => '$checkout/pending/$orderId';
 
   /// The `?tab=` value of All destinations (01.1) for each tab.
   static String destinationsTab(DestinationType type) => switch (type) {
@@ -366,17 +380,22 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
     path: AppRoutes.deviceCheck,
     builder: (context, state) => const DeviceCheckPage(),
   ),
-  _page(
-    AppRoutes.checkout,
-    '04',
-    routes: [
-      _page('card/:orderId', '04c'),
-      _page('processing/:orderId', '04d'),
-      _page('pending/:orderId', '06'),
-      _page('success/:orderId', '06a'),
-      _page('failed/:orderId', '06-failed'),
-    ],
+  // Checkout (04). Its follow-up pages are routes of their own, not
+  // children: a child would also build checkout under it, which needs a
+  // `package_id`.
+  GoRoute(
+    path: AppRoutes.checkout,
+    redirect: (context, state) => CheckoutRequest.fromUri(state.uri) == null
+        ? AppRoutes.store
+        : null,
+    builder: (context, state) =>
+        CheckoutPage(request: CheckoutRequest.fromUri(state.uri)!),
   ),
+  _page('${AppRoutes.checkout}/card/:orderId', '04c'),
+  _page('${AppRoutes.checkout}/processing/:orderId', '04d'),
+  _page('${AppRoutes.checkout}/pending/:orderId', '06'),
+  _page('${AppRoutes.checkout}/success/:orderId', '06a'),
+  _page('${AppRoutes.checkout}/failed/:orderId', '06-failed'),
   GoRoute(
     path: AppRoutes.updateRequired,
     builder: (context, state) => const UpdateRequiredPage(),

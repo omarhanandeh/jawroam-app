@@ -766,4 +766,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkoutDeviceUnknownHint =>
       'Make sure the phone you’ll install it on supports eSIM';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get checkoutChange => 'Change';
+
+  @override
+  String get checkoutDataOnly => 'Data only, no phone number or calls';
+
+  @override
+  String get checkoutDeliveryTitle => 'Where should we send your eSIM?';
+
+  @override
+  String get checkoutWhatsappLabel => 'WhatsApp number';
+
+  @override
+  String get checkoutWhatsappHelper =>
+      'We’ll send your eSIM and install steps on WhatsApp';
+
+  @override
+  String get checkoutPaymentTitle => 'Payment method';
+
+  @override
+  String get checkoutCliqSubtitle => 'Instant transfer from your bank app';
+
+  @override
+  String checkoutMethodDiscount(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String get checkoutPackagePrice => 'Package price';
+
+  @override
+  String get checkoutPackageDiscount => 'Package discount';
+
+  @override
+  String get checkoutCouponDiscount => 'Promo code discount';
+
+  @override
+  String get checkoutPaymentDiscount => 'CliQ discount';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get checkoutPayNow => 'Pay now';
+
+  @override
+  String get checkoutPaying => 'Preparing your order…';
+
+  @override
+  String get checkoutCompleteOrder => 'Complete order';
+
+  @override
+  String get checkoutSecureFootnote => 'Secure, encrypted payment';
+
+  @override
+  String get cliqUnavailableUnavailable =>
+      'CliQ isn’t available right now. Try again later or message us on WhatsApp.';
+
+  @override
+  String get cliqUnavailableJordanOnly =>
+      'CliQ is only for accounts with a Jordanian number.';
+
+  @override
+  String get cliqUnavailableJordanPackage =>
+      'CliQ isn’t available for Jordan packages.';
+
+  @override
+  String get cliqUnavailablePackage => 'This package can’t be paid with CliQ.';
+
+  @override
+  String get cliqUnavailableDisabled =>
+      'CliQ is turned off for your account. Message us on WhatsApp.';
+
+  @override
+  String get cliqUnavailableDailyLimit =>
+      'You can place one CliQ order a day. You can order again tomorrow.';
+
+  @override
+  String get cliqUnavailableOther => 'CliQ isn’t available for this order.';
+
+  @override
+  String get checkoutNoMethodTitle => 'No payment method available';
+
+  @override
+  String get checkoutNoMethodSubtitle =>
+      'Message us on WhatsApp and we’ll help you finish your order.';
+
+  @override
+  String checkoutNoMethodMessage(String package) {
+    return 'Hi, I want to buy $package but I couldn’t pay.';
+  }
+
+  @override
+  String get checkoutPackageGoneTitle => 'This package is no longer available';
+
+  @override
+  String get checkoutPackageGoneSubtitle =>
+      'Pick another package from the store.';
+
+  @override
+  String get checkoutBadRequestTitle => 'We couldn’t open this package';
+
+  @override
+  String get checkoutBadRequestSubtitle =>
+      'Go back to the package and pick it again.';
+
+  @override
+  String get checkoutBackToStore => 'Back to store';
+
+  @override
+  String get checkoutBackToPackage => 'Back to package';
 }

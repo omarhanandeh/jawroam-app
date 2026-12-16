@@ -129,7 +129,9 @@ class _DestinationPackagesPageState
     return Scaffold(
       appBar: AppTopBar(title: details?.destination.name),
       floatingActionButton: const WhatsAppFab(),
-      bottomNavigationBar: offer == null ? null : _ContinueBar(offer: offer),
+      bottomNavigationBar: offer == null
+          ? null
+          : _ContinueBar(offer: offer, slug: widget.slug),
       body: body,
     );
   }
@@ -281,9 +283,10 @@ class _PackageList extends StatelessWidget {
 
 /// "متابعة • 6.50 د.أ" with a forward arrow, to checkout.
 class _ContinueBar extends StatelessWidget {
-  const _ContinueBar({required this.offer});
+  const _ContinueBar({required this.offer, required this.slug});
 
   final Package offer;
+  final String slug;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +304,7 @@ class _ContinueBar extends StatelessWidget {
         // The symbol mirrors itself: it points left in Arabic.
         trailingIcon: Symbols.arrow_forward,
         expand: true,
-        onPressed: () => context.push(checkoutLocationFor(offer)),
+        onPressed: () => context.push(checkoutLocationFor(offer, slug: slug)),
       ),
     );
   }

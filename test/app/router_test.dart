@@ -9,6 +9,7 @@ import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/features/auth/presentation/forgot_password_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
@@ -57,6 +58,7 @@ void main() {
     if (find.byType(ForgotPasswordPage).evaluate().isNotEmpty) return '10.2';
     if (find.byType(LegalPage).evaluate().isNotEmpty) return '10.4';
     if (find.byType(LoginPage).evaluate().isNotEmpty) return '10';
+    if (find.byType(CheckoutPage).evaluate().isNotEmpty) return '04';
     final packages = tester.widgetList<DestinationPackagesPage>(
       find.byType(DestinationPackagesPage),
     );
@@ -287,6 +289,14 @@ void main() {
       // So is 10.3 (T-2.11), without a reset token.
       await app.go('/auth/reset-password');
       expect(app.location, '/auth/forgot');
+    });
+
+    testWidgets('checkout without a package goes to the Store', (tester) async {
+      final app = await pumpTestApp(tester, store: signedInStore());
+      for (final location in ['/checkout', '/checkout?package_id=x']) {
+        await app.go(location);
+        expect(app.location, '/store', reason: location);
+      }
     });
 
     testWidgets('an unknown legal document goes to the Store', (tester) async {

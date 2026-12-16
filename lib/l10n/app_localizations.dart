@@ -1297,6 +1297,210 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM'**
   String get checkoutDeviceUnknownHint;
+
+  /// Checkout (04) top bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get checkoutTitle;
+
+  /// Order summary link back to the package page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get checkoutChange;
+
+  /// Order summary note: the eSIM is data only.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنترنت فقط، بدون رقم أو مكالمات'**
+  String get checkoutDataOnly;
+
+  /// Heading above the read-only WhatsApp number.
+  ///
+  /// In ar, this message translates to:
+  /// **'وين نبعتلك الشريحة؟'**
+  String get checkoutDeliveryTitle;
+
+  /// Label of the read-only WhatsApp number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم واتساب'**
+  String get checkoutWhatsappLabel;
+
+  /// Helper under the WhatsApp number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نبعتلك الشريحة وخطوات التثبيت على واتساب'**
+  String get checkoutWhatsappHelper;
+
+  /// Heading above the payment methods.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get checkoutPaymentTitle;
+
+  /// Second line of the CliQ card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل فوري من تطبيق بنكك'**
+  String get checkoutCliqSubtitle;
+
+  /// Badge on a payment method with a discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {percent}%'**
+  String checkoutMethodDiscount(String percent);
+
+  /// Price summary: price before discounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الباقة'**
+  String get checkoutPackagePrice;
+
+  /// Price summary: the package's own discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الباقة'**
+  String get checkoutPackageDiscount;
+
+  /// Price summary: the promo code discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الكود'**
+  String get checkoutCouponDiscount;
+
+  /// Price summary: the CliQ discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الدفع بـ CliQ'**
+  String get checkoutPaymentDiscount;
+
+  /// Price summary total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get checkoutTotal;
+
+  /// Checkout CTA.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع الآن'**
+  String get checkoutPayNow;
+
+  /// Checkout CTA while the order is created.
+  ///
+  /// In ar, this message translates to:
+  /// **'عم نجهّز طلبك...'**
+  String get checkoutPaying;
+
+  /// Checkout CTA once the CliQ order exists.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الطلب'**
+  String get checkoutCompleteOrder;
+
+  /// Footnote under the checkout CTA.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع آمن ومشفّر'**
+  String get checkoutSecureFootnote;
+
+  /// unavailable_reason cliq_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.'**
+  String get cliqUnavailableUnavailable;
+
+  /// unavailable_reason cliq_jordan_only.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بـ CliQ متاح بس للحسابات برقم أردني.'**
+  String get cliqUnavailableJordanOnly;
+
+  /// unavailable_reason cliq_jordan_package.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بـ CliQ مش متاح لباقات الأردن.'**
+  String get cliqUnavailableJordanPackage;
+
+  /// unavailable_reason package_not_supported.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالباقة ما بتنفع تندفع بـ CliQ.'**
+  String get cliqUnavailablePackage;
+
+  /// unavailable_reason cliq_disabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.'**
+  String get cliqUnavailableDisabled;
+
+  /// unavailable_reason cliq_daily_limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.'**
+  String get cliqUnavailableDailyLimit;
+
+  /// An unavailable_reason the app doesn't know.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بـ CliQ مش متاح لهالطلب.'**
+  String get cliqUnavailableOther;
+
+  /// Checkout when no payment method can be used.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في طريقة دفع متاحة'**
+  String get checkoutNoMethodTitle;
+
+  /// Under the no-method title, and on the WhatsApp card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا على واتساب وبنساعدك تكمّل طلبك.'**
+  String get checkoutNoMethodSubtitle;
+
+  /// WhatsApp message prefilled when no method is available.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، بدي أشتري {package} وما قدرت أدفع.'**
+  String checkoutNoMethodMessage(String package);
+
+  /// Checkout for a package that no longer exists.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالباقة ما عادت متاحة'**
+  String get checkoutPackageGoneTitle;
+
+  /// Under the package-gone title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار باقة ثانية من المتجر.'**
+  String get checkoutPackageGoneSubtitle;
+
+  /// Checkout when the link's package or days are refused.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح هالباقة'**
+  String get checkoutBadRequestTitle;
+
+  /// Under the bad-request title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للباقة واختارها من جديد.'**
+  String get checkoutBadRequestSubtitle;
+
+  /// Button to the Store.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للمتجر'**
+  String get checkoutBackToStore;
+
+  /// Button back to the package page.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للباقة'**
+  String get checkoutBackToPackage;
 }
 
 class _AppLocalizationsDelegate

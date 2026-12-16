@@ -196,7 +196,7 @@ void main() {
     expect(selected(tester), '304');
   });
 
-  testWidgets('Continue opens checkout with package_id and days', (
+  testWidgets('Continue opens checkout with package_id, days and slug', (
     tester,
   ) async {
     final (app, _) = await open(tester, '/store/country/turkey');
@@ -209,7 +209,7 @@ void main() {
     // Checkout needs sign-in: guests go to login and come back there.
     expect(
       app.router.state.uri.toString(),
-      AppRoutes.loginLocation(from: '/checkout?package_id=318&days=7'),
+      AppRoutes.loginLocation(from: '/checkout?package_id=318&days=7&slug=turkey'),
     );
   });
 

@@ -557,7 +557,7 @@ Rules:
   - **Screens:** 04, 04a, 04b, 11.1.1a. **API:** none. **Depends on:** T-0.15, T-1.6.
   - **Done when:** it matches Stitch, copied values have no bidi marks, and the toast appears.
 
-- [ ] **T-3.5: Checkout (04, 04a)**
+- [x] **T-3.5: Checkout (04, 04a)**
   - **Files:** `lib/features/checkout/presentation/checkout_page.dart`, `checkout_controller.dart` (state machine: loading → options → submitting → CliQ details, plus error states), `checkout_errors.dart`.
   - **What it shows:**
     - An order summary using the package title, with "Change" going back.

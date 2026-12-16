@@ -998,5 +998,151 @@
   "checkoutDeviceUnknownHint": "تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM",
   "@checkoutDeviceUnknownHint": {
     "description": "Second line of the unknown device row on checkout."
+  },
+  "checkoutTitle": "الدفع",
+  "@checkoutTitle": {
+    "description": "Checkout (04) top bar."
+  },
+  "checkoutChange": "تغيير",
+  "@checkoutChange": {
+    "description": "Order summary link back to the package page."
+  },
+  "checkoutDataOnly": "إنترنت فقط، بدون رقم أو مكالمات",
+  "@checkoutDataOnly": {
+    "description": "Order summary note: the eSIM is data only."
+  },
+  "checkoutDeliveryTitle": "وين نبعتلك الشريحة؟",
+  "@checkoutDeliveryTitle": {
+    "description": "Heading above the read-only WhatsApp number."
+  },
+  "checkoutWhatsappLabel": "رقم واتساب",
+  "@checkoutWhatsappLabel": {
+    "description": "Label of the read-only WhatsApp number."
+  },
+  "checkoutWhatsappHelper": "رح نبعتلك الشريحة وخطوات التثبيت على واتساب",
+  "@checkoutWhatsappHelper": {
+    "description": "Helper under the WhatsApp number."
+  },
+  "checkoutPaymentTitle": "طريقة الدفع",
+  "@checkoutPaymentTitle": {
+    "description": "Heading above the payment methods."
+  },
+  "checkoutCliqSubtitle": "تحويل فوري من تطبيق بنكك",
+  "@checkoutCliqSubtitle": {
+    "description": "Second line of the CliQ card."
+  },
+  "checkoutMethodDiscount": "خصم {percent}%",
+  "@checkoutMethodDiscount": {
+    "description": "Badge on a payment method with a discount.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPackagePrice": "سعر الباقة",
+  "@checkoutPackagePrice": {
+    "description": "Price summary: price before discounts."
+  },
+  "checkoutPackageDiscount": "خصم الباقة",
+  "@checkoutPackageDiscount": {
+    "description": "Price summary: the package's own discount."
+  },
+  "checkoutCouponDiscount": "خصم الكود",
+  "@checkoutCouponDiscount": {
+    "description": "Price summary: the promo code discount."
+  },
+  "checkoutPaymentDiscount": "خصم الدفع بـ CliQ",
+  "@checkoutPaymentDiscount": {
+    "description": "Price summary: the CliQ discount."
+  },
+  "checkoutTotal": "الإجمالي",
+  "@checkoutTotal": {
+    "description": "Price summary total."
+  },
+  "checkoutPayNow": "ادفع الآن",
+  "@checkoutPayNow": {
+    "description": "Checkout CTA."
+  },
+  "checkoutPaying": "عم نجهّز طلبك...",
+  "@checkoutPaying": {
+    "description": "Checkout CTA while the order is created."
+  },
+  "checkoutCompleteOrder": "إتمام الطلب",
+  "@checkoutCompleteOrder": {
+    "description": "Checkout CTA once the CliQ order exists."
+  },
+  "checkoutSecureFootnote": "دفع آمن ومشفّر",
+  "@checkoutSecureFootnote": {
+    "description": "Footnote under the checkout CTA."
+  },
+  "cliqUnavailableUnavailable": "الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.",
+  "@cliqUnavailableUnavailable": {
+    "description": "unavailable_reason cliq_unavailable."
+  },
+  "cliqUnavailableJordanOnly": "الدفع بـ CliQ متاح بس للحسابات برقم أردني.",
+  "@cliqUnavailableJordanOnly": {
+    "description": "unavailable_reason cliq_jordan_only."
+  },
+  "cliqUnavailableJordanPackage": "الدفع بـ CliQ مش متاح لباقات الأردن.",
+  "@cliqUnavailableJordanPackage": {
+    "description": "unavailable_reason cliq_jordan_package."
+  },
+  "cliqUnavailablePackage": "هالباقة ما بتنفع تندفع بـ CliQ.",
+  "@cliqUnavailablePackage": {
+    "description": "unavailable_reason package_not_supported."
+  },
+  "cliqUnavailableDisabled": "الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.",
+  "@cliqUnavailableDisabled": {
+    "description": "unavailable_reason cliq_disabled."
+  },
+  "cliqUnavailableDailyLimit": "مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.",
+  "@cliqUnavailableDailyLimit": {
+    "description": "unavailable_reason cliq_daily_limit."
+  },
+  "cliqUnavailableOther": "الدفع بـ CliQ مش متاح لهالطلب.",
+  "@cliqUnavailableOther": {
+    "description": "An unavailable_reason the app doesn't know."
+  },
+  "checkoutNoMethodTitle": "ما في طريقة دفع متاحة",
+  "@checkoutNoMethodTitle": {
+    "description": "Checkout when no payment method can be used."
+  },
+  "checkoutNoMethodSubtitle": "تواصل معنا على واتساب وبنساعدك تكمّل طلبك.",
+  "@checkoutNoMethodSubtitle": {
+    "description": "Under the no-method title, and on the WhatsApp card."
+  },
+  "checkoutNoMethodMessage": "مرحبا، بدي أشتري {package} وما قدرت أدفع.",
+  "@checkoutNoMethodMessage": {
+    "description": "WhatsApp message prefilled when no method is available.",
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPackageGoneTitle": "هالباقة ما عادت متاحة",
+  "@checkoutPackageGoneTitle": {
+    "description": "Checkout for a package that no longer exists."
+  },
+  "checkoutPackageGoneSubtitle": "اختار باقة ثانية من المتجر.",
+  "@checkoutPackageGoneSubtitle": {
+    "description": "Under the package-gone title."
+  },
+  "checkoutBadRequestTitle": "ما قدرنا نفتح هالباقة",
+  "@checkoutBadRequestTitle": {
+    "description": "Checkout when the link's package or days are refused."
+  },
+  "checkoutBadRequestSubtitle": "ارجع للباقة واختارها من جديد.",
+  "@checkoutBadRequestSubtitle": {
+    "description": "Under the bad-request title."
+  },
+  "checkoutBackToStore": "ارجع للمتجر",
+  "@checkoutBackToStore": {
+    "description": "Button to the Store."
+  },
+  "checkoutBackToPackage": "ارجع للباقة",
+  "@checkoutBackToPackage": {
+    "description": "Button back to the package page."
   }
 }

@@ -124,5 +124,9 @@ void main() {
       checkoutLocationFor(_offer(9, unlimited, 7)),
       '/checkout?package_id=9&days=7',
     );
+    expect(
+      checkoutLocationFor(_offer(9, unlimited, 7), slug: 'turkey'),
+      '/checkout?package_id=9&days=7&slug=turkey',
+    );
   });
 }
