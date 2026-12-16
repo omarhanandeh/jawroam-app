@@ -578,4 +578,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get registerEmailTaken =>
       'This email is already used by another account';
+
+  @override
+  String get otpFieldLabel => 'Verification code';
+
+  @override
+  String get otpResendIn => 'Resend in ';
+
+  @override
+  String otpResendInLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'You can resend in $_temp0';
+  }
+
+  @override
+  String get otpResend => 'Send again';
+
+  @override
+  String get otpSendBySms => 'Send by SMS instead';
 }

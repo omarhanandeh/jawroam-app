@@ -588,4 +588,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get registerEmailTaken => 'هالإيميل مستخدم بحساب ثاني';
+
+  @override
+  String get otpFieldLabel => 'رمز التحقق';
+
+  @override
+  String get otpResendIn => 'إعادة الإرسال بعد ';
+
+  @override
+  String otpResendInLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      few: '$seconds ثواني',
+      two: 'ثانيتين',
+      one: 'ثانية',
+    );
+    return 'تقدر تعيد الإرسال بعد $_temp0';
+  }
+
+  @override
+  String get otpResend => 'أرسل مرة ثانية';
+
+  @override
+  String get otpSendBySms => 'أرسل عبر SMS بدل واتساب';
 }

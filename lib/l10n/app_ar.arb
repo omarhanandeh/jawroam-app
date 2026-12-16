@@ -774,5 +774,30 @@
   "registerEmailTaken": "هالإيميل مستخدم بحساب ثاني",
   "@registerEmailTaken": {
     "description": "409 email_taken under the email field (API.md §4.1, §4.3)."
+  },
+  "otpFieldLabel": "رمز التحقق",
+  "@otpFieldLabel": {
+    "description": "Screen-reader label of the code boxes (10.1.2)."
+  },
+  "otpResendIn": "إعادة الإرسال بعد ",
+  "@otpResendIn": {
+    "description": "Before the countdown on 10.1.2, Stitch: \"إعادة الإرسال بعد 00:45\". Keep the trailing space."
+  },
+  "otpResendInLabel": "تقدر تعيد الإرسال بعد {seconds, plural, =1{ثانية} =2{ثانيتين} few{{seconds} ثواني} other{{seconds} ثانية}}",
+  "@otpResendInLabel": {
+    "description": "Screen-reader text of the resend countdown.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpResend": "أرسل مرة ثانية",
+  "@otpResend": {
+    "description": "Resend link once the countdown ends (10.1.2)."
+  },
+  "otpSendBySms": "أرسل عبر SMS بدل واتساب",
+  "@otpSendBySms": {
+    "description": "Link to resend the code by SMS when it went by WhatsApp (10.1.2)."
   }
 }

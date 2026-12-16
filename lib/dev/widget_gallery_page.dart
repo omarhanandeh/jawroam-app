@@ -33,12 +33,14 @@ import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/hero_strip.dart';
 import '../core/widgets/info_chip.dart';
 import '../core/widgets/match_hint.dart';
+import '../core/widgets/otp_input.dart';
 import '../core/widgets/package_card.dart';
 import '../core/widgets/password_field.dart';
 import '../core/widgets/password_strength_meter.dart';
 import '../core/widgets/phone_field.dart';
 import '../core/widgets/price_text.dart';
 import '../core/widgets/promo_carousel.dart';
+import '../core/widgets/resend_timer.dart';
 import '../core/widgets/result_screen.dart';
 import '../core/widgets/rule_chip.dart';
 import '../core/widgets/search_field.dart';
@@ -80,6 +82,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Hero strip, chips', _heroAndChips),
     ('Package cards, duration chips', _packageCards),
     ('Phone and password fields', _phoneAndPassword),
+    ('OTP input, resend timer', _otpAndResend),
   ];
 
   @override
@@ -1004,4 +1007,47 @@ class _PasswordSampleState extends State<_PasswordSample> {
     const SizedBox(height: AppSpacing.lg),
     PasswordRulesBox(password: _password),
   ]);
+}
+
+// T-2.7 ----------------------------------------------------------------------
+
+Widget _otpAndResend(BuildContext context) => _column([
+  const _Label('OtpInput (type, paste "code: 482913", backspace)'),
+  const OtpInput(),
+  const _Label('OtpInput: error'),
+  OtpInput(
+    controller: TextEditingController(text: '48291'),
+    errorText: _s(
+      context,
+      'الرمز غلط، جرّب مرة ثانية',
+      'Wrong code, try again',
+    ),
+  ),
+  const _Label('OtpInput: disabled'),
+  OtpInput(controller: TextEditingController(text: '482913'), enabled: false),
+  const _Label('ResendTimer: 10 s, then resend + SMS'),
+  const _ResendSample(),
+  const _Label('ResendTimer: ended, SMS already used'),
+  ResendTimer(seconds: 0, onResend: () {}),
+]);
+
+class _ResendSample extends StatefulWidget {
+  const _ResendSample();
+
+  @override
+  State<_ResendSample> createState() => _ResendSampleState();
+}
+
+class _ResendSampleState extends State<_ResendSample> {
+  DateTime _sentAt = DateTime.now();
+
+  void _send() => setState(() => _sentAt = DateTime.now());
+
+  @override
+  Widget build(BuildContext context) => ResendTimer(
+    seconds: 10,
+    sentAt: _sentAt,
+    onResend: _send,
+    onSendSms: _send,
+  );
 }

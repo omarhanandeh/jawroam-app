@@ -150,5 +150,10 @@
   "registerHaveAccount": "Already have an account?",
   "registerLoginLink": "Log in",
   "registerPhoneTaken": "This number already has an account. Log in or reset your password.",
-  "registerEmailTaken": "This email is already used by another account"
+  "registerEmailTaken": "This email is already used by another account",
+  "otpFieldLabel": "Verification code",
+  "otpResendIn": "Resend in ",
+  "otpResendInLabel": "You can resend in {seconds, plural, =1{1 second} other{{seconds} seconds}}",
+  "otpResend": "Send again",
+  "otpSendBySms": "Send by SMS instead"
 }

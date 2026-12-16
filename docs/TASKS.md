@@ -462,7 +462,7 @@ Rules:
     - The draft is cleared when the user leaves the sign-up flow, or when the app is killed.
     - The page can show a field error passed in from outside (used by T-2.9 to return with `phone_taken` / `email_taken`), keeping the other fields filled in. A widget test sets one directly.
 
-- [ ] **T-2.7: OTP input and resend timer**
+- [x] **T-2.7: OTP input and resend timer**
   - **Files:** `lib/core/widgets/otp_input.dart`, `resend_timer.dart`, and tests.
   - **Screens:** 10.1.2. **API:** `resend_cooldown` (§4.2). **Depends on:** T-0.2.
   - **Done when:**

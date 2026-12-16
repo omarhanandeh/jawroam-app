@@ -1003,6 +1003,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هالإيميل مستخدم بحساب ثاني'**
   String get registerEmailTaken;
+
+  /// Screen-reader label of the code boxes (10.1.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get otpFieldLabel;
+
+  /// Before the countdown on 10.1.2, Stitch: "إعادة الإرسال بعد 00:45". Keep the trailing space.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد '**
+  String get otpResendIn;
+
+  /// Screen-reader text of the resend countdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعيد الإرسال بعد {seconds, plural, =1{ثانية} =2{ثانيتين} few{{seconds} ثواني} other{{seconds} ثانية}}'**
+  String otpResendInLabel(int seconds);
+
+  /// Resend link once the countdown ends (10.1.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل مرة ثانية'**
+  String get otpResend;
+
+  /// Link to resend the code by SMS when it went by WhatsApp (10.1.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل عبر SMS بدل واتساب'**
+  String get otpSendBySms;
 }
 
 class _AppLocalizationsDelegate
