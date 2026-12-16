@@ -61,7 +61,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
 3. **`error_code` values match API.md**, along with the HTTP status for each.
 4. **Messages are in Arabic and English**, chosen by `Accept-Language`. Each test checks at least one message in both languages.
 5. **The whole existing test suite still passes unchanged.** No website test is edited to make it pass (one approved exception: `EndpointSweepTest` skips `api/v1/mobile/*`, see 6), and no website route, response or behaviour changes. The mobile API only adds.
-6. **The mobile route sweep passes.** `tests/Feature/Mobile/Security/MobileEndpointSweepTest` walks every `api/v1/mobile/*` route (the website's `EndpointSweepTest` skips them). A task that adds a 🔓 endpoint adds it to its `PUBLIC` list with a reason; a task that adds a login, register, OTP or reset endpoint adds it to `MUST_BE_THROTTLED`. A 🔒 route counts as protected when it has `auth:sanctum` (`AUTH_MIDDLEWARE`); if B-3.1 protects routes another way, it updates that constant.
+6. **The mobile route sweep passes.** `tests/Feature/Mobile/Security/MobileEndpointSweepTest` walks every `api/v1/mobile/*` route (the website's `EndpointSweepTest` skips them). A task that adds a 🔓 endpoint adds it to its `PUBLIC` list with a reason; a task that adds a login, register, OTP or reset endpoint adds it to `MUST_BE_THROTTLED`. A 🔒 route counts as protected when it has `auth.mobile` (`AUTH_MIDDLEWARE`, set in B-3.3). `auth:sanctum` alone doesn't count, because it skips the customer rules.
 
 ### Where the code goes
 
@@ -374,7 +374,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `tests/Feature/Auth/CustomerAuthStartTest.php` and the other `Customer*` auth tests pass unchanged, including the suspended case on the website.
     - The service has its own unit tests, covering: success, wrong password, unknown phone, non-customer or agent-linked phone (`phone_taken`), **a suspended user with the right password (`suspended`)**, a suspended user with a wrong password (`invalid_credentials`), and another non-active status (`invalid_credentials`).
 
-- [ ] **B-3.3: `auth.mobile` middleware and token service**
+- [x] **B-3.3: `auth.mobile` middleware and token service**
   - **Files:**
     - `app/Http/Middleware/AuthenticateMobileCustomer.php` (alias `auth.mobile`): runs the Sanctum guard, then requires `role = customer` and no linked agent, otherwise 401 `unauthenticated`. A user with `status = suspended` gives **403 `account_suspended`** (API.md §1.6, the same code as login), and any other non-active status gives 401. The `deleted_at` check isn't here yet: B-5.1 adds the column and the check together.
     - `app/Support/Mobile/MobileTokens.php`: `issue(user, deviceName, platform)` creates the token and prunes to the 5 most recently used; plus `revokeCurrent`, `revokeOthers` and `revokeAll`.
