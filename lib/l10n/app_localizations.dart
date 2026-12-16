@@ -1255,6 +1255,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور'**
   String get resetStartAgain;
+
+  /// Title of the Terms web view (10.4). The Privacy one (10.4a) uses legalPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get legalTermsTitle;
 }
 
 class _AppLocalizationsDelegate

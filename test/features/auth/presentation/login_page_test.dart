@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/models/user.dart';
@@ -10,6 +9,7 @@ import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
 import 'package:jawroam_app/features/auth/presentation/login_controller.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
+import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/golden.dart';
@@ -181,8 +181,8 @@ void main() {
     await tester.tapOnText(find.textRange.ofSubstring('الشروط'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).uri.path,
-      '/legal/terms',
+      tester.widget<LegalPage>(find.byType(LegalPage)).doc,
+      LegalDoc.terms,
     );
   });
 

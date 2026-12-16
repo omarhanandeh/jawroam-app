@@ -504,7 +504,7 @@ Rules:
     - Success signs the user in directly.
     - `invalid_reset_token` sends the user back to 10.2 with a message.
 
-- [ ] **T-2.12: Legal web views (10.4, 10.4a, 10.4b)**
+- [x] **T-2.12: Legal web views (10.4, 10.4a, 10.4b)**
   - **Files:** `lib/features/legal/presentation/legal_page.dart` (uses `AppWebViewPage`).
   - **Screens:** 10.4, 10.4a, 10.4b. **API:** `app-config.legal.terms_url` / `privacy_url` (§3.1). **Depends on:** T-1.13, T-0.13.
   - **Done when:**

@@ -22,12 +22,7 @@ import '../../../l10n/app_localizations.dart';
 
 /// `links.devices_url` as an `http` / `https` URI, or `null` when it's
 /// missing or invalid.
-Uri? deviceCheckUri(String? devicesUrl) {
-  final uri = Uri.tryParse(devicesUrl?.trim() ?? '');
-  if (uri == null || uri.host.isEmpty) return null;
-  if (!uri.isScheme('http') && !uri.isScheme('https')) return null;
-  return uri;
-}
+Uri? deviceCheckUri(String? devicesUrl) => webPageUri(devicesUrl);
 
 class DeviceCheckPage extends ConsumerWidget {
   const DeviceCheckPage({super.key});

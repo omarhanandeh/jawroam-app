@@ -22,6 +22,16 @@ import '../utils/launchers.dart';
 import 'app_top_bar.dart';
 import 'error_view.dart';
 
+/// [url] as an `http` / `https` URI with a host, or `null` when it's
+/// missing or anything else (relative, `javascript:`, `mailto:`…): the only
+/// URLs the app opens in [AppWebViewPage].
+Uri? webPageUri(String? url) {
+  final uri = Uri.tryParse(url?.trim() ?? '');
+  if (uri == null || uri.host.isEmpty) return null;
+  if (!uri.isScheme('http') && !uri.isScheme('https')) return null;
+  return uri;
+}
+
 /// What the page needs from a web view. [load] may be called again (retry,
 /// or a new URL after a language switch).
 abstract class AppWebEngine {

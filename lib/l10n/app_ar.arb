@@ -962,5 +962,9 @@
   "resetStartAgain": "اطلب رمز تحقق جديد عشان تغيّر كلمة المرور",
   "@resetStartAgain": {
     "description": "Toast when 10.3 opens without a reset token in memory (for example after an app restart) and goes back to 10.2."
+  },
+  "legalTermsTitle": "الشروط والأحكام",
+  "@legalTermsTitle": {
+    "description": "Title of the Terms web view (10.4). The Privacy one (10.4a) uses legalPrivacy."
   }
 }

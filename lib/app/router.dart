@@ -1,7 +1,7 @@
 // The app's routes and guards (PLAN §1.2).
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +17,7 @@ import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_otp_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
+import '../features/legal/presentation/legal_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
@@ -414,11 +415,15 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   GoRoute(
     path: '/legal/:doc',
     redirect: (context, state) =>
-        const {'terms', 'privacy'}.contains(state.pathParameters['doc'])
-        ? null
-        : AppRoutes.store,
-    builder: (context, state) =>
-        PlaceholderPage(screen: '10.4', uri: state.uri),
+        LegalDoc.tryParse(state.pathParameters['doc']) == null
+        ? AppRoutes.store
+        : null,
+    // A full-screen dialog (PLAN 10.4): it slides up and closes with ×.
+    pageBuilder: (context, state) => MaterialPage<void>(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: LegalPage(doc: LegalDoc.tryParse(state.pathParameters['doc'])!),
+    ),
   ),
   if (includeDev)
     GoRoute(

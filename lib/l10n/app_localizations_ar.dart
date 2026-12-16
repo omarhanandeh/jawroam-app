@@ -754,4 +754,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetStartAgain => 'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور';
+
+  @override
+  String get legalTermsTitle => 'الشروط والأحكام';
 }

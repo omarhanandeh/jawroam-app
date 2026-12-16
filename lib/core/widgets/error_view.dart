@@ -85,11 +85,17 @@ class ErrorView extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.xl),
+              // AppButton loosens its constraints, so a bare minWidth is
+              // lost: size the box to the label (at least 168px) and let
+              // the button fill it.
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 168),
-                child: AppButton.primary(
-                  label: t.actionRetry,
-                  onPressed: onRetry,
+                child: IntrinsicWidth(
+                  child: AppButton.primary(
+                    label: t.actionRetry,
+                    expand: true,
+                    onPressed: onRetry,
+                  ),
                 ),
               ),
             ],

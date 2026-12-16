@@ -192,5 +192,6 @@
   "resetSave": "Save password",
   "resetSaved": "Your new password is saved",
   "resetTokenGone": "Your time to change the password ran out. Request a new code.",
-  "resetStartAgain": "Request a new code to change your password"
+  "resetStartAgain": "Request a new code to change your password",
+  "legalTermsTitle": "Terms & Conditions"
 }

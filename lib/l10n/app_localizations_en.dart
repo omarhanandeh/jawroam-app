@@ -741,4 +741,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetStartAgain => 'Request a new code to change your password';
+
+  @override
+  String get legalTermsTitle => 'Terms & Conditions';
 }

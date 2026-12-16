@@ -105,6 +105,25 @@ void main() {
       );
     });
 
+    testWidgets('the drawn retry button is 168px even for a short label', (
+      tester,
+    ) async {
+      // Ahem is wide: at half size the label is under 168px, as with the
+      // real font.
+      await pumpWidgetInApp(
+        tester,
+        child: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(0.5)),
+          child: ErrorView(onRetry: () {}),
+        ),
+      );
+      final drawn = find.descendant(
+        of: find.byType(AppButton),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(drawn).width, greaterThanOrEqualTo(168));
+    });
+
     testWidgets('shows the ApiException message', (tester) async {
       await pumpWidgetInApp(
         tester,
