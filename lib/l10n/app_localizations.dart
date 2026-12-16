@@ -1711,6 +1711,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'طريقة دفع ثانية'**
   String get orderPaymentOther;
+
+  /// Title of the install card (11.1.1b, 11.1.1c).
+  ///
+  /// In ar, this message translates to:
+  /// **'التثبيت'**
+  String get installTitle;
+
+  /// Title of the install card on 06a.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت الشريحة هلأ'**
+  String get installNowTitle;
+
+  /// Line under the 06a install card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّتها قبل ما تسافر وإنت متصل بالإنترنت'**
+  String get installNowSubtitle;
+
+  /// Install card: followed by the user's phone (LTR).
+  ///
+  /// In ar, this message translates to:
+  /// **'انبعتت الشريحة على واتساب'**
+  String get installDelivered;
+
+  /// Quick install button (opens the platform's one-tap install link).
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت سريع'**
+  String get installQuick;
+
+  /// Note under Quick install when the QR is shown below it.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR تحت'**
+  String get installQuickHint;
+
+  /// Note under Quick install on 06a.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR'**
+  String get installQuickHintCompact;
+
+  /// 06a button that opens the QR code.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض رمز QR'**
+  String get installShowQr;
+
+  /// Divider label above the QR code.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو امسح الرمز'**
+  String get installOrScan;
+
+  /// Line under the QR code.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الرمز من جهاز ثاني'**
+  String get installScanHint;
+
+  /// Saves the QR code through the share sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الصورة'**
+  String get installSaveImage;
+
+  /// Row that opens the install guide.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات التثبيت'**
+  String get installSteps;
+
+  /// Second line of the install-steps row.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّتها بنفسك خلال دقائق'**
+  String get installStepsSubtitle;
+
+  /// Install card on an active eSIM (11.1.1c).
+  ///
+  /// In ar, this message translates to:
+  /// **'الشريحة مثبّتة على جهازك'**
+  String get installInstalled;
+
+  /// Reinstall warning on 11.1.1c.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا حذفت الشريحة، بتقدر ترجع تثبّتها بنفس الرمز على نفس الجهاز بس'**
+  String get installReinstallNote;
+
+  /// Install card while install.available is false.
+  ///
+  /// In ar, this message translates to:
+  /// **'عم نجهّز شريحتك'**
+  String get installPreparingTitle;
+
+  /// Install card while install.available is false; the page refreshes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات التثبيت رح تظهر هون لحالها أول ما تجهز.'**
+  String get installPreparingSubtitle;
+
+  /// Toast when the quick-install link can't be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح التثبيت السريع. استخدم رمز QR.'**
+  String get installOpenFailed;
+
+  /// Toast when the QR image can't be rendered or shared.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نجهّز الصورة. جرّب مرة ثانية.'**
+  String get installSaveFailed;
+
+  /// Tooltip of the share button on the install card.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك رابط التثبيت'**
+  String get installShareLink;
+
+  /// Toast when the share sheet can't open.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح المشاركة. جرّب مرة ثانية.'**
+  String get installShareFailed;
+
+  /// Text shared with the install page link (install.share_url).
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط تثبيت شريحة جوروم: {url}'**
+  String installShareMessage(String url);
+
+  /// Screen-reader label of the QR code.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز QR لتثبيت الشريحة'**
+  String get installQrSemantics;
 }
 
 class _AppLocalizationsDelegate

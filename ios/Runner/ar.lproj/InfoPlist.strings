@@ -1,0 +1,2 @@
+/* Shown when the share sheet's "Save Image" saves the eSIM QR code to Photos (T-3.8). */
+"NSPhotoLibraryAddUsageDescription" = "لحفظ رمز QR الخاص بشريحتك في الصور";

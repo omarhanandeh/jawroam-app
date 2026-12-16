@@ -1007,4 +1007,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderPaymentOther => 'طريقة دفع ثانية';
+
+  @override
+  String get installTitle => 'التثبيت';
+
+  @override
+  String get installNowTitle => 'ثبّت الشريحة هلأ';
+
+  @override
+  String get installNowSubtitle => 'ثبّتها قبل ما تسافر وإنت متصل بالإنترنت';
+
+  @override
+  String get installDelivered => 'انبعتت الشريحة على واتساب';
+
+  @override
+  String get installQuick => 'تثبيت سريع';
+
+  @override
+  String get installQuickHint =>
+      'بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR تحت';
+
+  @override
+  String get installQuickHintCompact =>
+      'بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR';
+
+  @override
+  String get installShowQr => 'عرض رمز QR';
+
+  @override
+  String get installOrScan => 'أو امسح الرمز';
+
+  @override
+  String get installScanHint => 'امسح الرمز من جهاز ثاني';
+
+  @override
+  String get installSaveImage => 'حفظ الصورة';
+
+  @override
+  String get installSteps => 'خطوات التثبيت';
+
+  @override
+  String get installStepsSubtitle => 'ثبّتها بنفسك خلال دقائق';
+
+  @override
+  String get installInstalled => 'الشريحة مثبّتة على جهازك';
+
+  @override
+  String get installReinstallNote =>
+      'إذا حذفت الشريحة، بتقدر ترجع تثبّتها بنفس الرمز على نفس الجهاز بس';
+
+  @override
+  String get installPreparingTitle => 'عم نجهّز شريحتك';
+
+  @override
+  String get installPreparingSubtitle =>
+      'بيانات التثبيت رح تظهر هون لحالها أول ما تجهز.';
+
+  @override
+  String get installOpenFailed =>
+      'ما قدرنا نفتح التثبيت السريع. استخدم رمز QR.';
+
+  @override
+  String get installSaveFailed => 'ما قدرنا نجهّز الصورة. جرّب مرة ثانية.';
+
+  @override
+  String get installShareLink => 'شارك رابط التثبيت';
+
+  @override
+  String get installShareFailed => 'ما قدرنا نفتح المشاركة. جرّب مرة ثانية.';
+
+  @override
+  String installShareMessage(String url) {
+    return 'رابط تثبيت شريحة جوروم: $url';
+  }
+
+  @override
+  String get installQrSemantics => 'رمز QR لتثبيت الشريحة';
 }

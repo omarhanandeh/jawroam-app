@@ -616,7 +616,7 @@ Rules:
     - A double tap creates one order.
     - A widget test drives every `POST /orders` error fixture and an unknown code, and each shows the right message.
 
-- [ ] **T-3.8: Install card**
+- [x] **T-3.8: Install card**
   - **Files:** `lib/core/widgets/install_card.dart`, `qr_view.dart` (save through `share_plus`); `ios/Runner/Info.plist`; `ios/Runner/ar.lproj/InfoPlist.strings` and `ios/Runner/en.lproj/InfoPlist.strings` (added to the Runner target in Xcode).
   - **Saving the QR image:** "Save image" renders the QR to a PNG and opens the system share sheet with `share_plus`. The user saves it from there ("Save Image" on iOS, Photos or Files on Android). No gallery plugin and no Android storage permission are used.
     - **iOS:** the share sheet's "Save Image" needs `NSPhotoLibraryAddUsageDescription` (add-only access). Give the text in both languages through `InfoPlist.strings`, for example ar "لحفظ رمز QR الخاص بشريحتك في الصور" and en "To save your eSIM QR code to Photos". Make sure `CFBundleLocalizations` lists `ar` and `en`.

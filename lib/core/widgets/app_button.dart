@@ -33,6 +33,10 @@ enum AppButtonVariant {
   /// 14/500 label, 16px icons (11 "تعديل الحساب"). Only for secondary
   /// actions inside cards; full-size actions use [secondary].
   accentOutline,
+
+  /// Compact navy outline: 40px high, 1px `primary` border and text, 14/600
+  /// label, 18px icons (11.1.1b "حفظ الصورة"). Sized to its label.
+  secondaryCompact,
 }
 
 /// A button from the design system.
@@ -118,6 +122,19 @@ class AppButton extends StatefulWidget {
     this.loadingLabel,
     this.expand = false,
   }) : variant = AppButtonVariant.accentOutline;
+
+  /// See [AppButtonVariant.secondaryCompact]. Visually 40px high.
+  const AppButton.secondaryCompact({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.leadingIcon,
+    this.trailingIcon,
+    this.mirrorIconsInRtl = false,
+    this.loading = false,
+    this.loadingLabel,
+    this.expand = false,
+  }) : variant = AppButtonVariant.secondaryCompact;
 
   const AppButton.whatsapp({
     super.key,
@@ -273,7 +290,7 @@ class _AppButtonState extends State<AppButton> {
       enabled: _enabled,
       label: widget.loading ? null : widget.label,
       excludeSemantics: !widget.loading,
-      // Buttons drawn smaller than 48px (accentOutline) still get a 48×48
+      // Buttons drawn smaller than 48px (the compact outlines) still get a 48×48
       // tap target, like MaterialTapTargetSize.padded.
       child: _TapTargetPadding(
         minSize: const Size.square(AppSpacing.minTouchTarget),
@@ -306,12 +323,15 @@ class _ButtonStyle {
       iconSize = 20,
       horizontalPadding = AppSpacing.md;
 
-  const _ButtonStyle.compact(this.background, this.foreground, this.border)
-    : borderWidth = 1,
-      height = 40,
-      fontWeight = FontWeight.w500,
-      iconSize = 16,
-      horizontalPadding = AppSpacing.lg;
+  const _ButtonStyle.compact(
+    this.background,
+    this.foreground,
+    this.border, {
+    this.fontWeight = FontWeight.w500,
+    this.iconSize = 16,
+    this.horizontalPadding = AppSpacing.lg,
+  }) : borderWidth = 1,
+       height = 40;
 
   factory _ButtonStyle.of(AppButtonVariant variant, AppColors c) {
     return switch (variant) {
@@ -331,6 +351,14 @@ class _ButtonStyle {
         Colors.transparent,
         c.secondary,
         c.secondary,
+      ),
+      AppButtonVariant.secondaryCompact => _ButtonStyle.compact(
+        c.surface,
+        c.primary,
+        c.primary,
+        fontWeight: FontWeight.w600,
+        iconSize: 18,
+        horizontalPadding: AppSpacing.md,
       ),
     };
   }

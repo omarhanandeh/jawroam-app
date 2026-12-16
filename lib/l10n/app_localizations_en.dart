@@ -1000,4 +1000,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderPaymentOther => 'Other method';
+
+  @override
+  String get installTitle => 'Installation';
+
+  @override
+  String get installNowTitle => 'Install your eSIM now';
+
+  @override
+  String get installNowSubtitle =>
+      'Install it before you travel, while you’re online';
+
+  @override
+  String get installDelivered => 'We sent the eSIM on WhatsApp to';
+
+  @override
+  String get installQuick => 'Quick install';
+
+  @override
+  String get installQuickHint =>
+      'Some phones don’t support quick install. Use the QR code below.';
+
+  @override
+  String get installQuickHintCompact =>
+      'Some phones don’t support quick install. Use the QR code.';
+
+  @override
+  String get installShowQr => 'Show QR code';
+
+  @override
+  String get installOrScan => 'Or scan the code';
+
+  @override
+  String get installScanHint => 'Scan the code from another device';
+
+  @override
+  String get installSaveImage => 'Save image';
+
+  @override
+  String get installSteps => 'Install steps';
+
+  @override
+  String get installStepsSubtitle => 'Install it yourself in a few minutes';
+
+  @override
+  String get installInstalled => 'The eSIM is installed on your phone';
+
+  @override
+  String get installReinstallNote =>
+      'If you delete the eSIM, you can install it again with the same code, on the same phone only.';
+
+  @override
+  String get installPreparingTitle => 'We’re preparing your eSIM';
+
+  @override
+  String get installPreparingSubtitle =>
+      'The install details will show here on their own as soon as they’re ready.';
+
+  @override
+  String get installOpenFailed =>
+      'We couldn’t open quick install. Use the QR code.';
+
+  @override
+  String get installSaveFailed => 'We couldn’t prepare the image. Try again.';
+
+  @override
+  String get installShareLink => 'Share install link';
+
+  @override
+  String get installShareFailed => 'We couldn’t open sharing. Try again.';
+
+  @override
+  String installShareMessage(String url) {
+    return 'Jawroam eSIM install link: $url';
+  }
+
+  @override
+  String get installQrSemantics => 'QR code to install the eSIM';
 }

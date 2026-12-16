@@ -1294,5 +1294,102 @@
   "orderPaymentOther": "طريقة دفع ثانية",
   "@orderPaymentOther": {
     "description": "Order payment method the app doesn't know."
+  },
+  "installTitle": "التثبيت",
+  "@installTitle": {
+    "description": "Title of the install card (11.1.1b, 11.1.1c)."
+  },
+  "installNowTitle": "ثبّت الشريحة هلأ",
+  "@installNowTitle": {
+    "description": "Title of the install card on 06a."
+  },
+  "installNowSubtitle": "ثبّتها قبل ما تسافر وإنت متصل بالإنترنت",
+  "@installNowSubtitle": {
+    "description": "Line under the 06a install card title."
+  },
+  "installDelivered": "انبعتت الشريحة على واتساب",
+  "@installDelivered": {
+    "description": "Install card: followed by the user's phone (LTR)."
+  },
+  "installQuick": "تثبيت سريع",
+  "@installQuick": {
+    "description": "Quick install button (opens the platform's one-tap install link)."
+  },
+  "installQuickHint": "بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR تحت",
+  "@installQuickHint": {
+    "description": "Note under Quick install when the QR is shown below it."
+  },
+  "installQuickHintCompact": "بعض الأجهزة ما بتدعم التثبيت السريع، استخدم رمز QR",
+  "@installQuickHintCompact": {
+    "description": "Note under Quick install on 06a."
+  },
+  "installShowQr": "عرض رمز QR",
+  "@installShowQr": {
+    "description": "06a button that opens the QR code."
+  },
+  "installOrScan": "أو امسح الرمز",
+  "@installOrScan": {
+    "description": "Divider label above the QR code."
+  },
+  "installScanHint": "امسح الرمز من جهاز ثاني",
+  "@installScanHint": {
+    "description": "Line under the QR code."
+  },
+  "installSaveImage": "حفظ الصورة",
+  "@installSaveImage": {
+    "description": "Saves the QR code through the share sheet."
+  },
+  "installSteps": "خطوات التثبيت",
+  "@installSteps": {
+    "description": "Row that opens the install guide."
+  },
+  "installStepsSubtitle": "ثبّتها بنفسك خلال دقائق",
+  "@installStepsSubtitle": {
+    "description": "Second line of the install-steps row."
+  },
+  "installInstalled": "الشريحة مثبّتة على جهازك",
+  "@installInstalled": {
+    "description": "Install card on an active eSIM (11.1.1c)."
+  },
+  "installReinstallNote": "إذا حذفت الشريحة، بتقدر ترجع تثبّتها بنفس الرمز على نفس الجهاز بس",
+  "@installReinstallNote": {
+    "description": "Reinstall warning on 11.1.1c."
+  },
+  "installPreparingTitle": "عم نجهّز شريحتك",
+  "@installPreparingTitle": {
+    "description": "Install card while install.available is false."
+  },
+  "installPreparingSubtitle": "بيانات التثبيت رح تظهر هون لحالها أول ما تجهز.",
+  "@installPreparingSubtitle": {
+    "description": "Install card while install.available is false; the page refreshes."
+  },
+  "installOpenFailed": "ما قدرنا نفتح التثبيت السريع. استخدم رمز QR.",
+  "@installOpenFailed": {
+    "description": "Toast when the quick-install link can't be opened."
+  },
+  "installSaveFailed": "ما قدرنا نجهّز الصورة. جرّب مرة ثانية.",
+  "@installSaveFailed": {
+    "description": "Toast when the QR image can't be rendered or shared."
+  },
+  "installShareLink": "شارك رابط التثبيت",
+  "@installShareLink": {
+    "description": "Tooltip of the share button on the install card."
+  },
+  "installShareFailed": "ما قدرنا نفتح المشاركة. جرّب مرة ثانية.",
+  "@installShareFailed": {
+    "description": "Toast when the share sheet can't open."
+  },
+  "installShareMessage": "رابط تثبيت شريحة جوروم: {url}",
+  "@installShareMessage": {
+    "description": "Text shared with the install page link (install.share_url).",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "installQrSemantics": "رمز QR لتثبيت الشريحة",
+  "@installQrSemantics": {
+    "description": "Screen-reader label of the QR code."
   }
 }

@@ -35,6 +35,7 @@ import '../core/widgets/glass_chip.dart';
 import '../core/widgets/guest_login_prompt.dart';
 import '../core/widgets/hero_strip.dart';
 import '../core/widgets/info_chip.dart';
+import '../core/widgets/install_card.dart';
 import '../core/widgets/match_hint.dart';
 import '../core/widgets/otp_input.dart';
 import '../core/widgets/package_card.dart';
@@ -54,6 +55,7 @@ import '../core/widgets/sticky_cta_bar.dart';
 import '../core/widgets/underline_tabs.dart';
 import '../core/widgets/whatsapp_fab.dart';
 import '../core/widgets/whatsapp_support_card.dart';
+import '../features/checkout/domain/order.dart' show EsimInstall;
 import '../features/packages/domain/package.dart';
 import '../features/packages/domain/package_offers.dart';
 import '../features/store/domain/destination.dart';
@@ -87,6 +89,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Phone and password fields', _phoneAndPassword),
     ('OTP input, resend timer', _otpAndResend),
     ('Copy rows, device compat rows', _copyAndCompatRows),
+    ('Install card', _installCards),
   ];
 
   @override
@@ -1099,5 +1102,44 @@ Widget _copyAndCompatRows(BuildContext context) {
     const DeviceCompatRow(variant: CompatBannerVariant.unsupported),
     const _Label('Device row: unknown (what the MVP shows)'),
     DeviceCompatRow(variant: CompatBannerVariant.unknown, onCheck: check),
+  ]);
+}
+
+// T-3.8 ----------------------------------------------------------------------
+
+EsimInstall _galleryInstall({bool available = true}) => EsimInstall.fromJson({
+  'available': available,
+  'lpa': available ? r'LPA:1$smdp.example.com$1203-ABCD-1234' : null,
+  'ios_install_url':
+      'https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=x',
+  'android_install_url':
+      'https://esimsetup.android.com/esim_qrcode_provisioning?carddata=x',
+  'qr_image_url': null,
+  'share_url': 'https://jawroam.com/i/mk1203Xk3',
+});
+
+Widget _installCards(BuildContext context) {
+  void steps() => AppToast.show(context, '/install-steps');
+  return _column([
+    const _Label('Compact (06a): QR behind "Show QR"'),
+    InstallCard(install: _galleryInstall(), look: InstallCardLook.compact),
+    const _Label('Not installed (11.1.1b)'),
+    InstallCard(
+      install: _galleryInstall(),
+      whatsappPhone: '+962791234567',
+      onInstallSteps: steps,
+    ),
+    const _Label('Installed (11.1.1c)'),
+    InstallCard(
+      install: _galleryInstall(),
+      look: InstallCardLook.installed,
+      whatsappPhone: '+962791234567',
+      onInstallSteps: steps,
+    ),
+    const _Label('Being prepared (install.available = false)'),
+    InstallCard(
+      install: _galleryInstall(available: false),
+      onInstallSteps: steps,
+    ),
   ]);
 }
