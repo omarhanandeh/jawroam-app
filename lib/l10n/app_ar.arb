@@ -1446,5 +1446,70 @@
         "type": "String"
       }
     }
+  },
+  "orderMethodRowLabel": "طريقة الدفع",
+  "@orderMethodRowLabel": {
+    "description": "06a order card row label."
+  },
+  "orderNumberLabel": "رقم الطلب",
+  "@orderNumberLabel": {
+    "description": "06a order card row label."
+  },
+  "orderSuccessTitle": "تم الشراء بنجاح",
+  "@orderSuccessTitle": {
+    "description": "06a title."
+  },
+  "orderSuccessSubtitle": "بعتنالك الشريحة وخطوات التثبيت على واتساب",
+  "@orderSuccessSubtitle": {
+    "description": "06a subtitle once the install data is there."
+  },
+  "orderSuccessPreparingSubtitle": "عم نجهّز شريحتك، ورح نبعتلك ياها على واتساب كمان",
+  "@orderSuccessPreparingSubtitle": {
+    "description": "06a subtitle while install.available is false."
+  },
+  "orderFailedGenericTitle": "ما قدرنا نكمّل طلبك",
+  "@orderFailedGenericTitle": {
+    "description": "Failure page title before the order is known, or for another status."
+  },
+  "orderCancelledTitle": "انلغى طلبك",
+  "@orderCancelledTitle": {
+    "description": "Failure page title for a cancelled order."
+  },
+  "orderFailedTitle": "ما قدرنا نجهّز شريحتك",
+  "@orderFailedTitle": {
+    "description": "Failure page title for a failed order."
+  },
+  "orderRejectedReason": "ما وصلنا التحويل، فلغينا الطلب. إذا حوّلت المبلغ، احكي معنا على واتساب.",
+  "@orderRejectedReason": {
+    "description": "Failure page: cancel_reason = rejected (an admin rejected the CliQ transfer)."
+  },
+  "orderCancelledReason": "انلغى الطلب. إذا عندك أي سؤال، احكي معنا على واتساب.",
+  "@orderCancelledReason": {
+    "description": "Failure page: any other cancellation."
+  },
+  "orderFailedReason": "صار خطأ وإحنا نجهّز شريحتك. إذا دفعت، احكي معنا على واتساب ورح نحلها.",
+  "@orderFailedReason": {
+    "description": "Failure page: status = failed."
+  },
+  "orderFailedGenericReason": "إذا عندك أي سؤال عن الطلب، احكي معنا على واتساب.",
+  "@orderFailedGenericReason": {
+    "description": "Failure page for a status other than cancelled or failed."
+  },
+  "orderSupportTitle": "عندك مشكلة بهالطلب؟",
+  "@orderSupportTitle": {
+    "description": "WhatsApp support row on order pages."
+  },
+  "orderSupportSubtitle": "رح نبعت رقم الطلب مع رسالتك",
+  "@orderSupportSubtitle": {
+    "description": "WhatsApp support row on order pages."
+  },
+  "orderSupportMessage": "مرحبا، عندي سؤال عن طلب رقم {orderNumber}.",
+  "@orderSupportMessage": {
+    "description": "Prefilled WhatsApp message from an order page.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
   }
 }

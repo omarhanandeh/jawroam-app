@@ -14,7 +14,10 @@ import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/checkout/presentation/checkout_controller.dart';
 import '../features/checkout/presentation/checkout_page.dart';
+import '../features/checkout/domain/order.dart' show Order;
+import '../features/checkout/presentation/order_failed_page.dart';
 import '../features/checkout/presentation/payment_pending_page.dart';
+import '../features/checkout/presentation/payment_success_page.dart';
 import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
@@ -305,6 +308,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+/// Sends an order route with an id that isn't a number to the Store.
+String? _orderIdRedirect(BuildContext context, GoRouterState state) =>
+    int.tryParse(state.pathParameters['orderId'] ?? '') == null
+    ? AppRoutes.store
+    : null;
+
 GoRoute _page(
   String path,
   String screen, {
@@ -404,16 +413,27 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   _page('${AppRoutes.checkout}/processing/:orderId', '04d'),
   GoRoute(
     path: '${AppRoutes.checkout}/pending/:orderId',
-    redirect: (context, state) =>
-        int.tryParse(state.pathParameters['orderId']!) == null
-        ? AppRoutes.store
-        : null,
+    redirect: _orderIdRedirect,
     builder: (context, state) => PaymentPendingPage(
       orderId: int.parse(state.pathParameters['orderId']!),
     ),
   ),
-  _page('${AppRoutes.checkout}/success/:orderId', '06a'),
-  _page('${AppRoutes.checkout}/failed/:orderId', '06-failed'),
+  GoRoute(
+    path: '${AppRoutes.checkout}/success/:orderId',
+    redirect: _orderIdRedirect,
+    builder: (context, state) => PaymentSuccessPage(
+      orderId: int.parse(state.pathParameters['orderId']!),
+      initialOrder: state.extra is Order ? state.extra! as Order : null,
+    ),
+  ),
+  GoRoute(
+    path: '${AppRoutes.checkout}/failed/:orderId',
+    redirect: _orderIdRedirect,
+    builder: (context, state) => OrderFailedPage(
+      orderId: int.parse(state.pathParameters['orderId']!),
+      initialOrder: state.extra is Order ? state.extra! as Order : null,
+    ),
+  ),
   GoRoute(
     path: AppRoutes.updateRequired,
     builder: (context, state) => const UpdateRequiredPage(),

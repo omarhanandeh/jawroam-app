@@ -1119,4 +1119,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderNumberSemantics(String orderNumber) {
     return 'رقم الطلب $orderNumber';
   }
+
+  @override
+  String get orderMethodRowLabel => 'طريقة الدفع';
+
+  @override
+  String get orderNumberLabel => 'رقم الطلب';
+
+  @override
+  String get orderSuccessTitle => 'تم الشراء بنجاح';
+
+  @override
+  String get orderSuccessSubtitle =>
+      'بعتنالك الشريحة وخطوات التثبيت على واتساب';
+
+  @override
+  String get orderSuccessPreparingSubtitle =>
+      'عم نجهّز شريحتك، ورح نبعتلك ياها على واتساب كمان';
+
+  @override
+  String get orderFailedGenericTitle => 'ما قدرنا نكمّل طلبك';
+
+  @override
+  String get orderCancelledTitle => 'انلغى طلبك';
+
+  @override
+  String get orderFailedTitle => 'ما قدرنا نجهّز شريحتك';
+
+  @override
+  String get orderRejectedReason =>
+      'ما وصلنا التحويل، فلغينا الطلب. إذا حوّلت المبلغ، احكي معنا على واتساب.';
+
+  @override
+  String get orderCancelledReason =>
+      'انلغى الطلب. إذا عندك أي سؤال، احكي معنا على واتساب.';
+
+  @override
+  String get orderFailedReason =>
+      'صار خطأ وإحنا نجهّز شريحتك. إذا دفعت، احكي معنا على واتساب ورح نحلها.';
+
+  @override
+  String get orderFailedGenericReason =>
+      'إذا عندك أي سؤال عن الطلب، احكي معنا على واتساب.';
+
+  @override
+  String get orderSupportTitle => 'عندك مشكلة بهالطلب؟';
+
+  @override
+  String get orderSupportSubtitle => 'رح نبعت رقم الطلب مع رسالتك';
+
+  @override
+  String orderSupportMessage(String orderNumber) {
+    return 'مرحبا، عندي سؤال عن طلب رقم $orderNumber.';
+  }
 }

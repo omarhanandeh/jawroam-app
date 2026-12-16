@@ -28,6 +28,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/whatsapp_fab.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/order.dart';
+import '../../esims/presentation/install_polling.dart';
 import 'order_polling_controller.dart';
 import 'widgets/checkout_sections.dart' show CheckoutCard;
 import 'widgets/order_result_widgets.dart';
@@ -45,62 +46,19 @@ class PaymentPendingPage extends ConsumerStatefulWidget {
 }
 
 class _PaymentPendingPageState extends ConsumerState<PaymentPendingPage>
-    with WidgetsBindingObserver {
-  bool _resumed = true;
-  bool _onScreen = false;
+    with WidgetsBindingObserver, PollingVisibility {
   bool _left = false;
 
-  OrderPollingController get _poller =>
+  @override
+  OrderPoller get poller =>
       ref.read(orderPollingControllerProvider(widget.orderId).notifier);
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    _resumed = lifecycle == null || lifecycle == AppLifecycleState.resumed;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // A route covered by another one, or a hidden shell branch, has its
-    // tickers off: the page isn't visible then.
-    _onScreen = TickerMode.valuesOf(context).enabled;
-    _updateVisibility(defer: true);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _resumed = state == AppLifecycleState.resumed;
-    _updateVisibility();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// Tells the poller whether the page is visible. [defer] waits for the
-  /// end of the frame, for calls made while building.
-  void _updateVisibility({bool defer = false}) {
-    void apply() {
-      if (mounted) _poller.setVisible(_onScreen && _resumed && !_left);
-    }
-
-    if (defer) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => apply());
-    } else {
-      apply();
-    }
-  }
-
-  void _leave(String location) {
+  /// Replaces 06 with [location], handing it the [order] just read.
+  void _leave(String location, Order order) {
     if (_left) return;
     _left = true;
-    _poller.setVisible(false);
-    context.pushReplacement(location);
+    stopPolling();
+    context.pushReplacement(location, extra: order);
   }
 
   @override
@@ -114,9 +72,9 @@ class _PaymentPendingPageState extends ConsumerState<PaymentPendingPage>
         case OrderPollOutcome.waiting:
           break;
         case OrderPollOutcome.confirmed:
-          _leave(AppRoutes.checkoutSuccess(order.id));
+          _leave(AppRoutes.checkoutSuccess(order.id), order);
         case OrderPollOutcome.failed:
-          _leave(AppRoutes.checkoutFailed(order.id));
+          _leave(AppRoutes.checkoutFailed(order.id), order);
       }
     });
     final state = ref.watch(provider);
@@ -135,9 +93,9 @@ class _PaymentPendingPageState extends ConsumerState<PaymentPendingPage>
       ),
       children: [
         if (order != null)
-          ResultOrderCard.pending(order: order)
+          ResultOrderCard.status(order: order)
         else if (state.hasError)
-          _LoadError(onRetry: _poller.retry)
+          OrderLoadError(onRetry: poller.retry)
         else
           const SkeletonCard(),
         CheckoutCard(
@@ -210,33 +168,6 @@ class _NoEsimLink extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The first read of the order failed: a short message with retry, in the
-/// order card's place.
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final colors = AppColors.of(context);
-    return CheckoutCard(
-      child: Column(
-        children: [
-          Text(
-            t.orderLoadFailed,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMd.copyWith(color: colors.textMuted),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppButton.text(label: t.actionRetry, onPressed: onRetry),
-        ],
       ),
     );
   }

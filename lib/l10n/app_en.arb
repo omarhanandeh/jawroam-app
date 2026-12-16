@@ -301,5 +301,20 @@
   "orderBackToStore": "Back to store",
   "orderLoadFailed": "We couldn’t load the order details.",
   "orderWhatsAppChipSemantics": "We’ll send the eSIM on WhatsApp to {phone}",
-  "orderNumberSemantics": "Order number {orderNumber}"
+  "orderNumberSemantics": "Order number {orderNumber}",
+  "orderMethodRowLabel": "Payment method",
+  "orderNumberLabel": "Order number",
+  "orderSuccessTitle": "Purchase complete",
+  "orderSuccessSubtitle": "We sent you the eSIM and the install steps on WhatsApp",
+  "orderSuccessPreparingSubtitle": "We’re preparing your eSIM, and we’ll send it to you on WhatsApp too",
+  "orderFailedGenericTitle": "We couldn’t complete your order",
+  "orderCancelledTitle": "Your order was cancelled",
+  "orderFailedTitle": "We couldn’t prepare your eSIM",
+  "orderRejectedReason": "We didn’t receive the transfer, so we cancelled the order. If you made the transfer, talk to us on WhatsApp.",
+  "orderCancelledReason": "The order was cancelled. If you have any questions, talk to us on WhatsApp.",
+  "orderFailedReason": "Something went wrong while we prepared your eSIM. If you paid, talk to us on WhatsApp and we’ll sort it out.",
+  "orderFailedGenericReason": "If you have any questions about the order, talk to us on WhatsApp.",
+  "orderSupportTitle": "A problem with this order?",
+  "orderSupportSubtitle": "We’ll send the order number with your message",
+  "orderSupportMessage": "Hi, I have a question about order {orderNumber}."
 }

@@ -10,7 +10,9 @@ import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/features/auth/presentation/forgot_password_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/order_failed_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/payment_success_page.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
@@ -61,6 +63,8 @@ void main() {
     if (find.byType(LoginPage).evaluate().isNotEmpty) return '10';
     if (find.byType(CheckoutPage).evaluate().isNotEmpty) return '04';
     if (find.byType(PaymentPendingPage).evaluate().isNotEmpty) return '06';
+    if (find.byType(PaymentSuccessPage).evaluate().isNotEmpty) return '06a';
+    if (find.byType(OrderFailedPage).evaluate().isNotEmpty) return '06-failed';
     final packages = tester.widgetList<DestinationPackagesPage>(
       find.byType(DestinationPackagesPage),
     );

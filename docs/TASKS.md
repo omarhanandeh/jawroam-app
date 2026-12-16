@@ -650,7 +650,7 @@ Rules:
     - Polling stops when the user leaves the page.
     - The mock state progression reaches 06a, and a cancelled mock order reaches the failure route.
 
-- [ ] **T-3.10: Payment success (06a) and failure state**
+- [x] **T-3.10: Payment success (06a) and failure state**
   - **Files:** `lib/features/checkout/presentation/payment_success_page.dart`, `order_failed_page.dart`, `lib/features/esims/presentation/install_polling.dart` (shared with T-4.5).
   - **What they show:**
     - 06a: the green check, an order card with the method and order number, the install card, and "Back to store".

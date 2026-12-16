@@ -46,7 +46,7 @@ import 'app_toast.dart';
 import 'qr_view.dart';
 import 'whatsapp_fab.dart' show WhatsAppLogo;
 
-export 'qr_view.dart' show ShareLauncher;
+export 'qr_view.dart' show ShareLauncher, defaultShareLauncher;
 
 enum InstallCardLook {
   /// 06a: QR behind "عرض رمز QR".

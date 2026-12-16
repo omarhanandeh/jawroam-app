@@ -232,7 +232,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(_top(app), route);
       expect(find.byType(PaymentPendingPage), findsNothing);
-      await tester.pump(const Duration(seconds: 60));
+      // 06 stopped, and the next page took the order it read instead of
+      // reading it again at once.
+      await tester.pump(const Duration(seconds: 10));
       expect(orders.calls, 2);
     });
   }

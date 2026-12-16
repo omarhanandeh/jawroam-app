@@ -1909,6 +1909,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رقم الطلب {orderNumber}'**
   String orderNumberSemantics(String orderNumber);
+
+  /// 06a order card row label.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get orderMethodRowLabel;
+
+  /// 06a order card row label.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get orderNumberLabel;
+
+  /// 06a title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الشراء بنجاح'**
+  String get orderSuccessTitle;
+
+  /// 06a subtitle once the install data is there.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنالك الشريحة وخطوات التثبيت على واتساب'**
+  String get orderSuccessSubtitle;
+
+  /// 06a subtitle while install.available is false.
+  ///
+  /// In ar, this message translates to:
+  /// **'عم نجهّز شريحتك، ورح نبعتلك ياها على واتساب كمان'**
+  String get orderSuccessPreparingSubtitle;
+
+  /// Failure page title before the order is known, or for another status.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نكمّل طلبك'**
+  String get orderFailedGenericTitle;
+
+  /// Failure page title for a cancelled order.
+  ///
+  /// In ar, this message translates to:
+  /// **'انلغى طلبك'**
+  String get orderCancelledTitle;
+
+  /// Failure page title for a failed order.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نجهّز شريحتك'**
+  String get orderFailedTitle;
+
+  /// Failure page: cancel_reason = rejected (an admin rejected the CliQ transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'ما وصلنا التحويل، فلغينا الطلب. إذا حوّلت المبلغ، احكي معنا على واتساب.'**
+  String get orderRejectedReason;
+
+  /// Failure page: any other cancellation.
+  ///
+  /// In ar, this message translates to:
+  /// **'انلغى الطلب. إذا عندك أي سؤال، احكي معنا على واتساب.'**
+  String get orderCancelledReason;
+
+  /// Failure page: status = failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار خطأ وإحنا نجهّز شريحتك. إذا دفعت، احكي معنا على واتساب ورح نحلها.'**
+  String get orderFailedReason;
+
+  /// Failure page for a status other than cancelled or failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا عندك أي سؤال عن الطلب، احكي معنا على واتساب.'**
+  String get orderFailedGenericReason;
+
+  /// WhatsApp support row on order pages.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك مشكلة بهالطلب؟'**
+  String get orderSupportTitle;
+
+  /// WhatsApp support row on order pages.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نبعت رقم الطلب مع رسالتك'**
+  String get orderSupportSubtitle;
+
+  /// Prefilled WhatsApp message from an order page.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، عندي سؤال عن طلب رقم {orderNumber}.'**
+  String orderSupportMessage(String orderNumber);
 }
 
 class _AppLocalizationsDelegate

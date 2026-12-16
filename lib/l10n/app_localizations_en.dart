@@ -1114,4 +1114,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderNumberSemantics(String orderNumber) {
     return 'Order number $orderNumber';
   }
+
+  @override
+  String get orderMethodRowLabel => 'Payment method';
+
+  @override
+  String get orderNumberLabel => 'Order number';
+
+  @override
+  String get orderSuccessTitle => 'Purchase complete';
+
+  @override
+  String get orderSuccessSubtitle =>
+      'We sent you the eSIM and the install steps on WhatsApp';
+
+  @override
+  String get orderSuccessPreparingSubtitle =>
+      'We’re preparing your eSIM, and we’ll send it to you on WhatsApp too';
+
+  @override
+  String get orderFailedGenericTitle => 'We couldn’t complete your order';
+
+  @override
+  String get orderCancelledTitle => 'Your order was cancelled';
+
+  @override
+  String get orderFailedTitle => 'We couldn’t prepare your eSIM';
+
+  @override
+  String get orderRejectedReason =>
+      'We didn’t receive the transfer, so we cancelled the order. If you made the transfer, talk to us on WhatsApp.';
+
+  @override
+  String get orderCancelledReason =>
+      'The order was cancelled. If you have any questions, talk to us on WhatsApp.';
+
+  @override
+  String get orderFailedReason =>
+      'Something went wrong while we prepared your eSIM. If you paid, talk to us on WhatsApp and we’ll sort it out.';
+
+  @override
+  String get orderFailedGenericReason =>
+      'If you have any questions about the order, talk to us on WhatsApp.';
+
+  @override
+  String get orderSupportTitle => 'A problem with this order?';
+
+  @override
+  String get orderSupportSubtitle =>
+      'We’ll send the order number with your message';
+
+  @override
+  String orderSupportMessage(String orderNumber) {
+    return 'Hi, I have a question about order $orderNumber.';
+  }
 }
