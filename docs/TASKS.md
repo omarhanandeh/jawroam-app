@@ -451,7 +451,7 @@ Rules:
     - Success returns to `from`.
     - The page has the EN/ع language pill, "Forgot password?", "Create account" and the Terms / Privacy links. There's no "Remember me": tokens don't expire, so the user always stays signed in until logout.
 
-- [ ] **T-2.6: Sign up (10.1)**
+- [x] **T-2.6: Sign up (10.1)**
   - **Files:** `lib/features/auth/presentation/register_page.dart`, `register_controller.dart`.
   - **Screens:** 10.1. **API:** `POST /auth/register` (§4.1). **Depends on:** T-2.4, T-2.2.
   - **Done when:**

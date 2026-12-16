@@ -159,8 +159,7 @@ void main() {
       await tester.ensureVisible(link);
       await tester.tap(link);
       await tester.pumpAndSettle();
-      final page = tester.widget<PlaceholderPage>(find.byType(PlaceholderPage));
-      final uri = page.uri.toString();
+      final uri = app.router.state.uri.toString();
       app.router.pop();
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget, reason: 'back to login');

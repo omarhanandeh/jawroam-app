@@ -529,4 +529,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageSwitchLabel => 'English';
+
+  @override
+  String get registerTitle => 'أنشئ حسابك';
+
+  @override
+  String get registerSubtitle => 'خطوة وحدة وبتكون جاهز لرحلتك الجاية';
+
+  @override
+  String get registerNameLabel => 'الاسم الكامل';
+
+  @override
+  String get registerNameHint => 'مثلاً: عمر أحمد';
+
+  @override
+  String get registerEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get registerEmailHint => 'name@example.com';
+
+  @override
+  String get registerEmailInvalid => 'الإيميل مش صحيح';
+
+  @override
+  String get registerPhoneHelper => 'على هالرقم بتوصلك الشريحة عبر واتساب';
+
+  @override
+  String get registerConfirmLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get registerConfirmHint => 'اكتب كلمة المرور مرة ثانية';
+
+  @override
+  String get registerTermsPrefix => 'بوافق على ';
+
+  @override
+  String get registerTermsLink => 'الشروط والأحكام';
+
+  @override
+  String get registerTermsAnd => ' و';
+
+  @override
+  String get registerAcceptTermsLabel =>
+      'الموافقة على الشروط والأحكام وسياسة الخصوصية';
+
+  @override
+  String get registerSubmit => 'إنشاء حساب';
+
+  @override
+  String get registerHaveAccount => 'عندك حساب؟';
+
+  @override
+  String get registerLoginLink => 'سجّل دخولك';
+
+  @override
+  String get registerPhoneTaken =>
+      'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.';
+
+  @override
+  String get registerEmailTaken => 'هالإيميل مستخدم بحساب ثاني';
 }

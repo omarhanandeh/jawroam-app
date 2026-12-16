@@ -10,6 +10,7 @@ import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/auth/presentation/register_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
@@ -371,7 +372,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
     path: AppRoutes.login,
     builder: (context, state) => LoginPage.fromUri(state.uri),
   ),
-  _page(AppRoutes.authRegister, '10.1'),
+  GoRoute(
+    path: AppRoutes.authRegister,
+    builder: (context, state) => RegisterPage.fromUri(state.uri),
+  ),
   _page(AppRoutes.authVerify, '10.1.2'),
   _page(AppRoutes.authForgot, '10.2'),
   _page(AppRoutes.authResetPassword, '10.3'),

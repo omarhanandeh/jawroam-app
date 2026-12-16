@@ -81,6 +81,7 @@ class PasswordField extends StatelessWidget {
     this.hint,
     this.newPassword = false,
     this.variant = AppTextFieldVariant.bordered,
+    this.helperText,
     this.errorText,
     this.apiError,
     this.apiField = 'password',
@@ -102,6 +103,9 @@ class PasswordField extends StatelessWidget {
   final String? hint;
   final bool newPassword;
   final AppTextFieldVariant variant;
+
+  /// Muted text under the field, shown while there's no error.
+  final String? helperText;
   final String? errorText;
   final ApiException? apiError;
   final String apiField;
@@ -121,6 +125,7 @@ class PasswordField extends StatelessWidget {
       labelTrailing: labelTrailing,
       hint: hint ?? t.passwordHint,
       variant: variant,
+      helperText: helperText,
       errorText: errorText,
       apiError: apiError,
       apiField: apiField,

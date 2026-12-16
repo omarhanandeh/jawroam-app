@@ -889,6 +889,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'English'**
   String get languageSwitchLabel;
+
+  /// Sign-up (10.1) title, Stitch: "أنشئ حسابك".
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حسابك'**
+  String get registerTitle;
+
+  /// Under the sign-up title.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة وحدة وبتكون جاهز لرحلتك الجاية'**
+  String get registerSubtitle;
+
+  /// Name field label (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get registerNameLabel;
+
+  /// Name field placeholder (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: عمر أحمد'**
+  String get registerNameHint;
+
+  /// Email field label (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get registerEmailLabel;
+
+  /// Email field placeholder (10.1). Kept in Latin letters.
+  ///
+  /// In ar, this message translates to:
+  /// **'name@example.com'**
+  String get registerEmailHint;
+
+  /// Shown under the email once it's typed and isn't a valid address.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل مش صحيح'**
+  String get registerEmailInvalid;
+
+  /// Helper under the phone field (10.1), with the WhatsApp logo.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هالرقم بتوصلك الشريحة عبر واتساب'**
+  String get registerPhoneHelper;
+
+  /// Confirm-password field label (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور'**
+  String get registerConfirmLabel;
+
+  /// Confirm-password placeholder (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة المرور مرة ثانية'**
+  String get registerConfirmHint;
+
+  /// Start of the terms checkbox label; followed by registerTermsLink, registerTermsAnd, legalPrivacy. Keep the trailing space.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوافق على '**
+  String get registerTermsPrefix;
+
+  /// Terms link in the sign-up checkbox label (10.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get registerTermsLink;
+
+  /// Between the two links of the terms checkbox label. Keep the spaces.
+  ///
+  /// In ar, this message translates to:
+  /// **' و'**
+  String get registerTermsAnd;
+
+  /// Screen-reader label of the terms checkbox.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة على الشروط والأحكام وسياسة الخصوصية'**
+  String get registerAcceptTermsLabel;
+
+  /// Sign-up button (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get registerSubmit;
+
+  /// Before the login link on sign-up.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حساب؟'**
+  String get registerHaveAccount;
+
+  /// Link back to login (10) on sign-up.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك'**
+  String get registerLoginLink;
+
+  /// 409 phone_taken under the phone field (API.md §4.1, §4.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.'**
+  String get registerPhoneTaken;
+
+  /// 409 email_taken under the email field (API.md §4.1, §4.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'هالإيميل مستخدم بحساب ثاني'**
+  String get registerEmailTaken;
 }
 
 class _AppLocalizationsDelegate

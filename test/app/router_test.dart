@@ -9,6 +9,7 @@ import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
+import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
@@ -50,6 +51,7 @@ void main() {
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
+    if (find.byType(RegisterPage).evaluate().isNotEmpty) return '10.1';
     if (find.byType(LoginPage).evaluate().isNotEmpty) return '10';
     final packages = tester.widgetList<DestinationPackagesPage>(
       find.byType(DestinationPackagesPage),

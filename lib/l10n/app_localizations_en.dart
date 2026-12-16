@@ -517,4 +517,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSwitchLabel => 'العربية';
+
+  @override
+  String get registerTitle => 'Create your account';
+
+  @override
+  String get registerSubtitle => 'One step and you’re ready for your next trip';
+
+  @override
+  String get registerNameLabel => 'Full name';
+
+  @override
+  String get registerNameHint => 'e.g. Omar Ahmad';
+
+  @override
+  String get registerEmailLabel => 'Email';
+
+  @override
+  String get registerEmailHint => 'name@example.com';
+
+  @override
+  String get registerEmailInvalid => 'That email doesn’t look right';
+
+  @override
+  String get registerPhoneHelper =>
+      'We’ll send your eSIM to this number on WhatsApp';
+
+  @override
+  String get registerConfirmLabel => 'Confirm password';
+
+  @override
+  String get registerConfirmHint => 'Type your password again';
+
+  @override
+  String get registerTermsPrefix => 'I agree to the ';
+
+  @override
+  String get registerTermsLink => 'Terms and Conditions';
+
+  @override
+  String get registerTermsAnd => ' and the ';
+
+  @override
+  String get registerAcceptTermsLabel =>
+      'Agree to the Terms and Conditions and the Privacy Policy';
+
+  @override
+  String get registerSubmit => 'Create account';
+
+  @override
+  String get registerHaveAccount => 'Already have an account?';
+
+  @override
+  String get registerLoginLink => 'Log in';
+
+  @override
+  String get registerPhoneTaken =>
+      'This number already has an account. Log in or reset your password.';
+
+  @override
+  String get registerEmailTaken =>
+      'This email is already used by another account';
 }

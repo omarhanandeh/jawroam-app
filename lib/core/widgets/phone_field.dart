@@ -39,6 +39,7 @@ class PhoneField extends StatefulWidget {
     this.verified = false,
     this.variant = AppTextFieldVariant.bordered,
     this.helperText,
+    this.helperLeading,
     this.errorText,
     this.apiError,
     this.apiField = 'phone',
@@ -65,6 +66,9 @@ class PhoneField extends StatefulWidget {
 
   final AppTextFieldVariant variant;
   final String? helperText;
+
+  /// Before [helperText] (10.1: the WhatsApp logo).
+  final Widget? helperLeading;
 
   /// Wins over [apiError].
   final String? errorText;
@@ -135,6 +139,7 @@ class _PhoneFieldState extends State<PhoneField> {
       labelTrailing: widget.verified ? const VerifiedChip() : null,
       hint: t.phoneHint,
       helperText: widget.helperText,
+      helperLeading: widget.helperLeading,
       errorText: widget.errorText,
       apiError: widget.apiError,
       apiField: widget.apiField,

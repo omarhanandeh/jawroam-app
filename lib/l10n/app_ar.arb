@@ -698,5 +698,81 @@
   "languageSwitchLabel": "English",
   "@languageSwitchLabel": {
     "description": "Screen-reader label of the language pill: the language it switches to."
+  },
+  "registerTitle": "أنشئ حسابك",
+  "@registerTitle": {
+    "description": "Sign-up (10.1) title, Stitch: \"أنشئ حسابك\"."
+  },
+  "registerSubtitle": "خطوة وحدة وبتكون جاهز لرحلتك الجاية",
+  "@registerSubtitle": {
+    "description": "Under the sign-up title."
+  },
+  "registerNameLabel": "الاسم الكامل",
+  "@registerNameLabel": {
+    "description": "Name field label (10.1)."
+  },
+  "registerNameHint": "مثلاً: عمر أحمد",
+  "@registerNameHint": {
+    "description": "Name field placeholder (10.1)."
+  },
+  "registerEmailLabel": "البريد الإلكتروني",
+  "@registerEmailLabel": {
+    "description": "Email field label (10.1)."
+  },
+  "registerEmailHint": "name@example.com",
+  "@registerEmailHint": {
+    "description": "Email field placeholder (10.1). Kept in Latin letters."
+  },
+  "registerEmailInvalid": "الإيميل مش صحيح",
+  "@registerEmailInvalid": {
+    "description": "Shown under the email once it's typed and isn't a valid address."
+  },
+  "registerPhoneHelper": "على هالرقم بتوصلك الشريحة عبر واتساب",
+  "@registerPhoneHelper": {
+    "description": "Helper under the phone field (10.1), with the WhatsApp logo."
+  },
+  "registerConfirmLabel": "تأكيد كلمة المرور",
+  "@registerConfirmLabel": {
+    "description": "Confirm-password field label (10.1)."
+  },
+  "registerConfirmHint": "اكتب كلمة المرور مرة ثانية",
+  "@registerConfirmHint": {
+    "description": "Confirm-password placeholder (10.1)."
+  },
+  "registerTermsPrefix": "بوافق على ",
+  "@registerTermsPrefix": {
+    "description": "Start of the terms checkbox label; followed by registerTermsLink, registerTermsAnd, legalPrivacy. Keep the trailing space."
+  },
+  "registerTermsLink": "الشروط والأحكام",
+  "@registerTermsLink": {
+    "description": "Terms link in the sign-up checkbox label (10.4)."
+  },
+  "registerTermsAnd": " و",
+  "@registerTermsAnd": {
+    "description": "Between the two links of the terms checkbox label. Keep the spaces."
+  },
+  "registerAcceptTermsLabel": "الموافقة على الشروط والأحكام وسياسة الخصوصية",
+  "@registerAcceptTermsLabel": {
+    "description": "Screen-reader label of the terms checkbox."
+  },
+  "registerSubmit": "إنشاء حساب",
+  "@registerSubmit": {
+    "description": "Sign-up button (10.1)."
+  },
+  "registerHaveAccount": "عندك حساب؟",
+  "@registerHaveAccount": {
+    "description": "Before the login link on sign-up."
+  },
+  "registerLoginLink": "سجّل دخولك",
+  "@registerLoginLink": {
+    "description": "Link back to login (10) on sign-up."
+  },
+  "registerPhoneTaken": "هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.",
+  "@registerPhoneTaken": {
+    "description": "409 phone_taken under the phone field (API.md §4.1, §4.3)."
+  },
+  "registerEmailTaken": "هالإيميل مستخدم بحساب ثاني",
+  "@registerEmailTaken": {
+    "description": "409 email_taken under the email field (API.md §4.1, §4.3)."
   }
 }

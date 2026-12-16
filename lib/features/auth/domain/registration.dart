@@ -26,8 +26,9 @@ class RegistrationDraft {
   final bool acceptTerms;
 
   /// The body fields of `POST /auth/register`, and the extra fields of
-  /// `POST /auth/otp/verify` with purpose `register`. The form has one
-  /// password field, so `password_confirmation` repeats it.
+  /// `POST /auth/otp/verify` with purpose `register`. The page only lets a
+  /// matching confirm field through (10.1), so `password_confirmation`
+  /// repeats the password.
   Map<String, dynamic> toJson() => {
     'name': name,
     'email': email,

@@ -45,6 +45,7 @@ class AppTextField extends StatefulWidget {
     this.labelTrailing,
     this.hint,
     this.helperText,
+    this.helperLeading,
     this.errorText,
     this.apiError,
     this.apiField,
@@ -76,6 +77,10 @@ class AppTextField extends StatefulWidget {
 
   /// A muted line under the box, hidden while there's an error.
   final String? helperText;
+
+  /// Before [helperText], for example the WhatsApp logo under the phone
+  /// on 10.1.
+  final Widget? helperLeading;
 
   /// A message to show as the field's error. Wins over [apiError].
   final String? errorText;
@@ -287,12 +292,23 @@ class _AppTextFieldState extends State<AppTextField> {
               top: 6,
               start: AppSpacing.xs,
             ),
-            child: Text(
-              widget.helperText!,
-              style: AppTextStyles.labelMd.copyWith(
-                color: colors.textMuted,
-                fontWeight: FontWeight.w500,
-              ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.helperLeading != null) ...[
+                  widget.helperLeading!,
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    widget.helperText!,
+                    style: AppTextStyles.labelMd.copyWith(
+                      color: colors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
