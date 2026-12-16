@@ -309,7 +309,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `GET /destinations/{slug}` 🔓, API.md §3.4. **Depends on:** B-2.5.
   - **Done when:** tests cover a country with `covering_regions`, a region with `covered_countries`, global, an unknown slug (404 `destination_not_found`), a hidden country (404), and that the prices equal the website quote for the same package in JOD.
 
-- [ ] **B-2.7: `GET /home`**
+- [x] **B-2.7: `GET /home`**
   - **Files:** `Mobile/HomeController`, `Resources/Mobile/BannerResource.php`, a route.
   - **What it returns:**
     - `banners`: `position = 'home'`, active, within their date window, ordered by `sort_order`. `image_url` is `mobile_image`, or `desktop_image` when that's empty.
