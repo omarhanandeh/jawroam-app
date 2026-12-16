@@ -271,7 +271,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §2.3. **Depends on:** B-2.2, B-1.3.
   - **Done when:** a snapshot-style test checks every key for a data, an eSIM Access unlimited and a Roamify unlimited offer, with `null`s present.
 
-- [ ] **B-2.4: Destinations and `DestinationResource`**
+- [x] **B-2.4: Destinations and `DestinationResource`**
   - **Files:** `app/Support/Mobile/DestinationCatalog.php` (destinations of a type with at least one purchasable package, and their `from_price`), `app/Http/Resources/Mobile/DestinationResource.php`.
   - **Rules:**
     - `type`: `REGION` → `region`; a region is `global` when its packages have `esim_packages.region = 'global'`; anything else is `country`.
