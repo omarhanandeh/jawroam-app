@@ -26,6 +26,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 10 | Checkout with device "not supported" (02b, 03a, 04a) only shows a warning. | Show the warning but **don't block** purchase. The customer may be buying for another phone. |
 | 11 | Numbers in Arabic | Always show **Western digits** (`5 GB`, `8.50 د.أ`). Format with explicit Latin digits and never with locale-dependent number formatting. Prices come from the API as `{amount, currency}` (API.md §1.3). The app formats them with `PriceText` and never calculates totals itself: discounts and totals come from the API. |
 | 12 | Screen numbers 05, 07 and 08 don't exist. There are no designs for onboarding, the payment-failure screen, or most loading and error states. (CliQ orders don't expire, so no expiry screen is needed.) | Build these from shared components (`ErrorView`, `Skeleton`, `ResultScreen`). |
+| 13 | Phone numbers | MVP sign-up accepts Jordanian mobiles only (+962 77/78/79), matching CliQ. When card payment is enabled (Post-MVP), PhoneField needs a country picker and the backend already accepts country_code. |
 
 ### 0.1 Feature flags (controlled by the backend)
 
