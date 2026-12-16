@@ -544,7 +544,7 @@ Rules:
   - **Screens:** 04, 04b. **API:** `GET /checkout/options`, `POST /orders` (§6.1, §6.2). **Depends on:** T-3.1, T-0.10, T-0.7.
   - **Done when:** mock and Dio tests pass, the mock enforces the daily limit, and a Dio test checks that `coupon_code` is sent only when given and `days` always.
 
-- [ ] **T-3.3: Orders repository**
+- [x] **T-3.3: Orders repository**
   - **Files:** `lib/features/esims/data/orders_repository.dart` (interface, mock, Dio, provider). Methods: list(page, status), get(id).
   - **How the mock behaves:**
     - The list paginates.

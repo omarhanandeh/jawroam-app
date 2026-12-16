@@ -168,10 +168,14 @@ After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unav
 
 A coupon that is valid but doesn't win (`PKGBETTER`, `NOSAVING`, `FLOOR`) is dropped and the order is created without it, as on the server.
 
-A created order is built from `orders_create.json` (or `orders_create_coupon.json` when the coupon applied) with the requested offer, its price lines and a new id from **1301** (order number `JW-<date>-1301`, …). The mock remembers it until the app restarts.
+A created order is built from `orders_create.json` (or `orders_create_coupon.json` when the coupon applied) with the requested offer, its price lines and a new id from **1301** (order number `JW-<date>-1301`, …). The mock remembers it until the app restarts, so `GET /esims/{id}` and `GET /esims` return it too.
 
 ### Orders
 
 | Endpoint | Input | Error |
 |---|---|---|
-| `GET /esims/{id}` | An id not in the table above | 404 `order_not_found` |
+| `GET /esims/{id}` | An id not in the table above, and not an order created in the mock | 404 `order_not_found` |
+
+`GET /esims` lists the orders created in the mock (newest first), then 1201–1210, in pages of **5** whatever `per_page` asks for (so "load more" is reachable), filtered by `status`. Signed in as phone `790000006`, the account has no fixture orders (11.1a).
+
+**Polling.** An order created in the mock moves on as `GET /esims/{id}` reads it, one step every 2 reads: `awaiting_payment` → `processing` → `ready` with `install.available: false` → `ready` with the install data (from `esim_ready.json`). Fixture orders stay as their files have them. Tests can change this with `MockOrderProgression` (steps, moving the `awaiting_payment` fixtures too, and ending `cancelled` with `rejected` or `failed` instead).

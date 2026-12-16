@@ -20,6 +20,7 @@ class MockOrderBook {
   static const Duration ammanOffset = Duration(hours: 3);
 
   final List<Map<String, dynamic>> _created = [];
+  final Map<int, int> _polls = {};
   DateTime? _lastCliqDay;
 
   /// The calendar day in Asia/Amman of [time], which is how
@@ -41,9 +42,16 @@ class MockOrderBook {
     _lastCliqDay = ammanDay(now());
   }
 
-  /// The created orders, newest first. The maps are the stored ones: the
-  /// orders mock may change their status.
+  /// The created orders as they were created (`awaiting_payment`), newest
+  /// first. The orders mock works out their later states from
+  /// [pollCount]; don't change the maps.
   List<Map<String, dynamic>> get created => _created.reversed.toList();
+
+  /// How many times `GET /esims/{id}` read the order [id] so far.
+  int pollCount(int id) => _polls[id] ?? 0;
+
+  /// Counts one `GET /esims/{id}` of the order [id].
+  void countPoll(int id) => _polls[id] = pollCount(id) + 1;
 
   /// The created order with [id], or `null`.
   Map<String, dynamic>? find(int id) {
