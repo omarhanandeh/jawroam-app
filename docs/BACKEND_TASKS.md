@@ -627,7 +627,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §2.4 (`package`). **Depends on:** B-2.2, B-2.4.
   - **Done when:** tests cover snapshots from both providers, a missing snapshot, and a region order.
 
-- [ ] **B-6.2: `EsimResource` (install and usage)**
+- [x] **B-6.2: `EsimResource` (install and usage)**
   - **Files:** `app/Http/Resources/Mobile/EsimResource.php`.
   - **What it outputs:**
     - `iccid`, `activated_at`.
