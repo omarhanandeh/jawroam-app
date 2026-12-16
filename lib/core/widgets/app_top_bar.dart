@@ -192,7 +192,6 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return IconButton(
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onPressed: onPressed ?? () => Navigator.maybePop(context),
@@ -202,10 +201,8 @@ class AppBackButton extends StatelessWidget {
       ),
       padding: EdgeInsets.zero,
       color: AppColors.of(context).textPrimary,
-      icon: Transform.flip(
-        flipX: rtl,
-        child: const Icon(Symbols.arrow_back, size: 24),
-      ),
+      // Symbols.arrow_back has matchTextDirection, so it mirrors in RTL.
+      icon: const Icon(Symbols.arrow_back, size: 24),
     );
   }
 }

@@ -289,7 +289,9 @@ class _AppButtonState extends State<AppButton> {
   Widget _icon(IconData icon, Color color, double size) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final glyph = Icon(icon, size: size, color: color);
-    if (widget.mirrorIconsInRtl && rtl) {
+    // Icons with matchTextDirection (the Material Symbols arrows) already
+    // mirror themselves; flipping them again would point them backwards.
+    if (widget.mirrorIconsInRtl && rtl && !icon.matchTextDirection) {
       return Transform.flip(flipX: true, child: glyph);
     }
     return glyph;

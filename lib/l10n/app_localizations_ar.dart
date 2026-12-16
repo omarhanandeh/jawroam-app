@@ -70,8 +70,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabAccount => 'حسابي';
 
   @override
-  String get sessionExpiredMessage =>
-      'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.';
+  String get sessionExpiredMessage => 'انتهت جلستك. سجّل دخولك مرة ثانية.';
 
   @override
   String get buttonLoading => 'جاري الإرسال...';
@@ -475,4 +474,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordRuleLengthNumber => '8 أحرف على الأقل وفيها رقم';
+
+  @override
+  String get loginTitle => 'أهلاً فيك من جديد';
+
+  @override
+  String get loginSubtitle => 'سجّل دخولك عشان توصل لشرائحك';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get loginForgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get loginNoAccount => 'ما عندك حساب؟';
+
+  @override
+  String get loginCreateAccount => 'أنشئ حساب جديد';
+
+  @override
+  String get loginTermsPrefix => 'بتسجيلك بتوافق على ';
+
+  @override
+  String get loginTermsAnd => ' و';
+
+  @override
+  String get legalTerms => 'الشروط';
+
+  @override
+  String get legalPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get loginInvalidCredentials => 'رقم الهاتف أو كلمة المرور غلط';
+
+  @override
+  String loginLocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'حاولت كثير. جرّب كمان $_temp0';
+  }
+
+  @override
+  String get loginSuspendedFallback => 'حسابك موقوف. تواصل معنا على واتساب.';
+
+  @override
+  String get languageSwitchLabel => 'English';
 }

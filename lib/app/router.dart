@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/auth/presentation/login_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
@@ -34,6 +35,13 @@ abstract final class AppRoutes {
   static const String updateRequired = '/update-required';
   static const String login = '/auth/login';
   static const String auth = '/auth';
+  static const String authRegister = '/auth/register';
+  static const String authVerify = '/auth/verify';
+  static const String authForgot = '/auth/forgot';
+  static const String authResetPassword = '/auth/reset-password';
+
+  /// A legal page: `/legal/terms` (10.4) or `/legal/privacy` (10.4a).
+  static String legal(String doc) => '/legal/$doc';
 
   static const String storeDestinations = '/store/destinations';
   static const String storeCountry = '/store/country';
@@ -361,12 +369,12 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   ),
   GoRoute(
     path: AppRoutes.login,
-    builder: (context, state) => LoginPlaceholder(uri: state.uri),
+    builder: (context, state) => LoginPage.fromUri(state.uri),
   ),
-  _page('/auth/register', '10.1'),
-  _page('/auth/verify', '10.1.2'),
-  _page('/auth/forgot', '10.2'),
-  _page('/auth/reset-password', '10.3'),
+  _page(AppRoutes.authRegister, '10.1'),
+  _page(AppRoutes.authVerify, '10.1.2'),
+  _page(AppRoutes.authForgot, '10.2'),
+  _page(AppRoutes.authResetPassword, '10.3'),
   GoRoute(
     path: '/legal/:doc',
     redirect: (context, state) =>

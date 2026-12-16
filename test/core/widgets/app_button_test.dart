@@ -132,15 +132,21 @@ void main() {
         tester.getCenter(find.byIcon(icon)).dx;
     double labelX(WidgetTester tester) =>
         tester.getCenter(find.text('Continue')).dx;
-    // A horizontal flip: a Transform above the icon with a negative x scale.
-    bool mirrored(WidgetTester tester, IconData icon) => tester
-        .widgetList<Transform>(
-          find.ancestor(
-            of: find.byIcon(icon),
-            matching: find.byType(Transform),
-          ),
-        )
-        .any((t) => t.transform.storage[0] < 0);
+    // Whether the glyph is drawn mirrored: a flip Transform above the icon,
+    // or the icon's own matchTextDirection in RTL (one flip each; two cancel).
+    bool mirrored(WidgetTester tester, IconData icon) {
+      final finder = find.byIcon(icon);
+      final flips = tester
+          .widgetList<Transform>(
+            find.ancestor(of: finder, matching: find.byType(Transform)),
+          )
+          .where((t) => t.transform.storage[0] < 0)
+          .length;
+      final rtl =
+          Directionality.of(tester.element(finder)) == TextDirection.rtl;
+      final self = icon.matchTextDirection && rtl ? 1 : 0;
+      return (flips + self).isOdd;
+    }
 
     testWidgets('LTR: leading on the left, trailing on the right', (
       tester,
@@ -155,6 +161,8 @@ void main() {
       await pumpWithIcons(tester, const Locale('ar'));
       expect(x(tester, Icons.bolt), greaterThan(labelX(tester)));
       expect(x(tester, Icons.arrow_forward), lessThan(labelX(tester)));
+      // arrow_forward mirrors itself and must not be flipped a second time;
+      // bolt has no direction of its own, so the button flips it.
       expect(mirrored(tester, Icons.arrow_forward), isTrue);
       expect(mirrored(tester, Icons.bolt), isTrue);
     });

@@ -4,11 +4,8 @@
 // user-facing text, so they need no translations.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/session/session_provider.dart';
 import '../core/widgets/app_top_bar.dart';
-import '../l10n/app_localizations.dart';
 
 /// A screen that isn't built yet.
 class PlaceholderPage extends StatelessWidget {
@@ -44,24 +41,5 @@ class PlaceholderPage extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Login (10) placeholder: shows why the session ended, when it did.
-class LoginPlaceholder extends ConsumerWidget {
-  const LoginPlaceholder({super.key, required this.uri});
-
-  final Uri uri;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = AppLocalizations.of(context)!;
-    final session = ref.watch(sessionProvider);
-    final message = switch (uri.queryParameters['reason']) {
-      'sessionExpired' => t.sessionExpiredMessage,
-      'suspended' => session is SessionGuest ? session.message : null,
-      _ => null,
-    };
-    return PlaceholderPage(screen: '10', uri: uri, message: message);
   }
 }

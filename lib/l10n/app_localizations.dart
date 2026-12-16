@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// Shown on Login (10) after the server ended the session (401 unauthenticated).
   ///
   /// In ar, this message translates to:
-  /// **'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.'**
+  /// **'انتهت جلستك. سجّل دخولك مرة ثانية.'**
   String get sessionExpiredMessage;
 
   /// Default text next to the spinner on a button while its action runs.
@@ -799,6 +799,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'8 أحرف على الأقل وفيها رقم'**
   String get passwordRuleLengthNumber;
+
+  /// Login (10) title, Stitch: "أهلاً فيك من جديد".
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً فيك من جديد'**
+  String get loginTitle;
+
+  /// Under the login title.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك عشان توصل لشرائحك'**
+  String get loginSubtitle;
+
+  /// Phone field label (10, 10.1, 10.2, 11.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phoneLabel;
+
+  /// Password field label and the login hint (10).
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get passwordLabel;
+
+  /// Link to 10.2 on login.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get loginForgotPassword;
+
+  /// Before the create-account link on login.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عندك حساب؟'**
+  String get loginNoAccount;
+
+  /// Link to sign-up (10.1) on login.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حساب جديد'**
+  String get loginCreateAccount;
+
+  /// Start of the login legal line; followed by legalTerms, loginTermsAnd, legalPrivacy. Keep the trailing space.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتسجيلك بتوافق على '**
+  String get loginTermsPrefix;
+
+  /// Between the two legal links on login. Keep the spaces.
+  ///
+  /// In ar, this message translates to:
+  /// **' و'**
+  String get loginTermsAnd;
+
+  /// Link to the terms (10.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get legalTerms;
+
+  /// Link to the privacy policy (10.4a).
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get legalPrivacy;
+
+  /// Inline error for 401 invalid_credentials (API.md §4.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف أو كلمة المرور غلط'**
+  String get loginInvalidCredentials;
+
+  /// 429 too_many_attempts, with the minutes left from data.retry_after.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاولت كثير. جرّب كمان {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}'**
+  String loginLocked(int minutes);
+
+  /// 403 account_suspended when the server sent no message.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف. تواصل معنا على واتساب.'**
+  String get loginSuspendedFallback;
+
+  /// Screen-reader label of the language pill: the language it switches to.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get languageSwitchLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -463,4 +463,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRuleLengthNumber => 'At least 8 characters with a number';
+
+  @override
+  String get loginTitle => 'Welcome back';
+
+  @override
+  String get loginSubtitle => 'Log in to get to your eSIMs';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginNoAccount => 'Don’t have an account?';
+
+  @override
+  String get loginCreateAccount => 'Create an account';
+
+  @override
+  String get loginTermsPrefix => 'By logging in, you agree to the ';
+
+  @override
+  String get loginTermsAnd => ' and the ';
+
+  @override
+  String get legalTerms => 'Terms';
+
+  @override
+  String get legalPrivacy => 'Privacy Policy';
+
+  @override
+  String get loginInvalidCredentials => 'Wrong phone number or password';
+
+  @override
+  String loginLocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Too many attempts. Try again in $_temp0';
+  }
+
+  @override
+  String get loginSuspendedFallback =>
+      'Your account is suspended. Contact us on WhatsApp.';
+
+  @override
+  String get languageSwitchLabel => 'العربية';
 }

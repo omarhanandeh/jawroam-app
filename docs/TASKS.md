@@ -440,7 +440,7 @@ Rules:
     - The meter has 4 levels (tested).
     - It matches Stitch.
 
-- [ ] **T-2.5: Login (10)**
+- [x] **T-2.5: Login (10)**
   - **Files:** `lib/features/auth/presentation/login_page.dart`, `login_controller.dart`.
   - **Screens:** 10. **API:** `POST /auth/login` (§4.4). **Depends on:** T-2.3, T-2.4.
   - **Done when:**
@@ -899,3 +899,4 @@ Rules:
 - FAQ content from the API.
 - Multiple currencies.
 - Expiry before activation.
+- MVP sign-up accepts Jordanian mobiles only (+962 77/78/79), matching CliQ. When card payment is enabled (Post-MVP), PhoneField needs a country picker and the backend already accepts country_code.

@@ -41,14 +41,20 @@ Future<void> pumpPushed(
   await tester.pumpAndSettle();
 }
 
-bool _flipped(WidgetTester tester) => tester
-    .widgetList<Transform>(
-      find.ancestor(
-        of: find.byIcon(Symbols.arrow_back),
-        matching: find.byType(Transform),
-      ),
-    )
-    .any((t) => t.transform.storage[0] < 0);
+// Whether the back arrow is drawn mirrored: Symbols.arrow_back mirrors itself
+// in RTL (matchTextDirection), and any flip Transform above it adds one more.
+bool _flipped(WidgetTester tester) {
+  final finder = find.byIcon(Symbols.arrow_back);
+  final flips = tester
+      .widgetList<Transform>(
+        find.ancestor(of: finder, matching: find.byType(Transform)),
+      )
+      .where((t) => t.transform.storage[0] < 0)
+      .length;
+  final rtl = Directionality.of(tester.element(finder)) == TextDirection.rtl;
+  final self = Symbols.arrow_back.matchTextDirection && rtl ? 1 : 0;
+  return (flips + self).isOdd;
+}
 
 void main() {
   group('AppTopBar', () {

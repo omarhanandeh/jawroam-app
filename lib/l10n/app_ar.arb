@@ -72,7 +72,7 @@
   "@tabAccount": {
     "description": "Bottom tab 3: Account / Profile (11)."
   },
-  "sessionExpiredMessage": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  "sessionExpiredMessage": "انتهت جلستك. سجّل دخولك مرة ثانية.",
   "@sessionExpiredMessage": {
     "description": "Shown on Login (10) after the server ended the session (401 unauthenticated)."
   },
@@ -633,5 +633,70 @@
   "passwordRuleLengthNumber": "8 أحرف على الأقل وفيها رقم",
   "@passwordRuleLengthNumber": {
     "description": "The password rule chip (PLAN §3: at least 8 characters including a number)."
+  },
+  "loginTitle": "أهلاً فيك من جديد",
+  "@loginTitle": {
+    "description": "Login (10) title, Stitch: \"أهلاً فيك من جديد\"."
+  },
+  "loginSubtitle": "سجّل دخولك عشان توصل لشرائحك",
+  "@loginSubtitle": {
+    "description": "Under the login title."
+  },
+  "phoneLabel": "رقم الهاتف",
+  "@phoneLabel": {
+    "description": "Phone field label (10, 10.1, 10.2, 11.2)."
+  },
+  "passwordLabel": "كلمة المرور",
+  "@passwordLabel": {
+    "description": "Password field label and the login hint (10)."
+  },
+  "loginForgotPassword": "نسيت كلمة المرور؟",
+  "@loginForgotPassword": {
+    "description": "Link to 10.2 on login."
+  },
+  "loginNoAccount": "ما عندك حساب؟",
+  "@loginNoAccount": {
+    "description": "Before the create-account link on login."
+  },
+  "loginCreateAccount": "أنشئ حساب جديد",
+  "@loginCreateAccount": {
+    "description": "Link to sign-up (10.1) on login."
+  },
+  "loginTermsPrefix": "بتسجيلك بتوافق على ",
+  "@loginTermsPrefix": {
+    "description": "Start of the login legal line; followed by legalTerms, loginTermsAnd, legalPrivacy. Keep the trailing space."
+  },
+  "loginTermsAnd": " و",
+  "@loginTermsAnd": {
+    "description": "Between the two legal links on login. Keep the spaces."
+  },
+  "legalTerms": "الشروط",
+  "@legalTerms": {
+    "description": "Link to the terms (10.4)."
+  },
+  "legalPrivacy": "سياسة الخصوصية",
+  "@legalPrivacy": {
+    "description": "Link to the privacy policy (10.4a)."
+  },
+  "loginInvalidCredentials": "رقم الهاتف أو كلمة المرور غلط",
+  "@loginInvalidCredentials": {
+    "description": "Inline error for 401 invalid_credentials (API.md §4.4)."
+  },
+  "loginLocked": "حاولت كثير. جرّب كمان {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}",
+  "@loginLocked": {
+    "description": "429 too_many_attempts, with the minutes left from data.retry_after.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "loginSuspendedFallback": "حسابك موقوف. تواصل معنا على واتساب.",
+  "@loginSuspendedFallback": {
+    "description": "403 account_suspended when the server sent no message."
+  },
+  "languageSwitchLabel": "English",
+  "@languageSwitchLabel": {
+    "description": "Screen-reader label of the language pill: the language it switches to."
   }
 }

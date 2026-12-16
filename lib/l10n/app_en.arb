@@ -116,5 +116,20 @@
   "passwordsMatch": "Passwords match",
   "passwordsDontMatch": "Passwords don’t match",
   "passwordRulesTitle": "Password rules:",
-  "passwordRuleLengthNumber": "At least 8 characters with a number"
+  "passwordRuleLengthNumber": "At least 8 characters with a number",
+  "loginTitle": "Welcome back",
+  "loginSubtitle": "Log in to get to your eSIMs",
+  "phoneLabel": "Phone number",
+  "passwordLabel": "Password",
+  "loginForgotPassword": "Forgot password?",
+  "loginNoAccount": "Don’t have an account?",
+  "loginCreateAccount": "Create an account",
+  "loginTermsPrefix": "By logging in, you agree to the ",
+  "loginTermsAnd": " and the ",
+  "legalTerms": "Terms",
+  "legalPrivacy": "Privacy Policy",
+  "loginInvalidCredentials": "Wrong phone number or password",
+  "loginLocked": "Too many attempts. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "loginSuspendedFallback": "Your account is suspended. Contact us on WhatsApp.",
+  "languageSwitchLabel": "العربية"
 }

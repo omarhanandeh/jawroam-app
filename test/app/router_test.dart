@@ -8,6 +8,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
@@ -49,6 +50,7 @@ void main() {
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
+    if (find.byType(LoginPage).evaluate().isNotEmpty) return '10';
     final packages = tester.widgetList<DestinationPackagesPage>(
       find.byType(DestinationPackagesPage),
     );
@@ -258,9 +260,7 @@ void main() {
       }
     });
 
-    testWidgets('auth routes open their placeholders for guests', (
-      tester,
-    ) async {
+    testWidgets('auth routes open their pages for guests', (tester) async {
       final app = await pumpTestApp(tester);
       const routes = {
         '/auth/login': '10',
@@ -358,10 +358,7 @@ void main() {
           reason: SignedOutReason.sessionExpired,
         ),
       );
-      expect(
-        find.text('انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.'),
-        findsOneWidget,
-      );
+      expect(find.text('انتهت جلستك. سجّل دخولك مرة ثانية.'), findsOneWidget);
 
       await app.container
           .read(sessionProvider.notifier)
