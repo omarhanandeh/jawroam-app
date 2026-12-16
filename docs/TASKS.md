@@ -421,7 +421,7 @@ Rules:
   - **Screens:** 10–10.3. **API:** `POST /auth/register`, `/auth/otp/send`, `/auth/otp/verify`, `/auth/login`, `/auth/reset-password`, `/auth/logout`, `GET /auth/me` (§4). **Depends on:** T-2.1, T-0.10.
   - **Done when:** every method has a mock test and a Dio test with a mocked adapter, including a test that `verifyOtp` for `register` sends every draft field and for `reset` sends none.
 
-- [ ] **T-2.3: Session restore and sign-in flow**
+- [x] **T-2.3: Session restore and sign-in flow**
   - **Files:** `lib/core/session/session_provider.dart` (restore with `/auth/me` at Splash, sign in after login / verify / reset, logout), `lib/features/splash/presentation/splash_screen.dart`.
   - **Screens:** 00. **API:** `GET /auth/me`, `POST /auth/logout` (§4.6, §4.7). **Depends on:** T-2.2, T-1.3.
   - **Done when:**

@@ -3,9 +3,11 @@
 // bilingual wordmark, a divider, the tagline, then a dot loader, a thin
 // progress bar and the app version at the bottom.
 //
-// It loads `/app-config` and the stored session, then goes to `from` or the
-// Store, or to update-required when this version is below
-// `min_app_version`. (`GET /auth/me` is added in T-2.3.)
+// It loads `/app-config` and the stored session (checked with `GET /auth/me`
+// when there's a token, see SessionNotifier.restore), then goes to `from` or
+// the Store, to update-required when this version is below
+// `min_app_version`, or to login with the server's message when the account
+// is suspended.
 
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -58,7 +60,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ref.read(updateRequiredProvider.notifier).require();
       return;
     }
-    context.go(AppRoutes.safeFrom(widget.from) ?? AppRoutes.store);
+    final from = AppRoutes.safeFrom(widget.from);
+    final session = ref.read(sessionProvider);
+    if (session is SessionGuest && session.reason != null) {
+      context.go(AppRoutes.loginLocation(from: from, reason: session.reason));
+      return;
+    }
+    context.go(from ?? AppRoutes.store);
   }
 
   @override

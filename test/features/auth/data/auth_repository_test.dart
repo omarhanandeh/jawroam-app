@@ -7,6 +7,7 @@ import 'package:jawroam_app/core/config/api_mode_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
+import 'package:jawroam_app/core/network/interceptors/session_expiry_interceptor.dart';
 import 'package:jawroam_app/features/auth/data/auth_repository.dart';
 import 'package:jawroam_app/features/auth/domain/otp.dart';
 import 'package:jawroam_app/features/auth/domain/registration.dart';
@@ -648,6 +649,18 @@ void main() {
       expect(last().uri.toString(), 'https://api.test/api/v1/mobile/auth/me');
       expect(me.user.id, 42);
       expect(me.esims.total, 10);
+    });
+
+    test('quiet me tells the session interceptor to stay out', () async {
+      adapter.reply(200, await fixtures.load('auth_me.json'));
+      await repo.me(quiet: true);
+      expect(last().extra[SessionExpiryInterceptor.skipKey], isTrue);
+      adapter.reply(200, await fixtures.load('auth_me.json'));
+      await repo.me();
+      expect(
+        last().extra.containsKey(SessionExpiryInterceptor.skipKey),
+        isFalse,
+      );
     });
 
     test('me errors and bad bodies become ApiException', () async {

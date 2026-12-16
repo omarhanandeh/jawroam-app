@@ -202,16 +202,19 @@ final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 /// It re-runs [appRedirect] when the session, the feature flags or the
 /// update-required flag change. When the server ends the session (401 or
 /// 403 `account_suspended`), it goes to login with the reason, from any
-/// route, and returns there after sign-in.
+/// route but Splash, and returns there after sign-in.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   late final GoRouter router;
 
   ref.listen(sessionProvider, (previous, next) {
+    final here = router.routerDelegate.currentConfiguration.uri;
+    // On Splash, the session check at start-up can end the session; Splash
+    // routes itself once everything has loaded (update-required first).
     if (previous is SessionSignedIn &&
         next is SessionGuest &&
-        next.reason != null) {
-      final here = router.routerDelegate.currentConfiguration.uri;
+        next.reason != null &&
+        here.path != AppRoutes.splash) {
       router.go(
         AppRoutes.loginLocation(
           from: AppRoutes.safeFrom(here.toString()),

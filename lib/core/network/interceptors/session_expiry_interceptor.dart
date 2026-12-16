@@ -28,6 +28,10 @@ typedef OnSignedOut = void Function(SignedOutReason reason, String? message);
 class SessionExpiryInterceptor extends Interceptor {
   SessionExpiryInterceptor({required this.token, required this.onSignedOut});
 
+  /// Set `extra[skipKey] = true` on a request whose caller handles these
+  /// errors itself (the session check at Splash).
+  static const String skipKey = 'skip_session_expiry';
+
   /// The current token, or `null` for a guest.
   final String? Function() token;
 
@@ -36,7 +40,9 @@ class SessionExpiryInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final reason = _reason(err.apiException);
-    if (reason != null && _sentWithCurrentToken(err.requestOptions)) {
+    if (reason != null &&
+        err.requestOptions.extra[skipKey] != true &&
+        _sentWithCurrentToken(err.requestOptions)) {
       onSignedOut(reason, err.apiException.message);
     }
     handler.next(err);

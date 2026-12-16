@@ -11,6 +11,7 @@ import '../../../core/models/user.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/network/interceptors/session_expiry_interceptor.dart';
 import '../../../core/session/session_provider.dart';
 import '../domain/auth_result.dart';
 import '../domain/otp.dart';
@@ -60,7 +61,11 @@ abstract class AuthRepository {
   Future<void> logout();
 
   /// `GET /auth/me`.
-  Future<Me> me();
+  ///
+  /// With [quiet], a 401 or 403 `account_suspended` doesn't end the session
+  /// on its own (the API client normally does that for every 🔒 call): the
+  /// caller decides. The session check at Splash uses it.
+  Future<Me> me({bool quiet = false});
 }
 
 /// The result of [AuthRepository.verifyOtp].
@@ -362,7 +367,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Me> me() async {
+  Future<Me> me({bool quiet = false}) async {
     final local = await _signedIn();
     final me = await _fixtures.data('auth_me.json', Me.fromJson);
     return Me(
@@ -473,9 +478,14 @@ class DioAuthRepository implements AuthRepository {
       _post<Object?>('/auth/logout', const {}, (_) => null);
 
   @override
-  Future<Me> me() async {
+  Future<Me> me({bool quiet = false}) async {
     try {
-      final response = await _dio.get<Object?>('/auth/me');
+      final response = await _dio.get<Object?>(
+        '/auth/me',
+        options: quiet
+            ? Options(extra: {SessionExpiryInterceptor.skipKey: true})
+            : null,
+      );
       return ApiResponse.parse(
         response.data,
         Me.fromJson,

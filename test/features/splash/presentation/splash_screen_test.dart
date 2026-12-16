@@ -6,7 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/config/update_required_provider.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
+import 'package:jawroam_app/core/mock/mock_fixtures.dart';
+import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
+import 'package:jawroam_app/core/session/session_provider.dart';
+import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/features/auth/data/auth_repository.dart';
+import 'package:jawroam_app/features/auth/domain/auth_result.dart';
 import 'package:jawroam_app/core/theme/app_theme.dart';
 import 'package:jawroam_app/features/splash/data/app_config_repository.dart';
 import 'package:jawroam_app/features/splash/presentation/splash_screen.dart';
@@ -15,6 +21,8 @@ import 'package:jawroam_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
+import '../../../helpers/fake_auth_repository.dart';
+import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
 
 const _storeUrls = PlatformValues(
@@ -128,6 +136,121 @@ void main() {
 
       expect(app.location, '/update-required');
       expect(find.text('تحديث التطبيق'), findsOneWidget);
+    });
+  });
+
+  group('Splash session restore (T-2.3)', () {
+    late MemorySessionStore store;
+    late User cached;
+
+    setUp(() async {
+      cached = await MockFixtures().data(
+        'auth_me.json',
+        (d) => User.fromJson(d['user'] as Map<String, dynamic>),
+      );
+      store = MemorySessionStore();
+      await store.write(StoredSession(token: '12|abc', user: cached));
+    });
+
+    Future<TestApp> start(
+      WidgetTester tester,
+      FakeAuthRepository auth, {
+      RemoteAppConfig config = RemoteAppConfig.defaults,
+    }) => pumpTestApp(
+      tester,
+      store: store,
+      config: config,
+      overrides: [authRepositoryProvider.overrideWithValue(auth)],
+    );
+
+    testWidgets('a valid token starts signed in', (tester) async {
+      final auth = FakeAuthRepository(
+        meAnswers: [
+          Me(
+            user: cached.copyWith(name: 'Omar New'),
+            esims: EsimCounts.zero,
+          ),
+        ],
+      );
+      final app = await start(tester, auth);
+      expect(app.location, '/store');
+      final session = app.container.read(sessionProvider);
+      expect(session.isSignedIn, isTrue);
+      expect(session.user!.name, 'Omar New');
+    });
+
+    testWidgets('an invalid token starts as a guest, with no error', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository(
+        meAnswers: [
+          const ApiException(
+            statusCode: 401,
+            errorCode: ApiErrorCode.unauthenticated,
+          ),
+        ],
+      );
+      final app = await start(tester, auth);
+      expect(app.location, '/store');
+      expect(app.container.read(sessionProvider), const SessionGuest());
+      expect(store.saved, isNull);
+    });
+
+    testWidgets('offline starts signed in with the cached user', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository(
+        meAnswers: [const ApiException(errorCode: ApiErrorCode.networkError)],
+      );
+      final app = await start(tester, auth);
+      expect(app.location, '/store');
+      expect(
+        app.container.read(sessionProvider),
+        SessionSignedIn(token: '12|abc', user: cached),
+      );
+      // Leave no retry timer behind.
+      await app.container.read(sessionProvider.notifier).signOut();
+    });
+
+    testWidgets('a suspended account goes to login with the message', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository(
+        meAnswers: [
+          const ApiException(
+            statusCode: 403,
+            errorCode: ApiErrorCode.accountSuspended,
+            message: 'حسابك موقوف. تواصل معنا على واتساب.',
+          ),
+        ],
+      );
+      final app = await start(tester, auth);
+      expect(app.location, startsWith('/auth/login'));
+      expect(app.location, contains('reason=suspended'));
+      expect(find.text('حسابك موقوف. تواصل معنا على واتساب.'), findsOneWidget);
+      expect(store.saved, isNull);
+    });
+
+    testWidgets('update-required wins over a suspended account', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository(
+        meAnswers: [
+          const ApiException(
+            statusCode: 403,
+            errorCode: ApiErrorCode.accountSuspended,
+          ),
+        ],
+      );
+      final app = await start(
+        tester,
+        auth,
+        config: const RemoteAppConfig(
+          minAppVersion: PlatformValues(ios: '1.0.0', android: '2.0.0'),
+          storeUrls: _storeUrls,
+        ),
+      );
+      expect(app.location, '/update-required');
     });
   });
 
