@@ -382,7 +382,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §1.6. **Depends on:** B-3.1.
   - **Done when:** tests cover a missing, invalid or revoked token (401), a suspended user (403), an agent-linked user (401), the 6th token pruning the least recently used, and the revoke variants.
 
-- [ ] **B-3.4: `MobileOrderStatus`**
+- [x] **B-3.4: `MobileOrderStatus`**
   - **Files:** `app/Support/Mobile/MobileOrderStatus.php`, `tests/Unit/Mobile/MobileOrderStatusTest.php`.
   - **What it does:** `of(Order)`, `cancelReason(Order)` and `scopeTo(Builder, array $statuses)`, exactly as in API.md §2.4: the rule order, `cancelled` / `failed` / `awaiting_payment` / `processing` / `expired` / `active` / `ready`, with `isExpired()` including `provider_expired_at`.
   - **API:** §2.4. **Depends on:** B-1.2.
