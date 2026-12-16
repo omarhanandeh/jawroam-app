@@ -393,7 +393,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 - [x] **B-3.5: `UserResource`**
   - **Files:** `app/Http/Resources/Mobile/UserResource.php`.
-  - **What it outputs:** `id`, `name`, `initials` (the first letters of the first two words, upper case, and correct for Arabic names), `email` (may be `null`), `phone`, `phone_verified`, `locale`, `created_at`.
+  - **What it outputs:** `id`, `name`, `initials` (the first letters of the first and last name parts, upper case: `عبد` + the next word is one part and a leading `ال` is skipped, as in API.md §2.1; changed 2026-12-16), `email` (may be `null`), `phone`, `phone_verified`, `locale`, `created_at`.
   - **API:** §2.1. **Depends on:** B-1.3.
   - **Done when:** tests cover Latin and Arabic names, a one-word name, and a `null` email.
 

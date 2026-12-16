@@ -206,7 +206,7 @@ Comes from `users`.
 | Field | Source |
 |---|---|
 | `id`, `name`, `email`, `phone`, `locale`, `created_at` | The columns with the same names. `email` may be `null`, since the column is nullable on the base branch. |
-| `initials` | Derived from `name`: the first letter of each of the first two words, in upper case. |
+| `initials` | Derived from `name`: the first letter of the **first and the last name part**, in upper case; one part gives one letter. Arabic `عبد` and the word after it form one part, and a leading `ال` is skipped when taking a part's letter. Diacritics and tatweel never become an initial. Examples: "Omar Ali Hanandeh" → "OH", "عبد الله محمد" → "عم", "عمر الحنانده" → "عح", "عبد الرحمن" → "ع", "Omar" → "O". |
 | `phone_verified` | `phone_verified_at !== null`. |
 
 ### 2.2 `Destination`
