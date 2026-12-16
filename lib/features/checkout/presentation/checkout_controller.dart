@@ -8,8 +8,14 @@
 //      ▼  │        └────────────┘ (the order failed: back to options with
 //   loadError (retry)              the error)
 //
-// "Pay now" works only on `options` with CliQ available. The coupon state
-// (T-3.6) and the per-code order errors (T-3.7) build on this.
+// "Pay now" works only on `options` with CliQ available and no promo-code
+// request in flight. The per-code order errors (T-3.7) build on this.
+//
+// Promo code (T-3.6): "Apply" and "Remove" reload the options with or
+// without `coupon_code` while the page stays on `options` ([couponBusy]).
+// `POST /orders` sends the code only when the last options had it applied.
+// A 422 `coupon_*` from `POST /orders` shows its reason under the field,
+// drops the code and reloads the options; the customer taps "Pay now" again.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,6 +93,9 @@ class CheckoutState {
     this.loadError,
     this.order,
     this.submitError,
+    this.couponBusy = false,
+    this.couponReason,
+    this.couponError,
   });
 
   const CheckoutState.loading() : this._(step: CheckoutStep.loading);
@@ -94,12 +103,20 @@ class CheckoutState {
   const CheckoutState.loadError(Object error)
     : this._(step: CheckoutStep.loadError, loadError: error);
 
-  const CheckoutState.options(CheckoutOptions options, {ApiException? error})
-    : this._(
-        step: CheckoutStep.options,
-        options: options,
-        submitError: error,
-      );
+  const CheckoutState.options(
+    CheckoutOptions options, {
+    ApiException? error,
+    bool couponBusy = false,
+    CouponReason? couponReason,
+    ApiException? couponError,
+  }) : this._(
+         step: CheckoutStep.options,
+         options: options,
+         submitError: error,
+         couponBusy: couponBusy,
+         couponReason: couponReason,
+         couponError: couponError,
+       );
 
   const CheckoutState.submitting(CheckoutOptions options)
     : this._(step: CheckoutStep.submitting, options: options);
@@ -121,12 +138,35 @@ class CheckoutState {
   /// Why the last "Pay now" failed, on [CheckoutStep.options].
   final ApiException? submitError;
 
+  /// An "Apply" or "Remove" is reloading the options.
+  final bool couponBusy;
+
+  /// Why the code wasn't used: the options' `coupon.reason`, or the 422
+  /// `coupon_*` of `POST /orders`. Shown under the promo field.
+  final CouponReason? couponReason;
+
+  /// "Apply" or "Remove" didn't reach the server (or failed otherwise).
+  /// Shown under the promo field.
+  final ApiException? couponError;
+
   /// The method the customer pays with. CliQ is the only one in the MVP.
   PaymentMethodOption? get method => options?.cliq;
 
+  /// The code the options were priced with, when it was applied.
+  /// `POST /orders` sends only this one.
+  String? get appliedCoupon {
+    final code = options?.couponCode;
+    return code != null && (method?.couponApplied ?? false) ? code : null;
+  }
+
+  /// Whether "Apply" and "Remove" can be tapped.
+  bool get canEditCoupon => step == CheckoutStep.options && !couponBusy;
+
   /// Whether "Pay now" can be tapped.
   bool get canPay =>
-      step == CheckoutStep.options && (method?.available ?? false);
+      step == CheckoutStep.options &&
+      !couponBusy &&
+      (method?.available ?? false);
 
   @override
   bool operator ==(Object other) =>
@@ -135,10 +175,22 @@ class CheckoutState {
       identical(other.options, options) &&
       other.loadError == loadError &&
       identical(other.order, order) &&
-      other.submitError == submitError;
+      other.submitError == submitError &&
+      other.couponBusy == couponBusy &&
+      other.couponReason == couponReason &&
+      other.couponError == couponError;
 
   @override
-  int get hashCode => Object.hash(step, options, loadError, order, submitError);
+  int get hashCode => Object.hash(
+    step,
+    options,
+    loadError,
+    order,
+    submitError,
+    couponBusy,
+    couponReason,
+    couponError,
+  );
 
   @override
   String toString() => 'CheckoutState(${step.name})';
@@ -180,21 +232,87 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
   }
 
-  /// `POST /orders` with CliQ. Returns the order, or `null` when it failed
-  /// (the state then has the error) or "Pay now" can't be tapped, for
-  /// example while an order is already in flight.
+  /// "Apply": reloads the options with [code], trimmed and upper-cased. A
+  /// code the server doesn't apply comes back with its reason and the
+  /// prices without it. Does nothing for a blank code or while another
+  /// request is in flight.
+  Future<void> applyCoupon(String code) async {
+    final normalized = CheckoutRepository.normalizeCoupon(code);
+    if (normalized == null || !state.canEditCoupon) return;
+    await _reprice(normalized);
+  }
+
+  /// "Remove": reloads the options without the code.
+  Future<void> removeCoupon() async {
+    if (!state.canEditCoupon || state.options?.couponCode == null) return;
+    await _reprice(null);
+  }
+
+  /// Reloads the options with [code] (or none), staying on `options`.
+  /// Returns whether it worked; on failure the previous options stay, with
+  /// the error under the promo field.
+  Future<bool> _reprice(String? code, {CouponReason? reason}) async {
+    final previous = state.options!;
+    state = CheckoutState.options(
+      previous,
+      couponBusy: true,
+      couponReason: reason,
+    );
+    final load = ++_load;
+    try {
+      final options = await ref
+          .read(checkoutRepositoryProvider)
+          .options(request.packageId, request.days, couponCode: code);
+      if (!ref.mounted || load != _load) return false;
+      final coupon = options.cliq?.coupon;
+      state = CheckoutState.options(
+        options,
+        couponReason:
+            reason ?? (coupon?.applied ?? true ? null : coupon?.reason),
+      );
+      return true;
+    } on ApiException catch (e) {
+      if (ref.mounted && load == _load) {
+        state = CheckoutState.options(
+          previous,
+          couponReason: reason,
+          couponError: e,
+        );
+      }
+      return false;
+    }
+  }
+
+  /// `POST /orders` with CliQ, and the applied code if any. Returns the
+  /// order, or `null` when it failed (the state then has the error) or "Pay
+  /// now" can't be tapped, for example while a request is in flight.
+  ///
+  /// A coupon error drops the code: the options reload without it and the
+  /// reason shows under the promo field.
   Future<Order?> pay() async {
     if (!state.canPay) return null;
     final options = state.options!;
+    final coupon = state.appliedCoupon;
     state = CheckoutState.submitting(options);
     try {
       final order = await ref
           .read(checkoutRepositoryProvider)
-          .createOrder(request.packageId, request.days);
+          .createOrder(request.packageId, request.days, couponCode: coupon);
       if (ref.mounted) state = CheckoutState.ordered(options, order);
       return order;
     } on ApiException catch (e) {
-      if (ref.mounted) state = CheckoutState.options(options, error: e);
+      if (!ref.mounted) return null;
+      final reason = CouponReason.tryParse(e.errorCode);
+      if (reason == null) {
+        state = CheckoutState.options(options, error: e);
+        return null;
+      }
+      state = CheckoutState.options(options);
+      if (!await _reprice(null, reason: reason) && ref.mounted) {
+        // The prices on screen still include the refused code: don't let
+        // "Pay now" send it again.
+        state = CheckoutState.loadError(state.couponError!);
+      }
       return null;
     }
   }
@@ -205,7 +323,12 @@ class CheckoutController extends Notifier<CheckoutState> {
     if (state.step == CheckoutStep.options &&
         state.submitError != null &&
         options != null) {
-      state = CheckoutState.options(options);
+      state = CheckoutState.options(
+        options,
+        couponBusy: state.couponBusy,
+        couponReason: state.couponReason,
+        couponError: state.couponError,
+      );
     }
   }
 }

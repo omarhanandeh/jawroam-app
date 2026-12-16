@@ -13,18 +13,16 @@ abstract final class CheckoutErrorCode {
 }
 
 /// The message under the disabled CliQ card for [reason].
-String unavailableReasonMessage(
-  AppLocalizations t,
-  UnavailableReason reason,
-) => switch (reason) {
-  UnavailableReason.cliqUnavailable => t.cliqUnavailableUnavailable,
-  UnavailableReason.cliqJordanOnly => t.cliqUnavailableJordanOnly,
-  UnavailableReason.cliqJordanPackage => t.cliqUnavailableJordanPackage,
-  UnavailableReason.packageNotSupported => t.cliqUnavailablePackage,
-  UnavailableReason.cliqDisabled => t.cliqUnavailableDisabled,
-  UnavailableReason.cliqDailyLimit => t.cliqUnavailableDailyLimit,
-  UnavailableReason.unknown => t.cliqUnavailableOther,
-};
+String unavailableReasonMessage(AppLocalizations t, UnavailableReason reason) =>
+    switch (reason) {
+      UnavailableReason.cliqUnavailable => t.cliqUnavailableUnavailable,
+      UnavailableReason.cliqJordanOnly => t.cliqUnavailableJordanOnly,
+      UnavailableReason.cliqJordanPackage => t.cliqUnavailableJordanPackage,
+      UnavailableReason.packageNotSupported => t.cliqUnavailablePackage,
+      UnavailableReason.cliqDisabled => t.cliqUnavailableDisabled,
+      UnavailableReason.cliqDailyLimit => t.cliqUnavailableDailyLimit,
+      UnavailableReason.unknown => t.cliqUnavailableOther,
+    };
 
 /// How the page handles options that didn't load.
 enum CheckoutLoadFailure {
@@ -56,3 +54,25 @@ String payErrorMessage(AppLocalizations t, ApiException e) {
   final message = e.message?.trim() ?? '';
   return message.isEmpty ? t.errorGenericMessage : message;
 }
+
+/// The message under the promo field for [reason]. The three informational
+/// reasons ([CouponReason.isInformational]) are worded as information.
+String couponReasonMessage(AppLocalizations t, CouponReason reason) =>
+    switch (reason) {
+      CouponReason.invalid => t.couponInvalid,
+      CouponReason.expired => t.couponExpired,
+      CouponReason.usedUp => t.couponUsedUp,
+      CouponReason.customerLimit => t.couponCustomerLimit,
+      CouponReason.notForPackage => t.couponNotForPackage,
+      CouponReason.notForPaymentMethod => t.couponNotForPaymentMethod,
+      CouponReason.packageOfferBetter => t.couponPackageOfferBetter,
+      CouponReason.noSaving => t.couponNoSaving,
+      CouponReason.belowMinimumPrice => t.couponBelowMinimumPrice,
+      CouponReason.unknown => t.couponUnknown,
+    };
+
+/// The message under the promo field when "Apply" or "Remove" failed.
+String couponRequestErrorMessage(AppLocalizations t, ApiException e) =>
+    e.errorCode == ApiErrorCode.networkError
+    ? t.errorOfflineMessage
+    : t.errorGenericMessage;

@@ -892,4 +892,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutBackToPackage => 'ارجع للباقة';
+
+  @override
+  String get promoTitle => 'عندك كود خصم؟';
+
+  @override
+  String get promoHint => 'أدخل الكود';
+
+  @override
+  String get promoApply => 'تطبيق';
+
+  @override
+  String get promoRemove => 'إزالة';
+
+  @override
+  String get promoApplied => 'تم تطبيق الكود';
+
+  @override
+  String promoAppliedSemantics(String code) {
+    return 'كود الخصم $code مطبّق';
+  }
+
+  @override
+  String get promoReducedByFloor =>
+      'الخصم أقل من نسبة الكود لأن السعر وصل لأقل حد.';
+
+  @override
+  String get couponInvalid => 'هالكود مش صحيح.';
+
+  @override
+  String get couponExpired => 'هالكود انتهت صلاحيته.';
+
+  @override
+  String get couponUsedUp => 'هالكود خلص، انستخدم لآخر مرة.';
+
+  @override
+  String get couponCustomerLimit =>
+      'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة.';
+
+  @override
+  String get couponNotForPackage => 'هالكود ما بزبط مع هالباقة.';
+
+  @override
+  String get couponNotForPaymentMethod => 'هالكود ما بزبط مع الدفع بـ CliQ.';
+
+  @override
+  String get couponPackageOfferBetter =>
+      'خصم الباقة بوفّرلك أكثر من الكود، فخلّيناه.';
+
+  @override
+  String get couponNoSaving => 'هالكود ما بوفّرلك إشي على هالسعر.';
+
+  @override
+  String get couponBelowMinimumPrice =>
+      'السعر وصل لأقل حد، فما ضل مجال لخصم الكود.';
+
+  @override
+  String get couponUnknown => 'ما قدرنا نستخدم هالكود.';
 }

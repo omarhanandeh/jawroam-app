@@ -14,14 +14,18 @@ import 'package:jawroam_app/core/widgets/device_compat_row.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/core/widgets/selectable_option_card.dart';
+import 'package:jawroam_app/core/widgets/sticky_cta_bar.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
 import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
 import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
+import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
+import 'package:jawroam_app/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,8 +43,15 @@ class _Checkout implements CheckoutRepository {
   bool dropDestination = false;
   ApiException? failOrder;
   Completer<void>? holdOrder;
+
+  /// Holds the next options request until completed.
+  Completer<void>? holdOptions;
   int loads = 0;
   int orders = 0;
+
+  /// The `coupon_code` of every options request and order, in order.
+  final optionCodes = <String?>[];
+  final orderCodes = <String?>[];
 
   @override
   Future<CheckoutOptions> options(
@@ -49,6 +60,12 @@ class _Checkout implements CheckoutRepository {
     String? couponCode,
   }) async {
     loads++;
+    optionCodes.add(couponCode);
+    final hold = holdOptions;
+    if (hold != null) {
+      holdOptions = null;
+      await hold.future;
+    }
     final error = failLoad;
     if (error != null) {
       failLoad = null;
@@ -75,6 +92,7 @@ class _Checkout implements CheckoutRepository {
     String? couponCode,
   }) async {
     orders++;
+    orderCodes.add(couponCode);
     await holdOrder?.future;
     final error = failOrder;
     if (error != null) throw error;
@@ -179,9 +197,7 @@ void main() {
     expect(flag.icon, Symbols.public);
   });
 
-  testWidgets('without destination, the slug is the fallback', (
-    tester,
-  ) async {
+  testWidgets('without destination, the slug is the fallback', (tester) async {
     await open(
       tester,
       '/checkout?package_id=303&days=30&slug=turkey',
@@ -295,9 +311,8 @@ void main() {
     final (_, checkout) = await open(
       tester,
       '/checkout?package_id=303&days=30',
-      setup: (c) => c.failLoad = const ApiException(
-        errorCode: ApiErrorCode.networkError,
-      ),
+      setup: (c) =>
+          c.failLoad = const ApiException(errorCode: ApiErrorCode.networkError),
     );
     expect(find.byType(ErrorView), findsOneWidget);
     await tester.tap(find.byType(AppButton));
@@ -332,5 +347,211 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CheckoutPage), findsNothing);
     expect(app.location, AppRoutes.store);
+  });
+
+  group('promo code', () {
+    // 3 GB for 15 days: 9.00 with no package discount, so SAVE10 wins.
+    const location = '/checkout?package_id=302&days=15&slug=turkey';
+    final field = find.descendant(
+      of: find.byType(PromoCodeRow),
+      matching: find.byType(TextField),
+    );
+
+    Future<void> enter(WidgetTester tester, String code) async {
+      if (field.evaluate().isEmpty) {
+        await tester.tap(find.text('عندك كود خصم؟'));
+        await tester.pumpAndSettle();
+      }
+      await tester.enterText(field, code);
+      await tester.pump();
+    }
+
+    Future<void> apply(WidgetTester tester, String code) async {
+      await enter(tester, code);
+      await tester.tap(find.text('تطبيق'));
+      await tester.pumpAndSettle();
+    }
+
+    PromoCodeRow row(WidgetTester tester) =>
+        tester.widget<PromoCodeRow>(find.byType(PromoCodeRow));
+
+    String total(WidgetTester tester) => tester
+        .widget<StickyCtaBar>(find.byType(StickyCtaBar))
+        .total!
+        .toString();
+
+    testWidgets('starts collapsed; Apply waits for a code', (tester) async {
+      final (_, checkout) = await open(tester, location);
+      expect(find.text('عندك كود خصم؟'), findsOneWidget);
+      expect(field, findsNothing);
+      await enter(tester, '   ');
+      expect(field, findsOneWidget);
+      // Only blanks typed: Apply sends nothing.
+      final loads = checkout.loads;
+      await tester.tap(find.text('تطبيق'));
+      await tester.pumpAndSettle();
+      expect(checkout.loads, loads);
+    });
+
+    testWidgets('an applied code shows as a chip with its discount line', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(tester, location);
+      final before = total(tester);
+      await enter(tester, ' save10 ');
+      // Typed codes are upper-cased.
+      expect(tester.widget<TextField>(field).controller!.text, ' SAVE10 ');
+      await tester.tap(find.text('تطبيق'));
+      await tester.pumpAndSettle();
+      // Trimmed and upper-cased before sending.
+      expect(checkout.optionCodes.last, 'SAVE10');
+      expect(row(tester).appliedCode, 'SAVE10');
+      expect(find.text('SAVE10'), findsOneWidget);
+      expect(find.text('إزالة'), findsOneWidget);
+      expect(field, findsNothing);
+      expect(find.text('خصم الكود'), findsOneWidget);
+      expect(total(tester), isNot(before));
+    });
+
+    testWidgets('Remove reloads the options without the code', (tester) async {
+      final (_, checkout) = await open(tester, location);
+      final before = total(tester);
+      await apply(tester, 'SAVE10');
+      await tester.tap(find.text('إزالة'));
+      await tester.pumpAndSettle();
+      expect(checkout.optionCodes.last, isNull);
+      expect(row(tester).appliedCode, isNull);
+      expect(find.text('خصم الكود'), findsNothing);
+      expect(total(tester), before);
+      // The field is back, empty.
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    });
+
+    testWidgets('a refused code shows its reason as an error', (tester) async {
+      final (_, checkout) = await open(tester, location);
+      final before = total(tester);
+      await apply(tester, 'BADCODE');
+      expect(row(tester).appliedCode, isNull);
+      expect(row(tester).reason, CouponReason.invalid);
+      expect(find.text('هالكود مش صحيح.'), findsOneWidget);
+      expect(find.byIcon(Symbols.error), findsOneWidget);
+      expect(find.text('خصم الكود'), findsNothing);
+      expect(total(tester), before);
+
+      // "Pay now" doesn't send a code that wasn't applied.
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orderCodes, [null]);
+    });
+
+    testWidgets('the informational reasons are worded as information', (
+      tester,
+    ) async {
+      const messages = {
+        'PKGBETTER': 'خصم الباقة بوفّرلك أكثر من الكود، فخلّيناه.',
+        'NOSAVING': 'هالكود ما بوفّرلك إشي على هالسعر.',
+        'FLOOR': 'السعر وصل لأقل حد، فما ضل مجال لخصم الكود.',
+      };
+      for (final MapEntry(key: code, value: message) in messages.entries) {
+        await open(tester, location);
+        await apply(tester, code);
+        expect(find.text(message), findsOneWidget, reason: code);
+        expect(row(tester).reason!.isInformational, isTrue, reason: code);
+        expect(find.byIcon(Symbols.info), findsOneWidget, reason: code);
+        expect(find.byIcon(Symbols.error), findsNothing, reason: code);
+      }
+    });
+
+    testWidgets('every coupon reason has an ar and en message', (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final t = lookupAppLocalizations(locale);
+        final texts = {
+          for (final reason in CouponReason.values)
+            couponReasonMessage(t, reason),
+        };
+        expect(texts, hasLength(CouponReason.values.length));
+        expect(texts.every((m) => m.trim().isNotEmpty), isTrue);
+      }
+    });
+
+    testWidgets('Pay now sends the applied code', (tester) async {
+      final (_, checkout) = await open(tester, location);
+      await apply(tester, 'SAVE10');
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orderCodes, ['SAVE10']);
+      expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    testWidgets('a coupon error on the order drops the code and reloads', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(tester, location);
+      final before = total(tester);
+      // LASTUSE applies, but its last use is taken when the order is made.
+      await apply(tester, 'LASTUSE');
+      expect(row(tester).appliedCode, 'LASTUSE');
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orderCodes, ['LASTUSE']);
+      expect(checkout.optionCodes.last, isNull);
+      expect(row(tester).appliedCode, isNull);
+      expect(find.text('هالكود خلص، انستخدم لآخر مرة.'), findsOneWidget);
+      expect(total(tester), before);
+      // The customer taps "Pay now" again, now without the code.
+      expect(cta(tester).label, 'ادفع الآن');
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orderCodes, ['LASTUSE', null]);
+      expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    testWidgets('Apply and Pay now are disabled while a request is in flight', (
+      tester,
+    ) async {
+      final hold = Completer<void>();
+      final (_, checkout) = await open(tester, location);
+      checkout.holdOptions = hold;
+      await enter(tester, 'SAVE10');
+      await tester.tap(find.text('تطبيق'));
+      await tester.pump();
+      expect(row(tester).busy, isTrue);
+      expect(row(tester).enabled, isFalse);
+      expect(cta(tester).onPressed, isNull);
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(cta(tester).onPressed, isNotNull);
+
+      // And while "Pay now" is in flight, the code can't be removed.
+      final order = Completer<void>();
+      checkout.holdOrder = order;
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pump();
+      expect(row(tester).enabled, isFalse);
+      final remove = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'إزالة'),
+      );
+      expect(remove.onPressed, isNull);
+      order.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an Apply that fails keeps the prices and says why', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(tester, location);
+      final before = total(tester);
+      checkout.failLoad = const ApiException(
+        errorCode: ApiErrorCode.networkError,
+      );
+      await apply(tester, 'SAVE10');
+      expect(row(tester).appliedCode, isNull);
+      expect(
+        find.text('تأكد من اتصالك بالإنترنت وجرّب مرة ثانية'),
+        findsOneWidget,
+      );
+      expect(total(tester), before);
+      expect(cta(tester).onPressed, isNotNull);
+    });
   });
 }

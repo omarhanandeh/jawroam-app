@@ -1144,5 +1144,78 @@
   "checkoutBackToPackage": "ارجع للباقة",
   "@checkoutBackToPackage": {
     "description": "Button back to the package page."
+  },
+  "promoTitle": "عندك كود خصم؟",
+  "@promoTitle": {
+    "description": "Collapsed promo-code row on checkout (04)."
+  },
+  "promoHint": "أدخل الكود",
+  "@promoHint": {
+    "description": "Placeholder of the promo-code field."
+  },
+  "promoApply": "تطبيق",
+  "@promoApply": {
+    "description": "Button that applies the promo code."
+  },
+  "promoRemove": "إزالة",
+  "@promoRemove": {
+    "description": "Removes the applied promo code."
+  },
+  "promoApplied": "تم تطبيق الكود",
+  "@promoApplied": {
+    "description": "Line next to the applied code chip."
+  },
+  "promoAppliedSemantics": "كود الخصم {code} مطبّق",
+  "@promoAppliedSemantics": {
+    "description": "Screen reader label of the applied code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoReducedByFloor": "الخصم أقل من نسبة الكود لأن السعر وصل لأقل حد.",
+  "@promoReducedByFloor": {
+    "description": "Under an applied code when the minimum price cut its saving."
+  },
+  "couponInvalid": "هالكود مش صحيح.",
+  "@couponInvalid": {
+    "description": "coupon_invalid."
+  },
+  "couponExpired": "هالكود انتهت صلاحيته.",
+  "@couponExpired": {
+    "description": "coupon_expired."
+  },
+  "couponUsedUp": "هالكود خلص، انستخدم لآخر مرة.",
+  "@couponUsedUp": {
+    "description": "coupon_used_up."
+  },
+  "couponCustomerLimit": "استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة.",
+  "@couponCustomerLimit": {
+    "description": "coupon_customer_limit."
+  },
+  "couponNotForPackage": "هالكود ما بزبط مع هالباقة.",
+  "@couponNotForPackage": {
+    "description": "coupon_not_for_package."
+  },
+  "couponNotForPaymentMethod": "هالكود ما بزبط مع الدفع بـ CliQ.",
+  "@couponNotForPaymentMethod": {
+    "description": "coupon_not_for_payment_method."
+  },
+  "couponPackageOfferBetter": "خصم الباقة بوفّرلك أكثر من الكود، فخلّيناه.",
+  "@couponPackageOfferBetter": {
+    "description": "coupon_package_offer_better: information, not an error."
+  },
+  "couponNoSaving": "هالكود ما بوفّرلك إشي على هالسعر.",
+  "@couponNoSaving": {
+    "description": "coupon_no_saving: information, not an error."
+  },
+  "couponBelowMinimumPrice": "السعر وصل لأقل حد، فما ضل مجال لخصم الكود.",
+  "@couponBelowMinimumPrice": {
+    "description": "coupon_below_minimum_price: information, not an error."
+  },
+  "couponUnknown": "ما قدرنا نستخدم هالكود.",
+  "@couponUnknown": {
+    "description": "A coupon reason this app version doesn't know."
   }
 }

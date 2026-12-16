@@ -881,4 +881,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutBackToPackage => 'Back to package';
+
+  @override
+  String get promoTitle => 'Have a promo code?';
+
+  @override
+  String get promoHint => 'Enter the code';
+
+  @override
+  String get promoApply => 'Apply';
+
+  @override
+  String get promoRemove => 'Remove';
+
+  @override
+  String get promoApplied => 'Code applied';
+
+  @override
+  String promoAppliedSemantics(String code) {
+    return 'Promo code $code applied';
+  }
+
+  @override
+  String get promoReducedByFloor =>
+      'The discount is less than the code’s percentage because the price reached its minimum.';
+
+  @override
+  String get couponInvalid => 'This code isn’t valid.';
+
+  @override
+  String get couponExpired => 'This code has expired.';
+
+  @override
+  String get couponUsedUp => 'This code has been fully used.';
+
+  @override
+  String get couponCustomerLimit =>
+      'You’ve already used this code as many times as allowed.';
+
+  @override
+  String get couponNotForPackage => 'This code doesn’t work with this package.';
+
+  @override
+  String get couponNotForPaymentMethod => 'This code doesn’t work with CliQ.';
+
+  @override
+  String get couponPackageOfferBetter =>
+      'The package’s own discount saves you more, so we kept it.';
+
+  @override
+  String get couponNoSaving => 'This code doesn’t save anything at this price.';
+
+  @override
+  String get couponBelowMinimumPrice =>
+      'The price is already at its minimum, so the code can’t take more off.';
+
+  @override
+  String get couponUnknown => 'We couldn’t use this code.';
 }

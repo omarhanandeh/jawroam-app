@@ -577,7 +577,7 @@ Rules:
     - Every `unavailable_reason` has an ar/en message.
     - The state machine is covered by widget tests.
 
-- [ ] **T-3.6: Promo code (04)**
+- [x] **T-3.6: Promo code (04)**
   - **Files:** `lib/features/checkout/presentation/widgets/promo_code_row.dart`, `checkout_controller.dart` (coupon state), `lib/l10n/app_ar.arb`, `app_en.arb` (a message per coupon reason).
   - **What it shows:** the collapsed row "عندك كود خصم؟" (have a promo code?) from Stitch 04. Expanded: a text field and "Apply". Applied: the code as a chip with "Remove", and the coupon line in the price summary.
   - **How it works:**

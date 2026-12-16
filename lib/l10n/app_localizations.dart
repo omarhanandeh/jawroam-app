@@ -1501,6 +1501,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ارجع للباقة'**
   String get checkoutBackToPackage;
+
+  /// Collapsed promo-code row on checkout (04).
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك كود خصم؟'**
+  String get promoTitle;
+
+  /// Placeholder of the promo-code field.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الكود'**
+  String get promoHint;
+
+  /// Button that applies the promo code.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get promoApply;
+
+  /// Removes the applied promo code.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get promoRemove;
+
+  /// Line next to the applied code chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تطبيق الكود'**
+  String get promoApplied;
+
+  /// Screen reader label of the applied code.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الخصم {code} مطبّق'**
+  String promoAppliedSemantics(String code);
+
+  /// Under an applied code when the minimum price cut its saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم أقل من نسبة الكود لأن السعر وصل لأقل حد.'**
+  String get promoReducedByFloor;
+
+  /// coupon_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود مش صحيح.'**
+  String get couponInvalid;
+
+  /// coupon_expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود انتهت صلاحيته.'**
+  String get couponExpired;
+
+  /// coupon_used_up.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود خلص، انستخدم لآخر مرة.'**
+  String get couponUsedUp;
+
+  /// coupon_customer_limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة.'**
+  String get couponCustomerLimit;
+
+  /// coupon_not_for_package.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود ما بزبط مع هالباقة.'**
+  String get couponNotForPackage;
+
+  /// coupon_not_for_payment_method.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود ما بزبط مع الدفع بـ CliQ.'**
+  String get couponNotForPaymentMethod;
+
+  /// coupon_package_offer_better: information, not an error.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الباقة بوفّرلك أكثر من الكود، فخلّيناه.'**
+  String get couponPackageOfferBetter;
+
+  /// coupon_no_saving: information, not an error.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالكود ما بوفّرلك إشي على هالسعر.'**
+  String get couponNoSaving;
+
+  /// coupon_below_minimum_price: information, not an error.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر وصل لأقل حد، فما ضل مجال لخصم الكود.'**
+  String get couponBelowMinimumPrice;
+
+  /// A coupon reason this app version doesn't know.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نستخدم هالكود.'**
+  String get couponUnknown;
 }
 
 class _AppLocalizationsDelegate

@@ -233,5 +233,22 @@
   "checkoutBadRequestTitle": "We couldn’t open this package",
   "checkoutBadRequestSubtitle": "Go back to the package and pick it again.",
   "checkoutBackToStore": "Back to store",
-  "checkoutBackToPackage": "Back to package"
+  "checkoutBackToPackage": "Back to package",
+  "promoTitle": "Have a promo code?",
+  "promoHint": "Enter the code",
+  "promoApply": "Apply",
+  "promoRemove": "Remove",
+  "promoApplied": "Code applied",
+  "promoAppliedSemantics": "Promo code {code} applied",
+  "promoReducedByFloor": "The discount is less than the code’s percentage because the price reached its minimum.",
+  "couponInvalid": "This code isn’t valid.",
+  "couponExpired": "This code has expired.",
+  "couponUsedUp": "This code has been fully used.",
+  "couponCustomerLimit": "You’ve already used this code as many times as allowed.",
+  "couponNotForPackage": "This code doesn’t work with this package.",
+  "couponNotForPaymentMethod": "This code doesn’t work with CliQ.",
+  "couponPackageOfferBetter": "The package’s own discount saves you more, so we kept it.",
+  "couponNoSaving": "This code doesn’t save anything at this price.",
+  "couponBelowMinimumPrice": "The price is already at its minimum, so the code can’t take more off.",
+  "couponUnknown": "We couldn’t use this code."
 }

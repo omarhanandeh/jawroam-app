@@ -1,8 +1,8 @@
 // Golden images of checkout, in Arabic and English, at 390×844: 04 with a
 // supported phone and 04a with a phone without eSIM. Compared with the
 // Stitch frames "04 - Checkout" `bdeb977e` and "04a - Checkout (Not
-// Supported)" `16346156`, without the card, Apple Pay and email field (the
-// promo row comes with T-3.6).
+// Supported)" `16346156`, without the card, Apple Pay and email field, and
+// the promo row applied and refused, scrolled to the bottom.
 
 import 'dart:async';
 
@@ -14,7 +14,9 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/golden.dart';
@@ -45,8 +47,9 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     Locale locale,
-    CompatState compat,
-  ) async {
+    CompatState compat, {
+    String location = '/checkout?package_id=303&days=30&slug=turkey',
+  }) async {
     SharedPreferences.setMockInitialValues({'locale': locale.languageCode});
     useGoldenPhone(tester);
     final app = await pumpTestApp(
@@ -57,8 +60,9 @@ void main() {
     );
     flagSvgLoader = (_) => const SvgStringLoader(_turkeySvg);
     await app.go('/store');
-    // 5 GB for 30 days, with a package discount and the CliQ discount.
-    unawaited(app.router.push('/checkout?package_id=303&days=30&slug=turkey'));
+    // By default 5 GB for 30 days, with a package discount and the CliQ
+    // discount.
+    unawaited(app.router.push(location));
     await pumpUntilPainted(tester);
     await tester.pumpAndSettle();
   }
@@ -74,6 +78,36 @@ void main() {
     ),
   };
 
+  /// Opens 3 GB for 15 days (no package discount), applies [code] and
+  /// scrolls to the bottom.
+  Future<void> promo(WidgetTester tester, Locale locale, String code) async {
+    await open(
+      tester,
+      locale,
+      cases.values.first,
+      location: '/checkout?package_id=302&days=15&slug=turkey',
+    );
+    await tester.tap(find.byIcon(Symbols.expand_more));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(PromoCodeRow),
+        matching: find.byType(TextField),
+      ),
+      code,
+    );
+    await tester.pump();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PromoCodeRow),
+        matching: find.text(locale.languageCode == 'ar' ? 'تطبيق' : 'Apply'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+  }
+
   for (final locale in goldenLocales) {
     final lang = locale.languageCode;
     for (final MapEntry(key: name, value: compat) in cases.entries) {
@@ -85,5 +119,21 @@ void main() {
         );
       });
     }
+
+    testWidgets('04 promo code applied, $lang', (tester) async {
+      await promo(tester, locale, 'SAVE10');
+      await expectLater(
+        find.byType(CheckoutPage),
+        matchesGoldenFile(goldenFile('04_promo_applied', locale)),
+      );
+    });
+
+    testWidgets('04 promo code refused, $lang', (tester) async {
+      await promo(tester, locale, 'EXPIRED');
+      await expectLater(
+        find.byType(CheckoutPage),
+        matchesGoldenFile(goldenFile('04_promo_refused', locale)),
+      );
+    });
   }
 }

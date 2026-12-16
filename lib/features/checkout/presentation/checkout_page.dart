@@ -3,7 +3,7 @@
 // Top to bottom, 20px apart: the order summary with "تغيير", the device
 // row (04a when the phone doesn't support eSIM: a warning, never a block,
 // PLAN §0 #10), "وين نبعتلك الشريحة؟" with the read-only WhatsApp number,
-// the payment methods, the promo code (T-3.6) and the price summary. The
+// the payment methods, the promo code and the price summary. The
 // sticky bar shows the total and "ادفع الآن".
 //
 // CliQ is the only method in the MVP; the card option isn't shown
@@ -37,6 +37,7 @@ import '../domain/checkout_options.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
 import 'widgets/checkout_sections.dart';
+import 'widgets/promo_code_row.dart';
 
 class CheckoutPage extends ConsumerWidget {
   const CheckoutPage({super.key, required this.request});
@@ -64,13 +65,17 @@ class CheckoutPage extends ConsumerWidget {
     if (options != null) {
       final method = state.method;
       if (method == null) {
-        body = _NoMethod(options: options, destination: _destination(ref, options));
+        body = _NoMethod(
+          options: options,
+          destination: _destination(ref, options),
+        );
       } else {
         body = _Loaded(
           options: options,
           method: method,
           destination: _destination(ref, options),
           phone: options.contactPhone ?? ref.watch(sessionProvider).user?.phone,
+          promo: _promo(ref, state),
         );
         bar = _PayBar(request: request, state: state, method: method);
       }
@@ -87,6 +92,21 @@ class CheckoutPage extends ConsumerWidget {
       appBar: AppTopBar(title: t.checkoutTitle),
       bottomNavigationBar: bar,
       body: body,
+    );
+  }
+
+  /// The promo-code row for [state].
+  Widget _promo(WidgetRef ref, CheckoutState state) {
+    final notifier = ref.read(checkoutControllerProvider(request).notifier);
+    return PromoCodeRow(
+      appliedCode: state.appliedCoupon,
+      reducedByFloor: state.method?.coupon?.reducedByFloor ?? false,
+      reason: state.couponReason,
+      error: state.couponError,
+      busy: state.couponBusy,
+      enabled: state.canEditCoupon,
+      onApply: notifier.applyCoupon,
+      onRemove: notifier.removeCoupon,
     );
   }
 
@@ -125,12 +145,16 @@ class _Loaded extends StatelessWidget {
     required this.method,
     required this.destination,
     required this.phone,
+    required this.promo,
   });
 
   final CheckoutOptions options;
   final PaymentMethodOption method;
   final CheckoutDestination? destination;
   final String? phone;
+
+  /// The [PromoCodeRow].
+  final Widget promo;
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +192,8 @@ class _Loaded extends StatelessWidget {
             ),
           ),
         ],
+        gap,
+        promo,
         gap,
         PriceSummaryCard(option: method),
       ],
