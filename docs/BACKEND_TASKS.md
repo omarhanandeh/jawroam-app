@@ -474,7 +474,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §4.2, §4.3. **Depends on:** B-1.3.
   - **Done when:** unit tests cover each code in both languages.
 
-- [ ] **B-4.4: `POST /auth/register`** *(C1)*
+- [x] **B-4.4: `POST /auth/register`** *(C1)*
   - **Files:** `Mobile/Auth/RegisterController`, `Requests/Mobile/RegisterRequest.php` (rules from API.md §4.1 plus `LegalConsent::rules()` adapted to the single `accept_terms`), a route with `throttle:mobile-auth` and `throttle:mobile-register`.
   - **What it does:** validates the fields and calls `CustomerRegistrationService::availability()`. **It writes nothing.** It returns 200 with `{phone, whatsapp_available}`.
   - **Endpoint:** `POST /auth/register`, API.md §4.1 (as changed by C1). **Depends on:** B-4.1, B-4.3.
