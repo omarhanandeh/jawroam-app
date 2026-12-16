@@ -241,7 +241,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 2: Catalogue (public, read-only)
 
-- [ ] **B-2.1: Purchasable-package query**
+- [x] **B-2.1: Purchasable-package query**
   - **Files:** `app/Support/Mobile/PurchasablePackages.php`.
   - **What it does:**
     - Applies one set of rules used by every catalogue and checkout task: `EsimPackage::fromSelectedSupplier()`, `is_active`, `data_type` not equal to 3, and `requires_travel_date = false`.
