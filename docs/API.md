@@ -135,18 +135,19 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
   - Sanctum updates `last_used_at` on every request.
   - `users.api_token` stays as it is. The website's `auth.customer` middleware uses it, so a mobile login never signs the user out of the website, and the reverse is also true.
   - The exceptions are a password reset, a password change and account deletion: each also clears `users.api_token`, so website sessions end too. The website already does this on its own password reset.
-- **Sanctum on the base branch:** it **isn't installed**. `laravel/sanctum` is in neither `composer.json` nor `composer.lock`, `User` doesn't use `HasApiTokens`, and the Sanctum line in `app/Http/Kernel.php` is commented out. It can be added:
-  - Laravel 10 / PHP 8.1 support `laravel/sanctum` `^3.3`.
-  - The `personal_access_tokens` migration (`2019_12_14_000001_create_personal_access_tokens_table.php`) has been in the repo since the initial commit, so no new migration is needed. Check `php artisan migrate:status` on each environment to confirm the table exists.
-  - Only token auth is used. `EnsureFrontendRequestsAreStateful` stays commented out, so Sanctum's cookie/SPA mode never touches the website.
-  - `config('sanctum.expiration')` stays `null`: tokens don't expire on a timer.
-- A user can hold at most **5** mobile tokens. Creating a sixth deletes the token with the oldest `last_used_at`.
+- **Sanctum on `mobile-v1`:** installed in B-3.1 (`laravel/sanctum` v3.3.3). `origin/getroamify-integration` doesn't have it yet; it arrives with the `mobile-v1` merge.
+  - `User` uses `HasApiTokens`. `config/sanctum.php` is published with `expiration = null`, so tokens don't expire on a timer.
+  - **Token mode only:** `config('sanctum.guard')` is `[]`, so the Sanctum guard never checks a web session and accepts only personal access tokens. `EnsureFrontendRequestsAreStateful` isn't enabled anywhere, so Sanctum's cookie/SPA mode never touches the website. `stateful` and `SANCTUM_STATEFUL_DOMAINS` are unused.
+  - The `personal_access_tokens` migration (`2019_12_14_000001_create_personal_access_tokens_table.php`) has been in the repo since the initial commit, so there's no new migration. `Sanctum::ignoreMigrations()` stops the package from loading its own copy. Check `php artisan migrate:status` on each environment to confirm the table exists.
+  - The two token kinds are kept apart: a Sanctum token is rejected by `auth.customer`, `auth.agent` and `auth.admin`, and a website `api_token` is rejected by the Sanctum guard.
+- A user can hold at most **5** mobile tokens. Creating a sixth deletes the token with the oldest `last_used_at`; a token that was never used counts from its `created_at` (`MobileTokens::issue`).
 - Tokens don't expire on a timer. They're deleted in these cases:
   - Logout deletes the current token.
   - A password change deletes all tokens except the current one, and clears `users.api_token`.
   - A password reset deletes all tokens, and clears `users.api_token`.
   - Account deletion deletes all tokens.
-- The new `auth.mobile` middleware runs Sanctum's `auth:sanctum` guard, then accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`.
+- **`auth.mobile` is the only protection for 🔒 mobile routes** (`AuthenticateMobileCustomer`, B-3.3). It runs the Sanctum guard itself, so routes use `auth.mobile` alone, never `auth:sanctum`: that would skip the customer rules below. `MobileEndpointSweepTest` counts only `auth.mobile` as protected. It runs before route-model binding, so a guest gets 401, not 404.
+- `auth.mobile` accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`. (The `deleted_at` check comes with the column, in B-5.1.)
   - A valid token whose user has `status = suspended` gives **403 `account_suspended`**, the same code as login (§4.4). The app signs the user out (clears the token and cached user) and shows the server's `message`.
   - Anything else gives 401 `unauthenticated`.
 
@@ -1230,7 +1231,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 **Build:**
 - `composer require laravel/sanctum:^3.3`, `HasApiTokens` on `User`, and `config/sanctum.php` with `expiration = null`. Don't publish Sanctum's migration: `personal_access_tokens` is already in the repo. Leave `EnsureFrontendRequestsAreStateful` commented out. Update the Auth line in `~/esim/CLAUDE.md` ("no Sanctum") in the same change: the website keeps its custom token auth, and the mobile API uses Sanctum.
 - Move the website's password check into `CustomerLoginService`, used by both the website and mobile login. The website tests must pass unchanged.
-- The `auth.mobile` middleware (`auth:sanctum` plus the customer checks in §1.6).
+- The `auth.mobile` middleware (the Sanctum guard plus the customer checks in §1.6).
 - Creating tokens with `createToken($deviceName)`, pruning down to the 5 most recently used, and revoking them.
 - `POST /auth/login` with the lockout.
 - `POST /auth/logout` and `GET /auth/me`.
