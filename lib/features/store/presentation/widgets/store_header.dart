@@ -2,9 +2,11 @@
 // the logo and wordmark on the start side and, for guests, "تسجيل الدخول"
 // on the end side.
 //
-// Signed in (01a), the Login button goes. The design puts a notifications
-// bell there, which waits for the Notifications inbox (Post-MVP, PLAN §6
-// step 20); T-2.13 finishes the signed-in header.
+// Signed in (01a, Stitch `28155919`), the Login button goes and the end
+// side stays empty. The frame puts a notifications bell with an unread dot
+// there; it stays hidden until the Notifications inbox ships (Post-MVP,
+// PLAN §6 steps 20 and 36). The header follows the session live: signing
+// in or out while the Store is open shows or hides Login at once.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

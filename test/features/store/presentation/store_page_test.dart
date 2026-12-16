@@ -6,6 +6,7 @@ import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
+import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/compat_banner.dart';
 import 'package:jawroam_app/core/widgets/destination_row.dart';
@@ -18,6 +19,8 @@ import 'package:jawroam_app/features/store/data/catalogue_repository.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
 import 'package:jawroam_app/features/store/domain/home_data.dart';
 import 'package:jawroam_app/features/store/presentation/store_page.dart';
+import 'package:jawroam_app/features/store/presentation/widgets/store_header.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/memory_session_store.dart';
@@ -257,6 +260,30 @@ void main() {
       await start(tester, store: store);
       expect(find.byType(StorePage), findsOneWidget);
       expect(find.text('تسجيل الدخول'), findsNothing);
+      // 01a: the brand stays; the bell waits for Notifications (Post-MVP).
+      expect(find.text('جوروم'), findsOneWidget);
+      expect(find.byIcon(Symbols.notifications), findsNothing);
+      expect(
+        tester.getSize(find.byType(StoreHeader)).height,
+        StoreHeader.height +
+            MediaQuery.of(tester.element(find.byType(StoreHeader))).padding.top,
+      );
+    });
+
+    testWidgets('the header follows signing in and out live', (tester) async {
+      final (app, _) = await start(tester);
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
+
+      await app.container
+          .read(sessionProvider.notifier)
+          .signIn(token: '7|abc', user: user);
+      await tester.pumpAndSettle();
+      expect(find.byType(StorePage), findsOneWidget);
+      expect(find.text('تسجيل الدخول'), findsNothing);
+
+      await app.container.read(sessionProvider.notifier).signOut();
+      await tester.pumpAndSettle();
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
     });
 
     testWidgets('the compat banner has no Check link without devices_url', (

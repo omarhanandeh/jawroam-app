@@ -512,7 +512,7 @@ Rules:
     - The URLs follow the current language.
     - The error state matches 10.4b.
 
-- [ ] **T-2.13: Logged-in Store header (01a)**
+- [x] **T-2.13: Logged-in Store header (01a)**
   - **Files:** `lib/features/store/presentation/store_page.dart`.
   - **Screens:** 01a. **API:** none. **Depends on:** T-2.3, T-1.7.
   - **Done when:**
