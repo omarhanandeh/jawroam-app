@@ -665,7 +665,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `GET /esims` 🔒, API.md §6.4. **Depends on:** B-6.3.
   - **Done when:** tests cover pagination, each `status` filter, another user's orders being hidden, unpaid card checkouts being hidden, an invalid `status` (422), a guest (401), and the query count staying flat as orders grow (including orders with coupons).
 
-- [ ] **B-6.5: `GET /esims/{id}`**
+- [x] **B-6.5: `GET /esims/{id}`**
   - **Files:** `Mobile/EsimController@show`.
   - **What it does:** returns `{order}`. It gives 404 `order_not_found` for an unknown id or another user's order. Auth runs before route-model binding, as CLAUDE.md requires.
   - **Endpoint:** `GET /esims/{id}` 🔒, API.md §6.5. **Depends on:** B-6.4.
