@@ -362,7 +362,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - A test shows that a Sanctum token is **not** accepted by `auth.customer`, `auth.agent` or `auth.admin`.
     - A website `api_token` isn't accepted by `auth:sanctum`.
 
-- [ ] **B-3.2: Extract the customer credential check** 🔁 *(C2)*
+- [x] **B-3.2: Extract the customer credential check** 🔁 *(C2)*
   - **Files:** `app/Services/Customer/CustomerLoginService.php` (new; `attempt(phone, countryCode, password): User|string` returning the user or a reason), `app/Http/Controllers/Api/V1/Auth/CustomerAuthController.php` (its login branch calls the service).
   - **What moves:** the existing rules: phone normalisation with `PhoneNumberService`, a non-customer or agent-linked phone → `phone_taken`, a wrong password or a non-active user → `invalid_credentials`. **No phone-verification check** (C2).
   - **One new reason, `suspended`:** a user with `status = suspended` **and the right password** gets `suspended`, not `invalid_credentials`. A wrong password gives `invalid_credentials` whatever the status, so the reason never reveals a suspended account to someone who doesn't know its password. Other non-active statuses stay `invalid_credentials`.
