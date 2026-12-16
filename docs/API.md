@@ -1055,7 +1055,7 @@ The "Complete payment" button on 11.1.1a needs no extra call, because the `cliq`
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Only one change is needed.** Every other part of the contract uses existing tables and columns. The change only adds something and doesn't affect the website.
+Checked against `origin/getroamify-integration`. **Only two changes are needed.** Every other part of the contract uses existing tables and columns. Both only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1063,6 +1063,7 @@ Checked against `origin/getroamify-integration`. **Only one change is needed.** 
 | # | Change | Why | Used by |
 |---|---|---|---|
 | M1 | **`users.deleted_at`** (nullable timestamp). There are no soft deletes on the base branch. | Account deletion with anonymisation (§5.4). `users.status` is only `active` or `suspended`. `email` and `phone` are already nullable. | 5.4, `auth.mobile`, login |
+| M2 | **`orders.source`** (nullable string(10)): `mobile` for an order placed through §6.2, `null` for the website and every earlier order (the same values as `users.signup_source`). Set by `CliqCheckoutService::start()`, which the website calls without it. Not returned to the app. | Keeps app orders out of the website's purchase conversions: `PurchaseConversionService::isWebsiteStoreOrder()` requires `source` to be `null`, so app orders are never sent to GA4 or Meta as website purchases. No other existing column tells app and website orders apart. | 6.2 |
 
 **Columns the base branch already added that this contract uses:**
 

@@ -750,7 +750,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 **Flutter tasks that can switch to the real API after Group 7:** T-3.2 (checkout repository), then T-3.5 (Checkout), T-3.6 (Promo code), T-3.7 (CliQ details), and the full 04 → 04b → 06 → 06a flow (T-3.9, T-3.10). With this group deployed, T-R.7 can be completed.
 
 **Deploy checklist, Group 7:**
-- **Migrations:** none.
+- **Migrations:** `php artisan migrate` for `2026_12_16_000001_add_source_to_orders_table` (`orders.source`, API.md §7 M2). It only adds a nullable column; existing orders stay `null` (website).
 - **Composer:** `composer install --no-dev`.
 - **Caches:** `php artisan config:cache`, `php artisan route:cache`.
 - **Maintenance:** Use plain `php artisan down` (no `--render`), so the app receives the maintenance envelope.
