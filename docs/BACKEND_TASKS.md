@@ -505,7 +505,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - An unlinked agent order for that phone is linked to the new account.
     - Errors: `otp_invalid` with `attempts_remaining`, `otp_expired`, `otp_max_attempts`, `otp_not_found`, `email_taken`, and the phone taken in between (`phone_taken`).
 
-- [ ] **B-4.7: `POST /auth/otp/verify`, purpose `reset`**
+- [x] **B-4.7: `POST /auth/otp/verify`, purpose `reset`**
   - **Files:** `Mobile/Auth/OtpController@verify` (the reset branch).
   - **What it does:** runs `OtpService::verify()`, then `CustomerPasswordResetService::issueToken()`, and returns `{reset_token, expires_in}`. `expires_in` is the service's TTL in seconds.
   - **Endpoint:** `POST /auth/otp/verify`, API.md §4.3. **Depends on:** B-4.2, B-4.6.
