@@ -613,4 +613,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpSendBySms => 'أرسل عبر SMS بدل واتساب';
+
+  @override
+  String get otpSheetTitle => 'كيف بدك يوصلك رمز التحقق؟';
+
+  @override
+  String get otpSheetEditPhone => 'تعديل';
+
+  @override
+  String get otpSheetEditPhoneLabel => 'تعديل رقم الهاتف';
+
+  @override
+  String get otpChannelWhatsapp => 'واتساب';
+
+  @override
+  String get otpChannelWhatsappHint => 'بيوصلك حتى لو كنت برا الأردن';
+
+  @override
+  String get otpChannelSms => 'رسالة نصية SMS';
+
+  @override
+  String get otpChannelSmsHint => 'بتوصلك على رقمك مباشرة';
+
+  @override
+  String get otpChannelRecommended => 'مُستحسن';
+
+  @override
+  String get otpSendCode => 'أرسل الرمز';
+
+  @override
+  String otpSendBlocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'طلبت رموز كثير، جرّب بعد $_temp0';
+  }
+
+  @override
+  String otpSendCooldown(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      few: '$seconds ثواني',
+      two: 'ثانيتين',
+      one: 'ثانية',
+    );
+    return 'استنى شوي، بتقدر تطلب رمز جديد بعد $_temp0';
+  }
+
+  @override
+  String get otpSendFailed => 'ما قدرنا نبعتلك الرمز، جرّب كمان مرة';
+
+  @override
+  String get otpSentBySms => 'واتساب مش متاح لهالرقم، بعتنالك الرمز SMS';
 }

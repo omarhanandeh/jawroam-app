@@ -36,6 +36,7 @@ class SelectableOptionCard extends StatelessWidget {
     this.indicator = OptionIndicator.radio,
     this.enabled = true,
     this.titleDirection,
+    this.minHeight = 56,
   });
 
   /// The title, already translated.
@@ -58,6 +59,10 @@ class SelectableOptionCard extends StatelessWidget {
 
   /// Forces the title's direction, for example LTR for "English" in 11.3.
   final TextDirection? titleDirection;
+
+  /// The card's minimum height: 56, or 72 for the cards with a subtitle
+  /// and a 40px leading circle (10.1.1).
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +113,7 @@ class SelectableOptionCard extends StatelessWidget {
 
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(
         color: selected ? colors.selectedTint : colors.surface,
         borderRadius: AppRadius.rLg,

@@ -469,7 +469,7 @@ Rules:
     - OTP input has 6 LTR boxes, auto-advance, backspace, paste, autofill hints and an error state (widget tests).
     - The timer counts down from the server value.
 
-- [ ] **T-2.8: OTP method sheet (10.1.1, 10.1.1b)**
+- [x] **T-2.8: OTP method sheet (10.1.1, 10.1.1b)**
   - **Files:** `lib/features/auth/presentation/otp_method_sheet.dart`, `otp_send_controller.dart`.
   - **Screens:** 10.1.1, 10.1.1b. **API:** `POST /auth/otp/send` (§4.2). **Depends on:** T-2.2, T-0.18, T-2.6.
   - **Done when:**

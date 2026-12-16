@@ -10,6 +10,8 @@ import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/auth/domain/otp.dart';
+import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
@@ -106,6 +108,13 @@ abstract final class AppRoutes {
     path: login,
     queryParameters: {'from': ?from, 'reason': ?reason?.name},
   ).toString();
+
+  /// Verify OTP (10.1.2): `/auth/verify?purpose=register|reset&from=…`.
+  static String verifyLocation({required OtpPurpose purpose, String? from}) =>
+      Uri(
+        path: authVerify,
+        queryParameters: {'purpose': purpose.wire, 'from': ?from},
+      ).toString();
 
   /// Pushed routes that need a signed-in customer (`[auth]` in PLAN §1.2).
   ///
@@ -374,7 +383,14 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   ),
   GoRoute(
     path: AppRoutes.authRegister,
-    builder: (context, state) => RegisterPage.fromUri(state.uri),
+    builder: (context, state) => RegisterPage.fromUri(
+      state.uri,
+      onChecked: (context, draft) => openSignUpOtpSheet(
+        context,
+        draft,
+        from: AppRoutes.safeFrom(state.uri.queryParameters['from']),
+      ),
+    ),
   ),
   _page(AppRoutes.authVerify, '10.1.2'),
   _page(AppRoutes.authForgot, '10.2'),

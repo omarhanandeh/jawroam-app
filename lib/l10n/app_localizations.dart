@@ -1033,6 +1033,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أرسل عبر SMS بدل واتساب'**
   String get otpSendBySms;
+
+  /// OTP method sheet (10.1.1) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف بدك يوصلك رمز التحقق؟'**
+  String get otpSheetTitle;
+
+  /// OTP method sheet: link after the phone chip, back to the form to change the number.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get otpSheetEditPhone;
+
+  /// Screen-reader label of the Edit link on the OTP method sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل رقم الهاتف'**
+  String get otpSheetEditPhoneLabel;
+
+  /// OTP method sheet: WhatsApp option title.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get otpChannelWhatsapp;
+
+  /// OTP method sheet: WhatsApp option subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيوصلك حتى لو كنت برا الأردن'**
+  String get otpChannelWhatsappHint;
+
+  /// OTP method sheet: SMS option title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة نصية SMS'**
+  String get otpChannelSms;
+
+  /// OTP method sheet: SMS option subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتوصلك على رقمك مباشرة'**
+  String get otpChannelSmsHint;
+
+  /// OTP method sheet: badge on the WhatsApp option.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُستحسن'**
+  String get otpChannelRecommended;
+
+  /// OTP method sheet CTA: POST /auth/otp/send.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل الرمز'**
+  String get otpSendCode;
+
+  /// 10.1.1b banner after 429 otp_blocked, with the minutes left until blocked_until.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبت رموز كثير، جرّب بعد {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}'**
+  String otpSendBlocked(int minutes);
+
+  /// 10.1.1b banner after 429 otp_cooldown, with the seconds left from resend_cooldown.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى شوي، بتقدر تطلب رمز جديد بعد {seconds, plural, =1{ثانية} =2{ثانيتين} few{{seconds} ثواني} other{{seconds} ثانية}}'**
+  String otpSendCooldown(int seconds);
+
+  /// OTP method sheet: 503 otp_send_failed (the SMS or WhatsApp provider failed).
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نبعتلك الرمز، جرّب كمان مرة'**
+  String get otpSendFailed;
+
+  /// Toast when the user picked WhatsApp but the server sent the code by SMS.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب مش متاح لهالرقم، بعتنالك الرمز SMS'**
+  String get otpSentBySms;
 }
 
 class _AppLocalizationsDelegate

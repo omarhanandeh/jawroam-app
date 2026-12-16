@@ -601,4 +601,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpSendBySms => 'Send by SMS instead';
+
+  @override
+  String get otpSheetTitle => 'How do you want to get your code?';
+
+  @override
+  String get otpSheetEditPhone => 'Edit';
+
+  @override
+  String get otpSheetEditPhoneLabel => 'Edit phone number';
+
+  @override
+  String get otpChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get otpChannelWhatsappHint => 'Reaches you even outside Jordan';
+
+  @override
+  String get otpChannelSms => 'Text message (SMS)';
+
+  @override
+  String get otpChannelSmsHint => 'Sent straight to your number';
+
+  @override
+  String get otpChannelRecommended => 'Recommended';
+
+  @override
+  String get otpSendCode => 'Send code';
+
+  @override
+  String otpSendBlocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Too many codes requested. Try again in $_temp0';
+  }
+
+  @override
+  String otpSendCooldown(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'Hang on, you can request a new code in $_temp0';
+  }
+
+  @override
+  String get otpSendFailed => 'We couldn’t send the code. Please try again.';
+
+  @override
+  String get otpSentBySms =>
+      'WhatsApp isn’t available for this number, so we sent the code by SMS';
 }

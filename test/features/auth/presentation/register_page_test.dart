@@ -316,6 +316,10 @@ void main() {
     await submit(tester);
     expect(app.container.read(registrationDraftProvider), isNotNull);
 
+    // Close the OTP method sheet (T-2.8) that the check opened.
+    await tester.tap(find.text('تعديل'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('سجّل دخولك'));
     await tester.tap(find.text('سجّل دخولك'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);

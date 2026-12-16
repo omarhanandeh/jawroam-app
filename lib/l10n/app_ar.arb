@@ -799,5 +799,67 @@
   "otpSendBySms": "أرسل عبر SMS بدل واتساب",
   "@otpSendBySms": {
     "description": "Link to resend the code by SMS when it went by WhatsApp (10.1.2)."
+  },
+  "otpSheetTitle": "كيف بدك يوصلك رمز التحقق؟",
+  "@otpSheetTitle": {
+    "description": "OTP method sheet (10.1.1) title."
+  },
+  "otpSheetEditPhone": "تعديل",
+  "@otpSheetEditPhone": {
+    "description": "OTP method sheet: link after the phone chip, back to the form to change the number."
+  },
+  "otpSheetEditPhoneLabel": "تعديل رقم الهاتف",
+  "@otpSheetEditPhoneLabel": {
+    "description": "Screen-reader label of the Edit link on the OTP method sheet."
+  },
+  "otpChannelWhatsapp": "واتساب",
+  "@otpChannelWhatsapp": {
+    "description": "OTP method sheet: WhatsApp option title."
+  },
+  "otpChannelWhatsappHint": "بيوصلك حتى لو كنت برا الأردن",
+  "@otpChannelWhatsappHint": {
+    "description": "OTP method sheet: WhatsApp option subtitle."
+  },
+  "otpChannelSms": "رسالة نصية SMS",
+  "@otpChannelSms": {
+    "description": "OTP method sheet: SMS option title."
+  },
+  "otpChannelSmsHint": "بتوصلك على رقمك مباشرة",
+  "@otpChannelSmsHint": {
+    "description": "OTP method sheet: SMS option subtitle."
+  },
+  "otpChannelRecommended": "مُستحسن",
+  "@otpChannelRecommended": {
+    "description": "OTP method sheet: badge on the WhatsApp option."
+  },
+  "otpSendCode": "أرسل الرمز",
+  "@otpSendCode": {
+    "description": "OTP method sheet CTA: POST /auth/otp/send."
+  },
+  "otpSendBlocked": "طلبت رموز كثير، جرّب بعد {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}",
+  "@otpSendBlocked": {
+    "description": "10.1.1b banner after 429 otp_blocked, with the minutes left until blocked_until.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "otpSendCooldown": "استنى شوي، بتقدر تطلب رمز جديد بعد {seconds, plural, =1{ثانية} =2{ثانيتين} few{{seconds} ثواني} other{{seconds} ثانية}}",
+  "@otpSendCooldown": {
+    "description": "10.1.1b banner after 429 otp_cooldown, with the seconds left from resend_cooldown.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpSendFailed": "ما قدرنا نبعتلك الرمز، جرّب كمان مرة",
+  "@otpSendFailed": {
+    "description": "OTP method sheet: 503 otp_send_failed (the SMS or WhatsApp provider failed)."
+  },
+  "otpSentBySms": "واتساب مش متاح لهالرقم، بعتنالك الرمز SMS",
+  "@otpSentBySms": {
+    "description": "Toast when the user picked WhatsApp but the server sent the code by SMS."
   }
 }

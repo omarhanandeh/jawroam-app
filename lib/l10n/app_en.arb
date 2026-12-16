@@ -155,5 +155,18 @@
   "otpResendIn": "Resend in ",
   "otpResendInLabel": "You can resend in {seconds, plural, =1{1 second} other{{seconds} seconds}}",
   "otpResend": "Send again",
-  "otpSendBySms": "Send by SMS instead"
+  "otpSendBySms": "Send by SMS instead",
+  "otpSheetTitle": "How do you want to get your code?",
+  "otpSheetEditPhone": "Edit",
+  "otpSheetEditPhoneLabel": "Edit phone number",
+  "otpChannelWhatsapp": "WhatsApp",
+  "otpChannelWhatsappHint": "Reaches you even outside Jordan",
+  "otpChannelSms": "Text message (SMS)",
+  "otpChannelSmsHint": "Sent straight to your number",
+  "otpChannelRecommended": "Recommended",
+  "otpSendCode": "Send code",
+  "otpSendBlocked": "Too many codes requested. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "otpSendCooldown": "Hang on, you can request a new code in {seconds, plural, =1{1 second} other{{seconds} seconds}}",
+  "otpSendFailed": "We couldn’t send the code. Please try again.",
+  "otpSentBySms": "WhatsApp isn’t available for this number, so we sent the code by SMS"
 }
