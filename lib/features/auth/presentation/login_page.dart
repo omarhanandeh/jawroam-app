@@ -139,11 +139,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       body: Stack(
         children: [
           const AuthGlows(),
+          // With extendBodyBehindAppBar, SafeArea already leaves room for
+          // the bar, so the logo starts 20px under it, as in the frame.
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenMargin,
-                AppSpacing.appBarHeight + 12,
+                AppSpacing.lg,
                 AppSpacing.screenMargin,
                 32,
               ),
