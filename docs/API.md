@@ -55,6 +55,8 @@
 
 🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
 
+**Language** (✅ **Decided 2026-12-16**): `Accept-Language` **always** picks the response language, for success and error responses alike, signed in or not. A missing header, or one that names neither `ar` nor `en`, gives `ar`. `users.locale` never overrides it: it's only a stored preference that the app syncs with `PATCH /settings` (§5.3). The rule lives in `SetMobileLocale`, which both the mobile route group and the mobile error renderer use. The website keeps its own rule.
+
 **Exception: `GET /app-config` (§3.1)** skips both client checks. Missing or invalid `X-Platform` / `X-App-Version` don't give 422 `invalid_client`, and an old version doesn't give 426 `update_required` (§1.7). The app needs this endpoint to learn `min_app_version` and the store URLs, so it must always answer. The app still sends the headers, and the server stores them when they're valid.
 
 ### 1.2 Response envelope
