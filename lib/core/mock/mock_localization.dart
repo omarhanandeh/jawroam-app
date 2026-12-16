@@ -13,6 +13,11 @@
 //   them in the request's language.
 //
 // Nothing else is translated: messages and banner titles stay Arabic.
+//
+// Data the mock made itself (orders created with `POST /orders`, kept in
+// `MockOrderBook`) may hold names in the language of the moment it was
+// made; [MockLocalization.setCodeNames] puts them in the current language
+// by code, in either direction.
 
 /// Rewrites decoded fixtures for a language.
 abstract final class MockLocalization {
@@ -91,6 +96,47 @@ abstract final class MockLocalization {
       }
     }
     return names;
+  }
+
+  /// Code → Arabic name, from the `name` of the rows in the decoded [lists]
+  /// (`destinations_*.json` bodies, as the files hold them).
+  static Map<String, String> arabicNames(Iterable<Map<String, dynamic>> lists) {
+    final names = <String, String>{};
+    for (final body in lists) {
+      final items = (body['data'] as Map<String, dynamic>?)?['items'];
+      if (items is! List) continue;
+      for (final row in items.whereType<Map<String, dynamic>>()) {
+        final code = row['code'];
+        final name = row['name'];
+        if (code is String && name is String && name.isNotEmpty) {
+          names[code] = name;
+        }
+      }
+    }
+    return names;
+  }
+
+  /// Sets `name` from [names] on every object in [json] that has a `code`
+  /// and a `name` but no `name_alt` (`order.package.destination`,
+  /// `covered_countries`), whatever language it's in now. Codes [names]
+  /// doesn't have keep their name. Returns [json].
+  static T setCodeNames<T>(T json, Map<String, String> names) {
+    void walk(Object? node) {
+      if (node is List) {
+        node.forEach(walk);
+        return;
+      }
+      if (node is! Map<String, dynamic>) return;
+      if (node['name'] is String && !node.containsKey('name_alt')) {
+        if (node['code'] case final String code) {
+          if (names[code] case final String name) node['name'] = name;
+        }
+      }
+      node.values.forEach(walk);
+    }
+
+    walk(json);
+    return json;
   }
 
   /// [url] in English when it's a page of the website in Arabic

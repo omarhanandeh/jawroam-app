@@ -188,8 +188,10 @@ class MockOrdersRepository implements OrdersRepository {
     bool poll = false,
   }) async {
     // A deep copy: the book's maps are never changed.
-    var view = jsonDecode(jsonEncode(order)) as Map<String, dynamic>;
-    if (!fixture) view = await _localised(view);
+    // Every order answers in the current language, created or fixture.
+    final view = await _fixtures.localize(
+      jsonDecode(jsonEncode(order)) as Map<String, dynamic>,
+    );
 
     final moves =
         view['status'] == OrderStatus.awaitingPayment.wire &&
@@ -234,26 +236,6 @@ class MockOrdersRepository implements OrdersRepository {
       jsonEncode(esim).replaceAll('1203', '${view['id']}'),
     );
     return view..['status'] = OrderStatus.ready.wire;
-  }
-
-  /// A created order's destination name in the current language: it was
-  /// stored in the language of the moment it was created.
-  Future<Map<String, dynamic>> _localised(Map<String, dynamic> view) async {
-    final destination =
-        (view['package'] as Map<String, dynamic>?)?['destination']
-            as Map<String, dynamic>?;
-    if (destination == null) return view;
-    for (final page in const [
-      'destination_country.json',
-      'destination_region.json',
-    ]) {
-      final data = (await _fixtures.load(page))['data'] as Map;
-      final current = data['destination'] as Map;
-      if (current['slug'] == destination['slug']) {
-        destination['name'] = current['name'];
-      }
-    }
-    return view;
   }
 
   /// The signed-in phone's local digits. Throws like the server's

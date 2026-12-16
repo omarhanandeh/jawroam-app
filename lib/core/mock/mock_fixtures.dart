@@ -85,6 +85,19 @@ class MockFixtures {
     return body;
   }
 
+  /// Puts the destination names in [json] (decoded JSON the mock made or
+  /// kept itself, such as a created order) in the current language, by
+  /// code, as [load] does for the files. Returns [json], changed in place.
+  Future<T> localize<T>(T json) async {
+    final lists = [
+      for (final list in MockLocalization.listFixtures) await _decode(list),
+    ];
+    final names = MockLocalization.needed(languageCode?.call())
+        ? MockLocalization.englishNames(lists)
+        : MockLocalization.arabicNames(lists);
+    return MockLocalization.setCodeNames(json, names);
+  }
+
   Future<Map<String, dynamic>> _decode(String name) async =>
       jsonDecode(await bundle.loadString('$root/$name'))
           as Map<String, dynamic>;

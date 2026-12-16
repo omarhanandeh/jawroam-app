@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
@@ -49,24 +50,24 @@ class _Orders implements OrdersRepository {
 
 void main() {
   late User user;
-  late Order order;
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadGoldenFonts();
-    final fixtures = MockFixtures();
-    user = await fixtures.data(
+    user = await MockFixtures().data(
       'auth_me.json',
       (d) => User.fromJson(d['user'] as Map<String, dynamic>),
     );
-    order = await fixtures.data(
-      'esim_awaiting_payment.json',
-      Order.fromOrderData,
-    );
   });
+
+  /// The awaiting-payment order as the mock answers it in [locale].
+  Future<Order> orderIn(Locale locale) =>
+      MockFixtures(languageCode: () => locale.languageCode)
+          .data('esim_awaiting_payment.json', Order.fromOrderData);
 
   for (final locale in goldenLocales) {
     testWidgets('06 order received, ${locale.languageCode}', (tester) async {
+      final order = (await tester.runAsync(() => orderIn(locale)))!;
       SharedPreferences.setMockInitialValues({'locale': locale.languageCode});
       useGoldenPhone(tester);
       final app = await pumpTestApp(

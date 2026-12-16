@@ -274,6 +274,86 @@ void main() {
     });
   });
 
+  group('MockOrdersRepository language', () {
+    late MockOrderBook book;
+    var language = 'ar';
+    final localised = MockFixtures(languageCode: () => language);
+
+    MockOrdersRepository repo() => MockOrdersRepository(
+      localised,
+      book,
+      signedInPhone: () => '+962791234567',
+      progression: MockOrderProgression.off,
+    );
+
+    setUp(() {
+      language = 'ar';
+      book = MockOrderBook(now: () => DateTime.utc(2026, 12, 16, 9));
+    });
+
+    /// A created order kept with the name [name], as the book has it.
+    Future<int> keep(String code, String name) async {
+      final body = await fixtures.load('orders_create.json');
+      final order =
+          (body['data'] as Map<String, dynamic>)['order']
+              as Map<String, dynamic>;
+      final id = book.nextId;
+      order['id'] = id;
+      ((order['package'] as Map<String, dynamic>)['destination']
+            as Map<String, dynamic>)
+        ..['code'] = code
+        ..['name'] = name;
+      book.add(order);
+      return id;
+    }
+
+    test('a created order for any destination follows the language', () async {
+      // Not one of the destination pages the checkout mock sells from.
+      final id = await keep('AE', 'الإمارات العربية المتحدة');
+      language = 'en';
+      expect(
+        (await repo().get(id)).package.destination!.name,
+        'United Arab Emirates',
+      );
+      expect(
+        (await repo().list()).items.first.package.destination!.name,
+        'United Arab Emirates',
+      );
+    });
+
+    test('an order created in English reads in Arabic later', () async {
+      final id = await keep('SA', 'Saudi Arabia');
+      expect((await repo().get(id)).package.destination!.name, 'السعودية');
+      expect(
+        (await repo().list()).items.first.package.destination!.name,
+        'السعودية',
+      );
+    });
+
+    test('every fixture order answers in English', () async {
+      language = 'en';
+      final arabic = RegExp('[\u0600-\u06FF]');
+      for (final id in MockOrdersRepository.fixtureById.keys) {
+        final name = (await repo().get(id)).package.destination?.name;
+        expect(name, isNotNull, reason: '$id');
+        expect(name, isNot(contains(arabic)), reason: '$id: $name');
+      }
+      for (final order in (await repo().list()).items) {
+        expect(
+          order.package.destination?.name,
+          isNot(contains(arabic)),
+          reason: '${order.id}',
+        );
+      }
+    });
+
+    test('an unknown code keeps its name', () async {
+      final id = await keep('XX', 'مكان');
+      language = 'en';
+      expect((await repo().get(id)).package.destination!.name, 'مكان');
+    });
+  });
+
   group('DioOrdersRepository', () {
     late FakeAdapter adapter;
     late DioOrdersRepository repo;
