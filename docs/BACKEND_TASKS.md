@@ -465,7 +465,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Depends on:** B-1.2.
   - **Done when:** `CustomerForgotPasswordTest` and the related tests pass unchanged, and the service has unit tests (an expired token, a reused token).
 
-- [ ] **B-4.3: OTP result mapping**
+- [x] **B-4.3: OTP result mapping**
   - **Files:** `app/Support/Mobile/MobileOtpErrors.php`.
   - **What it does:**
     - Turns `OtpService` results into `MobileException`s: `otp_cooldown` (429, `data.resend_cooldown` from `retry_after`, `blocked_until: null`), `otp_blocked` (429, `data.resend_cooldown: null`, `blocked_until`), `otp_invalid` (422, `attempts_remaining`), `otp_expired` (422), `otp_max_attempts` (429), `otp_not_found` (404).
