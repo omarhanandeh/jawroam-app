@@ -397,7 +397,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §2.1. **Depends on:** B-1.3.
   - **Done when:** tests cover Latin and Arabic names, a one-word name, and a `null` email.
 
-- [ ] **B-3.6: `POST /auth/login`** *(C2)*
+- [x] **B-3.6: `POST /auth/login`** *(C2)*
   - **Files:** `Mobile/Auth/LoginController`, `Requests/Mobile/LoginRequest.php`, a route with `throttle:mobile-auth`.
   - **What it does:**
     - Uses `CustomerLoginService` (B-3.2), and maps its reasons: `suspended` → 403 `account_suspended`; `invalid_credentials` and `phone_taken` → `invalid_credentials` (see below). A `suspended` result doesn't issue a token and doesn't count as a lockout failure.
