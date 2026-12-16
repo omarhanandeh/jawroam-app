@@ -287,7 +287,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §2.2. **Depends on:** B-2.3.
   - **Done when:** tests cover each type, hiding a destination with only daily packages, `from_price` being the lowest offer, and the ar/en names (`name` and `name_alt` swap with the language).
 
-- [ ] **B-2.5: `GET /destinations`**
+- [x] **B-2.5: `GET /destinations`**
   - **Files:** `Mobile/DestinationController@index`, `Requests/Mobile/DestinationIndexRequest.php`, a route.
   - **Endpoint:** `GET /destinations?type=&search=` 🔓, API.md §3.3. **Depends on:** B-2.4.
   - **Done when:**
