@@ -966,5 +966,37 @@
   "legalTermsTitle": "الشروط والأحكام",
   "@legalTermsTitle": {
     "description": "Title of the Terms web view (10.4). The Privacy one (10.4a) uses legalPrivacy."
+  },
+  "copyAction": "نسخ",
+  "@copyAction": {
+    "description": "Button that copies a value (CopyRow, 04b)."
+  },
+  "copiedShort": "انتسخ",
+  "@copiedShort": {
+    "description": "The copy button right after copying."
+  },
+  "copiedToast": "تم النسخ",
+  "@copiedToast": {
+    "description": "Toast after copying a value."
+  },
+  "copyValueSemantics": "{label}: {value}، اكبس للنسخ",
+  "@copyValueSemantics": {
+    "description": "Screen-reader label of a CopyRow.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutDeviceUnsupportedHint": "تأكد إنك بتشتري لجهاز ثاني بيدعم eSIM",
+  "@checkoutDeviceUnsupportedHint": {
+    "description": "Second line of the unsupported device row on checkout (04a)."
+  },
+  "checkoutDeviceUnknownHint": "تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM",
+  "@checkoutDeviceUnknownHint": {
+    "description": "Second line of the unknown device row on checkout."
   }
 }

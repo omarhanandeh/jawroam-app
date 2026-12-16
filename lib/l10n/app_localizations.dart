@@ -1261,6 +1261,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشروط والأحكام'**
   String get legalTermsTitle;
+
+  /// Button that copies a value (CopyRow, 04b).
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copyAction;
+
+  /// The copy button right after copying.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتسخ'**
+  String get copiedShort;
+
+  /// Toast after copying a value.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get copiedToast;
+
+  /// Screen-reader label of a CopyRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}: {value}، اكبس للنسخ'**
+  String copyValueSemantics(String label, String value);
+
+  /// Second line of the unsupported device row on checkout (04a).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد إنك بتشتري لجهاز ثاني بيدعم eSIM'**
+  String get checkoutDeviceUnsupportedHint;
+
+  /// Second line of the unknown device row on checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM'**
+  String get checkoutDeviceUnknownHint;
 }
 
 class _AppLocalizationsDelegate

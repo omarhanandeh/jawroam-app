@@ -23,8 +23,11 @@ import '../core/widgets/app_text_field.dart';
 import '../core/widgets/app_toast.dart';
 import '../core/widgets/app_top_bar.dart';
 import '../core/widgets/duration_chips.dart';
+import '../core/utils/bidi.dart';
 import '../core/widgets/compat_banner.dart';
 import '../core/widgets/confirm_dialog.dart';
+import '../core/widgets/copy_row.dart';
+import '../core/widgets/device_compat_row.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/error_view.dart';
 import '../core/widgets/flag_avatar.dart';
@@ -83,6 +86,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('Package cards, duration chips', _packageCards),
     ('Phone and password fields', _phoneAndPassword),
     ('OTP input, resend timer', _otpAndResend),
+    ('Copy rows, device compat rows', _copyAndCompatRows),
   ];
 
   @override
@@ -1050,4 +1054,50 @@ class _ResendSampleState extends State<_ResendSample> {
     onResend: _send,
     onSendSms: _send,
   );
+}
+
+// T-3.4 ----------------------------------------------------------------------
+
+Widget _copyAndCompatRows(BuildContext context) {
+  void check() => AppToast.show(context, '/device-check');
+  return _column([
+    const _Label('Copy row, boxed (04b): tap to copy'),
+    CopyRow(
+      label: _s(context, 'اسم المستخدم (CliQ Alias)', 'CliQ alias'),
+      value: 'JAWROAM',
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    CopyRow(
+      label: _s(context, 'المبلغ', 'Amount'),
+      value: '${ltrIsolate('8.55')} ${_s(context, 'د.أ', 'JOD')}',
+      copyValue: '8.55',
+      ltr: false,
+      helper: _s(context, 'حوّل المبلغ بالزبط', 'Send the exact amount'),
+    ),
+    const SizedBox(height: AppSpacing.sm),
+    CopyRow(
+      label: _s(context, 'رقم المرجع', 'Reference'),
+      value: '482913',
+      helper: _s(
+        context,
+        'اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك',
+        'Write it in the note in your bank app',
+      ),
+      helperIsWarning: true,
+    ),
+    const _Label('Copy row, inline (11.1.1a payment card)'),
+    CopyRow.inline(
+      label: _s(context, 'رقم المرجع', 'Reference'),
+      value: '482913',
+    ),
+    const _Label('Device row: supported (04)'),
+    const DeviceCompatRow(
+      variant: CompatBannerVariant.supported,
+      deviceName: 'iPhone 15 Pro',
+    ),
+    const _Label('Device row: unsupported (04a)'),
+    const DeviceCompatRow(variant: CompatBannerVariant.unsupported),
+    const _Label('Device row: unknown (what the MVP shows)'),
+    DeviceCompatRow(variant: CompatBannerVariant.unknown, onCheck: check),
+  ]);
 }

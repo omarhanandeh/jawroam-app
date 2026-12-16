@@ -757,4 +757,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalTermsTitle => 'الشروط والأحكام';
+
+  @override
+  String get copyAction => 'نسخ';
+
+  @override
+  String get copiedShort => 'انتسخ';
+
+  @override
+  String get copiedToast => 'تم النسخ';
+
+  @override
+  String copyValueSemantics(String label, String value) {
+    return '$label: $value، اكبس للنسخ';
+  }
+
+  @override
+  String get checkoutDeviceUnsupportedHint =>
+      'تأكد إنك بتشتري لجهاز ثاني بيدعم eSIM';
+
+  @override
+  String get checkoutDeviceUnknownHint =>
+      'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM';
 }

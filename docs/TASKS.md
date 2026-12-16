@@ -552,7 +552,7 @@ Rules:
   - **Screens:** 06, 06a, 11.1, 11.1.1. **API:** `GET /esims`, `GET /esims/{id}` (§6.4, §6.5). **Depends on:** T-3.1, T-0.10, T-0.7.
   - **Done when:** mock and Dio tests pass, and the mock returns 404 `order_not_found` for an unknown id.
 
-- [ ] **T-3.4: Copy row and device compat row**
+- [x] **T-3.4: Copy row and device compat row**
   - **Files:** `lib/core/widgets/copy_row.dart` (copies to the clipboard and shows a toast), `device_compat_row.dart`.
   - **Screens:** 04, 04a, 04b, 11.1.1a. **API:** none. **Depends on:** T-0.15, T-1.6.
   - **Done when:** it matches Stitch, copied values have no bidi marks, and the toast appears.

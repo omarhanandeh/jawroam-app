@@ -193,5 +193,11 @@
   "resetSaved": "Your new password is saved",
   "resetTokenGone": "Your time to change the password ran out. Request a new code.",
   "resetStartAgain": "Request a new code to change your password",
-  "legalTermsTitle": "Terms & Conditions"
+  "legalTermsTitle": "Terms & Conditions",
+  "copyAction": "Copy",
+  "copiedShort": "Copied",
+  "copiedToast": "Copied",
+  "copyValueSemantics": "{label}: {value}, tap to copy",
+  "checkoutDeviceUnsupportedHint": "Make sure you’re buying for another phone that supports eSIM",
+  "checkoutDeviceUnknownHint": "Make sure the phone you’ll install it on supports eSIM"
 }

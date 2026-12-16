@@ -744,4 +744,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsTitle => 'Terms & Conditions';
+
+  @override
+  String get copyAction => 'Copy';
+
+  @override
+  String get copiedShort => 'Copied';
+
+  @override
+  String get copiedToast => 'Copied';
+
+  @override
+  String copyValueSemantics(String label, String value) {
+    return '$label: $value, tap to copy';
+  }
+
+  @override
+  String get checkoutDeviceUnsupportedHint =>
+      'Make sure you’re buying for another phone that supports eSIM';
+
+  @override
+  String get checkoutDeviceUnknownHint =>
+      'Make sure the phone you’ll install it on supports eSIM';
 }
