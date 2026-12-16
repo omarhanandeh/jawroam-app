@@ -718,4 +718,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotBackToLogin => 'Back to login';
+
+  @override
+  String get resetTitle => 'New password';
+
+  @override
+  String get resetSubtitle =>
+      'Choose a strong password you haven’t used before';
+
+  @override
+  String get resetPasswordLabel => 'New password';
+
+  @override
+  String get resetSave => 'Save password';
+
+  @override
+  String get resetSaved => 'Your new password is saved';
+
+  @override
+  String get resetTokenGone =>
+      'Your time to change the password ran out. Request a new code.';
+
+  @override
+  String get resetStartAgain => 'Request a new code to change your password';
 }

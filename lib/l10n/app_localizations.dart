@@ -1213,6 +1213,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع لتسجيل الدخول'**
   String get forgotBackToLogin;
+
+  /// 10.3 title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة مرور جديدة'**
+  String get resetTitle;
+
+  /// 10.3 subtitle under the title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار كلمة مرور قوية ما استخدمتها قبل'**
+  String get resetSubtitle;
+
+  /// 10.3 label of the new password field.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get resetPasswordLabel;
+
+  /// 10.3 button: saves the new password and signs in.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كلمة المرور'**
+  String get resetSave;
+
+  /// Toast once the new password is saved (the user is signed in).
+  ///
+  /// In ar, this message translates to:
+  /// **'انحفظت كلمة المرور الجديدة'**
+  String get resetSaved;
+
+  /// Toast on 10.2 when the server refused the reset token (invalid_reset_token: wrong, used or older than 15 minutes).
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد'**
+  String get resetTokenGone;
+
+  /// Toast when 10.3 opens without a reset token in memory (for example after an app restart) and goes back to 10.2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور'**
+  String get resetStartAgain;
 }
 
 class _AppLocalizationsDelegate

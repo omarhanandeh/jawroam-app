@@ -496,7 +496,7 @@ Rules:
   - **Screens:** 10.2. **API:** `POST /auth/otp/send` with `purpose=reset` (§4.2). **Depends on:** T-2.8, T-2.9.
   - **Done when:** Continue opens the OTP sheet with both channels and then 10.1.2 with `purpose=reset`; it has the WhatsApp support pill; and it matches Stitch.
 
-- [ ] **T-2.11: New password (10.3)**
+- [x] **T-2.11: New password (10.3)**
   - **Files:** `lib/features/auth/presentation/reset_password_page.dart`.
   - **Screens:** 10.3. **API:** `POST /auth/reset-password` (§4.5). **Depends on:** T-2.9, T-2.4.
   - **Done when:**

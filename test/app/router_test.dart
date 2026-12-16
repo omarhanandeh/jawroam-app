@@ -270,7 +270,6 @@ void main() {
         '/auth/login': '10',
         '/auth/register': '10.1',
         '/auth/forgot': '10.2',
-        '/auth/reset-password': '10.3',
       };
       for (final MapEntry(key: location, value: id) in routes.entries) {
         await app.go(location);
@@ -282,6 +281,9 @@ void main() {
       await app.go('/auth/verify?purpose=register');
       expect(app.location, '/auth/register');
       await app.go('/auth/verify?purpose=reset');
+      expect(app.location, '/auth/forgot');
+      // So is 10.3 (T-2.11), without a reset token.
+      await app.go('/auth/reset-password');
       expect(app.location, '/auth/forgot');
     });
 

@@ -14,6 +14,7 @@ import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
+import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_otp_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
@@ -406,7 +407,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
     path: AppRoutes.authForgot,
     builder: (context, state) => ForgotPasswordPage.fromUri(state.uri),
   ),
-  _page(AppRoutes.authResetPassword, '10.3'),
+  GoRoute(
+    path: AppRoutes.authResetPassword,
+    builder: (context, state) => ResetPasswordPage.fromUri(state.uri),
+  ),
   GoRoute(
     path: '/legal/:doc',
     redirect: (context, state) =>

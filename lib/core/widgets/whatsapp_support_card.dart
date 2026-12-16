@@ -258,12 +258,13 @@ class _HelpRow extends StatelessWidget {
     }
     return Semantics(
       button: true,
+      // The colour sits in the Ink with the shadow, so the shadow is drawn
+      // under it rather than over the Material's fill.
       child: Material(
-        color: colors.surface,
-        borderRadius: AppRadius.rLg,
-        shadowColor: Colors.transparent,
+        type: MaterialType.transparency,
         child: Ink(
           decoration: BoxDecoration(
+            color: colors.surface,
             borderRadius: AppRadius.rLg,
             boxShadow: AppShadows.of(context).l1,
           ),

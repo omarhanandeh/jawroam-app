@@ -733,4 +733,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forgotBackToLogin => 'رجوع لتسجيل الدخول';
+
+  @override
+  String get resetTitle => 'كلمة مرور جديدة';
+
+  @override
+  String get resetSubtitle => 'اختار كلمة مرور قوية ما استخدمتها قبل';
+
+  @override
+  String get resetPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get resetSave => 'حفظ كلمة المرور';
+
+  @override
+  String get resetSaved => 'انحفظت كلمة المرور الجديدة';
+
+  @override
+  String get resetTokenGone => 'خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد';
+
+  @override
+  String get resetStartAgain => 'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور';
 }

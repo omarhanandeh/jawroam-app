@@ -185,5 +185,12 @@
   "forgotTitle": "Forgot your password?",
   "forgotSubtitle": "Enter your phone number and we’ll send you a code",
   "forgotContinue": "Continue",
-  "forgotBackToLogin": "Back to login"
+  "forgotBackToLogin": "Back to login",
+  "resetTitle": "New password",
+  "resetSubtitle": "Choose a strong password you haven’t used before",
+  "resetPasswordLabel": "New password",
+  "resetSave": "Save password",
+  "resetSaved": "Your new password is saved",
+  "resetTokenGone": "Your time to change the password ran out. Request a new code.",
+  "resetStartAgain": "Request a new code to change your password"
 }

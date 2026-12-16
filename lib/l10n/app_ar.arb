@@ -934,5 +934,33 @@
   "forgotBackToLogin": "رجوع لتسجيل الدخول",
   "@forgotBackToLogin": {
     "description": "10.2 link back to login (10)."
+  },
+  "resetTitle": "كلمة مرور جديدة",
+  "@resetTitle": {
+    "description": "10.3 title."
+  },
+  "resetSubtitle": "اختار كلمة مرور قوية ما استخدمتها قبل",
+  "@resetSubtitle": {
+    "description": "10.3 subtitle under the title."
+  },
+  "resetPasswordLabel": "كلمة المرور الجديدة",
+  "@resetPasswordLabel": {
+    "description": "10.3 label of the new password field."
+  },
+  "resetSave": "حفظ كلمة المرور",
+  "@resetSave": {
+    "description": "10.3 button: saves the new password and signs in."
+  },
+  "resetSaved": "انحفظت كلمة المرور الجديدة",
+  "@resetSaved": {
+    "description": "Toast once the new password is saved (the user is signed in)."
+  },
+  "resetTokenGone": "خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد",
+  "@resetTokenGone": {
+    "description": "Toast on 10.2 when the server refused the reset token (invalid_reset_token: wrong, used or older than 15 minutes)."
+  },
+  "resetStartAgain": "اطلب رمز تحقق جديد عشان تغيّر كلمة المرور",
+  "@resetStartAgain": {
+    "description": "Toast when 10.3 opens without a reset token in memory (for example after an app restart) and goes back to 10.2."
   }
 }
