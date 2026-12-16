@@ -617,7 +617,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 6: Orders, read side
 
-- [ ] **B-6.1: Order package and destination**
+- [x] **B-6.1: Order package and destination**
   - **Files:** `app/Support/Mobile/OrderPackage.php`.
   - **What it does:**
     - Builds the order's `package` block from `orders.package_snapshot`, falling back to `esimPackage`.
