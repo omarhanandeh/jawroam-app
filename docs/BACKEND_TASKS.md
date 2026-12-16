@@ -719,7 +719,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `destination` present with `slug`, `type`, `name`, `name_alt` and `flag_url` (`null` for a region), `name` following the request language;
     - a guest (401).
 
-- [ ] **B-7.3: `POST /orders` (CliQ, with coupon)**
+- [x] **B-7.3: `POST /orders` (CliQ, with coupon)**
   - **Re-checked against `43d52b4`:** `CliqCheckoutService::start()` now takes `(User $customer, int $packageId, ?int $days, ?string $ip, ?string $locale, ?string $couponCode)`. It validates the coupon with `CouponService::forCheckout()` (throws `CheckoutUnavailableException` with the coupon reason), prices with `forQuote(..., 'cliq', $coupon)`, drops the coupon when it doesn't win, stores `discount_snapshot` and `coupon_id`, and calls `CouponService::reserve()` inside the order transaction. The website's `Customer\CheckoutController@cliq` maps coupon reasons to 422 with `CouponService::isCheckoutReason()`.
   - **Files:** `Mobile/OrderController@store`, `Requests/Mobile/CreateOrderRequest.php` (`package_id`, `days`, `payment_method` `in:cliq`, `coupon_code` optional string max 50), a route with `throttle:mobile-checkout`.
   - **What it does:**
