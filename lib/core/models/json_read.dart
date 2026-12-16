@@ -75,3 +75,8 @@ List<T> readList<T>(
   }
   return result;
 }
+
+/// An ISO 8601 timestamp (API.md §1.4), or `null` when it's missing or
+/// invalid.
+DateTime? readDateTime(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;

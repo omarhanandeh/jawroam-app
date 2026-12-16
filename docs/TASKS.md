@@ -524,7 +524,7 @@ Rules:
 
 ## Phase 3: Purchase (CliQ only, with promo codes)
 
-- [ ] **T-3.1: Checkout and order models**
+- [x] **T-3.1: Checkout and order models**
   - **Files:**
     - `lib/features/checkout/domain/checkout_options.dart`: methods with `available`, `unavailable_reason`, `original`, `package_discount`, `coupon_discount`, `payment_discount`, `payment_discount_percent`, `total` and the per-method `coupon` state (`applied`, `reason`, `percentage`, `reduced_by_floor`); the top-level `coupon.code`; `contact.phone`.
     - `lib/features/checkout/domain/order.dart`, shared with eSIMs: status, `cancel_reason`, `payment_method`, price, the package with destination, the `cliq` block, the optional `discount` block (`coupon_code`, `original`, `package_discount`, `coupon_discount`, `payment_discount`), and the `esim` block with install and usage.
