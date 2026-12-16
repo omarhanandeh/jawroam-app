@@ -642,7 +642,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Usage is tested for data, unlimited (`total_bytes = null`) and no reading.
     - `expires_at` is `null` before activation.
 
-- [ ] **B-6.3: `OrderResource`**
+- [x] **B-6.3: `OrderResource`**
   - **Files:** `app/Http/Resources/Mobile/OrderResource.php`.
   - **What it outputs:**
     - `status` and `cancel_reason` from **`MobileOrderStatus`** (B-3.4), never re-implemented.
