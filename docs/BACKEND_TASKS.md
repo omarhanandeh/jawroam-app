@@ -492,7 +492,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Tests use `Queue::fake()` / `Bus::fake()` for the SMS and WhatsApp jobs.
     - They cover a send for each purpose, a second send within 60 seconds giving `otp_cooldown` with `resend_cooldown` (not a generic `too_many_requests`), the block after 4 sends with `blocked_until`, an unknown phone for reset (200 and no job dispatched), a registered phone for register (`phone_taken`), and WhatsApp unavailable (`channel = sms`).
 
-- [ ] **B-4.6: `POST /auth/otp/verify`, purpose `register`** *(C1)*
+- [x] **B-4.6: `POST /auth/otp/verify`, purpose `register`** *(C1)*
   - **Files:** `Mobile/Auth/OtpController@verify`, `Requests/Mobile/OtpVerifyRequest.php` (for `register`, the request also carries `name`, `email`, `password`, `password_confirmation` and `accept_terms`, validated as in B-4.4).
   - **What it does:**
     - Checks the email before the code, so a taken email doesn't use up an attempt (the same order as the website).
