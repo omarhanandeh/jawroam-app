@@ -644,6 +644,7 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 **Rules for each purpose:**
 - `register`: the phone must **not** belong to any user. If it does, the server returns 409 `phone_taken` (someone registered it after §4.1 was called).
 - `reset`: the phone must belong to an active customer with no linked agent. So that the endpoint doesn't reveal which phones are registered, an unknown phone still gets **200** with the same body, and no code is sent.
+  - ✅ **Accepted (2026-12-16):** a second `reset` send within 60 seconds still tells phones apart: an unknown phone gets 200 again, a registered one gets `otp_cooldown`. This is accepted because registration already reveals a registered phone through `phone_taken`.
 
 **200:**
 
@@ -673,7 +674,7 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 | 429 | `otp_cooldown` | `{ "resend_cooldown": 42, "blocked_until": null }`. The seconds left, from `OtpService`'s `retry_after`. |
 | 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
 | 409 | `phone_taken` | None. Register only. |
-| 503 | `otp_send_failed` | None. The SMS or WhatsApp provider failed. The app may retry. |
+| 503 | `otp_send_failed` | None. **Reserved: not returned today, because sends are queued** (`OtpService` never reports a provider failure to the caller). It stays in the contract, and the app handles it: the provider failed, and the app may retry. |
 
 **How `phone_otps` handles the two purposes:**
 - `phone_otps` has one row per phone (`firstOrNew(['phone' => …])`).
