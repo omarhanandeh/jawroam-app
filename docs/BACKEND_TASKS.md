@@ -414,7 +414,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - 422 for missing fields.
     - The website token still works afterwards.
 
-- [ ] **B-3.7: `POST /auth/logout` and `GET /auth/me`**
+- [x] **B-3.7: `POST /auth/logout` and `GET /auth/me`**
   - **Files:** `Mobile/Auth/SessionController` (`logout`, `me`), routes behind `auth.mobile`.
   - **What it does:**
     - `logout` revokes the current token only.
