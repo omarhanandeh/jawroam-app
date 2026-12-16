@@ -672,4 +672,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpSentBySms => 'واتساب مش متاح لهالرقم، بعتنالك الرمز SMS';
+
+  @override
+  String get verifyTitle => 'أدخل رمز التحقق';
+
+  @override
+  String get verifySentWhatsapp => 'بعتنالك رمز من 6 أرقام على واتساب';
+
+  @override
+  String get verifySentSms => 'بعتنالك رمز من 6 أرقام برسالة SMS';
+
+  @override
+  String get verifyConfirm => 'تأكيد';
+
+  @override
+  String verifyInvalidAttempts(int attempts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      attempts,
+      locale: localeName,
+      other: '$attempts محاولة',
+      few: '$attempts محاولات',
+      two: 'محاولتين',
+      one: 'محاولة وحدة',
+    );
+    return 'الرمز غلط، ضايلك $_temp0';
+  }
+
+  @override
+  String get verifyInvalid => 'الرمز غلط، جرّب مرة ثانية';
+
+  @override
+  String get verifyExpired => 'خلص وقت الرمز. اطلب رمز جديد';
+
+  @override
+  String get verifyMaxAttempts => 'غلطت بالرمز كثير. اطلب رمز جديد';
+
+  @override
+  String get verifyCodeGone => 'ما في رمز فعّال لهالرقم. اطلب رمز جديد';
+
+  @override
+  String get verifyResent => 'بعتنالك رمز جديد';
+
+  @override
+  String get verifyStartAgain => 'عبّي بياناتك مرة ثانية لو سمحت';
 }

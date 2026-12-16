@@ -861,5 +861,54 @@
   "otpSentBySms": "واتساب مش متاح لهالرقم، بعتنالك الرمز SMS",
   "@otpSentBySms": {
     "description": "Toast when the user picked WhatsApp but the server sent the code by SMS."
+  },
+  "verifyTitle": "أدخل رمز التحقق",
+  "@verifyTitle": {
+    "description": "Verify OTP (10.1.2) title."
+  },
+  "verifySentWhatsapp": "بعتنالك رمز من 6 أرقام على واتساب",
+  "@verifySentWhatsapp": {
+    "description": "10.1.2: the code went by WhatsApp (the channel the server used)."
+  },
+  "verifySentSms": "بعتنالك رمز من 6 أرقام برسالة SMS",
+  "@verifySentSms": {
+    "description": "10.1.2: the code went by SMS (the channel the server used)."
+  },
+  "verifyConfirm": "تأكيد",
+  "@verifyConfirm": {
+    "description": "10.1.2 CTA: POST /auth/otp/verify."
+  },
+  "verifyInvalidAttempts": "الرمز غلط، ضايلك {attempts, plural, =1{محاولة وحدة} =2{محاولتين} few{{attempts} محاولات} other{{attempts} محاولة}}",
+  "@verifyInvalidAttempts": {
+    "description": "422 otp_invalid with data.attempts_remaining.",
+    "placeholders": {
+      "attempts": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyInvalid": "الرمز غلط، جرّب مرة ثانية",
+  "@verifyInvalid": {
+    "description": "422 otp_invalid without attempts_remaining."
+  },
+  "verifyExpired": "خلص وقت الرمز. اطلب رمز جديد",
+  "@verifyExpired": {
+    "description": "422 otp_expired: offer a resend."
+  },
+  "verifyMaxAttempts": "غلطت بالرمز كثير. اطلب رمز جديد",
+  "@verifyMaxAttempts": {
+    "description": "429 otp_max_attempts: a new code is required."
+  },
+  "verifyCodeGone": "ما في رمز فعّال لهالرقم. اطلب رمز جديد",
+  "@verifyCodeGone": {
+    "description": "Toast after 404 otp_not_found, back to the start of the flow."
+  },
+  "verifyResent": "بعتنالك رمز جديد",
+  "@verifyResent": {
+    "description": "Toast after a successful resend on 10.1.2."
+  },
+  "verifyStartAgain": "عبّي بياناتك مرة ثانية لو سمحت",
+  "@verifyStartAgain": {
+    "description": "Toast when 10.1.2 opens without the sign-up form in memory (for example after an app restart) and goes back to 10.1."
   }
 }

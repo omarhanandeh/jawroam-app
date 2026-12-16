@@ -13,6 +13,7 @@ import '../features/auth/presentation/login_page.dart';
 import '../features/auth/domain/otp.dart';
 import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
+import '../features/auth/presentation/verify_otp_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
@@ -392,7 +393,14 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
       ),
     ),
   ),
-  _page(AppRoutes.authVerify, '10.1.2'),
+  GoRoute(
+    path: AppRoutes.authVerify,
+    redirect: (context, state) =>
+        OtpPurpose.tryParse(state.uri.queryParameters['purpose']) == null
+        ? AppRoutes.login
+        : null,
+    builder: (context, state) => VerifyOtpPage.fromUri(state.uri),
+  ),
   _page(AppRoutes.authForgot, '10.2'),
   _page(AppRoutes.authResetPassword, '10.3'),
   GoRoute(

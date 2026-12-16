@@ -1111,6 +1111,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'واتساب مش متاح لهالرقم، بعتنالك الرمز SMS'**
   String get otpSentBySms;
+
+  /// Verify OTP (10.1.2) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التحقق'**
+  String get verifyTitle;
+
+  /// 10.1.2: the code went by WhatsApp (the channel the server used).
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنالك رمز من 6 أرقام على واتساب'**
+  String get verifySentWhatsapp;
+
+  /// 10.1.2: the code went by SMS (the channel the server used).
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنالك رمز من 6 أرقام برسالة SMS'**
+  String get verifySentSms;
+
+  /// 10.1.2 CTA: POST /auth/otp/verify.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get verifyConfirm;
+
+  /// 422 otp_invalid with data.attempts_remaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غلط، ضايلك {attempts, plural, =1{محاولة وحدة} =2{محاولتين} few{{attempts} محاولات} other{{attempts} محاولة}}'**
+  String verifyInvalidAttempts(int attempts);
+
+  /// 422 otp_invalid without attempts_remaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غلط، جرّب مرة ثانية'**
+  String get verifyInvalid;
+
+  /// 422 otp_expired: offer a resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص وقت الرمز. اطلب رمز جديد'**
+  String get verifyExpired;
+
+  /// 429 otp_max_attempts: a new code is required.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلطت بالرمز كثير. اطلب رمز جديد'**
+  String get verifyMaxAttempts;
+
+  /// Toast after 404 otp_not_found, back to the start of the flow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في رمز فعّال لهالرقم. اطلب رمز جديد'**
+  String get verifyCodeGone;
+
+  /// Toast after a successful resend on 10.1.2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنالك رمز جديد'**
+  String get verifyResent;
+
+  /// Toast when 10.1.2 opens without the sign-up form in memory (for example after an app restart) and goes back to 10.1.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبّي بياناتك مرة ثانية لو سمحت'**
+  String get verifyStartAgain;
 }
 
 class _AppLocalizationsDelegate

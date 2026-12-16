@@ -530,16 +530,16 @@ void main() {
     final app = await pumpTestApp(tester);
     await app.go('/auth/forgot');
     final context = tester.element(find.byType(Scaffold).last);
-    openVerifyOtp(
-      context,
-      OtpChallenge(
-        purpose: OtpPurpose.reset,
-        phone: '+962790000004',
-        requestedChannel: OtpChannel.whatsapp,
-        result: _sent(OtpChannel.sms),
-        sentAt: DateTime.utc(2026),
-      ),
+    final challenge = OtpChallenge(
+      purpose: OtpPurpose.reset,
+      phone: '+962790000004',
+      requestedChannel: OtpChannel.whatsapp,
+      result: _sent(OtpChannel.sms),
+      sentAt: DateTime.utc(2026),
     );
+    // As the sheet leaves it, so 10.1.2 has its code.
+    app.container.read(otpChallengeProvider.notifier).set(challenge);
+    openVerifyOtp(context, challenge);
     await tester.pumpAndSettle();
     expect(
       find.text('واتساب مش متاح لهالرقم، بعتنالك الرمز SMS'),

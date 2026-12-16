@@ -657,4 +657,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otpSentBySms =>
       'WhatsApp isn’t available for this number, so we sent the code by SMS';
+
+  @override
+  String get verifyTitle => 'Enter the verification code';
+
+  @override
+  String get verifySentWhatsapp => 'We sent a 6-digit code to your WhatsApp';
+
+  @override
+  String get verifySentSms => 'We sent a 6-digit code by SMS';
+
+  @override
+  String get verifyConfirm => 'Confirm';
+
+  @override
+  String verifyInvalidAttempts(int attempts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      attempts,
+      locale: localeName,
+      other: '$attempts attempts',
+      one: '1 attempt',
+    );
+    return 'Wrong code. $_temp0 left';
+  }
+
+  @override
+  String get verifyInvalid => 'Wrong code. Please try again.';
+
+  @override
+  String get verifyExpired => 'This code has expired. Request a new one.';
+
+  @override
+  String get verifyMaxAttempts => 'Too many wrong tries. Request a new code.';
+
+  @override
+  String get verifyCodeGone =>
+      'There’s no active code for this number. Request a new one.';
+
+  @override
+  String get verifyResent => 'We sent you a new code';
+
+  @override
+  String get verifyStartAgain => 'Please fill in your details again';
 }

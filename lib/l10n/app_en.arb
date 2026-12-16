@@ -168,5 +168,16 @@
   "otpSendBlocked": "Too many codes requested. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "otpSendCooldown": "Hang on, you can request a new code in {seconds, plural, =1{1 second} other{{seconds} seconds}}",
   "otpSendFailed": "We couldn’t send the code. Please try again.",
-  "otpSentBySms": "WhatsApp isn’t available for this number, so we sent the code by SMS"
+  "otpSentBySms": "WhatsApp isn’t available for this number, so we sent the code by SMS",
+  "verifyTitle": "Enter the verification code",
+  "verifySentWhatsapp": "We sent a 6-digit code to your WhatsApp",
+  "verifySentSms": "We sent a 6-digit code by SMS",
+  "verifyConfirm": "Confirm",
+  "verifyInvalidAttempts": "Wrong code. {attempts, plural, =1{1 attempt} other{{attempts} attempts}} left",
+  "verifyInvalid": "Wrong code. Please try again.",
+  "verifyExpired": "This code has expired. Request a new one.",
+  "verifyMaxAttempts": "Too many wrong tries. Request a new code.",
+  "verifyCodeGone": "There’s no active code for this number. Request a new one.",
+  "verifyResent": "We sent you a new code",
+  "verifyStartAgain": "Please fill in your details again"
 }

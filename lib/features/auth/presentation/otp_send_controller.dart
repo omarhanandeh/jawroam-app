@@ -2,6 +2,7 @@
 // `POST /auth/otp/send` (API.md §4.2), the rate-limit state from
 // `otp_cooldown` / `otp_blocked`, and the code just sent, kept for 10.1.2.
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,8 +11,9 @@ import '../data/auth_repository.dart';
 import '../domain/otp.dart';
 import 'register_controller.dart';
 
-/// The clock the sheet's rate-limit countdown reads. Tests override it.
-final otpClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+/// The clock the OTP screens read (`package:clock`, like `ResendTimer`), so
+/// a send time and the resend countdown agree. Tests override it.
+final otpClockProvider = Provider<DateTime Function()>((ref) => clock.now);
 
 /// What a sheet sends a code for.
 @immutable

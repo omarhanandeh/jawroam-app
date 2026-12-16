@@ -480,7 +480,7 @@ Rules:
     - `otp_cooldown` and `otp_blocked` show the 10.1.1b banner using the server's `resend_cooldown` / `blocked_until`, with the CTA disabled.
     - Success opens 10.1.2.
 
-- [ ] **T-2.9: Verify OTP (10.1.2)**
+- [x] **T-2.9: Verify OTP (10.1.2)**
   - **Files:** `lib/features/auth/presentation/verify_otp_page.dart`, `verify_otp_controller.dart`.
   - **Screens:** 10.1.2. **API:** `POST /auth/otp/verify`, `POST /auth/otp/send` for resend (§4.2, §4.3). **Depends on:** T-2.7, T-2.8.
   - **Done when:**

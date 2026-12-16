@@ -267,7 +267,6 @@ void main() {
       const routes = {
         '/auth/login': '10',
         '/auth/register': '10.1',
-        '/auth/verify?purpose=register': '10.1.2',
         '/auth/forgot': '10.2',
         '/auth/reset-password': '10.3',
       };
@@ -276,6 +275,12 @@ void main() {
         expect(app.location, location);
         expect(screen(tester), id, reason: location);
       }
+      // 10.1.2 is a real page (T-2.9): with no code in memory it goes back
+      // to the start of its flow.
+      await app.go('/auth/verify?purpose=register');
+      expect(app.location, '/auth/register');
+      await app.go('/auth/verify?purpose=reset');
+      expect(app.location, '/auth/forgot');
     });
 
     testWidgets('an unknown legal document goes to the Store', (tester) async {

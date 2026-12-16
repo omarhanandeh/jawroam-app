@@ -31,6 +31,7 @@ import '../domain/otp.dart';
 import 'otp_send_controller.dart';
 import 'register_controller.dart';
 import 'register_page.dart';
+import 'verify_otp_page.dart';
 import 'widgets/auth_widgets.dart';
 
 /// Opens the sheet for [request]. Returns [OtpSent] once a code was sent,
@@ -48,7 +49,8 @@ Future<OtpSendOutcome?> showOtpMethodSheet(
 /// Sign-up's `onChecked` (T-2.6): opens the sheet for [draft], then 10.1.2
 /// once the code is sent. A phone taken meanwhile goes back to the form
 /// with the error on the phone field. Returns [SignUpReturn.editPhone] when
-/// "Edit" was tapped, so the form focuses its phone field.
+/// "Edit" was tapped on the sheet or on 10.1.2, so the form focuses its
+/// phone field.
 Future<SignUpReturn?> openSignUpOtpSheet(
   BuildContext context,
   SignUpDraft draft, {
@@ -61,7 +63,8 @@ Future<SignUpReturn?> openSignUpOtpSheet(
   if (!context.mounted) return null;
   switch (outcome) {
     case OtpSent(:final challenge):
-      openVerifyOtp(context, challenge, from: from);
+      final back = await openVerifyOtp(context, challenge, from: from);
+      if (back == VerifyReturn.editPhone) return SignUpReturn.editPhone;
     case OtpPhoneTaken(:final error):
       ProviderScope.containerOf(
         context,
@@ -76,8 +79,9 @@ Future<SignUpReturn?> openSignUpOtpSheet(
 }
 
 /// Opens 10.1.2 for [challenge], first telling the user when the server
-/// sent SMS instead of the WhatsApp they picked.
-void openVerifyOtp(
+/// sent SMS instead of the WhatsApp they picked. Completes with what 10.1.2
+/// pops ([VerifyReturn.editPhone] after "تعديل").
+Future<VerifyReturn?> openVerifyOtp(
   BuildContext context,
   OtpChallenge challenge, {
   String? from,
@@ -90,7 +94,7 @@ void openVerifyOtp(
       duration: const Duration(seconds: 4),
     );
   }
-  context.push(
+  return context.push<VerifyReturn>(
     AppRoutes.verifyLocation(purpose: challenge.purpose, from: from),
   );
 }
