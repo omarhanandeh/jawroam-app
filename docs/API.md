@@ -6,8 +6,8 @@
 
 **Sources:**
 - Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
-- **Pinned base commit:** `origin/getroamify-integration` **`e6769f2`** (2026-12-15, "Merge pull request #148 from omarhanandeh/legal-name-footer"). It includes the coupons feature (PR #146) that §6.1 and §6.2 use. PRs #147 and #148 (legal business name in the footer, terms, privacy and SEO JSON-LD) only touch `frontend/`, so the contract is unchanged; `config/legal.php` is untouched.
-- **The base branch moves fast.** Before starting each backend group (§11), fetch, compare the branch tip with the pinned commit (`git log e6769f2..origin/getroamify-integration`), re-check the services that group reuses, then update the pinned commit here.
+- **Pinned base commit:** `origin/getroamify-integration` **`80125e3`** (2026-12-16, "Merge pull request #149 from omarhanandeh/otp-paste-fix"). It includes the coupons feature (PR #146) that §6.1 and §6.2 use. PRs #147 and #148 (legal business name in the footer, terms, privacy and SEO JSON-LD) and #149 (website OTP input paste/autofill fix, `frontend/components/ui/otp-input.tsx` only) only touch `frontend/`, so the contract is unchanged; `config/legal.php`, `OtpService` and the OTP controllers are untouched.
+- **The base branch moves fast.** Before starting each backend group (§11), fetch, compare the branch tip with the pinned commit (`git log 80125e3..origin/getroamify-integration`), re-check the services that group reuses, then update the pinned commit here.
 - That branch sells packages from **two eSIM providers**: eSIM Access and **Roamify**. Each location picks one provider in `countries.supplier`, and `EsimPackage::fromSelectedSupplier()` applies that choice. The contract hides the provider from the app; where the providers behave differently, this document says so.
 - The old `mobile-api` branch was read only to understand the business logic. Nothing in this contract depends on it.
 

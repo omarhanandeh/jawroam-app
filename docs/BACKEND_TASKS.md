@@ -6,7 +6,7 @@ This file breaks the backend MVP from [API.md](API.md) §11 into small tasks, do
 - **Branch:** `mobile-v1`, created from the latest `origin/getroamify-integration`.
 - **Contract:** [API.md](API.md). The app-side tasks are in [TASKS.md](TASKS.md).
 
-Everything here was checked against `origin/getroamify-integration` at **`e6769f2`** (2026-12-15, after PRs #147 and #148, which only change `frontend/`; `config/legal.php` is unchanged), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
+Everything here was checked against `origin/getroamify-integration` at **`80125e3`** (2026-12-16, after PRs #147, #148 and #149, which only change `frontend/`; `config/legal.php`, `OtpService` and the OTP controllers are unchanged), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
 
 ---
 
@@ -27,7 +27,7 @@ A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.
 
 | ID | Decision | Tasks affected |
 |---|---|---|
-| **R1** | The branch is **`mobile-v1`**, from the latest `origin/getroamify-integration`, pinned at `e6769f2`. The pin is re-checked before each group. | Setup |
+| **R1** | The branch is **`mobile-v1`**, from the latest `origin/getroamify-integration`, pinned at `80125e3` (was `e6769f2`). The pin is re-checked before each group. | Setup |
 | **R2** | **Promo codes are in the MVP.** `GET /checkout/options` and `POST /orders` take an optional `coupon_code`, using the coupons from PR #146 (`CouponService`, `DiscountService::forQuote(..., $coupon)`, `CliqCheckoutService::start(..., $couponCode)`). | B-7.1, B-7.2, B-7.3, B-7.4 |
 | **R3** | No per-phone `mobile-otp` limiter, so `otp_cooldown` always reaches the app. | B-1.1, B-4.5 |
 | **R4** | A suspended user gets **403 `account_suspended`** everywhere, including on 🔒 endpoints with a valid token. | B-3.3 |
@@ -351,7 +351,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 3: Mobile tokens and login
 
-- [ ] **B-3.1: Install Sanctum (token mode only)** *(C4)*
+- [x] **B-3.1: Install Sanctum (token mode only)** *(C4)*
   - **Files:** `composer.json` / `composer.lock` (`laravel/sanctum:^3.3`); `config/sanctum.php` (published; `expiration = null`; `stateful` left as it is but unused); `app/Models/User.php` (`HasApiTokens`); `~/esim/CLAUDE.md` (update the Auth line: website auth stays custom, and the mobile API uses Sanctum personal access tokens).
   - **Don't:**
     - publish or run Sanctum's migration (`personal_access_tokens` is already in `database/migrations/` from the initial commit);
