@@ -250,5 +250,19 @@
   "couponPackageOfferBetter": "The package’s own discount saves you more, so we kept it.",
   "couponNoSaving": "This code doesn’t save anything at this price.",
   "couponBelowMinimumPrice": "The price is already at its minimum, so the code can’t take more off.",
-  "couponUnknown": "We couldn’t use this code."
+  "couponUnknown": "We couldn’t use this code.",
+  "cliqAliasLabel": "CliQ alias",
+  "cliqAmountLabel": "Amount",
+  "cliqAmountHelper": "Transfer the exact amount",
+  "cliqReferenceLabel": "Reference number",
+  "cliqReferenceHelper": "Write it in the note or purpose field in your bank app",
+  "cliqStepOpenBank": "Open your bank app and choose a CliQ transfer",
+  "cliqStepTransfer": "Send the amount to {alias} and write the reference number in the note",
+  "cliqStepComplete": "After the transfer, come back here and tap Complete order",
+  "cliqDailyNote": "You can place one CliQ order a day.",
+  "cliqGuideSemantics": "How to pay with CliQ",
+  "payErrorTryLater": "Payment isn’t available right now. Try again in a little while.",
+  "payErrorBadRequest": "Something was wrong with the order details. Go back to the package and pick it again.",
+  "payErrorTitle": "We couldn’t place the order",
+  "payErrorSupportMessage": "Hi, I tried to pay in the app and it didn’t work."
 }

@@ -1603,6 +1603,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نستخدم هالكود.'**
   String get couponUnknown;
+
+  /// 04b copy row: the CliQ alias to transfer to.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم (CliQ Alias)'**
+  String get cliqAliasLabel;
+
+  /// 04b copy row: the amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get cliqAmountLabel;
+
+  /// 04b: under the amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل المبلغ بالزبط'**
+  String get cliqAmountHelper;
+
+  /// 04b copy row: the 6-digit payment reference.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المرجع'**
+  String get cliqReferenceLabel;
+
+  /// 04b: under the reference, in red.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك'**
+  String get cliqReferenceHelper;
+
+  /// 04b guide, step 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق بنكك واختار تحويل CliQ'**
+  String get cliqStepOpenBank;
+
+  /// 04b guide, step 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل المبلغ على {alias} واكتب رقم المرجع بالملاحظات'**
+  String cliqStepTransfer(String alias);
+
+  /// 04b guide, step 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التحويل، ارجع هون واكبس إتمام الطلب'**
+  String get cliqStepComplete;
+
+  /// 04b: one CliQ order per day (API.md §6.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح طلب CliQ واحد باليوم.'**
+  String get cliqDailyNote;
+
+  /// Screen reader label of the 3-step guide.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات الدفع بـ CliQ'**
+  String get cliqGuideSemantics;
+
+  /// POST /orders 503 currency_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع مش متاح هلأ. جرّب كمان شوي.'**
+  String get payErrorTryLater;
+
+  /// POST /orders days_required or validation_failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار خطأ بتفاصيل الطلب. ارجع للباقة واختارها من جديد.'**
+  String get payErrorBadRequest;
+
+  /// Title of the error card after a failed Pay now.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نعمل الطلب'**
+  String get payErrorTitle;
+
+  /// Prefilled WhatsApp message after an unknown Pay now error.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، حاولت أدفع على التطبيق وما زبط.'**
+  String get payErrorSupportMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
+import 'package:jawroam_app/core/models/pagination.dart';
 import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
+import 'package:jawroam_app/core/widgets/copy_row.dart';
 import 'package:jawroam_app/core/widgets/device_compat_row.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
@@ -23,8 +25,10 @@ import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_details.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
+import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,9 +38,15 @@ import '../../../helpers/test_app.dart';
 
 /// Wraps the mock repository: can hold "Pay now" and fail the next load.
 class _Checkout implements CheckoutRepository {
-  _Checkout(this.inner);
+  _Checkout(this.inner, this.lookups);
 
   final CheckoutRepository inner;
+
+  /// The `GET /esims` calls of the lost-response recovery.
+  final _Orders lookups;
+
+  /// Creates the order, then loses the answer (a network error).
+  bool loseResponse = false;
   ApiException? failLoad;
 
   /// Answers like a server that doesn't send `destination` yet.
@@ -96,19 +106,77 @@ class _Checkout implements CheckoutRepository {
     await holdOrder?.future;
     final error = failOrder;
     if (error != null) throw error;
-    return inner.createOrder(packageId, days, couponCode: couponCode);
+    final order = await inner.createOrder(
+      packageId,
+      days,
+      couponCode: couponCode,
+    );
+    if (loseResponse) {
+      loseResponse = false;
+      throw const ApiException(errorCode: ApiErrorCode.networkError);
+    }
+    return order;
   }
+}
+
+/// Wraps the mock orders repository: counts the lookups and can fail them.
+class _Orders implements OrdersRepository {
+  OrdersRepository? inner;
+  final statuses = <OrderStatus?>[];
+  ApiException? failList;
+
+  @override
+  Future<OrderPage> list({
+    int page = 1,
+    int perPage = Pagination.defaultPerPage,
+    OrderStatus? status,
+  }) async {
+    statuses.add(status);
+    final error = failList;
+    if (error != null) {
+      failList = null;
+      throw error;
+    }
+    return inner!.list(page: page, perPage: perPage, status: status);
+  }
+
+  @override
+  Future<Order> get(int id) => inner!.get(id);
 }
 
 void main() {
   late User user;
 
+  /// Every `POST /orders` error fixture but the coupon ones (T-3.6), as
+  /// the exception the repository throws for it.
+  final orderErrors = <String, ApiException>{};
+  const orderErrorCodes = [
+    'cliq_unavailable',
+    'cliq_jordan_only',
+    'cliq_jordan_package',
+    'package_not_supported',
+    'cliq_disabled',
+    'cliq_daily_limit',
+    'currency_unavailable',
+    'package_not_found',
+    'days_required',
+    'validation_failed',
+  ];
+
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    user = await MockFixtures().data(
+    final fixtures = MockFixtures();
+    user = await fixtures.data(
       'auth_me.json',
       (d) => User.fromJson(d['user'] as Map<String, dynamic>),
     );
+    for (final code in orderErrorCodes) {
+      final fixture = await fixtures.load('errors/$code.json');
+      orderErrors[code] = ApiException.fromResponse(
+        statusCode: fixture['http_status'] as int,
+        body: fixture['body'],
+      );
+    }
   });
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -122,6 +190,7 @@ void main() {
     final store = MemorySessionStore()
       ..write(StoredSession(token: '7|abc', user: user));
     late _Checkout checkout;
+    final lookups = _Orders();
     // A phone screen, so the whole page is built.
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
@@ -131,13 +200,22 @@ void main() {
       store: store,
       overrides: [
         compatStateProvider.overrideWithValue(compat),
+        ordersRepositoryProvider.overrideWith((ref) {
+          return lookups
+            ..inner = MockOrdersRepository(
+              ref.watch(mockFixturesProvider),
+              ref.watch(mockOrderBookProvider),
+              signedInPhone: () => ref.read(sessionProvider).user?.phone,
+              progression: MockOrderProgression.off,
+            );
+        }),
         checkoutRepositoryProvider.overrideWith((ref) {
           final inner = MockCheckoutRepository(
             ref.watch(mockFixturesProvider),
             ref.watch(mockOrderBookProvider),
             signedInPhone: () => ref.read(sessionProvider).user?.phone,
           );
-          checkout = _Checkout(inner);
+          checkout = _Checkout(inner, lookups);
           setup?.call(checkout);
           return checkout;
         }),
@@ -286,25 +364,6 @@ void main() {
       tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).screen,
       '06',
     );
-  });
-
-  testWidgets('a failed order shows the message and Pay now again', (
-    tester,
-  ) async {
-    await open(
-      tester,
-      '/checkout?package_id=303&days=30&slug=turkey',
-      setup: (c) => c.failOrder = const ApiException(
-        statusCode: 422,
-        errorCode: 'currency_unavailable',
-        message: 'العملة مش متاحة هلأ',
-      ),
-    );
-    await tester.tap(find.text('ادفع الآن'));
-    await tester.pumpAndSettle();
-    expect(find.text('العملة مش متاحة هلأ'), findsOneWidget);
-    expect(cta(tester).label, 'ادفع الآن');
-    expect(cta(tester).onPressed, isNotNull);
   });
 
   testWidgets('a load error retries', (tester) async {
@@ -552,6 +611,250 @@ void main() {
       );
       expect(total(tester), before);
       expect(cta(tester).onPressed, isNotNull);
+    });
+  });
+
+  group('CliQ details (04b)', () {
+    const location = '/checkout?package_id=302&days=15&slug=turkey';
+
+    testWidgets('the CliQ card expands with what to transfer', (tester) async {
+      await open(tester, location);
+      expect(find.text('رقم المرجع'), findsNothing);
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+
+      final card = tester.widget<SelectableOptionCard>(
+        find.byType(SelectableOptionCard),
+      );
+      expect(card.selected, isTrue);
+      expect(find.byType(CliqDetailsView), findsOneWidget);
+      final rows = tester
+          .widgetList<CopyRow>(find.byType(CopyRow))
+          .map((r) => (r.label, r.clipboardText))
+          .toList();
+      expect(rows.map((r) => r.$1), [
+        'اسم المستخدم (CliQ Alias)',
+        'المبلغ',
+        'رقم المرجع',
+      ]);
+      expect(rows[0].$2, 'JAWROAM');
+      expect(rows[1].$2, '8.55');
+      expect(rows[2].$2, matches(RegExp(r'^\d{6}$')));
+      expect(find.text('حوّل المبلغ بالزبط'), findsOneWidget);
+      expect(
+        find.text('اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك'),
+        findsOneWidget,
+      );
+      expect(find.text('افتح تطبيق بنكك واختار تحويل CliQ'), findsOneWidget);
+      expect(
+        find.textContaining('واكتب رقم المرجع بالملاحظات'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('بعد التحويل، ارجع هون واكبس إتمام الطلب'),
+        findsOneWidget,
+      );
+      expect(find.text('مسموح طلب CliQ واحد باليوم.'), findsOneWidget);
+      // No countdown: a CliQ order doesn't expire.
+      expect(find.byIcon(Symbols.schedule), findsNothing);
+      expect(find.textContaining('دقيقة'), findsNothing);
+
+      expect(cta(tester).label, 'إتمام الطلب');
+      expect(cta(tester).leadingIcon, Symbols.check);
+      // The promo code is locked once the order exists.
+      expect(
+        tester.widget<PromoCodeRow>(find.byType(PromoCodeRow)).enabled,
+        isFalse,
+      );
+    });
+  });
+
+  group('POST /orders errors', () {
+    const location = '/checkout?package_id=302&days=15&slug=turkey';
+    const blockedMessages = {
+      'cliq_unavailable':
+          'الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.',
+      'cliq_jordan_only': 'الدفع بـ CliQ متاح بس للحسابات برقم أردني.',
+      'cliq_jordan_package': 'الدفع بـ CliQ مش متاح لباقات الأردن.',
+      'package_not_supported': 'هالباقة ما بتنفع تندفع بـ CliQ.',
+      'cliq_disabled': 'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.',
+      'cliq_daily_limit': 'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+    };
+
+    Future<_Checkout> fail(WidgetTester tester, ApiException error) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        setup: (c) => c.failOrder = error,
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      return checkout;
+    }
+
+    Finder retry() => find.widgetWithText(AppButton, 'جرّب مرة ثانية');
+
+    test('every POST /orders error fixture is covered', () {
+      expect(orderErrors.keys, orderErrorCodes);
+      expect({
+        ...blockedMessages.keys,
+        'currency_unavailable',
+        'package_not_found',
+        'days_required',
+        'validation_failed',
+      }, orderErrorCodes.toSet());
+    });
+
+    testWidgets('the CliQ refusals and the daily limit disable CliQ', (
+      tester,
+    ) async {
+      for (final MapEntry(key: code, value: message)
+          in blockedMessages.entries) {
+        final checkout = await fail(tester, orderErrors[code]!);
+        final card = tester.widget<SelectableOptionCard>(
+          find.byType(SelectableOptionCard),
+        );
+        expect(card.subtitle, message, reason: code);
+        expect(card.enabled, isFalse, reason: code);
+        expect(cta(tester).onPressed, isNull, reason: code);
+        expect(retry(), findsNothing, reason: code);
+        expect(find.byType(WhatsAppSupportCard), findsOneWidget, reason: code);
+        // Nothing retries on its own.
+        await tester.pump(const Duration(minutes: 1));
+        expect(checkout.orders, 1, reason: code);
+      }
+    });
+
+    testWidgets('currency_unavailable says try later, with retry', (
+      tester,
+    ) async {
+      final checkout = await fail(tester, orderErrors['currency_unavailable']!);
+      expect(find.text('الدفع مش متاح هلأ. جرّب كمان شوي.'), findsOneWidget);
+      expect(cta(tester).onPressed, isNotNull);
+      checkout.failOrder = null;
+      await tester.tap(retry());
+      await tester.pumpAndSettle();
+      expect(checkout.orders, 2);
+      expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    testWidgets('package_not_found offers Back to store', (tester) async {
+      final (app, _) = await open(
+        tester,
+        location,
+        setup: (c) => c.failOrder = orderErrors['package_not_found'],
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(find.text('هالباقة ما عادت متاحة'), findsOneWidget);
+      expect(cta(tester).onPressed, isNull);
+      await tester.tap(find.widgetWithText(AppButton, 'ارجع للمتجر'));
+      await tester.pumpAndSettle();
+      expect(app.location, AppRoutes.store);
+      expect(find.byType(CheckoutPage), findsNothing);
+    });
+
+    testWidgets('days_required and validation_failed offer Back to package', (
+      tester,
+    ) async {
+      for (final code in ['days_required', 'validation_failed']) {
+        final (app, _) = await open(
+          tester,
+          location,
+          setup: (c) => c.failOrder = orderErrors[code],
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('صار خطأ بتفاصيل الطلب. ارجع للباقة واختارها من جديد.'),
+          findsOneWidget,
+          reason: code,
+        );
+        expect(cta(tester).onPressed, isNull, reason: code);
+        await tester.tap(find.widgetWithText(AppButton, 'ارجع للباقة'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CheckoutPage), findsNothing, reason: code);
+        expect(app.location, AppRoutes.store, reason: code);
+      }
+    });
+
+    testWidgets(
+      'an unknown code shows the server message, retry and WhatsApp',
+      (tester) async {
+        final checkout = await fail(
+          tester,
+          const ApiException(
+            statusCode: 500,
+            errorCode: 'something_new',
+            message: 'صار عنا خلل، جرّب بعد شوي',
+          ),
+        );
+        expect(find.text('صار عنا خلل، جرّب بعد شوي'), findsOneWidget);
+        expect(find.text('ما قدرنا نعمل الطلب'), findsOneWidget);
+        expect(find.byType(WhatsAppSupportCard), findsOneWidget);
+        expect(retry(), findsOneWidget);
+        checkout.failOrder = null;
+        await tester.tap(retry());
+        await tester.pumpAndSettle();
+        expect(cta(tester).label, 'إتمام الطلب');
+      },
+    );
+
+    testWidgets('an unknown code without a message is generic', (tester) async {
+      await fail(tester, const ApiException(errorCode: 'something_new'));
+      final message = lookupAppLocalizations(const Locale('ar'))
+          .errorGenericMessage;
+      expect(find.text(message), findsOneWidget);
+    });
+
+    testWidgets('a lost response opens the order it created', (tester) async {
+      final (app, checkout) = await open(
+        tester,
+        location,
+        setup: (c) => c.loseResponse = true,
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      // One POST, then the lookup found it: no second order.
+      expect(checkout.orders, 1);
+      expect(checkout.lookups.statuses, [OrderStatus.awaitingPayment]);
+      expect(find.byType(CliqDetailsView), findsOneWidget);
+      expect(cta(tester).label, 'إتمام الطلب');
+      await tester.tap(find.text('إتمام الطلب'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/checkout/pending/1301');
+    });
+
+    testWidgets('offline: retry looks for the order before posting again', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        setup: (c) {
+          c.failOrder = const ApiException(
+            errorCode: ApiErrorCode.networkError,
+          );
+          c.lookups.failList = const ApiException(
+            errorCode: ApiErrorCode.networkError,
+          );
+        },
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('تأكد من اتصالك بالإنترنت وجرّب مرة ثانية'),
+        findsOneWidget,
+      );
+      expect(checkout.lookups.statuses, hasLength(1));
+
+      checkout.failOrder = null;
+      await tester.tap(retry());
+      await tester.pumpAndSettle();
+      // It looked again (the first lookup failed), found nothing, posted.
+      expect(checkout.lookups.statuses, hasLength(2));
+      expect(checkout.orders, 2);
+      expect(cta(tester).label, 'إتمام الطلب');
     });
   });
 }

@@ -949,4 +949,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get couponUnknown => 'ما قدرنا نستخدم هالكود.';
+
+  @override
+  String get cliqAliasLabel => 'اسم المستخدم (CliQ Alias)';
+
+  @override
+  String get cliqAmountLabel => 'المبلغ';
+
+  @override
+  String get cliqAmountHelper => 'حوّل المبلغ بالزبط';
+
+  @override
+  String get cliqReferenceLabel => 'رقم المرجع';
+
+  @override
+  String get cliqReferenceHelper =>
+      'اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك';
+
+  @override
+  String get cliqStepOpenBank => 'افتح تطبيق بنكك واختار تحويل CliQ';
+
+  @override
+  String cliqStepTransfer(String alias) {
+    return 'حوّل المبلغ على $alias واكتب رقم المرجع بالملاحظات';
+  }
+
+  @override
+  String get cliqStepComplete => 'بعد التحويل، ارجع هون واكبس إتمام الطلب';
+
+  @override
+  String get cliqDailyNote => 'مسموح طلب CliQ واحد باليوم.';
+
+  @override
+  String get cliqGuideSemantics => 'خطوات الدفع بـ CliQ';
+
+  @override
+  String get payErrorTryLater => 'الدفع مش متاح هلأ. جرّب كمان شوي.';
+
+  @override
+  String get payErrorBadRequest =>
+      'صار خطأ بتفاصيل الطلب. ارجع للباقة واختارها من جديد.';
+
+  @override
+  String get payErrorTitle => 'ما قدرنا نعمل الطلب';
+
+  @override
+  String get payErrorSupportMessage => 'مرحبا، حاولت أدفع على التطبيق وما زبط.';
 }

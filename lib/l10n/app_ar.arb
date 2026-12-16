@@ -1217,5 +1217,66 @@
   "couponUnknown": "ما قدرنا نستخدم هالكود.",
   "@couponUnknown": {
     "description": "A coupon reason this app version doesn't know."
+  },
+  "cliqAliasLabel": "اسم المستخدم (CliQ Alias)",
+  "@cliqAliasLabel": {
+    "description": "04b copy row: the CliQ alias to transfer to."
+  },
+  "cliqAmountLabel": "المبلغ",
+  "@cliqAmountLabel": {
+    "description": "04b copy row: the amount."
+  },
+  "cliqAmountHelper": "حوّل المبلغ بالزبط",
+  "@cliqAmountHelper": {
+    "description": "04b: under the amount."
+  },
+  "cliqReferenceLabel": "رقم المرجع",
+  "@cliqReferenceLabel": {
+    "description": "04b copy row: the 6-digit payment reference."
+  },
+  "cliqReferenceHelper": "اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك",
+  "@cliqReferenceHelper": {
+    "description": "04b: under the reference, in red."
+  },
+  "cliqStepOpenBank": "افتح تطبيق بنكك واختار تحويل CliQ",
+  "@cliqStepOpenBank": {
+    "description": "04b guide, step 1."
+  },
+  "cliqStepTransfer": "حوّل المبلغ على {alias} واكتب رقم المرجع بالملاحظات",
+  "@cliqStepTransfer": {
+    "description": "04b guide, step 2.",
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "cliqStepComplete": "بعد التحويل، ارجع هون واكبس إتمام الطلب",
+  "@cliqStepComplete": {
+    "description": "04b guide, step 3."
+  },
+  "cliqDailyNote": "مسموح طلب CliQ واحد باليوم.",
+  "@cliqDailyNote": {
+    "description": "04b: one CliQ order per day (API.md §6.3)."
+  },
+  "cliqGuideSemantics": "خطوات الدفع بـ CliQ",
+  "@cliqGuideSemantics": {
+    "description": "Screen reader label of the 3-step guide."
+  },
+  "payErrorTryLater": "الدفع مش متاح هلأ. جرّب كمان شوي.",
+  "@payErrorTryLater": {
+    "description": "POST /orders 503 currency_unavailable."
+  },
+  "payErrorBadRequest": "صار خطأ بتفاصيل الطلب. ارجع للباقة واختارها من جديد.",
+  "@payErrorBadRequest": {
+    "description": "POST /orders days_required or validation_failed."
+  },
+  "payErrorTitle": "ما قدرنا نعمل الطلب",
+  "@payErrorTitle": {
+    "description": "Title of the error card after a failed Pay now."
+  },
+  "payErrorSupportMessage": "مرحبا، حاولت أدفع على التطبيق وما زبط.",
+  "@payErrorSupportMessage": {
+    "description": "Prefilled WhatsApp message after an unknown Pay now error."
   }
 }

@@ -47,10 +47,83 @@ CheckoutLoadFailure loadFailureFor(Object? error) => switch (error) {
   _ => CheckoutLoadFailure.retryable,
 };
 
-/// The text for a failed "Pay now" until T-3.7 gives each code its own:
-/// the server's message, or the offline or generic text.
-String payErrorMessage(AppLocalizations t, ApiException e) {
-  if (e.errorCode == ApiErrorCode.networkError) return t.errorOfflineMessage;
+/// The `POST /orders` codes checkout reacts to beyond the CliQ reasons
+/// (API.md §6.2).
+abstract final class OrderErrorCode {
+  static const String currencyUnavailable = 'currency_unavailable';
+}
+
+/// How the page handles a failed "Pay now" (API.md §6.2). The coupon codes
+/// never get here: they go under the promo field (T-3.6).
+enum PayFailureKind {
+  /// The five CliQ refusals and the daily limit: the CliQ card turns
+  /// disabled with its reason ([PayFailure.reason]). No retry.
+  blocked,
+
+  /// 503 `currency_unavailable`: "try again later", with retry.
+  tryLater,
+
+  /// 404 `package_not_found`: "Back to store".
+  packageGone,
+
+  /// `days_required`, `validation_failed`: "Back to package".
+  badRequest,
+
+  /// No answer (offline, timeout): retry, which first looks for the order.
+  offline,
+
+  /// Anything else: the server's message, retry and WhatsApp.
+  unknown,
+}
+
+class PayFailure {
+  const PayFailure(this.kind, this.error, {this.reason});
+
+  final PayFailureKind kind;
+  final ApiException error;
+
+  /// For [PayFailureKind.blocked].
+  final UnavailableReason? reason;
+
+  /// Whether "Pay now" can be tapped again.
+  bool get canRetry => switch (kind) {
+    PayFailureKind.tryLater ||
+    PayFailureKind.offline ||
+    PayFailureKind.unknown => true,
+    PayFailureKind.blocked ||
+    PayFailureKind.packageGone ||
+    PayFailureKind.badRequest => false,
+  };
+}
+
+PayFailure payFailureFor(ApiException e) {
+  final reason = UnavailableReason.parse(e.errorCode);
+  if (reason != UnavailableReason.unknown) {
+    return PayFailure(PayFailureKind.blocked, e, reason: reason);
+  }
+  final kind = switch (e.errorCode) {
+    OrderErrorCode.currencyUnavailable => PayFailureKind.tryLater,
+    CheckoutErrorCode.packageNotFound => PayFailureKind.packageGone,
+    CheckoutErrorCode.daysRequired ||
+    ApiErrorCode.validationFailed => PayFailureKind.badRequest,
+    ApiErrorCode.networkError => PayFailureKind.offline,
+    _ => PayFailureKind.unknown,
+  };
+  return PayFailure(kind, e);
+}
+
+/// The message for [failure], shown next to the CliQ card.
+String payFailureMessage(AppLocalizations t, PayFailure failure) =>
+    switch (failure.kind) {
+      PayFailureKind.blocked => unavailableReasonMessage(t, failure.reason!),
+      PayFailureKind.tryLater => t.payErrorTryLater,
+      PayFailureKind.packageGone => t.checkoutPackageGoneTitle,
+      PayFailureKind.badRequest => t.payErrorBadRequest,
+      PayFailureKind.offline => t.errorOfflineMessage,
+      PayFailureKind.unknown => _serverMessage(t, failure.error),
+    };
+
+String _serverMessage(AppLocalizations t, ApiException e) {
   final message = e.message?.trim() ?? '';
   return message.isEmpty ? t.errorGenericMessage : message;
 }

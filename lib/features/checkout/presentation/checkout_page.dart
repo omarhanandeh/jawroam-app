@@ -1,17 +1,21 @@
-// Checkout (04, 04a; Stitch `bdeb977e`, `16346156`).
+// Checkout (04, 04a, 04b; Stitch `bdeb977e`, `16346156`, `17667204`).
 //
 // Top to bottom, 20px apart: the order summary with "تغيير", the device
 // row (04a when the phone doesn't support eSIM: a warning, never a block,
 // PLAN §0 #10), "وين نبعتلك الشريحة؟" with the read-only WhatsApp number,
-// the payment methods, the promo code and the price summary. The
-// sticky bar shows the total and "ادفع الآن".
+// the payment methods, the promo code and the price summary. The sticky
+// bar shows the total and "ادفع الآن".
 //
 // CliQ is the only method in the MVP; the card option isn't shown
 // (`features.card_payment`, PLAN §0.1). An unavailable CliQ stays on screen,
-// disabled, with its reason, and WhatsApp support under it. Once the order
-// exists the CTA becomes "إكمال الطلب" and opens the CliQ details (06).
-// Per-code order errors come with T-3.7; until then a failed "Pay now"
-// shows the server's message in a toast.
+// disabled, with its reason, and WhatsApp support under it.
+//
+// Once the order exists (04b), the CliQ card expands with the alias, amount
+// and reference and the 3-step guide, and the CTA becomes "إتمام الطلب",
+// which opens 06. A failed "Pay now" (API.md §6.2) either disables the
+// CliQ card with its reason (the five CliQ refusals and the daily limit),
+// or shows an error card under it: retry, "Back to store", "Back to
+// package", or the server's message with retry and WhatsApp.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +28,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
@@ -34,6 +37,7 @@ import '../../../core/widgets/whatsapp_support_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../packages/presentation/destination_packages_controller.dart';
 import '../domain/checkout_options.dart';
+import '../domain/order.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
 import 'widgets/checkout_sections.dart';
@@ -52,12 +56,7 @@ class CheckoutPage extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final provider = checkoutControllerProvider(request);
     final state = ref.watch(provider);
-
-    ref.listen(provider.select((s) => s.submitError), (_, error) {
-      if (error == null) return;
-      AppToast.show(context, payErrorMessage(t, error), icon: Symbols.error);
-      ref.read(provider.notifier).clearError();
-    });
+    final failure = state.payFailure;
 
     final options = state.options;
     final Widget body;
@@ -76,6 +75,16 @@ class CheckoutPage extends ConsumerWidget {
           destination: _destination(ref, options),
           phone: options.contactPhone ?? ref.watch(sessionProvider).user?.phone,
           promo: _promo(ref, state),
+          details: state.order?.cliq,
+          blockedReason: failure?.kind == PayFailureKind.blocked
+              ? failure!.reason
+              : null,
+          failure: failure == null || failure.kind == PayFailureKind.blocked
+              ? null
+              : _PayFailureCard(
+                  failure: failure,
+                  onRetry: ref.read(provider.notifier).pay,
+                ),
         );
         bar = _PayBar(request: request, state: state, method: method);
       }
@@ -139,13 +148,16 @@ void _backToPackage(BuildContext context) {
   }
 }
 
-class _Loaded extends StatelessWidget {
+class _Loaded extends StatefulWidget {
   const _Loaded({
     required this.options,
     required this.method,
     required this.destination,
     required this.phone,
     required this.promo,
+    this.details,
+    this.blockedReason,
+    this.failure,
   });
 
   final CheckoutOptions options;
@@ -156,12 +168,55 @@ class _Loaded extends StatelessWidget {
   /// The [PromoCodeRow].
   final Widget promo;
 
+  /// The order's CliQ details, once it exists (04b).
+  final CliqDetails? details;
+
+  /// Why `POST /orders` refused CliQ.
+  final UnavailableReason? blockedReason;
+
+  /// The [_PayFailureCard] after any other failed "Pay now".
+  final Widget? failure;
+
+  @override
+  State<_Loaded> createState() => _LoadedState();
+}
+
+class _LoadedState extends State<_Loaded> {
+  final _cliqKey = GlobalKey();
+  final _failureKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(_Loaded old) {
+    super.didUpdateWidget(old);
+    // Bring the CliQ details, or the error, into view when they appear.
+    final key = old.details == null && widget.details != null
+        ? _cliqKey
+        : old.failure == null && widget.failure != null
+        ? _failureKey
+        : null;
+    if (key == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = key.currentContext;
+      if (target == null || !target.mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final phone = this.phone;
+    final options = widget.options;
+    final destination = widget.destination;
+    final phone = widget.phone;
+    final failure = widget.failure;
     final locale = Localizations.localeOf(context);
     const gap = SizedBox(height: CheckoutPage.blockGap);
+    final blocked = !options.hasAvailableMethod || widget.blockedReason != null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -182,8 +237,13 @@ class _Loaded extends StatelessWidget {
         gap,
         CheckoutHeading(t.checkoutPaymentTitle),
         const SizedBox(height: 12),
-        CliqMethodCard(option: method),
-        if (!options.hasAvailableMethod) ...[
+        CliqMethodCard(
+          key: _cliqKey,
+          option: widget.method,
+          blockedReason: widget.blockedReason,
+          details: widget.details,
+        ),
+        if (blocked) ...[
           const SizedBox(height: 12),
           WhatsAppSupportCard.compact(
             title: t.checkoutNoMethodSubtitle,
@@ -192,10 +252,108 @@ class _Loaded extends StatelessWidget {
             ),
           ),
         ],
+        if (failure != null) ...[
+          const SizedBox(height: 12),
+          KeyedSubtree(key: _failureKey, child: failure),
+        ],
         gap,
-        promo,
+        widget.promo,
         gap,
-        PriceSummaryCard(option: method),
+        PriceSummaryCard(option: widget.method),
+      ],
+    );
+  }
+}
+
+/// What a failed "Pay now" says, with what the customer can do next: try
+/// again, go back to the store or the package, or message support.
+class _PayFailureCard extends StatelessWidget {
+  const _PayFailureCard({required this.failure, required this.onRetry});
+
+  final PayFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final kind = failure.kind;
+    final Widget? action = switch (kind) {
+      PayFailureKind.tryLater ||
+      PayFailureKind.offline ||
+      PayFailureKind.unknown => AppButton.secondary(
+        label: t.actionRetry,
+        leadingIcon: Symbols.refresh,
+        expand: true,
+        onPressed: onRetry,
+      ),
+      PayFailureKind.packageGone => AppButton.primary(
+        label: t.checkoutBackToStore,
+        expand: true,
+        onPressed: () => context.go(AppRoutes.store),
+      ),
+      PayFailureKind.badRequest => AppButton.primary(
+        label: t.checkoutBackToPackage,
+        expand: true,
+        onPressed: () => _backToPackage(context),
+      ),
+      PayFailureKind.blocked => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: colors.errorContainer.withValues(alpha: 0.35),
+              borderRadius: AppRadius.rLg,
+              border: Border.all(color: colors.error.withValues(alpha: 0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Symbols.error, size: 24, color: colors.error),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text(
+                            t.payErrorTitle,
+                            style: AppTextStyles.labelLg.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            payFailureMessage(t, failure),
+                            style: AppTextStyles.bodyMd.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                ?action,
+              ],
+            ),
+          ),
+        ),
+        if (kind == PayFailureKind.unknown)
+          WhatsAppSupportCard.compact(
+            title: t.checkoutNoMethodSubtitle,
+            message: t.payErrorSupportMessage,
+          ),
       ],
     );
   }
@@ -290,7 +448,7 @@ class _PayBar extends ConsumerWidget {
     if (order != null) {
       cta = AppButton.primary(
         label: t.checkoutCompleteOrder,
-        trailingIcon: Symbols.arrow_forward,
+        leadingIcon: Symbols.check,
         expand: true,
         onPressed: () =>
             context.pushReplacement(AppRoutes.checkoutPending(order.id)),

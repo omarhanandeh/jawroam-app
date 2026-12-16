@@ -593,7 +593,7 @@ Rules:
     - Every coupon reason in API.md §6.1 has an ar/en message.
     - Widget tests cover apply → applied, apply → each kind of reason, remove, and a coupon error on "Pay now".
 
-- [ ] **T-3.7: CliQ details (04b)**
+- [x] **T-3.7: CliQ details (04b)**
   - **Files:** `lib/features/checkout/presentation/widgets/cliq_details.dart`, `checkout_controller.dart`.
   - **What it shows:**
     - After `POST /orders`, the CliQ card expands: Alias, Amount and Reference, each in a `CopyRow`, plus the 3-step guide.

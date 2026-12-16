@@ -938,4 +938,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couponUnknown => 'We couldn’t use this code.';
+
+  @override
+  String get cliqAliasLabel => 'CliQ alias';
+
+  @override
+  String get cliqAmountLabel => 'Amount';
+
+  @override
+  String get cliqAmountHelper => 'Transfer the exact amount';
+
+  @override
+  String get cliqReferenceLabel => 'Reference number';
+
+  @override
+  String get cliqReferenceHelper =>
+      'Write it in the note or purpose field in your bank app';
+
+  @override
+  String get cliqStepOpenBank =>
+      'Open your bank app and choose a CliQ transfer';
+
+  @override
+  String cliqStepTransfer(String alias) {
+    return 'Send the amount to $alias and write the reference number in the note';
+  }
+
+  @override
+  String get cliqStepComplete =>
+      'After the transfer, come back here and tap Complete order';
+
+  @override
+  String get cliqDailyNote => 'You can place one CliQ order a day.';
+
+  @override
+  String get cliqGuideSemantics => 'How to pay with CliQ';
+
+  @override
+  String get payErrorTryLater =>
+      'Payment isn’t available right now. Try again in a little while.';
+
+  @override
+  String get payErrorBadRequest =>
+      'Something was wrong with the order details. Go back to the package and pick it again.';
+
+  @override
+  String get payErrorTitle => 'We couldn’t place the order';
+
+  @override
+  String get payErrorSupportMessage =>
+      'Hi, I tried to pay in the app and it didn’t work.';
 }

@@ -1,8 +1,9 @@
 // Golden images of checkout, in Arabic and English, at 390×844: 04 with a
 // supported phone and 04a with a phone without eSIM. Compared with the
 // Stitch frames "04 - Checkout" `bdeb977e` and "04a - Checkout (Not
-// Supported)" `16346156`, without the card, Apple Pay and email field, and
-// the promo row applied and refused, scrolled to the bottom.
+// Supported)" `16346156`, without the card, Apple Pay and email field; the
+// promo row applied and refused, scrolled to the bottom; and 04b (Stitch
+// `17667204`) without its countdown.
 
 import 'dart:async';
 
@@ -119,6 +120,23 @@ void main() {
         );
       });
     }
+
+    testWidgets('04b CliQ details, $lang', (tester) async {
+      await open(
+        tester,
+        locale,
+        cases.values.first,
+        location: '/checkout?package_id=302&days=15&slug=turkey',
+      );
+      await tester.tap(
+        find.text(locale.languageCode == 'ar' ? 'ادفع الآن' : 'Pay now'),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(CheckoutPage),
+        matchesGoldenFile(goldenFile('04b_cliq_details', locale)),
+      );
+    });
 
     testWidgets('04 promo code applied, $lang', (tester) async {
       await promo(tester, locale, 'SAVE10');

@@ -22,9 +22,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/json_read.dart';
 import '../../../core/network/api_exception.dart';
+import '../../esims/data/orders_repository.dart';
 import '../data/checkout_repository.dart';
 import '../domain/checkout_options.dart';
 import '../domain/order.dart';
+import 'checkout_errors.dart';
 
 /// What `/checkout?package_id=&days=&slug=` asks for.
 @immutable
@@ -135,8 +137,13 @@ class CheckoutState {
   /// Set on [CheckoutStep.ordered].
   final Order? order;
 
-  /// Why the last "Pay now" failed, on [CheckoutStep.options].
+  /// Why the last "Pay now" failed, on [CheckoutStep.options]. Never a
+  /// coupon error: those go to [couponReason].
   final ApiException? submitError;
+
+  /// What the page does about [submitError].
+  PayFailure? get payFailure =>
+      submitError == null ? null : payFailureFor(submitError!);
 
   /// An "Apply" or "Remove" is reloading the options.
   final bool couponBusy;
@@ -162,11 +169,14 @@ class CheckoutState {
   /// Whether "Apply" and "Remove" can be tapped.
   bool get canEditCoupon => step == CheckoutStep.options && !couponBusy;
 
-  /// Whether "Pay now" can be tapped.
+  /// Whether "Pay now" can be tapped. It stays disabled after an error
+  /// that a second try can't fix (a CliQ refusal, the daily limit, a gone
+  /// package or a bad request).
   bool get canPay =>
       step == CheckoutStep.options &&
       !couponBusy &&
-      (method?.available ?? false);
+      (method?.available ?? false) &&
+      (payFailure?.canRetry ?? true);
 
   @override
   bool operator ==(Object other) =>
@@ -283,27 +293,60 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
   }
 
+  /// How recent an awaiting-payment order must be to count as the one a
+  /// lost `POST /orders` response created.
+  static const Duration recoveryWindow = Duration(minutes: 10);
+
+  /// The last `POST /orders` got no answer: it may have created the order.
+  bool _maybeCreated = false;
+
   /// `POST /orders` with CliQ, and the applied code if any. Returns the
   /// order, or `null` when it failed (the state then has the error) or "Pay
   /// now" can't be tapped, for example while a request is in flight.
   ///
-  /// A coupon error drops the code: the options reload without it and the
-  /// reason shows under the promo field.
+  /// - A coupon error drops the code: the options reload without it and the
+  ///   reason shows under the promo field.
+  /// - When the response was lost, the order may exist: before trying again
+  ///   it looks for it with `GET /esims?status=awaiting_payment` and opens
+  ///   it instead of creating another (API.md §6.2).
   Future<Order?> pay() async {
     if (!state.canPay) return null;
     final options = state.options!;
     final coupon = state.appliedCoupon;
     state = CheckoutState.submitting(options);
     try {
+      if (_maybeCreated) {
+        final found = await _findCreated();
+        if (!ref.mounted) return null;
+        if (found != null) {
+          state = CheckoutState.ordered(options, found);
+          return found;
+        }
+      }
       final order = await ref
           .read(checkoutRepositoryProvider)
           .createOrder(request.packageId, request.days, couponCode: coupon);
+      _maybeCreated = false;
       if (ref.mounted) state = CheckoutState.ordered(options, order);
       return order;
     } on ApiException catch (e) {
       if (!ref.mounted) return null;
       final reason = CouponReason.tryParse(e.errorCode);
       if (reason == null) {
+        if (e.errorCode == ApiErrorCode.networkError) {
+          // The request may have reached the server. Look for the order
+          // right away; if that fails too, "Pay now" looks again first.
+          final firstLost = !_maybeCreated;
+          _maybeCreated = true;
+          if (firstLost) {
+            final found = await _findCreatedOrNull();
+            if (!ref.mounted) return null;
+            if (found != null) {
+              state = CheckoutState.ordered(options, found);
+              return found;
+            }
+          }
+        }
         state = CheckoutState.options(options, error: e);
         return null;
       }
@@ -317,18 +360,36 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
   }
 
-  /// Forgets the last order error, once the page has shown it.
-  void clearError() {
-    final options = state.options;
-    if (state.step == CheckoutStep.options &&
-        state.submitError != null &&
-        options != null) {
-      state = CheckoutState.options(
-        options,
-        couponBusy: state.couponBusy,
-        couponReason: state.couponReason,
-        couponError: state.couponError,
-      );
+  /// The order a lost `POST /orders` created: this package, CliQ, awaiting
+  /// payment and created within [recoveryWindow]. Throws when the list
+  /// can't be loaded; when nothing matches, the next "Pay now" creates the
+  /// order.
+  Future<Order?> _findCreated() async {
+    final orders = ref.read(ordersRepositoryProvider);
+    final page = await orders.list(status: OrderStatus.awaitingPayment);
+    _maybeCreated = false;
+    final since = DateTime.now().subtract(recoveryWindow);
+    for (final order in page.items) {
+      final created = order.createdAt;
+      if (order.paymentMethod != PaymentMethod.cliq ||
+          order.status != OrderStatus.awaitingPayment ||
+          order.package.packageId != request.packageId ||
+          created == null ||
+          created.isBefore(since)) {
+        continue;
+      }
+      // The list may leave the CliQ details out; the order itself has them.
+      return order.cliq != null ? order : await orders.get(order.id);
+    }
+    return null;
+  }
+
+  /// [_findCreated], or `null` when it fails (the flag stays set).
+  Future<Order?> _findCreatedOrNull() async {
+    try {
+      return await _findCreated();
+    } on ApiException {
+      return null;
     }
   }
 }

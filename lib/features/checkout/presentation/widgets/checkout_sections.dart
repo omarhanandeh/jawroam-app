@@ -28,7 +28,9 @@ import '../../../device_check/presentation/device_check_page.dart';
 import '../../../packages/domain/package.dart';
 import '../../../store/domain/destination.dart';
 import '../../domain/checkout_options.dart';
+import '../../domain/order.dart';
 import '../checkout_errors.dart';
+import 'cliq_details.dart';
 
 /// A white card with the L1 shadow: radius 12, 1px border, 16px padding.
 class CheckoutCard extends StatelessWidget {
@@ -237,27 +239,42 @@ class DeliverySection extends StatelessWidget {
 /// The CliQ card: selected while it can be used, otherwise disabled with the
 /// message for its `unavailable_reason`. It's never hidden (PLAN §0.1).
 class CliqMethodCard extends StatelessWidget {
-  const CliqMethodCard({super.key, required this.option});
+  const CliqMethodCard({
+    super.key,
+    required this.option,
+    this.blockedReason,
+    this.details,
+  });
 
   final PaymentMethodOption option;
+
+  /// Why `POST /orders` refused CliQ, which disables the card like an
+  /// `unavailable_reason` would.
+  final UnavailableReason? blockedReason;
+
+  /// The order's CliQ details, shown expanded once it exists (04b).
+  final CliqDetails? details;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final reason = option.unavailableReason;
+    final reason = blockedReason ?? option.unavailableReason;
+    final available = option.available && blockedReason == null;
     final percent = option.paymentDiscountPercent;
+    final details = this.details;
     return SelectableOptionCard(
       title: 'CliQ',
       titleDirection: TextDirection.ltr,
       subtitle: reason == null
-          ? t.checkoutCliqSubtitle
+          ? (details == null ? t.checkoutCliqSubtitle : null)
           : unavailableReasonMessage(t, reason),
-      badge: option.available && percent > 0
+      badge: available && percent > 0
           ? t.checkoutMethodDiscount(ltrIsolate(_percent(percent)))
           : null,
-      selected: option.available,
-      enabled: option.available,
-      onTap: option.available ? () {} : null,
+      selected: available,
+      enabled: available,
+      onTap: available ? () {} : null,
+      body: details == null ? null : CliqDetailsView(cliq: details),
     );
   }
 
