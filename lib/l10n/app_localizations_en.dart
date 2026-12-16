@@ -988,4 +988,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payErrorSupportMessage =>
       'Hi, I tried to pay in the app and it didn’t work.';
+
+  @override
+  String get orderPaymentCliq => 'CliQ';
+
+  @override
+  String get orderPaymentCard => 'Card';
+
+  @override
+  String get orderPaymentAgent => 'Via an agent';
+
+  @override
+  String get orderPaymentOther => 'Other method';
 }

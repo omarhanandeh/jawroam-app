@@ -10,10 +10,33 @@ import '../../../core/models/pagination.dart';
 import '../../../core/utils/package_title.dart';
 import '../../packages/domain/package.dart';
 import '../../store/domain/destination.dart';
-import 'checkout_options.dart';
 
 export '../../../core/models/order_status.dart';
-export 'checkout_options.dart' show PaymentMethod;
+
+/// `Order.payment_method` (API.md §2.4). Not the checkout's
+/// `PaymentMethod`: an order can also be placed by an agent, and a value
+/// this app doesn't know must never read as CliQ.
+enum OrderPaymentMethod {
+  cliq('cliq'),
+  card('card'),
+
+  /// Placed for the customer by an agent; no CliQ details.
+  agent('agent'),
+
+  /// A missing or unknown value; shows no CliQ details.
+  other('other');
+
+  const OrderPaymentMethod(this.wire);
+
+  final String wire;
+
+  static OrderPaymentMethod parse(Object? value) {
+    for (final method in [cliq, card, agent]) {
+      if (method.wire == value) return method;
+    }
+    return other;
+  }
+}
 
 /// `Order.cancel_reason`, set only when `status = cancelled`.
 enum CancelReason {
@@ -347,8 +370,9 @@ class Order {
     required this.esim,
   });
 
-  /// Parses an `Order`. Throws [FormatException] when `id`, `order_number`,
-  /// `price` or `package` is missing or invalid, so lists skip such a row.
+  /// Parses an `Order`. Throws [FormatException] when `id`, `order_number`
+  /// or `package` is missing or invalid, so lists skip such a row. A
+  /// missing `price` (legacy orders) reads as `null`.
   ///
   /// An unknown `status` reads as [OrderStatus.processing]: the order shows
   /// as being prepared, with no payment or install actions, and screens
@@ -358,11 +382,12 @@ class Order {
     final orderNumber = readNonEmptyString(json['order_number']);
     final price = readMoney(json['price']);
     final package = readMap(json['package']);
-    if (id == null || orderNumber == null || price == null || package == null) {
+    if (id == null || orderNumber == null || package == null) {
       throw FormatException('Invalid order: $json');
     }
     final status =
         OrderStatus.tryParse(json['status']) ?? OrderStatus.processing;
+    final paymentMethod = OrderPaymentMethod.parse(json['payment_method']);
     return Order(
       id: id,
       orderNumber: orderNumber,
@@ -370,13 +395,14 @@ class Order {
       cancelReason: status == OrderStatus.cancelled
           ? CancelReason.parse(json['cancel_reason'])
           : null,
-      paymentMethod:
-          PaymentMethod.tryParse(json['payment_method']) ?? PaymentMethod.cliq,
+      paymentMethod: paymentMethod,
       price: price,
       createdAt: readDateTime(json['created_at']),
       paidAt: readDateTime(json['paid_at']),
       package: OrderPackage.fromJson(package),
-      cliq: CliqDetails.fromJsonOrNull(json['cliq']),
+      cliq: paymentMethod == OrderPaymentMethod.cliq
+          ? CliqDetails.fromJsonOrNull(json['cliq'])
+          : null,
       discount: OrderDiscount.fromJsonOrNull(json['discount']),
       esim: OrderEsim.fromJsonOrNull(json['esim']),
     );
@@ -399,16 +425,17 @@ class Order {
   /// Set only when [status] is [OrderStatus.cancelled].
   final CancelReason? cancelReason;
 
-  /// Always CliQ in the MVP; an unknown value reads as CliQ.
-  final PaymentMethod paymentMethod;
+  /// A missing or unknown value is [OrderPaymentMethod.other].
+  final OrderPaymentMethod paymentMethod;
 
-  /// What the customer pays.
-  final Money price;
+  /// What the customer pays; `null` for legacy orders without a price
+  /// (shown as "—").
+  final Money? price;
   final DateTime? createdAt;
   final DateTime? paidAt;
   final OrderPackage package;
 
-  /// `null` for orders that aren't CliQ.
+  /// Set only for [OrderPaymentMethod.cliq] orders with complete details.
   final CliqDetails? cliq;
 
   /// `null` when the order wasn't discounted.
@@ -418,8 +445,8 @@ class Order {
   final OrderEsim? esim;
 
   /// The package price before discounts: `discount.original`, or [price]
-  /// when there's no discount.
-  Money get originalPrice => discount?.original ?? price;
+  /// when there's no discount (`null` when neither is known).
+  Money? get originalPrice => discount?.original ?? price;
 
   /// [OrderPackage.title].
   String title(Locale locale) => package.title(locale);

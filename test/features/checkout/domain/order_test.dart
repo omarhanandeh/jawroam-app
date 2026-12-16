@@ -36,12 +36,18 @@ void main() {
       'esim_failed.json': OrderStatus.failed,
       'orders_create.json': OrderStatus.awaitingPayment,
       'orders_create_coupon.json': OrderStatus.awaitingPayment,
+      'esim_agent.json': OrderStatus.active,
     };
     for (final MapEntry(key: name, value: status) in expected.entries) {
       test(name, () async {
         final o = await order(name);
         expect(o.status, status);
-        expect(o.paymentMethod, PaymentMethod.cliq);
+        expect(
+          o.paymentMethod,
+          name == 'esim_agent.json'
+              ? OrderPaymentMethod.agent
+              : OrderPaymentMethod.cliq,
+        );
         expect(o.orderNumber, startsWith('JW-'));
         expect(o.package.destination, isNotNull);
       });
@@ -74,7 +80,7 @@ void main() {
         d.packageDiscount.amount -
         d.couponDiscount.amount -
         d.paymentDiscount.amount;
-    expect(net, closeTo(o.price.amount, 0.001));
+    expect(net, closeTo(o.price!.amount, 0.001));
     expect(o.originalPrice, d.original);
 
     final esim = o.esim!;
@@ -98,6 +104,14 @@ void main() {
     expect(o.discount, isNull);
     expect(o.originalPrice, o.price);
     expect(o.esim!.expiresAt, isNull);
+    expect(o.installAvailable, isTrue);
+  });
+
+  test('agent order: no CliQ details', () async {
+    final o = await order('esim_agent.json');
+    expect(o.paymentMethod, OrderPaymentMethod.agent);
+    expect(o.cliq, isNull);
+    expect(o.price, const Money(9.0, 'JOD'));
     expect(o.installAvailable, isTrue);
   });
 
@@ -206,6 +220,43 @@ void main() {
       expect(o.title(en), isNotEmpty);
     });
 
+    test('payment method: unknown is other, never CliQ', () async {
+      final json = await raw('esim_awaiting_payment.json');
+      expect(Order.fromJson(json).paymentMethod, OrderPaymentMethod.cliq);
+      for (final (value, method) in [
+        ('card', OrderPaymentMethod.card),
+        ('agent', OrderPaymentMethod.agent),
+        ('wallet', OrderPaymentMethod.other),
+        ('other', OrderPaymentMethod.other),
+        (null, OrderPaymentMethod.other),
+      ]) {
+        // The cliq block is ignored unless the order is CliQ.
+        final o = Order.fromJson({...json, 'payment_method': value});
+        expect(o.paymentMethod, method, reason: '$value');
+        expect(o.cliq, isNull, reason: '$value');
+      }
+    });
+
+    test('a missing price is null', () async {
+      final json = await raw('esim_ready.json');
+      final o = Order.fromJson({...json, 'price': null});
+      expect(o.price, isNull);
+      expect(o.originalPrice, isNull);
+
+      final discounted = await raw('esim_active_data.json');
+      final d = Order.fromJson({...discounted, 'price': null});
+      expect(d.price, isNull);
+      expect(d.originalPrice, const Money(15.0, 'JOD'));
+    });
+
+    test('a legacy CliQ order without an amount has no CliQ details', () async {
+      final json = await raw('esim_cancelled.json');
+      (json['cliq'] as Map<String, dynamic>)['amount'] = null;
+      final o = Order.fromJson({...json, 'price': null});
+      expect(o.paymentMethod, OrderPaymentMethod.cliq);
+      expect(o.cliq, isNull);
+    });
+
     test('unknown CliQ status is null', () async {
       final json = await raw('esim_awaiting_payment.json');
       (json['cliq'] as Map<String, dynamic>)['status'] = 'held';
@@ -247,16 +298,15 @@ void main() {
       expect(OrderPage.fromJson(data).items, hasLength(count));
     });
 
-    test('a missing id or price throws', () async {
+    test('a missing id, order number or package throws', () async {
       final json = await raw('esim_ready.json');
-      expect(
-        () => Order.fromJson({...json, 'id': null}),
-        throwsFormatException,
-      );
-      expect(
-        () => Order.fromJson({...json, 'price': null}),
-        throwsFormatException,
-      );
+      for (final key in ['id', 'order_number', 'package']) {
+        expect(
+          () => Order.fromJson({...json, key: null}),
+          throwsFormatException,
+          reason: key,
+        );
+      }
       expect(() => Order.fromOrderData({}), throwsFormatException);
     });
 

@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 import '../models/money.dart';
 import '../theme/app_colors.dart';
 
-/// Shows [money] formatted for the current locale.
+/// Shows [money] formatted for the current locale, or [missing] ("—")
+/// when it's `null` (a legacy order without a price, API.md §2.4).
 ///
 /// Set [negative] for a discount line ("-1.30 د.أ"), and [strikethrough]
 /// for an original price next to a discounted one (muted and struck out
@@ -25,7 +26,10 @@ class PriceText extends StatelessWidget {
     this.textAlign,
   });
 
-  final Money money;
+  /// The text for a missing price.
+  static const String missing = '—';
+
+  final Money? money;
   final TextStyle? style;
   final bool negative;
   final bool strikethrough;
@@ -44,7 +48,7 @@ class PriceText extends StatelessWidget {
       );
     }
     return Text(
-      money.format(locale, negative: negative, isolateNumber: true),
+      money?.format(locale, negative: negative, isolateNumber: true) ?? missing,
       style: effective,
       textAlign: textAlign,
       maxLines: 1,

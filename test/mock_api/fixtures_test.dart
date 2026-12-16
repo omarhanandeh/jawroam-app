@@ -215,7 +215,7 @@ void checkOrder(Object? o, String where) {
   expectKeys(o, orderKeys, where);
   o as Json;
   expect(o['status'], isIn(orderStatuses), reason: where);
-  expect(o['payment_method'], 'cliq', reason: where);
+  expect(o['payment_method'], isIn(['cliq', 'card', 'agent']), reason: where);
   expect(
     o['cancel_reason'],
     o['status'] == 'cancelled' ? isIn(['rejected', 'cancelled']) : isNull,
@@ -226,10 +226,14 @@ void checkOrder(Object? o, String where) {
   final destination = (o['package'] as Json)['destination'];
   expectKeys(destination, orderDestinationKeys, '$where.package.destination');
 
-  expectKeys(o['cliq'], cliqKeys, '$where.cliq');
-  final cliq = o['cliq'] as Json;
-  expect(cliq['amount'], o['price'], reason: '$where: cliq.amount = price');
-  expect(cliq['payment_ref'], matches(RegExp(r'^\d{6}$')), reason: where);
+  if (o['payment_method'] == 'cliq') {
+    expectKeys(o['cliq'], cliqKeys, '$where.cliq');
+    final cliq = o['cliq'] as Json;
+    expect(cliq['amount'], o['price'], reason: '$where: cliq.amount = price');
+    expect(cliq['payment_ref'], matches(RegExp(r'^\d{6}$')), reason: where);
+  } else {
+    expect(o['cliq'], isNull, reason: '$where: cliq only for CliQ orders');
+  }
 
   final discount = o['discount'];
   if (discount != null) {
@@ -662,12 +666,15 @@ void main() {
       expect(order('cancelled')['status'], 'cancelled');
       expect(order('cancelled')['cancel_reason'], 'rejected');
       expect(order('failed')['status'], 'failed');
+      expect(order('agent')['payment_method'], 'agent');
+      expect(order('agent')['cliq'], isNull);
+      expect(order('agent')['status'], 'active');
 
       final ids = {
         for (final name in successFixtureNames())
           if (name.startsWith('esim_')) (dataOf(name)['order'] as Json)['id'],
       };
-      expect(ids, hasLength(10), reason: 'one distinct id per state fixture');
+      expect(ids, hasLength(11), reason: 'one distinct id per state fixture');
     });
 
     test('esims lists', () {

@@ -33,6 +33,11 @@ void main() {
       expect(find.text('${ltrIsolate('-1.30')} JOD'), findsOneWidget);
     });
 
+    testWidgets('a missing price shows a dash', (tester) async {
+      await pumpWidgetInApp(tester, child: const PriceText(null));
+      expect(find.text('—'), findsOneWidget);
+    });
+
     testWidgets('strikethrough is muted and struck out', (tester) async {
       await pumpWidgetInApp(
         tester,

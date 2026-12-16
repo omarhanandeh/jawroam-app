@@ -995,4 +995,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payErrorSupportMessage => 'مرحبا، حاولت أدفع على التطبيق وما زبط.';
+
+  @override
+  String get orderPaymentCliq => 'CliQ';
+
+  @override
+  String get orderPaymentCard => 'بطاقة';
+
+  @override
+  String get orderPaymentAgent => 'عن طريق وكيل';
+
+  @override
+  String get orderPaymentOther => 'طريقة دفع ثانية';
 }

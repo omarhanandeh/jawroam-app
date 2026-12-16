@@ -264,5 +264,9 @@
   "payErrorTryLater": "Payment isn’t available right now. Try again in a little while.",
   "payErrorBadRequest": "Something was wrong with the order details. Go back to the package and pick it again.",
   "payErrorTitle": "We couldn’t place the order",
-  "payErrorSupportMessage": "Hi, I tried to pay in the app and it didn’t work."
+  "payErrorSupportMessage": "Hi, I tried to pay in the app and it didn’t work.",
+  "orderPaymentCliq": "CliQ",
+  "orderPaymentCard": "Card",
+  "orderPaymentAgent": "Via an agent",
+  "orderPaymentOther": "Other method"
 }

@@ -1687,6 +1687,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحبا، حاولت أدفع على التطبيق وما زبط.'**
   String get payErrorSupportMessage;
+
+  /// Order payment method (API.md §2.4 payment_method = cliq).
+  ///
+  /// In ar, this message translates to:
+  /// **'CliQ'**
+  String get orderPaymentCliq;
+
+  /// Order payment method: card.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة'**
+  String get orderPaymentCard;
+
+  /// Order payment method: placed by an agent.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن طريق وكيل'**
+  String get orderPaymentAgent;
+
+  /// Order payment method the app doesn't know.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة دفع ثانية'**
+  String get orderPaymentOther;
 }
 
 class _AppLocalizationsDelegate

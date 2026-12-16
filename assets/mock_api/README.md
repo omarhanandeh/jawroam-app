@@ -61,6 +61,7 @@ For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` f
 | 1209 | `esim_cancelled.json` | `cancel_reason: rejected` |
 | 1210 | `esim_failed.json` | Failed |
 | 1211 | `orders_create_coupon.json` | Created with `SAVE10` |
+| 1212 | `esim_agent.json` | Active, `payment_method: agent`, `cliq: null`; not in the lists |
 
 `esims_list.json` holds 1201–1205 (so both 1203 without a discount and 1205 with a coupon), and `esims_list_page2.json` 1206–1210.
 

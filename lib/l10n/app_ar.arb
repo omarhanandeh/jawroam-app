@@ -1278,5 +1278,21 @@
   "payErrorSupportMessage": "مرحبا، حاولت أدفع على التطبيق وما زبط.",
   "@payErrorSupportMessage": {
     "description": "Prefilled WhatsApp message after an unknown Pay now error."
+  },
+  "orderPaymentCliq": "CliQ",
+  "@orderPaymentCliq": {
+    "description": "Order payment method (API.md §2.4 payment_method = cliq)."
+  },
+  "orderPaymentCard": "بطاقة",
+  "@orderPaymentCard": {
+    "description": "Order payment method: card."
+  },
+  "orderPaymentAgent": "عن طريق وكيل",
+  "@orderPaymentAgent": {
+    "description": "Order payment method: placed by an agent."
+  },
+  "orderPaymentOther": "طريقة دفع ثانية",
+  "@orderPaymentOther": {
+    "description": "Order payment method the app doesn't know."
   }
 }

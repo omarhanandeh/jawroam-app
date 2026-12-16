@@ -118,6 +118,7 @@ class MockOrdersRepository implements OrdersRepository {
     1209: 'esim_cancelled.json',
     1210: 'esim_failed.json',
     1211: 'orders_create_coupon.json',
+    1212: 'esim_agent.json',
   };
 
   @override

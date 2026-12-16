@@ -399,13 +399,14 @@ def esim(oid, activated=None, expires=None, ready=True, use=None):
 
 
 def order(oid, number, status, pkg, dest, price, created, paid_at, cliq_status,
-          disc=None, esim_=None, cancel_reason=None, ref="482913"):
+          disc=None, esim_=None, cancel_reason=None, ref="482913", method="cliq"):
+    # Only CliQ orders have a cliq block (API.md §2.4).
     return {
         "id": oid, "order_number": number, "status": status, "cancel_reason": cancel_reason,
-        "payment_method": "cliq", "price": money(price), "created_at": created,
+        "payment_method": method, "price": money(price), "created_at": created,
         "paid_at": paid_at, "package": order_pkg(pkg, dest),
         "cliq": {"payment_ref": ref, "alias": "JAWROAM", "amount": money(price),
-                 "status": cliq_status},
+                 "status": cliq_status} if method == "cliq" else None,
         "discount": disc, "esim": esim_,
     }
 
@@ -457,6 +458,13 @@ O["cancelled"] = order(
 O["failed"] = order(
     1210, "JW-20261001-0003", "failed", PKG_500MB, TR_DEST, 2.5,
     "2026-10-01T07:45:00+00:00", "2026-10-01T08:10:00+00:00", "approved", ref="118402")
+# Placed by an agent for this customer (linked by phone): no CliQ block. Only
+# GET /esims/1212 serves it; the lists keep their 10 CliQ orders.
+O["agent"] = order(
+    1212, "JW-20261207-0020", "active", PKG_3GB, TR_DEST, 9.0,
+    "2026-12-07T12:00:00+00:00", "2026-12-07T12:00:00+00:00", None, method="agent",
+    esim_=esim(1212, "2026-12-08T09:00:00+00:00", "2026-12-23T09:00:00+00:00",
+               use=usage(512 * 1024 * 1024, 3 * GB)))
 
 for state, o in O.items():
     write(f"esim_{state}.json", ok({"order": o}))

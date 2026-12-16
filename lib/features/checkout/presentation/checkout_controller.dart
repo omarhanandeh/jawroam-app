@@ -371,7 +371,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     final since = DateTime.now().subtract(recoveryWindow);
     for (final order in page.items) {
       final created = order.createdAt;
-      if (order.paymentMethod != PaymentMethod.cliq ||
+      if (order.paymentMethod != OrderPaymentMethod.cliq ||
           order.status != OrderStatus.awaitingPayment ||
           order.package.packageId != request.packageId ||
           created == null ||
