@@ -549,7 +549,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Migration:** adds `users.deleted_at` (nullable timestamp, indexed). It can be rolled back. **Depends on:** B-3.3.
   - **Done when:** the migration runs up and down on `laravel_test`, the existing suite passes, and a user with `deleted_at` set gets 401 on mobile.
 
-- [ ] **B-5.2: Extract the password change** 🔁
+- [x] **B-5.2: Extract the password change** 🔁
   - **Files:** `app/Services/Customer/CustomerPasswordService.php` (new; `change(user, current, new)` checks the current password and sets the new one, throwing or returning `wrong_password`), `Customer/ProfileController@changePassword` (calls the service and keeps rotating `api_token` as it does today).
   - **Depends on:** B-1.2.
   - **Done when:** `CustomerChangePasswordTest` passes unchanged, and the service has unit tests.
