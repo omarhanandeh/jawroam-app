@@ -169,9 +169,9 @@ write("destination_region.json", ok({
                  covered=42, validity="on_install", topup=True),
         EU_UNL[3],
         EU_UNL[7],
-        # Roamify: one offer for the whole duration; cap without a period.
+        # Roamify: one offer for the whole duration; the cap is per day (B-8.1).
         unl_pkg(450, "Europe Unlimited 10 Days", 10, 24.0,
-                {"data_gb": 1, "data_mb": 1024, "after_cap": "384 Kbps", "period": None},
+                {"data_gb": 1, "data_mb": 1024, "after_cap": "384 Kbps", "period": "day"},
                 popular=True, operators=EU_OPS, covered=42, validity=None, speed=None),
         EU_UNL[14],
         EU_UNL[30],

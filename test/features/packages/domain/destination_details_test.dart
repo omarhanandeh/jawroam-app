@@ -89,8 +89,8 @@ void main() {
       DurationChip(days: 15, count: 1),
       DurationChip(days: 30, count: 1),
     ]);
-    // eSIM Access: one offer per period, capped per day; Roamify: one
-    // offer, cap period unknown.
+    // eSIM Access: one offer per period; Roamify: one offer for its own
+    // duration. Both are capped per day (B-8.1).
     expect(details.offers.durations(PackageType.unlimited), const [
       DurationChip(days: 3, count: 1),
       DurationChip(days: 7, count: 1),
@@ -108,7 +108,7 @@ void main() {
     expect(unlimited.first.dailyCap!.perDay, isTrue);
     final roamify = unlimited.singleWhere((p) => p.packageId == 450);
     expect(roamify.days, 10);
-    expect(roamify.dailyCap!.perDay, isFalse);
+    expect(roamify.dailyCap!.perDay, isTrue);
     expect(roamify.validityStarts, isNull);
   });
 

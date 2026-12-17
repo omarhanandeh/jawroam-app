@@ -459,13 +459,17 @@ void main() {
       for (final p in packages) {
         checkPackage(p, 'destination_region.packages');
       }
+      // Roamify-style: one unlimited offer for its own duration (not one of
+      // eSIM Access's 3/7/14/30 periods), capped per day (B-8.1).
       final roamify = packages.where(
         (p) =>
             p['type'] == 'unlimited' &&
-            p['daily_cap'] != null &&
-            (p['daily_cap'] as Json)['period'] == null,
+            !const [3, 7, 14, 30].contains(p['days']),
       );
       expect(roamify, isNotEmpty);
+      for (final p in roamify) {
+        expect((p['daily_cap'] as Json)['period'], 'day');
+      }
     });
 
     test('tutorials', () {

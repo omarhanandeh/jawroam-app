@@ -357,7 +357,7 @@
           "data_gb": 1,
           "data_mb": 1024,
           "after_cap": "384 Kbps",
-          "period": null
+          "period": "day"
         },
         "price": {
           "amount": 24.0,
