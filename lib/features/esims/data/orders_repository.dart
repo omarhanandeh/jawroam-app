@@ -85,7 +85,10 @@ class MockOrderProgression {
 ///   few orders).
 /// - The signed-in phone [emptyPhone] has no fixture orders (11.1a).
 /// - `get` returns the order's fixture by id, or a created order, moved on
-///   by the [progression]. Any other id is 404 `order_not_found`.
+///   by the [progression]. The fixture order 1204 (ready, being prepared)
+///   gets its install data after [MockOrderProgression.callsPerStep] reads,
+///   as Roamify delivers late (11.1.1b's polling). Any other id is 404
+///   `order_not_found`.
 class MockOrdersRepository implements OrdersRepository {
   MockOrdersRepository(
     this._fixtures,
@@ -193,15 +196,40 @@ class MockOrdersRepository implements OrdersRepository {
       jsonDecode(jsonEncode(order)) as Map<String, dynamic>,
     );
 
+    final id = view['id'] as int;
+    final step = _book.pollCount(id) ~/ progression.callsPerStep;
+
+    // A fixture order that's ready but still being prepared (1204) gets its
+    // install data after one step, so 11.1.1b's polling ends.
+    if (fixture && _preparing(view)) {
+      if (poll) _book.countPoll(id);
+      if (step > 0) view['esim'] = await _readyEsim(id);
+      return view;
+    }
+
     final moves =
         view['status'] == OrderStatus.awaitingPayment.wire &&
         (!fixture || progression.includeFixtures);
     if (!moves) return view;
 
-    final id = view['id'] as int;
-    final step = _book.pollCount(id) ~/ progression.callsPerStep;
     if (poll) _book.countPoll(id);
     return _step(view, step);
+  }
+
+  /// Whether [view] is `ready` without its install data.
+  static bool _preparing(Map<String, dynamic> view) {
+    if (view['status'] != OrderStatus.ready.wire) return false;
+    final esim = view['esim'];
+    final install = esim is Map ? esim['install'] : null;
+    return install is Map && install['available'] != true;
+  }
+
+  /// The `esim` block of `esim_ready.json` (order 1203), with the install
+  /// links of order [id].
+  Future<Object?> _readyEsim(int id) async {
+    final ready = await _fixtures.load('esim_ready.json');
+    final esim = ((ready['data'] as Map)['order'] as Map)['esim'];
+    return jsonDecode(jsonEncode(esim).replaceAll('1203', '$id'));
   }
 
   /// The order [view] (`awaiting_payment`) after [step] steps.
@@ -228,13 +256,13 @@ class MockOrdersRepository implements OrdersRepository {
     if (progression.outcome == MockOrderOutcome.failed) {
       return view..['status'] = OrderStatus.failed.wire;
     }
-    final source = step == 2 ? 'esim_ready_preparing.json' : 'esim_ready.json';
-    final ready = await _fixtures.load(source);
-    final esim = ((ready['data'] as Map)['order'] as Map)['esim'];
-    // The ready fixture is order 1203; give its install data this order's id.
-    view['esim'] = jsonDecode(
-      jsonEncode(esim).replaceAll('1203', '${view['id']}'),
-    );
+    final id = view['id'] as int;
+    if (step == 2) {
+      final preparing = await _fixtures.load('esim_ready_preparing.json');
+      view['esim'] = ((preparing['data'] as Map)['order'] as Map)['esim'];
+    } else {
+      view['esim'] = await _readyEsim(id);
+    }
     return view..['status'] = OrderStatus.ready.wire;
   }
 

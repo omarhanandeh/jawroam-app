@@ -707,7 +707,7 @@ Rules:
     - An empty list shows a WhatsApp help card.
     - The markdown renders in both directions.
 
-- [ ] **T-4.5: Order details, ready to install (11.1.1b)**
+- [x] **T-4.5: Order details, ready to install (11.1.1b)**
   - **Files:** `lib/features/esims/presentation/widgets/ready_section.dart`.
   - **What it shows:**
     - The "delivered on WhatsApp" line.

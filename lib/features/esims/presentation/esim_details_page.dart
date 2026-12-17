@@ -3,8 +3,10 @@
 // - `awaiting_payment`, `processing`, `cancelled`, `failed`: [PendingSection]
 //   (11.1.1a; cancelled and failed are a read-only summary with the
 //   reason);
-// - `ready` (11.1.1b, T-4.5) and `active` / `expired` (11.1.1c, T-4.6):
-//   until those sections exist, the same summary with the status card.
+// - `ready`: [ReadySection] (11.1.1b), which polls while the install data
+//   is being prepared;
+// - `active` / `expired` (11.1.1c, T-4.6): until that section exists, the
+//   same summary with the status card.
 //
 // Pull to refresh reads the order again. A missing or unknown order (404
 // `order_not_found`) shows the error view with the server's message.
@@ -16,19 +18,35 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/launchers.dart' show UriLauncher;
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/install_card.dart'
+    show ShareLauncher, defaultShareLauncher;
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../checkout/domain/order.dart';
 import 'esim_details_controller.dart';
 import 'widgets/pending_section.dart';
+import 'widgets/ready_section.dart';
 
 class EsimDetailsPage extends ConsumerWidget {
-  const EsimDetailsPage({super.key, required this.orderId, this.launcher});
+  const EsimDetailsPage({
+    super.key,
+    required this.orderId,
+    this.platform,
+    this.launcher,
+    this.share = defaultShareLauncher,
+  });
 
   final int orderId;
 
-  /// Opens WhatsApp; the app's launcher when `null`. For tests.
+  /// For the install card's quick-install link; the theme's by default.
+  final TargetPlatform? platform;
+
+  /// Opens WhatsApp and quick install; the app's launcher when `null`. For
+  /// tests.
   final UriLauncher? launcher;
+
+  /// Opens the share sheet from the install card. For tests.
+  final ShareLauncher share;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,13 +97,19 @@ class EsimDetailsPage extends ConsumerWidget {
   }
 
   Widget _section(Order order) => switch (order.status) {
-    // 11.1.1b (T-4.5) and 11.1.1c (T-4.6) replace these with their own
-    // sections; until then they show the summary.
+    OrderStatus.ready => ReadySection(
+      key: ValueKey(order.id),
+      order: order,
+      platform: platform,
+      launcher: launcher,
+      share: share,
+    ),
+    // 11.1.1c (T-4.6) replaces these with its own section; until then they
+    // show the summary.
     OrderStatus.awaitingPayment ||
     OrderStatus.processing ||
     OrderStatus.cancelled ||
     OrderStatus.failed ||
-    OrderStatus.ready ||
     OrderStatus.active ||
     OrderStatus.expired => PendingSection(
       key: ValueKey(order.id),

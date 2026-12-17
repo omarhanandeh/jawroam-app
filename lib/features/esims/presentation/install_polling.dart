@@ -70,6 +70,17 @@ abstract class OrderPoller extends Notifier<AsyncValue<Order>> {
     _schedule();
   }
 
+  /// Takes [order], read by the page itself (11.1.1b's pull to refresh), as
+  /// the latest, and counts the next read from now. Unlike [seed] it
+  /// replaces an order already read.
+  void replace(Order order) {
+    if (_stopped || order.id != orderId) return;
+    _timer?.cancel();
+    state = AsyncData(order);
+    _due = false;
+    _schedule();
+  }
+
   /// The page became visible or hidden. Becoming visible runs a poll that
   /// fell due while hidden (and the first one).
   void setVisible(bool visible) {
