@@ -554,7 +554,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Depends on:** B-1.2.
   - **Done when:** `CustomerChangePasswordTest` passes unchanged, and the service has unit tests.
 
-- [ ] **B-5.3: Wrong-password limiter**
+- [x] **B-5.3: Wrong-password limiter**
   - **Files:** `RouteServiceProvider` (a `mobile-password` limiter: 5 wrong passwords per user per 15 minutes, giving 429 `too_many_attempts` with `retry_after`), `app/Support/Mobile/PasswordAttempts.php` (counts only **wrong** attempts, with `RateLimiter::hit`; a correct password clears it).
   - **API:** §5.1, §5.2, §5.4 (shared limit). **Depends on:** B-3.3.
   - **Done when:** tests show that wrong attempts from profile, password change and delete all share one counter, the 6th gives 429, and a correct password clears it.
