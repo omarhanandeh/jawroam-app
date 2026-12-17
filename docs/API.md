@@ -882,8 +882,8 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
 4. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
 
 ✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4, checked with `MobileOrderStatus::scopeTo()`), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
-- `message` (ar): "لا يمكن حذف الحساب لوجود طلب قيد الدفع أو قيد التجهيز. يمكنك حذفه بعد اكتمال الطلب أو إلغائه، أو التواصل مع الدعم."
-- `message` (en): "You can't delete your account while an order is awaiting payment or being processed. You can delete it once the order is completed or cancelled, or contact support."
+- `message` (ar): "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب."
+- `message` (en): "You can’t delete your account while an order is awaiting payment or being prepared. Wait until it’s done or cancelled, or contact us on WhatsApp."
 - `data`: `{ "open_orders": [ { "id": 1201, "order_number": "JW-20261211-0042", "status": "awaiting_payment" } ] }`, so the app can link to each order.
 
 The check runs after the password check, so a wrong password still gives `wrong_password` first.
