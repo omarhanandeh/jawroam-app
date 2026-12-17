@@ -127,6 +127,10 @@ Any other code on `otp/verify` succeeds. `register` creates no account; a succes
 | `POST /account/delete` | `current_password` `wrong-pass` | 403 `wrong_password` |
 | | `current_password` `locked-pass` | 429 `too_many_attempts` |
 | | `current_password` `open-orders` | 409 `account_has_open_orders` |
+| | Any other password, while the account's mock orders (`GET /esims`) include one `awaiting_payment` or `processing` | 409 `account_has_open_orders`, with those orders in `data.open_orders` |
+| Any | A name under 2 or over 100 characters, an invalid email, a new email without `current_password`, a new password under 8 characters, a `locale` other than `ar`/`en` | 422 `validation_failed` on that field |
+
+The fixture orders include 1201 (`awaiting_payment`) and 1202 (`processing`), so deletion succeeds only when signed in as `790000006` (no fixture orders) and with no order created in the mock still open.
 
 ### Checkout
 

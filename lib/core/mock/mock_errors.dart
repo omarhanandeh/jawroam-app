@@ -27,3 +27,21 @@ extension MockErrors on MockFixtures {
     );
   }
 }
+
+extension MockFieldErrors on MockFixtures {
+  /// Waits [MockDelay], then throws 422 `validation_failed` (its fixture's
+  /// status and message) with [message] on [field], as Laravel's validator
+  /// would.
+  Future<Never> failField(String field, String message) async {
+    await MockDelay.wait();
+    final base = await apiException(ApiErrorCode.validationFailed);
+    throw ApiException(
+      errorCode: base.errorCode,
+      statusCode: base.statusCode,
+      message: base.message,
+      errors: {
+        field: [message],
+      },
+    );
+  }
+}

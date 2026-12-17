@@ -738,7 +738,7 @@ Rules:
 
 ## Phase 5: Account
 
-- [ ] **T-5.1: Account repository**
+- [x] **T-5.1: Account repository**
   - **Files:** `lib/features/account/data/account_repository.dart` (interface, mock, Dio, provider). Methods: updateProfile, changePassword, updateSettings, deleteAccount.
   - **How the mock behaves:**
     - It returns `wrong_password` for the trigger password.
