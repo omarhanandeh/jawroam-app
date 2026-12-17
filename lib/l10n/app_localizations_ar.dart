@@ -1389,4 +1389,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'انحذف حسابك';
+
+  @override
+  String get editAccountTitle => 'تعديل الحساب';
+
+  @override
+  String get editAccountNameInvalid => 'الاسم لازم يكون بين 2 و100 حرف';
+
+  @override
+  String get editAccountPhoneHelper =>
+      'على هالرقم بتوصلك الشريحة عبر واتساب. ما بتقدر تغيّره.';
+
+  @override
+  String get editAccountPhoneSupportLead => 'لأي مساعدة تواصل معنا على';
+
+  @override
+  String get editAccountPhoneSupportLink => 'واتساب';
+
+  @override
+  String get editAccountPhoneSupportMessage =>
+      'مرحبا، بدي أغيّر رقم الموبايل بحسابي';
+
+  @override
+  String get editAccountSave => 'حفظ التغييرات';
+
+  @override
+  String get editAccountSaving => 'جاري الحفظ...';
+
+  @override
+  String get editAccountSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get editAccountFailed =>
+      'ما قدرنا نحفظ التغييرات، جرّب مرة ثانية بعد شوي';
+
+  @override
+  String get confirmPasswordTitle => 'أكّد كلمة السر';
+
+  @override
+  String get confirmPasswordMessage =>
+      'عشان تغيّر الإيميل، اكتب كلمة السر الحالية.';
+
+  @override
+  String get confirmPasswordAction => 'تأكيد';
 }

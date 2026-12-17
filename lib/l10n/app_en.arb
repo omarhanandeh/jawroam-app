@@ -371,5 +371,18 @@
   "deleteAccountFailed": "We couldn't delete your account right now. Please try again shortly.",
   "deleteAccountSubmit": "Delete my account",
   "deleteAccountDeleting": "Deleting…",
-  "deleteAccountDone": "Your account was deleted"
+  "deleteAccountDone": "Your account was deleted",
+  "editAccountTitle": "Edit account",
+  "editAccountNameInvalid": "Your name must be 2 to 100 characters",
+  "editAccountPhoneHelper": "Your eSIM is sent to this number on WhatsApp. It can't be changed.",
+  "editAccountPhoneSupportLead": "For help, contact us on",
+  "editAccountPhoneSupportLink": "WhatsApp",
+  "editAccountPhoneSupportMessage": "Hi, I'd like to change the phone number on my account",
+  "editAccountSave": "Save changes",
+  "editAccountSaving": "Saving…",
+  "editAccountSaved": "Changes saved",
+  "editAccountFailed": "We couldn't save your changes. Please try again shortly.",
+  "confirmPasswordTitle": "Confirm your password",
+  "confirmPasswordMessage": "To change your email, enter your current password.",
+  "confirmPasswordAction": "Confirm"
 }

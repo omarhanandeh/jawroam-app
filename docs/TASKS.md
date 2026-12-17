@@ -777,7 +777,7 @@ Rules:
     - A failed save keeps the new language.
     - It matches Stitch 11.3.
 
-- [ ] **T-5.5: Edit account (11.2)**
+- [x] **T-5.5: Edit account (11.2)**
   - **Files:** `lib/features/account/presentation/edit_account_page.dart`, `edit_account_controller.dart`, `widgets/confirm_password_dialog.dart`.
   - **What it shows:**
     - The initials avatar, and the name and email inputs.

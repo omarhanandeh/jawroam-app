@@ -2329,6 +2329,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انحذف حسابك'**
   String get deleteAccountDone;
+
+  /// Edit account (11.2) top bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحساب'**
+  String get editAccountTitle;
+
+  /// No description provided for @editAccountNameInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم لازم يكون بين 2 و100 حرف'**
+  String get editAccountNameInvalid;
+
+  /// No description provided for @editAccountPhoneHelper.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هالرقم بتوصلك الشريحة عبر واتساب. ما بتقدر تغيّره.'**
+  String get editAccountPhoneHelper;
+
+  /// Before the WhatsApp link under the read-only phone (11.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'لأي مساعدة تواصل معنا على'**
+  String get editAccountPhoneSupportLead;
+
+  /// No description provided for @editAccountPhoneSupportLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get editAccountPhoneSupportLink;
+
+  /// Prefilled WhatsApp message from 11.2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، بدي أغيّر رقم الموبايل بحسابي'**
+  String get editAccountPhoneSupportMessage;
+
+  /// No description provided for @editAccountSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get editAccountSave;
+
+  /// No description provided for @editAccountSaving.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الحفظ...'**
+  String get editAccountSaving;
+
+  /// No description provided for @editAccountSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التغييرات'**
+  String get editAccountSaved;
+
+  /// No description provided for @editAccountFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحفظ التغييرات، جرّب مرة ثانية بعد شوي'**
+  String get editAccountFailed;
+
+  /// Dialog asking for the current password before an email change (11.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد كلمة السر'**
+  String get confirmPasswordTitle;
+
+  /// No description provided for @confirmPasswordMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان تغيّر الإيميل، اكتب كلمة السر الحالية.'**
+  String get confirmPasswordMessage;
+
+  /// No description provided for @confirmPasswordAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirmPasswordAction;
 }
 
 class _AppLocalizationsDelegate

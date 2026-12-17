@@ -1381,4 +1381,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Your account was deleted';
+
+  @override
+  String get editAccountTitle => 'Edit account';
+
+  @override
+  String get editAccountNameInvalid => 'Your name must be 2 to 100 characters';
+
+  @override
+  String get editAccountPhoneHelper =>
+      'Your eSIM is sent to this number on WhatsApp. It can\'t be changed.';
+
+  @override
+  String get editAccountPhoneSupportLead => 'For help, contact us on';
+
+  @override
+  String get editAccountPhoneSupportLink => 'WhatsApp';
+
+  @override
+  String get editAccountPhoneSupportMessage =>
+      'Hi, I\'d like to change the phone number on my account';
+
+  @override
+  String get editAccountSave => 'Save changes';
+
+  @override
+  String get editAccountSaving => 'Saving…';
+
+  @override
+  String get editAccountSaved => 'Changes saved';
+
+  @override
+  String get editAccountFailed =>
+      'We couldn\'t save your changes. Please try again shortly.';
+
+  @override
+  String get confirmPasswordTitle => 'Confirm your password';
+
+  @override
+  String get confirmPasswordMessage =>
+      'To change your email, enter your current password.';
+
+  @override
+  String get confirmPasswordAction => 'Confirm';
 }

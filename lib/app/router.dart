@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/account/presentation/edit_account_page.dart';
 import '../features/account/presentation/profile_page.dart';
 import '../features/auth/domain/otp.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
@@ -285,7 +286,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           reason: next.reason,
         ),
       );
-    } else {
+    } else if (previous.runtimeType != next.runtimeType) {
+      // Redirects read only the kind of session. A new user object for the
+      // same session (`updateUser` after an edit) mustn't refresh: that
+      // would bring back a page that was just popped.
       refresh.value++;
     }
   });
@@ -412,7 +416,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
             routes: [
               // Redirected to /esims by appRedirect.
               _page('orders', '11.1'),
-              _page('edit', '11.2'),
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) => const EditAccountPage(),
+              ),
               _page('password', '11.4'),
               _page('payment-methods', '11.5'),
               _page('help', '11.6'),

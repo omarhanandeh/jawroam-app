@@ -1724,5 +1724,30 @@
   "deleteAccountFailed": "ما قدرنا نحذف حسابك هلأ، جرّب مرة ثانية بعد شوي",
   "deleteAccountSubmit": "احذف حسابي",
   "deleteAccountDeleting": "جاري الحذف...",
-  "deleteAccountDone": "انحذف حسابك"
+  "deleteAccountDone": "انحذف حسابك",
+  "editAccountTitle": "تعديل الحساب",
+  "@editAccountTitle": {
+    "description": "Edit account (11.2) top bar."
+  },
+  "editAccountNameInvalid": "الاسم لازم يكون بين 2 و100 حرف",
+  "editAccountPhoneHelper": "على هالرقم بتوصلك الشريحة عبر واتساب. ما بتقدر تغيّره.",
+  "editAccountPhoneSupportLead": "لأي مساعدة تواصل معنا على",
+  "@editAccountPhoneSupportLead": {
+    "description": "Before the WhatsApp link under the read-only phone (11.2)."
+  },
+  "editAccountPhoneSupportLink": "واتساب",
+  "editAccountPhoneSupportMessage": "مرحبا، بدي أغيّر رقم الموبايل بحسابي",
+  "@editAccountPhoneSupportMessage": {
+    "description": "Prefilled WhatsApp message from 11.2."
+  },
+  "editAccountSave": "حفظ التغييرات",
+  "editAccountSaving": "جاري الحفظ...",
+  "editAccountSaved": "تم حفظ التغييرات",
+  "editAccountFailed": "ما قدرنا نحفظ التغييرات، جرّب مرة ثانية بعد شوي",
+  "confirmPasswordTitle": "أكّد كلمة السر",
+  "@confirmPasswordTitle": {
+    "description": "Dialog asking for the current password before an email change (11.2)."
+  },
+  "confirmPasswordMessage": "عشان تغيّر الإيميل، اكتب كلمة السر الحالية.",
+  "confirmPasswordAction": "تأكيد"
 }
