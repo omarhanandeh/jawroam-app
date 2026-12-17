@@ -354,7 +354,7 @@ Widget _fields(BuildContext context) => _column([
     ltr: true,
   ),
   const _Label('Password (obscure toggle)'),
-  AppTextField(label: _s(context, 'كلمة المرور', 'Password'), obscure: true),
+  AppTextField(label: _s(context, 'كلمة السر', 'Password'), obscure: true),
   const _Label('Error from the API (422)'),
   AppTextField(
     label: _s(context, 'البريد الإلكتروني', 'Email'),
@@ -1000,7 +1000,7 @@ class _PasswordSampleState extends State<_PasswordSample> {
   @override
   Widget build(BuildContext context) => _column([
     PasswordField(
-      label: _s(context, 'كلمة المرور الجديدة', 'New password'),
+      label: _s(context, 'كلمة السر الجديدة', 'New password'),
       newPassword: true,
       onChanged: (v) => setState(() => _password = v),
     ),
@@ -1008,8 +1008,8 @@ class _PasswordSampleState extends State<_PasswordSample> {
     PasswordStrengthMeter(password: _password),
     const SizedBox(height: AppSpacing.lg),
     PasswordField(
-      label: _s(context, 'تأكيد كلمة المرور', 'Confirm password'),
-      hint: _s(context, 'أعد كتابة كلمة المرور', 'Type the password again'),
+      label: _s(context, 'تأكيد كلمة السر', 'Confirm password'),
+      hint: _s(context, 'أعد كتابة كلمة السر', 'Type the password again'),
       newPassword: true,
       onChanged: (v) => setState(() => _confirmation = v),
     ),

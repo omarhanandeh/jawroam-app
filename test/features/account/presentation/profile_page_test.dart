@@ -107,7 +107,7 @@ void main() {
         for (final w in tester.widgetList<MenuTile>(find.byType(MenuTile)))
           w.label,
       ],
-      ['طلباتي', 'اللغة', 'تغيير كلمة المرور', 'المساعدة'],
+      ['طلباتي', 'اللغة', 'تغيير كلمة السر', 'المساعدة'],
     );
     expect(tester.widget<MenuTile>(tile('طلباتي')).badgeCount, 1);
     expect(tester.widget<MenuTile>(tile('اللغة')).value, 'العربية');
@@ -177,7 +177,7 @@ void main() {
     expect(app.router.state.uri.toString(), '/account/edit');
 
     await app.go('/account');
-    await tester.tap(find.text('تغيير كلمة المرور'));
+    await tester.tap(find.text('تغيير كلمة السر'));
     await tester.pumpAndSettle();
     expect(app.router.state.uri.toString(), '/account/password');
   });

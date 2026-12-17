@@ -125,19 +125,19 @@ void main() {
     testWidgets('obscure toggle shows and hides the password', (tester) async {
       await pumpWidgetInApp(
         tester,
-        child: _wrap(const AppTextField(label: 'كلمة المرور', obscure: true)),
+        child: _wrap(const AppTextField(label: 'كلمة السر', obscure: true)),
       );
       bool obscured() =>
           tester.widget<TextField>(find.byType(TextField)).obscureText;
 
       expect(obscured(), isTrue);
-      expect(find.byTooltip('إظهار كلمة المرور'), findsOneWidget);
+      expect(find.byTooltip('إظهار كلمة السر'), findsOneWidget);
       expect(find.byIcon(Symbols.visibility_off), findsOneWidget);
 
-      await tester.tap(find.byTooltip('إظهار كلمة المرور'));
+      await tester.tap(find.byTooltip('إظهار كلمة السر'));
       await tester.pump();
       expect(obscured(), isFalse);
-      expect(find.byTooltip('إخفاء كلمة المرور'), findsOneWidget);
+      expect(find.byTooltip('إخفاء كلمة السر'), findsOneWidget);
       final icon = tester.widget<Icon>(find.byIcon(Symbols.visibility));
       expect(icon.color, AppPalette.secondary);
     });
@@ -186,11 +186,11 @@ void main() {
         tester,
         child: _wrap(
           AppTextField(
-            label: 'كلمة المرور الحالية',
+            label: 'كلمة السر الحالية',
             leadingIcon: Symbols.person,
             labelTrailing: TextButton(
               onPressed: () {},
-              child: const Text('نسيت كلمة المرور؟'),
+              child: const Text('نسيت كلمة السر؟'),
             ),
           ),
         ),
@@ -198,8 +198,8 @@ void main() {
       expect(find.byIcon(Symbols.person), findsOneWidget);
       // RTL: the trailing link sits left of the label.
       expect(
-        tester.getCenter(find.text('نسيت كلمة المرور؟')).dx,
-        lessThan(tester.getCenter(find.text('كلمة المرور الحالية')).dx),
+        tester.getCenter(find.text('نسيت كلمة السر؟')).dx,
+        lessThan(tester.getCenter(find.text('كلمة السر الحالية')).dx),
       );
     });
   });

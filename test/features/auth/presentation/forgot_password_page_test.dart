@@ -32,7 +32,7 @@ String _top(TestApp app) => app.router.state.uri.toString();
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  /// Login, then "نسيت كلمة المرور؟", so 10.2 has login under it.
+  /// Login, then "نسيت كلمة السر؟", so 10.2 has login under it.
   Future<TestApp> open(
     WidgetTester tester, {
     RemoteAppConfig config = _config,
@@ -40,7 +40,7 @@ void main() {
     useGoldenPhone(tester);
     final app = await pumpTestApp(tester, config: config);
     await app.go('/auth/login?from=%2Fesims');
-    await tester.tap(find.text('نسيت كلمة المرور؟'));
+    await tester.tap(find.text('نسيت كلمة السر؟'));
     await tester.pumpAndSettle();
     expect(find.byType(ForgotPasswordPage), findsOneWidget);
     return app;
@@ -71,7 +71,7 @@ void main() {
   ) async {
     final app = await open(tester);
     expect(_top(app), '/auth/forgot?from=%2Fesims');
-    expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+    expect(find.text('نسيت كلمة السر؟'), findsOneWidget);
     expect(find.text('دخّل رقم هاتفك وبنبعتلك رمز تحقق'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
     expect(find.text('رجوع لتسجيل الدخول'), findsOneWidget);
@@ -110,7 +110,7 @@ void main() {
     expect(find.byType(ForgotPasswordPage), findsNothing);
     expect(_top(app), '/auth/login?from=%2Fesims');
 
-    await tester.tap(find.text('نسيت كلمة المرور؟'));
+    await tester.tap(find.text('نسيت كلمة السر؟'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('رجوع'));
     await tester.pumpAndSettle();

@@ -79,10 +79,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ctaTotal => 'الإجمالي';
 
   @override
-  String get passwordShow => 'إظهار كلمة المرور';
+  String get passwordShow => 'إظهار كلمة السر';
 
   @override
-  String get passwordHide => 'إخفاء كلمة المرور';
+  String get passwordHide => 'إخفاء كلمة السر';
 
   @override
   String get searchClear => 'مسح البحث';
@@ -456,21 +456,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordStrengthMediumTip => 'مقبولة، والرموز بتخليها أقوى';
 
   @override
-  String get passwordStrengthStrongTip => 'ممتاز، كلمة مرور قوية';
+  String get passwordStrengthStrongTip => 'ممتاز، كلمة سر قوية';
 
   @override
   String passwordStrengthLabel(String level) {
-    return 'قوة كلمة المرور: $level';
+    return 'قوة كلمة السر: $level';
   }
 
   @override
-  String get passwordsMatch => 'كلمتين المرور متطابقات';
+  String get passwordsMatch => 'كلمتين السر متطابقات';
 
   @override
-  String get passwordsDontMatch => 'كلمتين المرور مش متطابقات';
+  String get passwordsDontMatch => 'كلمتين السر مش متطابقات';
 
   @override
-  String get passwordRulesTitle => 'شروط كلمة المرور:';
+  String get passwordRulesTitle => 'شروط كلمة السر:';
 
   @override
   String get passwordRuleLengthNumber => '8 أحرف على الأقل وفيها رقم';
@@ -485,10 +485,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLabel => 'رقم الهاتف';
 
   @override
-  String get passwordLabel => 'كلمة المرور';
+  String get passwordLabel => 'كلمة السر';
 
   @override
-  String get loginForgotPassword => 'نسيت كلمة المرور؟';
+  String get loginForgotPassword => 'نسيت كلمة السر؟';
 
   @override
   String get loginNoAccount => 'ما عندك حساب؟';
@@ -509,7 +509,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalPrivacy => 'سياسة الخصوصية';
 
   @override
-  String get loginInvalidCredentials => 'رقم الهاتف أو كلمة المرور غلط';
+  String get loginInvalidCredentials => 'رقم الهاتف أو كلمة السر غلط';
 
   @override
   String loginLocked(int minutes) {
@@ -555,10 +555,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerPhoneHelper => 'على هالرقم بتوصلك الشريحة عبر واتساب';
 
   @override
-  String get registerConfirmLabel => 'تأكيد كلمة المرور';
+  String get registerConfirmLabel => 'تأكيد كلمة السر';
 
   @override
-  String get registerConfirmHint => 'اكتب كلمة المرور مرة ثانية';
+  String get registerConfirmHint => 'اكتب كلمة السر مرة ثانية';
 
   @override
   String get registerTermsPrefix => 'بوافق على ';
@@ -584,7 +584,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get registerPhoneTaken =>
-      'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.';
+      'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.';
 
   @override
   String get registerEmailTaken => 'هالإيميل مستخدم بحساب ثاني';
@@ -723,7 +723,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsappHelpSubtitle => 'فريقنا متاح 24/7 على واتساب';
 
   @override
-  String get forgotTitle => 'نسيت كلمة المرور؟';
+  String get forgotTitle => 'نسيت كلمة السر؟';
 
   @override
   String get forgotSubtitle => 'دخّل رقم هاتفك وبنبعتلك رمز تحقق';
@@ -735,25 +735,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotBackToLogin => 'رجوع لتسجيل الدخول';
 
   @override
-  String get resetTitle => 'كلمة مرور جديدة';
+  String get resetTitle => 'كلمة سر جديدة';
 
   @override
-  String get resetSubtitle => 'اختار كلمة مرور قوية ما استخدمتها قبل';
+  String get resetSubtitle => 'اختار كلمة سر قوية ما استخدمتها قبل';
 
   @override
-  String get resetPasswordLabel => 'كلمة المرور الجديدة';
+  String get resetPasswordLabel => 'كلمة السر الجديدة';
 
   @override
-  String get resetSave => 'حفظ كلمة المرور';
+  String get resetSave => 'حفظ كلمة السر';
 
   @override
-  String get resetSaved => 'انحفظت كلمة المرور الجديدة';
+  String get resetSaved => 'انحفظت كلمة السر الجديدة';
 
   @override
-  String get resetTokenGone => 'خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد';
+  String get resetTokenGone => 'خلصت مهلة تغيير كلمة السر، اطلب رمز جديد';
 
   @override
-  String get resetStartAgain => 'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور';
+  String get resetStartAgain => 'اطلب رمز تحقق جديد عشان تغيّر كلمة السر';
 
   @override
   String get legalTermsTitle => 'الشروط والأحكام';
@@ -1305,7 +1305,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileMenuLanguage => 'اللغة';
 
   @override
-  String get profileMenuChangePassword => 'تغيير كلمة المرور';
+  String get profileMenuChangePassword => 'تغيير كلمة السر';
 
   @override
   String get profileMenuHelp => 'المساعدة';
@@ -1434,25 +1434,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmPasswordAction => 'تأكيد';
 
   @override
-  String get changePasswordCurrentLabel => 'كلمة المرور الحالية';
+  String get changePasswordCurrentLabel => 'كلمة السر الحالية';
 
   @override
-  String get changePasswordWrongCurrent => 'كلمة المرور الحالية غلط';
+  String get changePasswordWrongCurrent => 'كلمة السر الحالية غلط';
 
   @override
   String get changePasswordUnchanged =>
-      'كلمة المرور الجديدة لازم تكون غير الحالية';
+      'كلمة السر الجديدة لازم تكون غير الحالية';
 
   @override
   String get changePasswordFailed =>
-      'ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي';
+      'ما قدرنا نغيّر كلمة السر، جرّب مرة ثانية بعد شوي';
 
   @override
   String get changePasswordDoneTitle => 'تم التحديث بنجاح!';
 
   @override
   String get changePasswordDoneMessage =>
-      'من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.';
+      'من هلأ سجّل دخولك بكلمة السر الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.';
 
   @override
   String get changePasswordBackToAccount => 'رجوع للحساب';

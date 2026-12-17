@@ -1,6 +1,6 @@
 // Forgot password (10.2), from Stitch `d21dd276` "نسيت كلمة المرور": a
 // frosted top bar with back and the EN/ع pill, the teal lock badge,
-// "نسيت كلمة المرور؟" and its subtitle, then a white card with the phone
+// "نسيت كلمة السر؟" and its subtitle, then a white card with the phone
 // field, "متابعة" and "رجوع لتسجيل الدخول", and the WhatsApp help row under
 // the card.
 //

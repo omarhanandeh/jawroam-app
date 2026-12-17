@@ -185,13 +185,13 @@ abstract class AppLocalizations {
   /// Tooltip of the eye button that shows a hidden password.
   ///
   /// In ar, this message translates to:
-  /// **'إظهار كلمة المرور'**
+  /// **'إظهار كلمة السر'**
   String get passwordShow;
 
   /// Tooltip of the eye button that hides a shown password.
   ///
   /// In ar, this message translates to:
-  /// **'إخفاء كلمة المرور'**
+  /// **'إخفاء كلمة السر'**
   String get passwordHide;
 
   /// Tooltip of the X button that clears a search field.
@@ -767,31 +767,31 @@ abstract class AppLocalizations {
   /// Tip at the end of the strength row, strong.
   ///
   /// In ar, this message translates to:
-  /// **'ممتاز، كلمة مرور قوية'**
+  /// **'ممتاز، كلمة سر قوية'**
   String get passwordStrengthStrongTip;
 
   /// Screen-reader label of the strength meter.
   ///
   /// In ar, this message translates to:
-  /// **'قوة كلمة المرور: {level}'**
+  /// **'قوة كلمة السر: {level}'**
   String passwordStrengthLabel(String level);
 
   /// Under the confirm field when both passwords match (10.1, 10.3, 11.4).
   ///
   /// In ar, this message translates to:
-  /// **'كلمتين المرور متطابقات'**
+  /// **'كلمتين السر متطابقات'**
   String get passwordsMatch;
 
   /// Under the confirm field when the passwords differ.
   ///
   /// In ar, this message translates to:
-  /// **'كلمتين المرور مش متطابقات'**
+  /// **'كلمتين السر مش متطابقات'**
   String get passwordsDontMatch;
 
   /// Caption above the password rule chips (10.3).
   ///
   /// In ar, this message translates to:
-  /// **'شروط كلمة المرور:'**
+  /// **'شروط كلمة السر:'**
   String get passwordRulesTitle;
 
   /// The password rule chip (PLAN §3: at least 8 characters including a number).
@@ -821,13 +821,13 @@ abstract class AppLocalizations {
   /// Password field label and the login hint (10).
   ///
   /// In ar, this message translates to:
-  /// **'كلمة المرور'**
+  /// **'كلمة السر'**
   String get passwordLabel;
 
   /// Link to 10.2 on login.
   ///
   /// In ar, this message translates to:
-  /// **'نسيت كلمة المرور؟'**
+  /// **'نسيت كلمة السر؟'**
   String get loginForgotPassword;
 
   /// Before the create-account link on login.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// Inline error for 401 invalid_credentials (API.md §4.4).
   ///
   /// In ar, this message translates to:
-  /// **'رقم الهاتف أو كلمة المرور غلط'**
+  /// **'رقم الهاتف أو كلمة السر غلط'**
   String get loginInvalidCredentials;
 
   /// 429 too_many_attempts, with the minutes left from data.retry_after.
@@ -941,13 +941,13 @@ abstract class AppLocalizations {
   /// Confirm-password field label (10.1).
   ///
   /// In ar, this message translates to:
-  /// **'تأكيد كلمة المرور'**
+  /// **'تأكيد كلمة السر'**
   String get registerConfirmLabel;
 
   /// Confirm-password placeholder (10.1).
   ///
   /// In ar, this message translates to:
-  /// **'اكتب كلمة المرور مرة ثانية'**
+  /// **'اكتب كلمة السر مرة ثانية'**
   String get registerConfirmHint;
 
   /// Start of the terms checkbox label; followed by registerTermsLink, registerTermsAnd, legalPrivacy. Keep the trailing space.
@@ -995,7 +995,7 @@ abstract class AppLocalizations {
   /// 409 phone_taken under the phone field (API.md §4.1, §4.3).
   ///
   /// In ar, this message translates to:
-  /// **'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.'**
+  /// **'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.'**
   String get registerPhoneTaken;
 
   /// 409 email_taken under the email field (API.md §4.1, §4.3).
@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// 10.2 title.
   ///
   /// In ar, this message translates to:
-  /// **'نسيت كلمة المرور؟'**
+  /// **'نسيت كلمة السر؟'**
   String get forgotTitle;
 
   /// 10.2 subtitle under the title.
@@ -1217,43 +1217,43 @@ abstract class AppLocalizations {
   /// 10.3 title.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة مرور جديدة'**
+  /// **'كلمة سر جديدة'**
   String get resetTitle;
 
   /// 10.3 subtitle under the title.
   ///
   /// In ar, this message translates to:
-  /// **'اختار كلمة مرور قوية ما استخدمتها قبل'**
+  /// **'اختار كلمة سر قوية ما استخدمتها قبل'**
   String get resetSubtitle;
 
   /// 10.3 label of the new password field.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة المرور الجديدة'**
+  /// **'كلمة السر الجديدة'**
   String get resetPasswordLabel;
 
   /// 10.3 button: saves the new password and signs in.
   ///
   /// In ar, this message translates to:
-  /// **'حفظ كلمة المرور'**
+  /// **'حفظ كلمة السر'**
   String get resetSave;
 
   /// Toast once the new password is saved (the user is signed in).
   ///
   /// In ar, this message translates to:
-  /// **'انحفظت كلمة المرور الجديدة'**
+  /// **'انحفظت كلمة السر الجديدة'**
   String get resetSaved;
 
   /// Toast on 10.2 when the server refused the reset token (invalid_reset_token: wrong, used or older than 15 minutes).
   ///
   /// In ar, this message translates to:
-  /// **'خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد'**
+  /// **'خلصت مهلة تغيير كلمة السر، اطلب رمز جديد'**
   String get resetTokenGone;
 
   /// Toast when 10.3 opens without a reset token in memory (for example after an app restart) and goes back to 10.2.
   ///
   /// In ar, this message translates to:
-  /// **'اطلب رمز تحقق جديد عشان تغيّر كلمة المرور'**
+  /// **'اطلب رمز تحقق جديد عشان تغيّر كلمة السر'**
   String get resetStartAgain;
 
   /// Title of the Terms web view (10.4). The Privacy one (10.4a) uses legalPrivacy.
@@ -2195,7 +2195,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuChangePassword.
   ///
   /// In ar, this message translates to:
-  /// **'تغيير كلمة المرور'**
+  /// **'تغيير كلمة السر'**
   String get profileMenuChangePassword;
 
   /// No description provided for @profileMenuHelp.
@@ -2411,25 +2411,25 @@ abstract class AppLocalizations {
   /// Change password (11.4).
   ///
   /// In ar, this message translates to:
-  /// **'كلمة المرور الحالية'**
+  /// **'كلمة السر الحالية'**
   String get changePasswordCurrentLabel;
 
   /// No description provided for @changePasswordWrongCurrent.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة المرور الحالية غلط'**
+  /// **'كلمة السر الحالية غلط'**
   String get changePasswordWrongCurrent;
 
   /// No description provided for @changePasswordUnchanged.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة المرور الجديدة لازم تكون غير الحالية'**
+  /// **'كلمة السر الجديدة لازم تكون غير الحالية'**
   String get changePasswordUnchanged;
 
   /// No description provided for @changePasswordFailed.
   ///
   /// In ar, this message translates to:
-  /// **'ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي'**
+  /// **'ما قدرنا نغيّر كلمة السر، جرّب مرة ثانية بعد شوي'**
   String get changePasswordFailed;
 
   /// Success dialog after changing the password (11.4).
@@ -2441,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordDoneMessage.
   ///
   /// In ar, this message translates to:
-  /// **'من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.'**
+  /// **'من هلأ سجّل دخولك بكلمة السر الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.'**
   String get changePasswordDoneMessage;
 
   /// No description provided for @changePasswordBackToAccount.

@@ -45,7 +45,7 @@ void main() {
   Future<TestApp> open(
     WidgetTester tester,
     FakeAccountRepository account, {
-    String menuLabel = 'تغيير كلمة المرور',
+    String menuLabel = 'تغيير كلمة السر',
   }) async {
     final app = await pumpTestApp(
       tester,
@@ -76,7 +76,7 @@ void main() {
   Finder input(int index) => find.byType(EditableText).at(index);
 
   AppButton saveButton(WidgetTester tester) => tester.widget<AppButton>(
-    find.widgetWithText(AppButton, 'حفظ كلمة المرور'),
+    find.widgetWithText(AppButton, 'حفظ كلمة السر'),
   );
 
   Future<void> fill(
@@ -92,7 +92,7 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.text('حفظ كلمة المرور'));
+    await tester.tap(find.text('حفظ كلمة السر'));
     await tester.pumpAndSettle();
   }
 
@@ -147,12 +147,12 @@ void main() {
     await fill(tester);
     await save(tester);
 
-    expect(find.text('كلمة المرور الحالية غلط'), findsOneWidget);
+    expect(find.text('كلمة السر الحالية غلط'), findsOneWidget);
     expect(find.byType(PasswordChangedDialog), findsNothing);
 
     await tester.enterText(input(0), 'secret1234');
     await tester.pump();
-    expect(find.text('كلمة المرور الحالية غلط'), findsNothing);
+    expect(find.text('كلمة السر الحالية غلط'), findsNothing);
   });
 
   testWidgets('password_unchanged shows on the new field', (tester) async {
@@ -165,7 +165,7 @@ void main() {
     await fill(tester);
     await save(tester);
     expect(
-      find.text('كلمة المرور الجديدة لازم تكون غير الحالية'),
+      find.text('كلمة السر الجديدة لازم تكون غير الحالية'),
       findsOneWidget,
     );
   });
@@ -212,7 +212,7 @@ void main() {
     final account = FakeAccountRepository(passwordAnswers: [pending]);
     await open(tester, account);
     await fill(tester);
-    await tester.tap(find.text('حفظ كلمة المرور'));
+    await tester.tap(find.text('حفظ كلمة السر'));
     await tester.pump();
     await tester.tap(find.byType(AppButton).last, warnIfMissed: false);
     await tester.pump();
@@ -223,7 +223,7 @@ void main() {
 
   testWidgets('"Forgot password?" opens 10.2 while signed in', (tester) async {
     await open(tester, FakeAccountRepository());
-    await tester.tap(find.text('نسيت كلمة المرور؟'));
+    await tester.tap(find.text('نسيت كلمة السر؟'));
     await tester.pumpAndSettle();
     final page = tester.widget<ForgotPasswordPage>(
       find.byType(ForgotPasswordPage),
@@ -242,7 +242,7 @@ void main() {
         await open(
           tester,
           FakeAccountRepository(),
-          menuLabel: ar ? 'تغيير كلمة المرور' : 'Change password',
+          menuLabel: ar ? 'تغيير كلمة السر' : 'Change password',
         );
         await fill(tester, password: 'Jaw2026roam');
         FocusManager.instance.primaryFocus?.unfocus();
@@ -260,10 +260,10 @@ void main() {
         await open(
           tester,
           FakeAccountRepository(),
-          menuLabel: ar ? 'تغيير كلمة المرور' : 'Change password',
+          menuLabel: ar ? 'تغيير كلمة السر' : 'Change password',
         );
         await fill(tester);
-        await tester.tap(find.text(ar ? 'حفظ كلمة المرور' : 'Save password'));
+        await tester.tap(find.text(ar ? 'حفظ كلمة السر' : 'Save password'));
         await tester.pumpAndSettle();
         await pumpUntilPainted(tester);
         await expectLater(

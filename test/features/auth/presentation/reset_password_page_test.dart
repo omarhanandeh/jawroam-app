@@ -27,7 +27,7 @@ const _config = RemoteAppConfig(
 
 Finder get _password => find.byType(TextField).at(0);
 Finder get _confirmation => find.byType(TextField).at(1);
-Finder get _save => find.widgetWithText(AppButton, 'حفظ كلمة المرور');
+Finder get _save => find.widgetWithText(AppButton, 'حفظ كلمة السر');
 
 AppButton _button(WidgetTester tester) => tester.widget<AppButton>(_save);
 
@@ -118,13 +118,13 @@ void main() {
 
   testWidgets('shows the frame content; Save starts disabled', (tester) async {
     await open(tester);
-    expect(find.text('كلمة مرور جديدة'), findsOneWidget);
-    expect(find.text('اختار كلمة مرور قوية ما استخدمتها قبل'), findsOneWidget);
-    expect(find.text('كلمة المرور الجديدة'), findsOneWidget);
-    expect(find.text('تأكيد كلمة المرور'), findsOneWidget);
+    expect(find.text('كلمة سر جديدة'), findsOneWidget);
+    expect(find.text('اختار كلمة سر قوية ما استخدمتها قبل'), findsOneWidget);
+    expect(find.text('كلمة السر الجديدة'), findsOneWidget);
+    expect(find.text('تأكيد كلمة السر'), findsOneWidget);
     expect(find.byType(PasswordStrengthMeter), findsOneWidget);
     expect(find.byType(PasswordRulesBox), findsOneWidget);
-    expect(find.text('شروط كلمة المرور:'), findsOneWidget);
+    expect(find.text('شروط كلمة السر:'), findsOneWidget);
     expect(find.text('محتاج مساعدة؟'), findsOneWidget);
     expect(
       tester
@@ -152,19 +152,19 @@ void main() {
 
     await tester.enterText(_confirmation, 'Secret12');
     await tester.pump();
-    expect(find.text('كلمتين المرور مش متطابقات'), findsOneWidget);
+    expect(find.text('كلمتين السر مش متطابقات'), findsOneWidget);
     expect(_button(tester).onPressed, isNull);
 
     await tester.enterText(_confirmation, 'Secret123!');
     await tester.pump();
-    expect(find.text('كلمتين المرور متطابقات'), findsOneWidget);
+    expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
     expect(_button(tester).onPressed, isNotNull);
   });
 
   testWidgets('a password without a number can\'t be saved', (tester) async {
     await open(tester);
     await fill(tester, 'abcdefghij');
-    expect(find.text('كلمتين المرور متطابقات'), findsOneWidget);
+    expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
     expect(_button(tester).onPressed, isNull);
   });
 
@@ -177,7 +177,7 @@ void main() {
     await tester.tap(_save);
     await tester.pump();
     await tester.pump();
-    expect(find.text('انحفظت كلمة المرور الجديدة'), findsOneWidget);
+    expect(find.text('انحفظت كلمة السر الجديدة'), findsOneWidget);
     await tester.pumpAndSettle();
 
     expect(app.container.read(sessionProvider), isA<SessionSignedIn>());
@@ -212,7 +212,7 @@ void main() {
     expect(find.byType(ForgotPasswordPage), findsOneWidget);
     expect(_top(app), '/auth/forgot?from=%2Fesims');
     expect(
-      find.text('خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد'),
+      find.text('خلصت مهلة تغيير كلمة السر، اطلب رمز جديد'),
       findsOneWidget,
     );
     expect(app.container.read(passwordResetProvider), isNull);
@@ -232,7 +232,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.location, '/auth/forgot?from=%2Fesims');
     expect(
-      find.text('اطلب رمز تحقق جديد عشان تغيّر كلمة المرور'),
+      find.text('اطلب رمز تحقق جديد عشان تغيّر كلمة السر'),
       findsOneWidget,
     );
   });

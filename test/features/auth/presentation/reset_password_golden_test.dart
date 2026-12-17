@@ -1,6 +1,6 @@
 // Golden images of New password (10.3) in Arabic and English at 390×844:
 // empty, and filled with a strong password that matches (as in the frame).
-// Compared with the Stitch frame `0103ed0e` "تعيين كلمة المرور الجديدة".
+// Compared with the Stitch frame `0103ed0e` "تعيين كلمة السر الجديدة".
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

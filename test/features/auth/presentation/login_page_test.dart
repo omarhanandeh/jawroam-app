@@ -66,7 +66,7 @@ void main() {
     expect(find.text('أهلاً فيك من جديد'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
     expect(find.text('+962'), findsOneWidget);
-    expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+    expect(find.text('نسيت كلمة السر؟'), findsOneWidget);
     expect(find.text('أنشئ حساب جديد'), findsOneWidget);
     expect(find.textContaining('الشروط', findRichText: true), findsWidgets);
     expect(
@@ -111,14 +111,14 @@ void main() {
   testWidgets('invalid_credentials shows an inline error', (tester) async {
     final (app, store) = await open(tester);
     await logIn(tester, password: 'wrong-pass');
-    expect(find.text('رقم الهاتف أو كلمة المرور غلط'), findsOneWidget);
+    expect(find.text('رقم الهاتف أو كلمة السر غلط'), findsOneWidget);
     expect(app.location, startsWith('/auth/login'));
     expect(store.saved, isNull);
 
     // Editing a field clears it.
     await tester.enterText(_password, 'wrong-pass2');
     await tester.pump();
-    expect(find.text('رقم الهاتف أو كلمة المرور غلط'), findsNothing);
+    expect(find.text('رقم الهاتف أو كلمة السر غلط'), findsNothing);
   });
 
   testWidgets('too_many_attempts shows the minutes left', (tester) async {
@@ -173,7 +173,7 @@ void main() {
     }
 
     expect(
-      await pushedBy(find.text('نسيت كلمة المرور؟')),
+      await pushedBy(find.text('نسيت كلمة السر؟')),
       '/auth/forgot?from=%2Fesims',
     );
     expect(

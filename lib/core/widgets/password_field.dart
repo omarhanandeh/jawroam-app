@@ -96,7 +96,7 @@ class PasswordField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? label;
 
-  /// At the end of the label row (11.4 "نسيت كلمة المرور؟").
+  /// At the end of the label row (11.4 "نسيت كلمة السر؟").
   final Widget? labelTrailing;
 
   /// Defaults to "8 أحرف على الأقل".

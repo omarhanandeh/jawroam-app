@@ -84,11 +84,11 @@
   "@ctaTotal": {
     "description": "Label above the total price in the sticky bottom bar, e.g. on checkout."
   },
-  "passwordShow": "إظهار كلمة المرور",
+  "passwordShow": "إظهار كلمة السر",
   "@passwordShow": {
     "description": "Tooltip of the eye button that shows a hidden password."
   },
-  "passwordHide": "إخفاء كلمة المرور",
+  "passwordHide": "إخفاء كلمة السر",
   "@passwordHide": {
     "description": "Tooltip of the eye button that hides a shown password."
   },
@@ -605,11 +605,11 @@
   "@passwordStrengthMediumTip": {
     "description": "Tip at the end of the strength row, medium."
   },
-  "passwordStrengthStrongTip": "ممتاز، كلمة مرور قوية",
+  "passwordStrengthStrongTip": "ممتاز، كلمة سر قوية",
   "@passwordStrengthStrongTip": {
     "description": "Tip at the end of the strength row, strong."
   },
-  "passwordStrengthLabel": "قوة كلمة المرور: {level}",
+  "passwordStrengthLabel": "قوة كلمة السر: {level}",
   "@passwordStrengthLabel": {
     "description": "Screen-reader label of the strength meter.",
     "placeholders": {
@@ -618,15 +618,15 @@
       }
     }
   },
-  "passwordsMatch": "كلمتين المرور متطابقات",
+  "passwordsMatch": "كلمتين السر متطابقات",
   "@passwordsMatch": {
     "description": "Under the confirm field when both passwords match (10.1, 10.3, 11.4)."
   },
-  "passwordsDontMatch": "كلمتين المرور مش متطابقات",
+  "passwordsDontMatch": "كلمتين السر مش متطابقات",
   "@passwordsDontMatch": {
     "description": "Under the confirm field when the passwords differ."
   },
-  "passwordRulesTitle": "شروط كلمة المرور:",
+  "passwordRulesTitle": "شروط كلمة السر:",
   "@passwordRulesTitle": {
     "description": "Caption above the password rule chips (10.3)."
   },
@@ -646,11 +646,11 @@
   "@phoneLabel": {
     "description": "Phone field label (10, 10.1, 10.2, 11.2)."
   },
-  "passwordLabel": "كلمة المرور",
+  "passwordLabel": "كلمة السر",
   "@passwordLabel": {
     "description": "Password field label and the login hint (10)."
   },
-  "loginForgotPassword": "نسيت كلمة المرور؟",
+  "loginForgotPassword": "نسيت كلمة السر؟",
   "@loginForgotPassword": {
     "description": "Link to 10.2 on login."
   },
@@ -678,7 +678,7 @@
   "@legalPrivacy": {
     "description": "Link to the privacy policy (10.4a)."
   },
-  "loginInvalidCredentials": "رقم الهاتف أو كلمة المرور غلط",
+  "loginInvalidCredentials": "رقم الهاتف أو كلمة السر غلط",
   "@loginInvalidCredentials": {
     "description": "Inline error for 401 invalid_credentials (API.md §4.4)."
   },
@@ -731,11 +731,11 @@
   "@registerPhoneHelper": {
     "description": "Helper under the phone field (10.1), with the WhatsApp logo."
   },
-  "registerConfirmLabel": "تأكيد كلمة المرور",
+  "registerConfirmLabel": "تأكيد كلمة السر",
   "@registerConfirmLabel": {
     "description": "Confirm-password field label (10.1)."
   },
-  "registerConfirmHint": "اكتب كلمة المرور مرة ثانية",
+  "registerConfirmHint": "اكتب كلمة السر مرة ثانية",
   "@registerConfirmHint": {
     "description": "Confirm-password placeholder (10.1)."
   },
@@ -767,7 +767,7 @@
   "@registerLoginLink": {
     "description": "Link back to login (10) on sign-up."
   },
-  "registerPhoneTaken": "هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.",
+  "registerPhoneTaken": "هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.",
   "@registerPhoneTaken": {
     "description": "409 phone_taken under the phone field (API.md §4.1, §4.3)."
   },
@@ -919,7 +919,7 @@
   "@whatsappHelpSubtitle": {
     "description": "Subtitle of the WhatsApp help row on 10.2 and 10.3."
   },
-  "forgotTitle": "نسيت كلمة المرور؟",
+  "forgotTitle": "نسيت كلمة السر؟",
   "@forgotTitle": {
     "description": "10.2 title."
   },
@@ -935,31 +935,31 @@
   "@forgotBackToLogin": {
     "description": "10.2 link back to login (10)."
   },
-  "resetTitle": "كلمة مرور جديدة",
+  "resetTitle": "كلمة سر جديدة",
   "@resetTitle": {
     "description": "10.3 title."
   },
-  "resetSubtitle": "اختار كلمة مرور قوية ما استخدمتها قبل",
+  "resetSubtitle": "اختار كلمة سر قوية ما استخدمتها قبل",
   "@resetSubtitle": {
     "description": "10.3 subtitle under the title."
   },
-  "resetPasswordLabel": "كلمة المرور الجديدة",
+  "resetPasswordLabel": "كلمة السر الجديدة",
   "@resetPasswordLabel": {
     "description": "10.3 label of the new password field."
   },
-  "resetSave": "حفظ كلمة المرور",
+  "resetSave": "حفظ كلمة السر",
   "@resetSave": {
     "description": "10.3 button: saves the new password and signs in."
   },
-  "resetSaved": "انحفظت كلمة المرور الجديدة",
+  "resetSaved": "انحفظت كلمة السر الجديدة",
   "@resetSaved": {
     "description": "Toast once the new password is saved (the user is signed in)."
   },
-  "resetTokenGone": "خلصت مهلة تغيير كلمة المرور، اطلب رمز جديد",
+  "resetTokenGone": "خلصت مهلة تغيير كلمة السر، اطلب رمز جديد",
   "@resetTokenGone": {
     "description": "Toast on 10.2 when the server refused the reset token (invalid_reset_token: wrong, used or older than 15 minutes)."
   },
-  "resetStartAgain": "اطلب رمز تحقق جديد عشان تغيّر كلمة المرور",
+  "resetStartAgain": "اطلب رمز تحقق جديد عشان تغيّر كلمة السر",
   "@resetStartAgain": {
     "description": "Toast when 10.3 opens without a reset token in memory (for example after an app restart) and goes back to 10.2."
   },
@@ -1671,7 +1671,7 @@
   "profileEditAccount": "تعديل الحساب",
   "profileMenuOrders": "طلباتي",
   "profileMenuLanguage": "اللغة",
-  "profileMenuChangePassword": "تغيير كلمة المرور",
+  "profileMenuChangePassword": "تغيير كلمة السر",
   "profileMenuHelp": "المساعدة",
   "profileMenuPaymentMethods": "طرق الدفع المحفوظة",
   "languageNameArabic": "العربية",
@@ -1750,18 +1750,18 @@
   },
   "confirmPasswordMessage": "عشان تغيّر الإيميل، اكتب كلمة السر الحالية.",
   "confirmPasswordAction": "تأكيد",
-  "changePasswordCurrentLabel": "كلمة المرور الحالية",
+  "changePasswordCurrentLabel": "كلمة السر الحالية",
   "@changePasswordCurrentLabel": {
     "description": "Change password (11.4)."
   },
-  "changePasswordWrongCurrent": "كلمة المرور الحالية غلط",
-  "changePasswordUnchanged": "كلمة المرور الجديدة لازم تكون غير الحالية",
-  "changePasswordFailed": "ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي",
+  "changePasswordWrongCurrent": "كلمة السر الحالية غلط",
+  "changePasswordUnchanged": "كلمة السر الجديدة لازم تكون غير الحالية",
+  "changePasswordFailed": "ما قدرنا نغيّر كلمة السر، جرّب مرة ثانية بعد شوي",
   "changePasswordDoneTitle": "تم التحديث بنجاح!",
   "@changePasswordDoneTitle": {
     "description": "Success dialog after changing the password (11.4)."
   },
-  "changePasswordDoneMessage": "من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.",
+  "changePasswordDoneMessage": "من هلأ سجّل دخولك بكلمة السر الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.",
   "changePasswordBackToAccount": "رجوع للحساب",
   "helpSearchHint": "ابحث عن سؤالك...",
   "@helpSearchHint": {

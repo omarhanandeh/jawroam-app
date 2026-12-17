@@ -1,9 +1,9 @@
 // Change password (11.4): `PUT /profile/password` (API.md §5.2).
 //
-// Stitch `4c6ffaf1`: a back top bar "تغيير كلمة المرور"; the current
-// password with "نسيت كلمة المرور؟" (10.2) on its label row; the new
+// Stitch `4c6ffaf1`: a back top bar "تغيير كلمة السر"; the current
+// password with "نسيت كلمة السر؟" (10.2) on its label row; the new
 // password with the 4-bar strength meter and the rules box; the
-// confirmation with its live match line; and a sticky "حفظ كلمة المرور".
+// confirmation with its live match line; and a sticky "حفظ كلمة السر".
 // Success shows a dialog with a green check and "رجوع للحساب".
 //
 // The current token stays valid (other devices are signed out), so the

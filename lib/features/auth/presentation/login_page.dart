@@ -1,7 +1,7 @@
 // Login (10), from Stitch `ba2b64c6` "تسجيل الدخول - الحالة الافتراضية":
 // a frosted top bar with back and the EN/ع pill, two soft glows, the logo,
 // "أهلاً فيك من جديد" and its subtitle, then a white card with the phone and
-// password fields, "نسيت كلمة المرور؟", the login button and the sign-up
+// password fields, "نسيت كلمة السر؟", the login button and the sign-up
 // link, and the Terms / Privacy line under the card.
 //
 // The frame's "تذكرني" (remember me) is left out: tokens don't expire, so

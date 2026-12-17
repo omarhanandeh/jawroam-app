@@ -147,13 +147,13 @@ void main() {
       await pumpWidgetInApp(
         tester,
         child: _wrap(
-          const PasswordField(label: 'كلمة المرور', newPassword: true),
+          const PasswordField(label: 'كلمة السر', newPassword: true),
         ),
       );
       expect(find.text('8 أحرف على الأقل'), findsOneWidget);
       expect(_field(tester).obscureText, isTrue);
       expect(_field(tester).autofillHints, [AutofillHints.newPassword]);
-      await tester.tap(find.byTooltip('إظهار كلمة المرور'));
+      await tester.tap(find.byTooltip('إظهار كلمة السر'));
       await tester.pump();
       expect(_field(tester).obscureText, isFalse);
     });
@@ -256,7 +256,7 @@ void main() {
         tester,
         child: const MatchHint(password: 'abcdefg1', confirmation: 'abcdefg1'),
       );
-      expect(find.text('كلمتين المرور متطابقات'), findsOneWidget);
+      expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
       await pumpWidgetInApp(
         tester,
         locale: const Locale('en'),
@@ -308,7 +308,7 @@ void main() {
         tester,
         child: _wrap(const PasswordRulesBox(password: 'abcdefg1')),
       );
-      expect(find.text('شروط كلمة المرور:'), findsOneWidget);
+      expect(find.text('شروط كلمة السر:'), findsOneWidget);
       expect(tester.widget<RuleChip>(find.byType(RuleChip)).met, isTrue);
     });
   });

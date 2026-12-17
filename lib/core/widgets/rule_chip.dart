@@ -1,5 +1,5 @@
 // Password rule chips (PLAN §3), from Stitch 10.3: a muted box with the
-// caption "شروط كلمة المرور:" and one pill per rule, green once it's met.
+// caption "شروط كلمة السر:" and one pill per rule, green once it's met.
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';

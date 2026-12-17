@@ -30,7 +30,7 @@ enum AppTextFieldVariant {
 /// - [ltr] keeps the text, hint and cursor left-to-right in Arabic too: use
 ///   it for emails, passwords, codes and numbers.
 /// - [labelTrailing] sits at the end of the label row (11.4 "نسيت كلمة
-///   المرور؟", 11.2 "موثّق").
+///   السر؟", 11.2 "موثّق").
 /// - [prefix] is a widget at the start of the box, sized to its content (the
 ///   phone field's +962 block). It wins over [leadingIcon].
 /// - [ltrBox] lays the whole box out left-to-right in Arabic too, so the

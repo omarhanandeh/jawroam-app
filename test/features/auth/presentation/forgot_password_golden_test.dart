@@ -1,6 +1,6 @@
 // Golden images of Forgot password (10.2) in Arabic and English at 390×844:
 // empty, as in the frame, and with a number typed (Continue enabled).
-// Compared with the Stitch frame `d21dd276` "نسيت كلمة المرور".
+// Compared with the Stitch frame `d21dd276` "نسيت كلمة السر".
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

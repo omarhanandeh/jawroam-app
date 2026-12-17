@@ -1,8 +1,8 @@
 // New password (10.3), from Stitch `0103ed0e` "تعيين كلمة المرور الجديدة":
-// a frosted top bar with back and the EN/ع pill, "كلمة مرور جديدة" and its
+// a frosted top bar with back and the EN/ع pill, "كلمة سر جديدة" and its
 // subtitle on the start side, then a white card with the new password and
 // its 4-bar strength meter, the confirmation and its live match line, the
-// rules box and "حفظ كلمة المرور", and the WhatsApp help card under it.
+// rules box and "حفظ كلمة السر", and the WhatsApp help card under it.
 //
 // The frame's success banner isn't used: the server answers with a token,
 // so the user is signed in at once (PLAN 10.3) and the router leaves the

@@ -120,8 +120,8 @@ void main() {
     expect(find.text('البريد الإلكتروني'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
     expect(find.text('على هالرقم بتوصلك الشريحة عبر واتساب'), findsOneWidget);
-    expect(find.text('كلمة المرور'), findsOneWidget);
-    expect(find.text('تأكيد كلمة المرور'), findsOneWidget);
+    expect(find.text('كلمة السر'), findsOneWidget);
+    expect(find.text('تأكيد كلمة السر'), findsOneWidget);
     expect(find.byType(Checkbox), findsOneWidget);
     expect(find.text('سجّل دخولك'), findsOneWidget);
     expect(find.text('EN'), findsOneWidget);
@@ -171,10 +171,10 @@ void main() {
     await tester.enterText(_password, 'secret123');
     await tester.enterText(_confirm, 'secret12');
     await tester.pump();
-    expect(find.text('كلمتين المرور مش متطابقات'), findsOneWidget);
+    expect(find.text('كلمتين السر مش متطابقات'), findsOneWidget);
     await tester.enterText(_confirm, 'secret123');
     await tester.pump();
-    expect(find.text('كلمتين المرور متطابقات'), findsOneWidget);
+    expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
   });
 
   testWidgets('success keeps the draft in memory and creates nothing', (
@@ -225,7 +225,7 @@ void main() {
     await fill(tester, phone: '790000000');
     await submit(tester);
     expect(
-      find.text('هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة المرور.'),
+      find.text('هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.'),
       findsOneWidget,
     );
 

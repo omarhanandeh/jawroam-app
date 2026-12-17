@@ -289,7 +289,7 @@ write("auth_otp_verify_register.json", ok({"token": "13|mockTokenNewUser01234567
 write("auth_otp_verify_reset.json", ok({"reset_token": "mock-reset-token-5f2c9a", "expires_in": 900}))
 write("auth_login.json", ok({"token": TOKEN, "user": USER}, message="تم تسجيل الدخول"))
 write("auth_reset_password.json", ok({"token": "14|mockTokenAfterReset0123456789abcdefgh",
-                                      "user": USER}, message="تم تغيير كلمة المرور"))
+                                      "user": USER}, message="تم تغيير كلمة السر"))
 write("auth_me.json", ok({"user": USER, "esims": {"total": 11, "awaiting_payment": 1}}))
 write("profile.json", ok({"user": USER}, message="تم حفظ التغييرات"))
 write("empty_ok.json", ok({}))
