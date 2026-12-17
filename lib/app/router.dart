@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/account/presentation/change_password_page.dart';
 import '../features/account/presentation/edit_account_page.dart';
 import '../features/account/presentation/profile_page.dart';
 import '../features/auth/domain/otp.dart';
@@ -163,6 +164,13 @@ abstract final class AppRoutes {
         queryParameters: {'purpose': purpose.wire, 'from': ?from},
       ).toString();
 
+  /// The forgot-password flow: 10.2, 10.1.2 with `purpose=reset`, 10.3.
+  /// A signed-in user can open it from 11.4.
+  static bool isPasswordReset(Uri uri) =>
+      uri.path == authForgot ||
+      uri.path == authResetPassword ||
+      (uri.path == authVerify && uri.queryParameters['purpose'] == 'reset');
+
   /// Pushed routes that need a signed-in customer (`[auth]` in PLAN §1.2).
   ///
   /// The `/esims` and `/account` tab roots aren't here: guests see an in-tab
@@ -254,13 +262,24 @@ String? appRedirect({
     return AppRoutes.loginLocation(from: here);
   }
 
-  if (session.isSignedIn && AppRoutes._under(path, AppRoutes.auth)) {
+  // Signed in, the auth screens go on to `from`, except the password reset
+  // (10.2 → 10.1.2 → 10.3): it opens from "Forgot password?" on 11.4.
+  if (session.isSignedIn &&
+      AppRoutes._under(path, AppRoutes.auth) &&
+      !AppRoutes.isPasswordReset(uri)) {
     return AppRoutes.safeFrom(uri.queryParameters['from']) ?? AppRoutes.store;
   }
   return null;
 }
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+/// Whether [a] and [b] are the same session for [appRedirect]: the same
+/// kind and, when signed in, the same token.
+bool _sameSession(SessionState? a, SessionState b) => switch ((a, b)) {
+  (SessionSignedIn(token: final x), SessionSignedIn(token: final y)) => x == y,
+  _ => a.runtimeType == b.runtimeType,
+};
 
 /// The app's [GoRouter].
 ///
@@ -286,10 +305,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           reason: next.reason,
         ),
       );
-    } else if (previous.runtimeType != next.runtimeType) {
+    } else if (!_sameSession(previous, next)) {
       // Redirects read only the kind of session. A new user object for the
-      // same session (`updateUser` after an edit) mustn't refresh: that
-      // would bring back a page that was just popped.
+      // same token (`updateUser` after an edit) mustn't refresh: that would
+      // bring back a page that was just popped.
       refresh.value++;
     }
   });
@@ -420,7 +439,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                 path: 'edit',
                 builder: (context, state) => const EditAccountPage(),
               ),
-              _page('password', '11.4'),
+              GoRoute(
+                path: 'password',
+                builder: (context, state) => const ChangePasswordPage(),
+              ),
               _page('payment-methods', '11.5'),
               _page('help', '11.6'),
             ],

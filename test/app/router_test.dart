@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jawroam_app/features/account/presentation/change_password_page.dart';
 import 'package:jawroam_app/features/account/presentation/edit_account_page.dart';
 import 'package:jawroam_app/features/account/presentation/profile_page.dart';
 import 'package:jawroam_app/app/placeholder_pages.dart';
@@ -65,6 +66,7 @@ void main() {
     if (find.byType(EsimDetailsPage).evaluate().isNotEmpty) return '11.1.1';
     if (find.byType(EsimsPage).evaluate().isNotEmpty) return '11.1';
     if (find.byType(EditAccountPage).evaluate().isNotEmpty) return '11.2';
+    if (find.byType(ChangePasswordPage).evaluate().isNotEmpty) return '11.4';
     if (find.byType(ProfilePage).evaluate().isNotEmpty) return '11';
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
@@ -229,6 +231,20 @@ void main() {
         '/esims',
       );
       expect(redirect('/auth/login', session: signedIn), '/store');
+      expect(
+        redirect('/auth/verify?purpose=register', session: signedIn),
+        '/store',
+      );
+    });
+
+    test('signed in: the password reset stays open (from 11.4)', () {
+      for (final path in [
+        '/auth/forgot?from=%2Faccount',
+        '/auth/verify?purpose=reset&from=%2Faccount',
+        '/auth/reset-password?from=%2Faccount',
+      ]) {
+        expect(redirect(path, session: signedIn), isNull, reason: path);
+      }
     });
 
     test(

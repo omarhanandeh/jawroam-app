@@ -384,5 +384,12 @@
   "editAccountFailed": "We couldn't save your changes. Please try again shortly.",
   "confirmPasswordTitle": "Confirm your password",
   "confirmPasswordMessage": "To change your email, enter your current password.",
-  "confirmPasswordAction": "Confirm"
+  "confirmPasswordAction": "Confirm",
+  "changePasswordCurrentLabel": "Current password",
+  "changePasswordWrongCurrent": "Your current password is wrong",
+  "changePasswordUnchanged": "Your new password must be different from the current one",
+  "changePasswordFailed": "We couldn't change your password. Please try again shortly.",
+  "changePasswordDoneTitle": "Password updated!",
+  "changePasswordDoneMessage": "Use your new password the next time you log in. You're still signed in on this device, and we've signed you out everywhere else.",
+  "changePasswordBackToAccount": "Back to account"
 }

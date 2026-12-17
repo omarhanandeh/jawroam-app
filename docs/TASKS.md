@@ -790,7 +790,7 @@ Rules:
     - The session user and its cached copy (T-0.11) update after a save.
     - It matches Stitch 11.2.
 
-- [ ] **T-5.6: Change password (11.4)**
+- [x] **T-5.6: Change password (11.4)**
   - **Files:** `lib/features/account/presentation/change_password_page.dart`, `change_password_controller.dart`.
   - **What it shows:** the current, new (with the strength meter) and confirm fields; a "Forgot password?" link to 10.2; and a success dialog with "Back to account".
   - **Screens:** 11.4. **API:** `PUT /profile/password` (§5.2). **Depends on:** T-5.1, T-2.4.

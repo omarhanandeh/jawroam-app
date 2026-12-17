@@ -1432,4 +1432,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmPasswordAction => 'تأكيد';
+
+  @override
+  String get changePasswordCurrentLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get changePasswordWrongCurrent => 'كلمة المرور الحالية غلط';
+
+  @override
+  String get changePasswordUnchanged =>
+      'كلمة المرور الجديدة لازم تكون غير الحالية';
+
+  @override
+  String get changePasswordFailed =>
+      'ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي';
+
+  @override
+  String get changePasswordDoneTitle => 'تم التحديث بنجاح!';
+
+  @override
+  String get changePasswordDoneMessage =>
+      'من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.';
+
+  @override
+  String get changePasswordBackToAccount => 'رجوع للحساب';
 }

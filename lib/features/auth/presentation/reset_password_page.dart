@@ -123,8 +123,12 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     switch (outcome) {
       case ResetTokenGone():
         _backToForgot(t.resetTokenGone);
-      // Signed in: the router leaves the auth screens on its own.
-      case ResetSignedIn() || ResetNotDone():
+      // A guest is now signed in, and the router leaves the auth screens on
+      // its own. A user who was already signed in (from 11.4) stays here:
+      // the reset flow is open to them, so the page goes on itself.
+      case ResetSignedIn():
+        context.go(widget.from ?? AppRoutes.store);
+      case ResetNotDone():
         break;
     }
   }

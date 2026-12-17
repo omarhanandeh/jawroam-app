@@ -2407,6 +2407,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تأكيد'**
   String get confirmPasswordAction;
+
+  /// Change password (11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية'**
+  String get changePasswordCurrentLabel;
+
+  /// No description provided for @changePasswordWrongCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية غلط'**
+  String get changePasswordWrongCurrent;
+
+  /// No description provided for @changePasswordUnchanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة لازم تكون غير الحالية'**
+  String get changePasswordUnchanged;
+
+  /// No description provided for @changePasswordFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي'**
+  String get changePasswordFailed;
+
+  /// Success dialog after changing the password (11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحديث بنجاح!'**
+  String get changePasswordDoneTitle;
+
+  /// No description provided for @changePasswordDoneMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.'**
+  String get changePasswordDoneMessage;
+
+  /// No description provided for @changePasswordBackToAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للحساب'**
+  String get changePasswordBackToAccount;
 }
 
 class _AppLocalizationsDelegate

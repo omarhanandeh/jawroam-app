@@ -1749,5 +1749,18 @@
     "description": "Dialog asking for the current password before an email change (11.2)."
   },
   "confirmPasswordMessage": "عشان تغيّر الإيميل، اكتب كلمة السر الحالية.",
-  "confirmPasswordAction": "تأكيد"
+  "confirmPasswordAction": "تأكيد",
+  "changePasswordCurrentLabel": "كلمة المرور الحالية",
+  "@changePasswordCurrentLabel": {
+    "description": "Change password (11.4)."
+  },
+  "changePasswordWrongCurrent": "كلمة المرور الحالية غلط",
+  "changePasswordUnchanged": "كلمة المرور الجديدة لازم تكون غير الحالية",
+  "changePasswordFailed": "ما قدرنا نغيّر كلمة المرور، جرّب مرة ثانية بعد شوي",
+  "changePasswordDoneTitle": "تم التحديث بنجاح!",
+  "@changePasswordDoneTitle": {
+    "description": "Success dialog after changing the password (11.4)."
+  },
+  "changePasswordDoneMessage": "من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.",
+  "changePasswordBackToAccount": "رجوع للحساب"
 }

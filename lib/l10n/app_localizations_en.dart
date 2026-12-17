@@ -1424,4 +1424,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmPasswordAction => 'Confirm';
+
+  @override
+  String get changePasswordCurrentLabel => 'Current password';
+
+  @override
+  String get changePasswordWrongCurrent => 'Your current password is wrong';
+
+  @override
+  String get changePasswordUnchanged =>
+      'Your new password must be different from the current one';
+
+  @override
+  String get changePasswordFailed =>
+      'We couldn\'t change your password. Please try again shortly.';
+
+  @override
+  String get changePasswordDoneTitle => 'Password updated!';
+
+  @override
+  String get changePasswordDoneMessage =>
+      'Use your new password the next time you log in. You\'re still signed in on this device, and we\'ve signed you out everywhere else.';
+
+  @override
+  String get changePasswordBackToAccount => 'Back to account';
 }
