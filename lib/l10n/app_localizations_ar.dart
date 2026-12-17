@@ -1456,4 +1456,124 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changePasswordBackToAccount => 'رجوع للحساب';
+
+  @override
+  String get helpSearchHint => 'ابحث عن سؤالك...';
+
+  @override
+  String get helpGuidesTitle => 'أدلة التثبيت';
+
+  @override
+  String get helpGuideIphone => 'تثبيت على iPhone';
+
+  @override
+  String get helpGuideAndroid => 'تثبيت على Android';
+
+  @override
+  String get helpGuideSubtitle => 'خطوة بخطوة';
+
+  @override
+  String get helpFaqTitle => 'أسئلة شائعة';
+
+  @override
+  String get helpFaqEmptyTitle => 'ما لقينا سؤال زي هيك';
+
+  @override
+  String get helpFaqEmptySubtitle => 'جرّب كلمة ثانية، أو احكينا على واتساب.';
+
+  @override
+  String get faqGroupBeforeBuying => 'قبل الشراء';
+
+  @override
+  String get faqGroupInstall => 'التثبيت والتفعيل';
+
+  @override
+  String get faqGroupUsage => 'الاستخدام';
+
+  @override
+  String get faqGroupPayment => 'الدفع والاسترجاع';
+
+  @override
+  String get faqWhatIsEsimQ => 'شو هي شريحة eSIM؟';
+
+  @override
+  String get faqWhatIsEsimA =>
+      'شريحة رقمية بتنزل على جهازك من غير شريحة بلاستيك. بتشتري الباقة من التطبيق، وبتوصلك الشريحة على واتساب عشان تثبّتها.';
+
+  @override
+  String get faqDeviceSupportQ => 'كيف بعرف إذا جهازي بيدعم eSIM؟';
+
+  @override
+  String get faqDeviceSupportA =>
+      'اطلب ‎*#06#‎ من شاشة الاتصال: إذا طلعلك رقم EID فجهازك بيدعمها. إذا مش متأكد احكينا على واتساب.';
+
+  @override
+  String get faqCallsQ => 'هل الشريحة فيها رقم ومكالمات؟';
+
+  @override
+  String get faqCallsA =>
+      'باقاتنا باقات إنترنت. رقمك الأساسي بضل على شريحتك العادية، وبتقدر تحكي وتبعث رسائل عبر تطبيقات زي واتساب.';
+
+  @override
+  String get faqWhenInstallQ => 'متى لازم أثبّت الشريحة؟';
+
+  @override
+  String get faqWhenInstallA =>
+      'ثبّتها قبل ما تسافر وانت على Wi-Fi ثابت. أيام الباقة بتبلّش يا من التثبيت يا من أول استخدام، حسب الباقة.';
+
+  @override
+  String get faqNoInternetQ => 'ثبّتت الشريحة بس ما في إنترنت';
+
+  @override
+  String get faqNoInternetA =>
+      'تأكد إنك مختار شريحة Jawroam لبيانات الجوال، وإنك مشغّل تجوال البيانات (Data Roaming) عليها. إذا ضلّت المشكلة احكينا على واتساب.';
+
+  @override
+  String get faqRoamingQ => 'كيف بشغّل تجوال البيانات؟';
+
+  @override
+  String get faqRoamingA =>
+      'من الإعدادات افتح بيانات الجوال (أو الشبكة)، اختار شريحة Jawroam، وشغّل تجوال البيانات.';
+
+  @override
+  String get faqUsageQ => 'كيف بعرف قديش ضايلي إنترنت؟';
+
+  @override
+  String get faqUsageA =>
+      'من تبويب «شرائحي» افتح الشريحة، وبتشوف قديش استهلكت وقديش ضايلك.';
+
+  @override
+  String get faqRanOutQ => 'خلصت باقتي، شو بعمل؟';
+
+  @override
+  String get faqRanOutA =>
+      'بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.';
+
+  @override
+  String get faqMultiCountryQ => 'هل بقدر أستعمل الشريحة بأكثر من دولة؟';
+
+  @override
+  String get faqMultiCountryA =>
+      'باقة الدولة بتشتغل بهديك الدولة بس. باقات المناطق والباقات العالمية بتشتغل بكل الدول المشمولة فيها.';
+
+  @override
+  String get faqPaymentMethodsQ => 'شو طرق الدفع المتاحة؟';
+
+  @override
+  String get faqPaymentMethodsA =>
+      'طرق الدفع المتاحة بتطلعلك بصفحة الدفع، ومنها تحويل CliQ من تطبيق بنكك.';
+
+  @override
+  String get faqCliqQ => 'كيف بدفع بـ CliQ؟';
+
+  @override
+  String get faqCliqA =>
+      'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.';
+
+  @override
+  String get faqRefundQ => 'هل بقدر أسترجع المبلغ؟';
+
+  @override
+  String get faqRefundA =>
+      'شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.';
 }

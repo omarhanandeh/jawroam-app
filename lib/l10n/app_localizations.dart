@@ -2449,6 +2449,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع للحساب'**
   String get changePasswordBackToAccount;
+
+  /// Help (11.6): the FAQ search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سؤالك...'**
+  String get helpSearchHint;
+
+  /// No description provided for @helpGuidesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدلة التثبيت'**
+  String get helpGuidesTitle;
+
+  /// No description provided for @helpGuideIphone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت على iPhone'**
+  String get helpGuideIphone;
+
+  /// No description provided for @helpGuideAndroid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت على Android'**
+  String get helpGuideAndroid;
+
+  /// No description provided for @helpGuideSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة بخطوة'**
+  String get helpGuideSubtitle;
+
+  /// No description provided for @helpFaqTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة شائعة'**
+  String get helpFaqTitle;
+
+  /// No description provided for @helpFaqEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا سؤال زي هيك'**
+  String get helpFaqEmptyTitle;
+
+  /// No description provided for @helpFaqEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة ثانية، أو احكينا على واتساب.'**
+  String get helpFaqEmptySubtitle;
+
+  /// Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, top-up is Post-MVP.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الشراء'**
+  String get faqGroupBeforeBuying;
+
+  /// No description provided for @faqGroupInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'التثبيت والتفعيل'**
+  String get faqGroupInstall;
+
+  /// No description provided for @faqGroupUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستخدام'**
+  String get faqGroupUsage;
+
+  /// No description provided for @faqGroupPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع والاسترجاع'**
+  String get faqGroupPayment;
+
+  /// No description provided for @faqWhatIsEsimQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو هي شريحة eSIM؟'**
+  String get faqWhatIsEsimQ;
+
+  /// No description provided for @faqWhatIsEsimA.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريحة رقمية بتنزل على جهازك من غير شريحة بلاستيك. بتشتري الباقة من التطبيق، وبتوصلك الشريحة على واتساب عشان تثبّتها.'**
+  String get faqWhatIsEsimA;
+
+  /// No description provided for @faqDeviceSupportQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف بعرف إذا جهازي بيدعم eSIM؟'**
+  String get faqDeviceSupportQ;
+
+  /// No description provided for @faqDeviceSupportA.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب ‎*#06#‎ من شاشة الاتصال: إذا طلعلك رقم EID فجهازك بيدعمها. إذا مش متأكد احكينا على واتساب.'**
+  String get faqDeviceSupportA;
+
+  /// No description provided for @faqCallsQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل الشريحة فيها رقم ومكالمات؟'**
+  String get faqCallsQ;
+
+  /// No description provided for @faqCallsA.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقاتنا باقات إنترنت. رقمك الأساسي بضل على شريحتك العادية، وبتقدر تحكي وتبعث رسائل عبر تطبيقات زي واتساب.'**
+  String get faqCallsA;
+
+  /// No description provided for @faqWhenInstallQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى لازم أثبّت الشريحة؟'**
+  String get faqWhenInstallQ;
+
+  /// No description provided for @faqWhenInstallA.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّتها قبل ما تسافر وانت على Wi-Fi ثابت. أيام الباقة بتبلّش يا من التثبيت يا من أول استخدام، حسب الباقة.'**
+  String get faqWhenInstallA;
+
+  /// No description provided for @faqNoInternetQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّتت الشريحة بس ما في إنترنت'**
+  String get faqNoInternetQ;
+
+  /// No description provided for @faqNoInternetA.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد إنك مختار شريحة Jawroam لبيانات الجوال، وإنك مشغّل تجوال البيانات (Data Roaming) عليها. إذا ضلّت المشكلة احكينا على واتساب.'**
+  String get faqNoInternetA;
+
+  /// No description provided for @faqRoamingQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف بشغّل تجوال البيانات؟'**
+  String get faqRoamingQ;
+
+  /// No description provided for @faqRoamingA.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الإعدادات افتح بيانات الجوال (أو الشبكة)، اختار شريحة Jawroam، وشغّل تجوال البيانات.'**
+  String get faqRoamingA;
+
+  /// No description provided for @faqUsageQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف بعرف قديش ضايلي إنترنت؟'**
+  String get faqUsageQ;
+
+  /// No description provided for @faqUsageA.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تبويب «شرائحي» افتح الشريحة، وبتشوف قديش استهلكت وقديش ضايلك.'**
+  String get faqUsageA;
+
+  /// No description provided for @faqRanOutQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت باقتي، شو بعمل؟'**
+  String get faqRanOutQ;
+
+  /// No description provided for @faqRanOutA.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.'**
+  String get faqRanOutA;
+
+  /// No description provided for @faqMultiCountryQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل بقدر أستعمل الشريحة بأكثر من دولة؟'**
+  String get faqMultiCountryQ;
+
+  /// No description provided for @faqMultiCountryA.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة الدولة بتشتغل بهديك الدولة بس. باقات المناطق والباقات العالمية بتشتغل بكل الدول المشمولة فيها.'**
+  String get faqMultiCountryA;
+
+  /// No description provided for @faqPaymentMethodsQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو طرق الدفع المتاحة؟'**
+  String get faqPaymentMethodsQ;
+
+  /// No description provided for @faqPaymentMethodsA.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدفع المتاحة بتطلعلك بصفحة الدفع، ومنها تحويل CliQ من تطبيق بنكك.'**
+  String get faqPaymentMethodsA;
+
+  /// No description provided for @faqCliqQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف بدفع بـ CliQ؟'**
+  String get faqCliqQ;
+
+  /// No description provided for @faqCliqA.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.'**
+  String get faqCliqA;
+
+  /// No description provided for @faqRefundQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل بقدر أسترجع المبلغ؟'**
+  String get faqRefundQ;
+
+  /// No description provided for @faqRefundA.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.'**
+  String get faqRefundA;
 }
 
 class _AppLocalizationsDelegate

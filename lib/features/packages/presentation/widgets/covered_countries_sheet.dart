@@ -22,28 +22,10 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/flag_avatar.dart';
+import '../../../../core/utils/search_text.dart';
 import '../../../../core/widgets/search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/destination_details.dart';
-
-/// [text] folded for searching: lower case, no Arabic diacritics or
-/// tatweel, and one form each for alef (أ إ آ ٱ → ا), yaa (ى → ي) and taa
-/// marbuta (ة → ه).
-String foldSearchText(String text) {
-  final out = StringBuffer();
-  for (final rune in text.toLowerCase().trim().runes) {
-    // Harakat, superscript alef and tatweel.
-    if ((rune >= 0x064B && rune <= 0x065F) || rune == 0x0670) continue;
-    if (rune == 0x0640) continue;
-    out.writeCharCode(switch (rune) {
-      0x0622 || 0x0623 || 0x0625 || 0x0671 => 0x0627,
-      0x0649 => 0x064A,
-      0x0629 => 0x0647,
-      _ => rune,
-    });
-  }
-  return out.toString();
-}
 
 /// The countries of [countries] whose name contains [query] or whose code
 /// is [query], in their order. An empty query keeps them all.

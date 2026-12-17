@@ -796,7 +796,7 @@ Rules:
   - **Screens:** 11.4. **API:** `PUT /profile/password` (§5.2). **Depends on:** T-5.1, T-2.4.
   - **Done when:** `wrong_password`, `password_unchanged` and `too_many_attempts` are handled; the user stays signed in; and it matches Stitch 11.4.
 
-- [ ] **T-5.7: Help (11.6)**
+- [x] **T-5.7: Help (11.6)**
   - **Files:** `lib/features/help/presentation/help_page.dart`, `lib/features/help/domain/faq_content.dart` (FAQ from ARB keys in 4 groups).
   - **What it shows:** the WhatsApp card, FAQ search, the iPhone and Android install-guide tiles (opening T-4.4), FAQ accordions, and the Terms / Privacy links.
   - **Screens:** 11.6. **API:** `GET /app-config` (support), `GET /tutorials` (§3.1, §3.5). **Depends on:** T-4.4, T-2.12, T-0.17.

@@ -26,6 +26,7 @@ import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_otp_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
+import '../features/help/presentation/help_page.dart';
 import '../features/legal/presentation/legal_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
@@ -444,7 +445,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                 builder: (context, state) => const ChangePasswordPage(),
               ),
               _page('payment-methods', '11.5'),
-              _page('help', '11.6'),
+              GoRoute(
+                path: 'help',
+                builder: (context, state) => const HelpPage(),
+              ),
             ],
           ),
         ],

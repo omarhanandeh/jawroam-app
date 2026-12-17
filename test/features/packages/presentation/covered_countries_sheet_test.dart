@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/utils/search_text.dart';
 import 'package:jawroam_app/features/packages/domain/destination_details.dart';
 import 'package:jawroam_app/features/packages/presentation/widgets/covered_countries_sheet.dart';
 

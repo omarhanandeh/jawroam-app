@@ -1448,4 +1448,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changePasswordBackToAccount => 'Back to account';
+
+  @override
+  String get helpSearchHint => 'Search your question...';
+
+  @override
+  String get helpGuidesTitle => 'Install guides';
+
+  @override
+  String get helpGuideIphone => 'Install on iPhone';
+
+  @override
+  String get helpGuideAndroid => 'Install on Android';
+
+  @override
+  String get helpGuideSubtitle => 'Step by step';
+
+  @override
+  String get helpFaqTitle => 'FAQ';
+
+  @override
+  String get helpFaqEmptyTitle => 'No matching questions';
+
+  @override
+  String get helpFaqEmptySubtitle =>
+      'Try another word, or message us on WhatsApp.';
+
+  @override
+  String get faqGroupBeforeBuying => 'Before you buy';
+
+  @override
+  String get faqGroupInstall => 'Install and activation';
+
+  @override
+  String get faqGroupUsage => 'Using your eSIM';
+
+  @override
+  String get faqGroupPayment => 'Payment and refunds';
+
+  @override
+  String get faqWhatIsEsimQ => 'What is an eSIM?';
+
+  @override
+  String get faqWhatIsEsimA =>
+      'A digital SIM that installs on your phone, with no plastic card. Buy a package in the app and we send the eSIM to you on WhatsApp to install.';
+
+  @override
+  String get faqDeviceSupportQ => 'How do I know if my phone supports eSIM?';
+
+  @override
+  String get faqDeviceSupportA =>
+      'Dial *#06#: if you see an EID number, your phone supports it. Not sure? Message us on WhatsApp.';
+
+  @override
+  String get faqCallsQ => 'Does the eSIM come with a number and calls?';
+
+  @override
+  String get faqCallsA =>
+      'Our packages are data packages. Your own number stays on your regular SIM, and you can call and message with apps like WhatsApp.';
+
+  @override
+  String get faqWhenInstallQ => 'When should I install the eSIM?';
+
+  @override
+  String get faqWhenInstallA =>
+      'Install it before you travel, on a stable Wi-Fi connection. A package\'s days start either at install or on first use, depending on the package.';
+
+  @override
+  String get faqNoInternetQ => 'I installed the eSIM but have no internet';
+
+  @override
+  String get faqNoInternetA =>
+      'Make sure the Jawroam eSIM is selected for mobile data and that Data Roaming is on for it. Still not working? Message us on WhatsApp.';
+
+  @override
+  String get faqRoamingQ => 'How do I turn on data roaming?';
+
+  @override
+  String get faqRoamingA =>
+      'In Settings, open Mobile data (or Network), choose the Jawroam eSIM and turn on Data Roaming.';
+
+  @override
+  String get faqUsageQ => 'How do I see how much data I have left?';
+
+  @override
+  String get faqUsageA =>
+      'Open the eSIM from the My eSIMs tab to see how much you\'ve used and how much is left.';
+
+  @override
+  String get faqRanOutQ => 'My package ran out. What now?';
+
+  @override
+  String get faqRanOutA =>
+      'You can buy a new package for the same destination in the Store. Need help? Message us on WhatsApp.';
+
+  @override
+  String get faqMultiCountryQ => 'Can I use the eSIM in more than one country?';
+
+  @override
+  String get faqMultiCountryA =>
+      'A country package works in that country only. Regional and global packages work in every country they cover.';
+
+  @override
+  String get faqPaymentMethodsQ => 'Which payment methods can I use?';
+
+  @override
+  String get faqPaymentMethodsA =>
+      'The checkout page shows the methods you can use, including a CliQ transfer from your banking app.';
+
+  @override
+  String get faqCliqQ => 'How do I pay with CliQ?';
+
+  @override
+  String get faqCliqA =>
+      'Choose CliQ at checkout to see the alias, amount and reference. Transfer from your banking app; once the transfer reaches us we confirm your order and send the eSIM on WhatsApp. One CliQ order is allowed per day.';
+
+  @override
+  String get faqRefundQ => 'Can I get a refund?';
+
+  @override
+  String get faqRefundA =>
+      'Refunds are covered in the Terms and Conditions. If something\'s wrong with your order, message us on WhatsApp and we\'ll help.';
 }

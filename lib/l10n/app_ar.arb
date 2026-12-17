@@ -1762,5 +1762,47 @@
     "description": "Success dialog after changing the password (11.4)."
   },
   "changePasswordDoneMessage": "من هلأ سجّل دخولك بكلمة المرور الجديدة. ضلّيت مسجّل على هالجهاز، وطلّعناك من باقي الأجهزة.",
-  "changePasswordBackToAccount": "رجوع للحساب"
+  "changePasswordBackToAccount": "رجوع للحساب",
+  "helpSearchHint": "ابحث عن سؤالك...",
+  "@helpSearchHint": {
+    "description": "Help (11.6): the FAQ search field."
+  },
+  "helpGuidesTitle": "أدلة التثبيت",
+  "helpGuideIphone": "تثبيت على iPhone",
+  "helpGuideAndroid": "تثبيت على Android",
+  "helpGuideSubtitle": "خطوة بخطوة",
+  "helpFaqTitle": "أسئلة شائعة",
+  "helpFaqEmptyTitle": "ما لقينا سؤال زي هيك",
+  "helpFaqEmptySubtitle": "جرّب كلمة ثانية، أو احكينا على واتساب.",
+  "faqGroupBeforeBuying": "قبل الشراء",
+  "@faqGroupBeforeBuying": {
+    "description": "Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, top-up is Post-MVP."
+  },
+  "faqGroupInstall": "التثبيت والتفعيل",
+  "faqGroupUsage": "الاستخدام",
+  "faqGroupPayment": "الدفع والاسترجاع",
+  "faqWhatIsEsimQ": "شو هي شريحة eSIM؟",
+  "faqWhatIsEsimA": "شريحة رقمية بتنزل على جهازك من غير شريحة بلاستيك. بتشتري الباقة من التطبيق، وبتوصلك الشريحة على واتساب عشان تثبّتها.",
+  "faqDeviceSupportQ": "كيف بعرف إذا جهازي بيدعم eSIM؟",
+  "faqDeviceSupportA": "اطلب ‎*#06#‎ من شاشة الاتصال: إذا طلعلك رقم EID فجهازك بيدعمها. إذا مش متأكد احكينا على واتساب.",
+  "faqCallsQ": "هل الشريحة فيها رقم ومكالمات؟",
+  "faqCallsA": "باقاتنا باقات إنترنت. رقمك الأساسي بضل على شريحتك العادية، وبتقدر تحكي وتبعث رسائل عبر تطبيقات زي واتساب.",
+  "faqWhenInstallQ": "متى لازم أثبّت الشريحة؟",
+  "faqWhenInstallA": "ثبّتها قبل ما تسافر وانت على Wi-Fi ثابت. أيام الباقة بتبلّش يا من التثبيت يا من أول استخدام، حسب الباقة.",
+  "faqNoInternetQ": "ثبّتت الشريحة بس ما في إنترنت",
+  "faqNoInternetA": "تأكد إنك مختار شريحة Jawroam لبيانات الجوال، وإنك مشغّل تجوال البيانات (Data Roaming) عليها. إذا ضلّت المشكلة احكينا على واتساب.",
+  "faqRoamingQ": "كيف بشغّل تجوال البيانات؟",
+  "faqRoamingA": "من الإعدادات افتح بيانات الجوال (أو الشبكة)، اختار شريحة Jawroam، وشغّل تجوال البيانات.",
+  "faqUsageQ": "كيف بعرف قديش ضايلي إنترنت؟",
+  "faqUsageA": "من تبويب «شرائحي» افتح الشريحة، وبتشوف قديش استهلكت وقديش ضايلك.",
+  "faqRanOutQ": "خلصت باقتي، شو بعمل؟",
+  "faqRanOutA": "بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.",
+  "faqMultiCountryQ": "هل بقدر أستعمل الشريحة بأكثر من دولة؟",
+  "faqMultiCountryA": "باقة الدولة بتشتغل بهديك الدولة بس. باقات المناطق والباقات العالمية بتشتغل بكل الدول المشمولة فيها.",
+  "faqPaymentMethodsQ": "شو طرق الدفع المتاحة؟",
+  "faqPaymentMethodsA": "طرق الدفع المتاحة بتطلعلك بصفحة الدفع، ومنها تحويل CliQ من تطبيق بنكك.",
+  "faqCliqQ": "كيف بدفع بـ CliQ؟",
+  "faqCliqA": "اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.",
+  "faqRefundQ": "هل بقدر أسترجع المبلغ؟",
+  "faqRefundA": "شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك."
 }
