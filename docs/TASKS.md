@@ -767,7 +767,7 @@ Rules:
     - `account_has_open_orders` shows the server's message, with links to the orders in `data.open_orders`.
     - Success clears the session and goes to the Store.
 
-- [ ] **T-5.4: Language sheet (11.3)**
+- [x] **T-5.4: Language sheet (11.3)**
   - **Files:** `lib/features/account/presentation/language_sheet.dart`, `lib/core/locale/locale_provider.dart` (sync with the server).
   - **Screens:** 11.3. **API:** `PATCH /settings` `{locale}` (§5.3), `GET /app-config` (§3.1). **Depends on:** T-5.1, T-0.12, T-0.13.
   - **Done when:**
