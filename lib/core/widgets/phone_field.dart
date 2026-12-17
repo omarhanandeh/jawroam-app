@@ -136,7 +136,19 @@ class _PhoneFieldState extends State<PhoneField> {
       controller: _controller,
       focusNode: widget.focusNode,
       label: widget.label,
-      labelTrailing: widget.verified ? const VerifiedChip() : null,
+      // The +962 block and "موثّق" are read with the label, before the
+      // number, instead of on their own (T-R.4).
+      semanticsLabel:
+          [
+            ?widget.label,
+            if (widget.verified) t.phoneVerified,
+            t.phoneCountryJordan,
+          ].join(
+            Localizations.localeOf(context).languageCode == 'ar' ? '، ' : ', ',
+          ),
+      labelTrailing: widget.verified
+          ? const ExcludeSemantics(child: VerifiedChip())
+          : null,
       hint: t.phoneHint,
       helperText: widget.helperText,
       helperLeading: widget.helperLeading,
@@ -176,10 +188,9 @@ class _PrefixBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final t = AppLocalizations.of(context)!;
-    return Semantics(
-      label: t.phoneCountryJordan,
-      excludeSemantics: true,
+    // Read as part of the field's label (PhoneField), so it isn't read
+    // after the number.
+    return ExcludeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

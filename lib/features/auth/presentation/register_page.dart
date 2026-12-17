@@ -443,6 +443,9 @@ class _TermsCheckboxState extends State<_TermsCheckbox> {
       children: [
         InkWell(
           onTap: widget.onToggle,
+          // The labelled checkbox and the two links are the controls for
+          // screen readers; the row is a bigger tap area for fingers.
+          excludeFromSemantics: true,
           borderRadius: AppRadius.rMd,
           child: ConstrainedBox(
             constraints: const BoxConstraints(

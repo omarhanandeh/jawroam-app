@@ -134,7 +134,8 @@ void main() {
         line.center.dx,
         closeTo(tester.getCenter(find.text('Regions')).dx, 0.5),
       );
-      expect(tester.getSize(find.byType(UnderlineTabs)).height, 44);
+      // 48, not the frames' 44: the minimum touch target (T-R.4).
+      expect(tester.getSize(find.byType(UnderlineTabs)).height, 48);
     });
 
     testWidgets('in Arabic the first tab is on the right', (tester) async {

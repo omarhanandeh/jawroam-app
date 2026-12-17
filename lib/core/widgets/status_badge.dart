@@ -93,9 +93,13 @@ class StatusBadge extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            Text(
-              text,
-              style: AppTextStyles.labelMd.copyWith(color: colors.foreground),
+            // Flexible: at large text sizes a long label wraps instead of
+            // overflowing a narrow card (T-R.4).
+            Flexible(
+              child: Text(
+                text,
+                style: AppTextStyles.labelMd.copyWith(color: colors.foreground),
+              ),
             ),
           ],
         ),

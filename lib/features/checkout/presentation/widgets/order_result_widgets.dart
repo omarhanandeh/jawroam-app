@@ -156,27 +156,27 @@ class ResultOrderCard extends StatelessWidget {
           if (_success)
             _successRows(context)
           else
-            Row(
+            // A Wrap: with large text the badge goes under the number
+            // instead of squeezing it (T-R.4).
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
               children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Semantics(
-                      label: t.orderNumberSemantics(order.orderNumber),
-                      excludeSemantics: true,
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          '#${order.orderNumber}',
-                          style: AppTextStyles.labelMd.copyWith(
-                            color: colors.textMuted,
-                          ),
-                        ),
+                Semantics(
+                  label: t.orderNumberSemantics(order.orderNumber),
+                  excludeSemantics: true,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      '#${order.orderNumber}',
+                      style: AppTextStyles.labelMd.copyWith(
+                        color: colors.textMuted,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
                 StatusBadge(
                   status: order.status,
                   label: order.status == OrderStatus.awaitingPayment

@@ -107,7 +107,7 @@ class _AllDestinationsPageState extends ConsumerState<AllDestinationsPage> {
               AppSpacing.sm,
             ),
             child: SearchField(
-              height: 44,
+              // 48, not the frame's 44: the minimum touch target (T-R.4).
               hint: t.allDestinationsSearchHint,
               focusNode: _searchFocus,
               autofocus: widget.args.focusSearch,

@@ -49,8 +49,14 @@ class StoreHeader extends ConsumerWidget implements PreferredSizeWidget {
             padding: AppSpacing.screenPadding,
             child: Row(
               children: [
-                const _Brand(),
-                const Spacer(),
+                // Expanded, so large text shrinks the wordmark, not Login.
+                const Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Brand(),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 if (!signedIn)
                   _LoginButton(
                     label: t.actionLogin,
@@ -96,12 +102,16 @@ class _Brand extends StatelessWidget {
             child: SvgPicture.asset(emblemAsset, excludeFromSemantics: true),
           ),
           const SizedBox(width: 10),
-          Text(
-            t.appTitle,
-            style: AppTextStyles.headlineLg.copyWith(
-              fontSize: 20,
-              height: 1,
-              color: colors.primary,
+          Flexible(
+            child: Text(
+              t.appTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.headlineLg.copyWith(
+                fontSize: 20,
+                height: 1,
+                color: colors.primary,
+              ),
             ),
           ),
         ],
@@ -111,6 +121,8 @@ class _Brand extends StatelessWidget {
     // doesn't exist in release builds.
     if (!kDebugMode) return brand;
     return GestureDetector(
+      // Not a control for screen readers: it's a hidden developer shortcut.
+      excludeFromSemantics: true,
       onLongPress: () => context.push(AppRoutes.devGallery),
       child: brand,
     );

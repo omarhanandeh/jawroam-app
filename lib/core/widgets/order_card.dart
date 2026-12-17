@@ -10,6 +10,7 @@
 //    "تفاصيل الشريحة" and "كمّل الدفع"). The screen picks them by status.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../features/checkout/domain/order.dart';
@@ -156,35 +157,54 @@ class OrderCard extends StatelessWidget {
         type: MaterialType.transparency,
         borderRadius: AppRadius.rLg,
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  actions.isEmpty ? AppSpacing.md : AppSpacing.sm,
-                ),
-                child: MergeSemantics(child: details),
-              ),
-            ),
-            if (actions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: colors.border)),
+        // One node per card, so the sort keys order its own children.
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // One node with the tap and the whole summary as its label,
+              // read before the card's actions (T-R.4).
+              Semantics(
+                container: true,
+                sortKey: const OrdinalSortKey(0),
+                child: MergeSemantics(
+                  child: InkWell(
+                    onTap: onTap,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        actions.isEmpty ? AppSpacing.md : AppSpacing.sm,
+                      ),
+                      child: details,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: actions,
-                  ),
                 ),
               ),
-          ],
+              if (actions.isNotEmpty)
+                Semantics(
+                  container: true,
+                  sortKey: const OrdinalSortKey(1),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: colors.border)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: actions,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

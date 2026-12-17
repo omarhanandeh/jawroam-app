@@ -2,7 +2,8 @@
 // Countries / Regions / Global tabs on the Store, and Data / Unlimited on the
 // package pages.
 //
-// Equal-width tabs, 44px high, on a 1px `border` line. The active tab has a
+// Equal-width tabs, 48px high (the frames draw 44; 48 is the minimum
+// touch target, T-R.4), on a 1px `border` line. The active tab has a
 // bold `primary` label and a 3px `secondary` underline that slides to it;
 // the others have muted semibold labels. The frames disagree on the details
 // (PLAN §1.3 "Stitch inconsistencies"): this follows 01 and 02, with the
@@ -15,6 +16,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_tokens.dart';
 
 class UnderlineTabs extends StatelessWidget {
   const UnderlineTabs({
@@ -34,7 +36,7 @@ class UnderlineTabs extends StatelessWidget {
   /// Called with the index of a tapped tab that isn't active.
   final ValueChanged<int> onChanged;
 
-  static const double height = 44;
+  static const double height = AppSpacing.minTouchTarget;
   static const double indicatorHeight = 3;
   static const Duration _slide = Duration(milliseconds: 200);
 

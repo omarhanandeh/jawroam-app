@@ -184,16 +184,22 @@ class _PromoCarouselState extends State<PromoCarousel> {
                       padding: const EdgeInsetsDirectional.only(
                         end: PromoCarousel.gap,
                       ),
-                      child: Semantics(
-                        button: slide.onTap != null,
-                        label: t.promoCarouselSlideLabel(
-                          slide.title,
-                          index + 1,
-                          _count,
+                      // Only the slide in view is read: the next one peeks
+                      // in at the edge, too narrow to touch (T-R.4).
+                      // Screen readers move between slides by scrolling.
+                      child: ExcludeSemantics(
+                        excluding: index != _page,
+                        child: Semantics(
+                          button: slide.onTap != null,
+                          label: t.promoCarouselSlideLabel(
+                            slide.title,
+                            index + 1,
+                            _count,
+                          ),
+                          onTap: slide.onTap,
+                          excludeSemantics: true,
+                          child: _Slide(slide: slide, variant: index % 3),
                         ),
-                        onTap: slide.onTap,
-                        excludeSemantics: true,
-                        child: _Slide(slide: slide, variant: index % 3),
                       ),
                     );
                   },

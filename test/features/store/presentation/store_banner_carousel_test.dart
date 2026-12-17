@@ -257,7 +257,12 @@ void main() {
         'destination': {'slug': 'turkey', 'type': 'country'},
       }),
     ]);
+    // Only the slide in view is in the semantics tree (T-R.4), so bring
+    // each into view first.
+    final pages = tester.widget<PageView>(find.byType(PageView)).controller!;
     for (final id in [1, 2]) {
+      pages.jumpToPage(id - 1);
+      await tester.pumpAndSettle();
       expect(
         tester.getSemantics(find.bySemanticsLabel('Banner $id, $id of 4')),
         matchesSemantics(label: 'Banner $id, $id of 4'),

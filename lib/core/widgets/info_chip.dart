@@ -40,11 +40,16 @@ class InfoChip extends StatelessWidget {
             Icon(icon, size: 14, color: colors.textMuted),
             const SizedBox(width: AppSpacing.xs),
           ],
-          Text(
-            label,
-            maxLines: 1,
-            textDirection: ltr ? TextDirection.ltr : null,
-            style: AppTextStyles.labelMd.copyWith(color: colors.textMuted),
+          // Flexible: with large text a long label wraps to a second line
+          // instead of overflowing its row (T-R.4).
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textDirection: ltr ? TextDirection.ltr : null,
+              style: AppTextStyles.labelMd.copyWith(color: colors.textMuted),
+            ),
           ),
         ],
       ),

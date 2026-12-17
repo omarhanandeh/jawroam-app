@@ -222,7 +222,10 @@ class _CopyRowState extends State<CopyRow> {
           onTap: _copy,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
+            // The minimum touch target (T-R.4).
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               child: Row(

@@ -836,7 +836,7 @@ Rules:
   - **Optional:** the MVP can ship without this task. If it's skipped, compare these screens with Stitch by hand in both languages before release.
   - **Done when:** there are goldens for ar (RTL) and en (LTR) at one phone size, checked against Stitch.
 
-- [ ] **T-R.4: Accessibility pass**
+- [x] **T-R.4: Accessibility pass**
   - **Files:** across screens.
   - **Screens:** all MVP screens. **API:** none. **Depends on:** Phases 1–5.
   - **Done when:**

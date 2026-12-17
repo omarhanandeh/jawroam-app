@@ -42,6 +42,7 @@ class AppTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.label,
+    this.semanticsLabel,
     this.labelTrailing,
     this.hint,
     this.helperText,
@@ -72,6 +73,11 @@ class AppTextField extends StatefulWidget {
 
   /// The label above the box, already translated.
   final String? label;
+
+  /// What screen readers announce for the field, when it isn't [label]
+  /// alone (the phone field adds "Jordan +962"). The visible label is read
+  /// as part of the field, not on its own.
+  final String? semanticsLabel;
   final Widget? labelTrailing;
   final String? hint;
 
@@ -247,10 +253,13 @@ class _AppTextFieldState extends State<AppTextField> {
             children: [
               if (widget.label != null)
                 Expanded(
-                  child: Text(
-                    widget.label!,
-                    style: AppTextStyles.labelLg.copyWith(
-                      color: colors.textPrimary,
+                  // Read as the field's own label instead (below).
+                  child: ExcludeSemantics(
+                    child: Text(
+                      widget.label!,
+                      style: AppTextStyles.labelLg.copyWith(
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -259,7 +268,10 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
           const SizedBox(height: 6),
         ],
-        field,
+        if ((widget.semanticsLabel ?? widget.label) case final label?)
+          Semantics(label: label, child: field)
+        else
+          field,
         if (hasError)
           Padding(
             padding: const EdgeInsetsDirectional.only(
