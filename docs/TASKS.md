@@ -809,7 +809,7 @@ Rules:
 
 ## Release (MVP)
 
-- [ ] **T-R.1: Repository contract tests**
+- [x] **T-R.1: Repository contract tests**
   - **Files:** `test/contract/`: one test per Dio repository, run against the API.md fixtures through a mocked Dio adapter.
   - **Screens:** none. **API:** all of them. **Depends on:** every repository task.
   - **Done when:** each real repository parses every fixture for its endpoints and maps every error fixture to the right `ApiException`.
