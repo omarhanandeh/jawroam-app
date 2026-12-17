@@ -543,7 +543,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ## Group 5: Account
 
-- [ ] **B-5.1: Migration `users.deleted_at`**
+- [x] **B-5.1: Migration `users.deleted_at`**
   - **Files:** `database/migrations/<date>_add_deleted_at_to_users_table.php`; `app/Models/User.php` (cast only); `AuthenticateMobileCustomer` (add the `deleted_at` check left out of B-3.3: a deleted user gives 401). Login needs no change, because deletion clears the phone, so a deleted user can't be found.
   - **Don't add the `SoftDeletes` trait.** It would change every `User` query on the website, such as the admin lists. The column is checked explicitly by `auth.mobile` and the login service. On the website, a deleted user can't sign in anyway, because their `api_token` and phone are cleared.
   - **Migration:** adds `users.deleted_at` (nullable timestamp, indexed). It can be rolled back. **Depends on:** B-3.3.
