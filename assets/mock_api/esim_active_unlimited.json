@@ -62,7 +62,8 @@
           "total_bytes": null,
           "remaining_bytes": null,
           "unlimited": true,
-          "updated_at": "2026-12-13T09:00:00+00:00"
+          "updated_at": "2026-12-13T09:00:00+00:00",
+          "daily": null
         }
       }
     }

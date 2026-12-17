@@ -75,7 +75,8 @@
           "total_bytes": 5368709120,
           "remaining_bytes": 4080218932,
           "unlimited": false,
-          "updated_at": "2026-12-13T09:00:00+00:00"
+          "updated_at": "2026-12-13T09:00:00+00:00",
+          "daily": null
         }
       }
     }

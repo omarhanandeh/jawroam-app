@@ -102,6 +102,7 @@ const usageKeys = {
   'remaining_bytes',
   'unlimited',
   'updated_at',
+  'daily',
 };
 const methodKeys = {
   'method',
@@ -256,6 +257,12 @@ void checkOrder(Object? o, String where) {
     expect(install['available'], install['lpa'] != null, reason: where);
     if (esim['usage'] != null) {
       expectKeys(esim['usage'], usageKeys, '$where.esim.usage');
+      // Sent as null for every order for now (API.md §2.4).
+      expect(
+        (esim['usage'] as Json)['daily'],
+        isNull,
+        reason: '$where.esim.usage.daily',
+      );
     }
     if (o['status'] == 'ready') {
       expect(esim['activated_at'], isNull, reason: where);

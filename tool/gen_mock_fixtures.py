@@ -411,7 +411,9 @@ GB = 1024 ** 3
 def usage(used, total, unlimited=False, at="2026-12-13T09:00:00+00:00"):
     return {"used_bytes": used, "total_bytes": total,
             "remaining_bytes": None if total is None else max(0, total - used),
-            "unlimited": unlimited, "updated_at": at}
+            "unlimited": unlimited, "updated_at": at,
+            # null for every order until API.md §8.3 check 4 is verified.
+            "daily": None}
 
 
 def esim(oid, activated=None, expires=None, ready=True, use=None):
