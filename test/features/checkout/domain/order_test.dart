@@ -133,6 +133,49 @@ void main() {
     expect(usage.totalBytes, isNull);
     expect(usage.remainingBytes, isNull);
     expect(usage.usedFraction, isNull);
+    // The server sends `daily: null` for now (API.md §2.4).
+    expect(usage.daily, isNull);
+  });
+
+  test('usage.daily parses when set, and only for unlimited', () {
+    const daily = {
+      'used_bytes': 734003200,
+      'cap_bytes': 1073741824,
+      'remaining_bytes': 339738624,
+      'capped': false,
+      'after_cap': '512 Kbps',
+    };
+    final usage = EsimUsage.fromJsonOrNull({
+      'used_bytes': 3221225472,
+      'total_bytes': null,
+      'remaining_bytes': null,
+      'unlimited': true,
+      'updated_at': null,
+      'daily': daily,
+    })!;
+    final d = usage.daily!;
+    expect(d.usedBytes, 734003200);
+    expect(d.capBytes, 1073741824);
+    expect(d.remainingBytes, 339738624);
+    expect(d.capped, isFalse);
+    expect(d.afterCap, '512 Kbps');
+
+    expect(
+      EsimDailyUsage.fromJsonOrNull({...daily, 'capped': true})!.capped,
+      isTrue,
+    );
+    expect(EsimDailyUsage.fromJsonOrNull({'used_bytes': 1}), isNull);
+    expect(EsimDailyUsage.fromJsonOrNull('x'), isNull);
+    // A data eSIM never has a daily counter.
+    expect(
+      EsimUsage.fromJsonOrNull({
+        'used_bytes': 1,
+        'total_bytes': 2,
+        'unlimited': false,
+        'daily': daily,
+      })!.daily,
+      isNull,
+    );
   });
 
   test('active with no usage reading yet', () async {

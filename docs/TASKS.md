@@ -718,7 +718,7 @@ Rules:
   - **Screens:** 11.1.1b. **API:** `GET /esims/{id}` (`status = ready`, `esim.install`; polling in §6.5). **Depends on:** T-4.3, T-3.8, T-3.10, T-4.4.
   - **Done when:** it matches Stitch 11.1.1b; with the `esim_ready_preparing` fixture it shows "being prepared", then the install card once the mock returns `install.available = true`; and polling stops when the user leaves.
 
-- [ ] **T-4.6: Order details, active (11.1.1c)**
+- [x] **T-4.6: Order details, active (11.1.1c)**
   - **Files:** `lib/features/esims/presentation/widgets/active_section.dart`.
   - **What it shows:**
     - The "Active" chip with a pulsing dot.

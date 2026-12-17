@@ -6,7 +6,10 @@
 //
 // Three states, from `esim.usage` (API.md §2.4):
 // - data: the bar, used of total, and left;
-// - unlimited: no bar, "مستخدم X" and the "unlimited" label, no total;
+// - unlimited: no bar, "مستخدم X بالمجمل" (the whole plan, API.md §2.4)
+//   with no total (the package chip already says "unlimited"); under it
+//   the daily cap as text
+//   ([capText], worded like the package card);
 // - no reading yet (`usage: null`): an empty track and "usage not available
 //   yet".
 
@@ -21,13 +24,28 @@ import '../utils/bidi.dart';
 import '../utils/formatters.dart';
 
 class UsageBar extends StatelessWidget {
-  const UsageBar({super.key, required this.usage, this.now});
+  const UsageBar({
+    super.key,
+    required this.usage,
+    this.now,
+    this.capText,
+    this.beforeUpdated = const [],
+  });
 
   /// `null` until the first reading.
   final EsimUsage? usage;
 
   /// The clock for "last updated"; the current time when `null`.
   final DateTime? now;
+
+  /// For an unlimited eSIM: the package's daily cap, for example "1 GB
+  /// بسرعة عالية يومياً، بعدها 512 Kbps" (`PackageCard.capText`). Shown
+  /// under the used line.
+  final String? capText;
+
+  /// Lines between the used line and "last updated" (11.1.1c puts the days
+  /// left there).
+  final List<Widget> beforeUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +66,7 @@ class UsageBar extends StatelessWidget {
           const _Track(fraction: 0),
           const SizedBox(height: 6),
           Text(t.usageUnavailable, style: muted),
+          ..._spaced(beforeUpdated),
         ],
       );
     }
@@ -64,7 +83,8 @@ class UsageBar extends StatelessWidget {
     final String? end;
     if (usage.unlimited || total == null) {
       start = t.usageUsed(used);
-      end = usage.unlimited ? t.dataUnlimited : null;
+      // "Unlimited" is already on the package chip above.
+      end = null;
     } else {
       start = t.usageUsedOf(used, ltrIsolate(formatBytes(total)));
       end = remaining == null
@@ -91,6 +111,18 @@ class UsageBar extends StatelessWidget {
             ],
           ),
         ),
+        if (usage.unlimited && capText != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            capText!,
+            key: const ValueKey('usageCap'),
+            style: AppTextStyles.labelMd.copyWith(
+              color: colors.textBody,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+        ..._spaced(beforeUpdated),
         if (updatedAt != null) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -102,6 +134,10 @@ class UsageBar extends StatelessWidget {
     );
   }
 }
+
+List<Widget> _spaced(List<Widget> lines) => [
+  for (final line in lines) ...[const SizedBox(height: AppSpacing.sm), line],
+];
 
 /// The 8px track with the gradient fill from the start side.
 class _Track extends StatelessWidget {

@@ -1185,7 +1185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String usageUsed(String used) {
-    return '$used used';
+    return '$used used in total';
   }
 
   @override
@@ -1280,4 +1280,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installStepsSupportMessage => 'Hi, I need help installing my eSIM';
+
+  @override
+  String orderExpiredOn(String date) {
+    return 'Plan ended on $date';
+  }
 }

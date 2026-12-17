@@ -1189,7 +1189,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String usageUsed(String used) {
-    return 'مستخدم $used';
+    return 'مستخدم $used بالمجمل';
   }
 
   @override
@@ -1286,4 +1286,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get installStepsSupportMessage => 'مرحبا، بدي مساعدة بتثبيت الشريحة';
+
+  @override
+  String orderExpiredOn(String date) {
+    return 'انتهت الباقة بتاريخ $date';
+  }
 }

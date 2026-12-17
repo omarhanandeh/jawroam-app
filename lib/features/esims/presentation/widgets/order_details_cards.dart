@@ -101,9 +101,20 @@ class OrderStatusCard extends StatelessWidget {
 }
 
 class OrderPackageCard extends StatelessWidget {
-  const OrderPackageCard({super.key, required this.order});
+  const OrderPackageCard({
+    super.key,
+    required this.order,
+    this.trailing,
+    this.body,
+  });
 
   final Order order;
+
+  /// At the end of the header row: 11.1.1c's status badge.
+  final Widget? trailing;
+
+  /// Under the header, in place of the "data only" line: 11.1.1c's usage.
+  final Widget? body;
 
   @override
   Widget build(BuildContext context) {
@@ -125,48 +136,60 @@ class OrderPackageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Semantics(
-            container: true,
-            label: package.title(locale),
-            excludeSemantics: true,
-            child: Row(
-              children: [
-                OrderFlagAvatar(destination: destination),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  label: package.title(locale),
+                  excludeSemantics: true,
+                  child: Row(
                     children: [
-                      Text(
-                        destination?.name ?? package.name,
-                        style: AppTextStyles.headlineMd.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (data != null || days != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: AppSpacing.xs,
+                      OrderFlagAvatar(destination: destination),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (data != null)
-                              InfoChip(label: data, ltr: !package.isUnlimited),
-                            if (days != null)
-                              InfoChip(label: t.packageDays(days)),
+                            Text(
+                              destination?.name ?? package.name,
+                              style: AppTextStyles.headlineMd.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (data != null || days != null) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: AppSpacing.xs,
+                                children: [
+                                  if (data != null)
+                                    InfoChip(
+                                      label: data,
+                                      ltr: !package.isUnlimited,
+                                    ),
+                                  if (days != null)
+                                    InfoChip(label: t.packageDays(days)),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+            ],
           ),
-          Text(
-            t.checkoutDataOnly,
-            style: AppTextStyles.bodyMd.copyWith(color: colors.textMuted),
-          ),
+          body ??
+              Text(
+                t.checkoutDataOnly,
+                style: AppTextStyles.bodyMd.copyWith(color: colors.textMuted),
+              ),
         ],
       ),
     );

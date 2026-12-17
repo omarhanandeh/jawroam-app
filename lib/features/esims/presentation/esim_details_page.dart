@@ -5,10 +5,10 @@
 //   reason);
 // - `ready`: [ReadySection] (11.1.1b), which polls while the install data
 //   is being prepared;
-// - `active` / `expired` (11.1.1c, T-4.6): until that section exists, the
-//   same summary with the status card.
+// - `active` / `expired`: [ActiveSection] (11.1.1c), with the usage;
+//   expired greyed out and without install actions.
 //
-// Pull to refresh reads the order again. A missing or unknown order (404
+// Pull to refresh reads the order again (and so the usage). A missing or unknown order (404
 // `order_not_found`) shows the error view with the server's message.
 
 import 'package:flutter/material.dart';
@@ -24,6 +24,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../checkout/domain/order.dart';
 import 'esim_details_controller.dart';
+import 'widgets/active_section.dart';
 import 'widgets/pending_section.dart';
 import 'widgets/ready_section.dart';
 
@@ -34,9 +35,14 @@ class EsimDetailsPage extends ConsumerWidget {
     this.platform,
     this.launcher,
     this.share = defaultShareLauncher,
+    this.now,
   });
 
   final int orderId;
+
+  /// The clock for the days left and "last updated"; now when `null`. For
+  /// tests.
+  final DateTime? now;
 
   /// For the install card's quick-install link; the theme's by default.
   final TargetPlatform? platform;
@@ -104,14 +110,18 @@ class EsimDetailsPage extends ConsumerWidget {
       launcher: launcher,
       share: share,
     ),
-    // 11.1.1c (T-4.6) replaces these with its own section; until then they
-    // show the summary.
+    OrderStatus.active || OrderStatus.expired => ActiveSection(
+      key: ValueKey(order.id),
+      order: order,
+      now: now,
+      platform: platform,
+      launcher: launcher,
+      share: share,
+    ),
     OrderStatus.awaitingPayment ||
     OrderStatus.processing ||
     OrderStatus.cancelled ||
-    OrderStatus.failed ||
-    OrderStatus.active ||
-    OrderStatus.expired => PendingSection(
+    OrderStatus.failed => PendingSection(
       key: ValueKey(order.id),
       order: order,
       launcher: launcher,

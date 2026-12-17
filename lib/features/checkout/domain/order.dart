@@ -281,6 +281,7 @@ class EsimUsage {
     required this.remainingBytes,
     required this.unlimited,
     required this.updatedAt,
+    this.daily,
   });
 
   /// `null` when [json] isn't an object or has no `used_bytes` (no reading
@@ -296,6 +297,8 @@ class EsimUsage {
       remainingBytes: unlimited ? null : readInt(map['remaining_bytes']),
       unlimited: unlimited,
       updatedAt: readDateTime(map['updated_at']),
+      // Data eSIMs never have a daily counter (API.md §2.4).
+      daily: unlimited ? EsimDailyUsage.fromJsonOrNull(map['daily']) : null,
     );
   }
 
@@ -311,12 +314,55 @@ class EsimUsage {
   /// "last updated", or `null`.
   final DateTime? updatedAt;
 
+  /// Today's use against the daily cap, unlimited eSIMs only. The server
+  /// sends `null` for every order for now (API.md §2.4, decided 2026-12-17);
+  /// the app doesn't show it yet.
+  final EsimDailyUsage? daily;
+
   /// The used share from 0 to 1, or `null` without a total.
   double? get usedFraction {
     final total = totalBytes;
     if (total == null || total <= 0) return null;
     return (usedBytes / total).clamp(0.0, 1.0);
   }
+}
+
+/// `order.esim.usage.daily`: today's use of an unlimited eSIM against its
+/// daily high-speed cap.
+class EsimDailyUsage {
+  const EsimDailyUsage({
+    required this.usedBytes,
+    required this.capBytes,
+    required this.remainingBytes,
+    required this.capped,
+    required this.afterCap,
+  });
+
+  /// `null` when [json] isn't an object, or has no `used_bytes` or
+  /// `cap_bytes`.
+  static EsimDailyUsage? fromJsonOrNull(Object? json) {
+    final map = readMap(json);
+    final used = readInt(map?['used_bytes']);
+    final cap = readInt(map?['cap_bytes']);
+    if (map == null || used == null || cap == null) return null;
+    return EsimDailyUsage(
+      usedBytes: used,
+      capBytes: cap,
+      remainingBytes: readInt(map['remaining_bytes']),
+      capped: readBool(map['capped']),
+      afterCap: readNonEmptyString(map['after_cap']),
+    );
+  }
+
+  final int usedBytes;
+  final int capBytes;
+  final int? remainingBytes;
+
+  /// `used_bytes ≥ cap_bytes`: the speed is [afterCap] until the cap renews.
+  final bool capped;
+
+  /// The speed after the cap, for example "512 Kbps", or `null`.
+  final String? afterCap;
 }
 
 /// `order.esim`, set once the order succeeded.

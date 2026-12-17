@@ -1536,9 +1536,9 @@
       }
     }
   },
-  "usageUsed": "مستخدم {used}",
+  "usageUsed": "مستخدم {used} بالمجمل",
   "@usageUsed": {
-    "description": "Usage bar for unlimited plans: data used, no total.",
+    "description": "Usage bar for unlimited plans (11.1.1c): data used over the whole plan, no total and no bar.",
     "placeholders": {
       "used": {
         "type": "String"
@@ -1657,5 +1657,14 @@
   "installStepsSupportMessage": "مرحبا، بدي مساعدة بتثبيت الشريحة",
   "@installStepsSupportMessage": {
     "description": "WhatsApp message prefilled from the install-steps page."
+  },
+  "orderExpiredOn": "انتهت الباقة بتاريخ {date}",
+  "@orderExpiredOn": {
+    "description": "11.1.1c, expired eSIM: when the plan ended, instead of the days left.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

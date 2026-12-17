@@ -321,7 +321,7 @@
   "orderActionCompletePayment": "Complete payment",
   "orderPriceUnknown": "—",
   "usageUsedOf": "{used} used of {total}",
-  "usageUsed": "{used} used",
+  "usageUsed": "{used} used in total",
   "usageLeft": "{remaining} left",
   "usageUnavailable": "Usage not available yet",
   "usageLastUpdated": "Last updated: {time}",
@@ -343,5 +343,6 @@
   "installStepsWatchVideo": "Watch the video",
   "installStepsEmptyTitle": "No install steps yet",
   "installStepsEmptySubtitle": "Our team can walk you through installing your eSIM on WhatsApp",
-  "installStepsSupportMessage": "Hi, I need help installing my eSIM"
+  "installStepsSupportMessage": "Hi, I need help installing my eSIM",
+  "orderExpiredOn": "Plan ended on {date}"
 }

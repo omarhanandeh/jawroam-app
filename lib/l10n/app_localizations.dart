@@ -2024,10 +2024,10 @@ abstract class AppLocalizations {
   /// **'مستخدم {used} من {total}'**
   String usageUsedOf(String used, String total);
 
-  /// Usage bar for unlimited plans: data used, no total.
+  /// Usage bar for unlimited plans (11.1.1c): data used over the whole plan, no total and no bar.
   ///
   /// In ar, this message translates to:
-  /// **'مستخدم {used}'**
+  /// **'مستخدم {used} بالمجمل'**
   String usageUsed(String used);
 
   /// Usage bar: data left.
@@ -2161,6 +2161,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحبا، بدي مساعدة بتثبيت الشريحة'**
   String get installStepsSupportMessage;
+
+  /// 11.1.1c, expired eSIM: when the plan ended, instead of the days left.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الباقة بتاريخ {date}'**
+  String orderExpiredOn(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -49,27 +49,31 @@ class PackageCard extends StatelessWidget {
       t.packageCardValidity(PackageTitle.daysLabel(package.days, locale)),
     ];
     final cap = package.type == PackageType.unlimited ? package.dailyCap : null;
-    final capData = cap == null
-        ? null
-        : PackageTitle.dataLabel(
-            type: 'data',
-            dataGb: cap.dataGb,
-            dataMb: cap.dataMb,
-            locale: locale,
-          );
-    if (cap != null && capData != null) {
-      final data = ltrIsolate(_keepTogether(capData));
-      final high = cap.perDay
-          ? t.packageCardCapDaily(data)
-          : t.packageCardCap(data);
-      final after = cap.afterCap?.trim();
-      parts.add(
-        after == null || after.isEmpty
-            ? high
-            : t.packageCardCapThen(high, ltrIsolate(_keepTogether(after))),
-      );
-    }
+    final capLine = cap == null ? null : capText(cap, t, locale);
+    if (capLine != null) parts.add(capLine);
     return parts.join(' • ');
+  }
+
+  /// The daily cap of an unlimited package: "1 GB بسرعة عالية يومياً،
+  /// بعدها 512 Kbps". "يومياً" only when `period = "day"`; no "بعدها" part
+  /// without `after_cap`. `null` when the cap has no amount. Shared with the
+  /// usage block of 11.1.1c, so both say it the same way.
+  static String? capText(DailyCap cap, AppLocalizations t, Locale locale) {
+    final capData = PackageTitle.dataLabel(
+      type: 'data',
+      dataGb: cap.dataGb,
+      dataMb: cap.dataMb,
+      locale: locale,
+    );
+    if (capData == null) return null;
+    final data = ltrIsolate(_keepTogether(capData));
+    final high = cap.perDay
+        ? t.packageCardCapDaily(data)
+        : t.packageCardCap(data);
+    final after = cap.afterCap?.trim();
+    return after == null || after.isEmpty
+        ? high
+        : t.packageCardCapThen(high, ltrIsolate(_keepTogether(after)));
   }
 
   /// [value] with no-break spaces, so "512 Kbps" or "1 GB" never wraps

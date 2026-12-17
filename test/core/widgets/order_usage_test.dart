@@ -220,8 +220,9 @@ void main() {
           child: UsageBar(usage: _unlimited(), now: _now),
         ),
       );
-      expect(_hasText(tester, 'مستخدم 12.4 GB'), isTrue);
-      expect(find.text('غير محدودة'), findsOneWidget);
+      expect(_hasText(tester, 'مستخدم 12.4 GB بالمجمل'), isTrue);
+      // The package chip says it; the bar doesn't repeat it.
+      expect(find.text('غير محدودة'), findsNothing);
       expect(find.textContaining('من'), findsNothing);
       expect(find.byKey(const ValueKey('usageTrack')), findsNothing);
       expect(_hasText(tester, 'آخر تحديث: قبل 3 ساعات'), isTrue);
