@@ -674,7 +674,7 @@ Rules:
   - **Screens:** 11.1, 11.1.1c. **API:** `Order` (§2.4), `esim.usage`. **Depends on:** T-0.20, T-0.4, T-3.1.
   - **Done when:** it matches Stitch, the bytes are formatted, and widget tests cover the 3 usage states.
 
-- [ ] **T-4.2: Orders list (11.1, 11.1a)**
+- [x] **T-4.2: Orders list (11.1, 11.1a)**
   - **Files:** `lib/features/esims/presentation/esims_page.dart`, `esims_controller.dart`; `lib/app/router.dart` (`/account/orders` → `/esims`).
   - **What it shows:**
     - Order cards with pagination (load more on scroll) and pull to refresh.

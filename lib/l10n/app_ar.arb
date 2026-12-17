@@ -1588,5 +1588,29 @@
         "type": "int"
       }
     }
+  },
+  "esimsTitle": "طلباتي",
+  "@esimsTitle": {
+    "description": "Title of My orders (11.1), the شرائحي tab."
+  },
+  "esimsEmptyTitle": "ما عندك طلبات لسا",
+  "@esimsEmptyTitle": {
+    "description": "Empty orders list (11.1a)."
+  },
+  "esimsEmptySubtitle": "أول ما تشتري شريحة، بيطلع طلبك هون",
+  "@esimsEmptySubtitle": {
+    "description": "Empty orders list (11.1a)."
+  },
+  "esimsBrowsePlans": "تصفّح الباقات",
+  "@esimsBrowsePlans": {
+    "description": "Empty orders list CTA: opens the Store tab (11.1a)."
+  },
+  "esimsLoadMoreFailed": "ما قدرنا نجيب باقي الطلبات",
+  "@esimsLoadMoreFailed": {
+    "description": "End of the orders list when loading the next page failed."
+  },
+  "esimsRefreshFailed": "ما قدرنا نحدّث الطلبات، جرّب كمان شوي",
+  "@esimsRefreshFailed": {
+    "description": "Toast when pull to refresh fails on My orders."
   }
 }

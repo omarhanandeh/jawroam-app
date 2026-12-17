@@ -16,12 +16,15 @@ import 'package:jawroam_app/features/checkout/presentation/payment_success_page.
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
+import 'package:jawroam_app/features/esims/data/orders_repository.dart';
+import 'package:jawroam_app/features/esims/presentation/esims_page.dart';
 import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
 import 'package:jawroam_app/features/store/presentation/store_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/fake_orders_repository.dart';
 import '../helpers/memory_session_store.dart';
 import '../helpers/test_app.dart';
 
@@ -55,6 +58,7 @@ void main() {
       find.byType(PlaceholderPage),
     );
     if (pages.isNotEmpty) return pages.last.screen;
+    if (find.byType(EsimsPage).evaluate().isNotEmpty) return '11.1';
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
     if (find.byType(RegisterPage).evaluate().isNotEmpty) return '10.1';
@@ -244,6 +248,9 @@ void main() {
         tester,
         store: signedInStore(),
         config: _flagsOn,
+        overrides: [
+          ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository()),
+        ],
       );
       const routes = {
         '/store': '01',
@@ -361,7 +368,13 @@ void main() {
     });
 
     testWidgets('/account/orders goes to /esims', (tester) async {
-      final app = await pumpTestApp(tester, store: signedInStore());
+      final app = await pumpTestApp(
+        tester,
+        store: signedInStore(),
+        overrides: [
+          ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository()),
+        ],
+      );
       await app.go('/account/orders');
       expect(app.location, '/esims');
     });
@@ -444,7 +457,13 @@ void main() {
 
   group('tabs', () {
     testWidgets('each tab keeps its own stack', (tester) async {
-      final app = await pumpTestApp(tester, store: signedInStore());
+      final app = await pumpTestApp(
+        tester,
+        store: signedInStore(),
+        overrides: [
+          ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository()),
+        ],
+      );
       await app.go('/store/country/turkey');
       await app.go('/esims/5');
 

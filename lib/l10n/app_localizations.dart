@@ -2065,6 +2065,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}'**
   String relativeHoursAgo(int count);
+
+  /// Title of My orders (11.1), the شرائحي tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get esimsTitle;
+
+  /// Empty orders list (11.1a).
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عندك طلبات لسا'**
+  String get esimsEmptyTitle;
+
+  /// Empty orders list (11.1a).
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما تشتري شريحة، بيطلع طلبك هون'**
+  String get esimsEmptySubtitle;
+
+  /// Empty orders list CTA: opens the Store tab (11.1a).
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الباقات'**
+  String get esimsBrowsePlans;
+
+  /// End of the orders list when loading the next page failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نجيب باقي الطلبات'**
+  String get esimsLoadMoreFailed;
+
+  /// Toast when pull to refresh fails on My orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحدّث الطلبات، جرّب كمان شوي'**
+  String get esimsRefreshFailed;
 }
 
 class _AppLocalizationsDelegate

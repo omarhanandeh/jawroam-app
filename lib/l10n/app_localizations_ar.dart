@@ -1233,4 +1233,22 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get esimsTitle => 'طلباتي';
+
+  @override
+  String get esimsEmptyTitle => 'ما عندك طلبات لسا';
+
+  @override
+  String get esimsEmptySubtitle => 'أول ما تشتري شريحة، بيطلع طلبك هون';
+
+  @override
+  String get esimsBrowsePlans => 'تصفّح الباقات';
+
+  @override
+  String get esimsLoadMoreFailed => 'ما قدرنا نجيب باقي الطلبات';
+
+  @override
+  String get esimsRefreshFailed => 'ما قدرنا نحدّث الطلبات، جرّب كمان شوي';
 }

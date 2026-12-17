@@ -12,6 +12,7 @@ import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/fake_orders_repository.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
@@ -35,7 +36,12 @@ void main() {
   }) async {
     useGoldenPhone(tester);
     final store = MemorySessionStore();
-    final app = await pumpTestApp(tester, store: store, config: _config);
+    final app = await pumpTestApp(
+      tester,
+      overrides: noOrdersOverrides,
+      store: store,
+      config: _config,
+    );
     await app.go(location);
     return (app, store);
   }

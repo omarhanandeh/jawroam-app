@@ -61,9 +61,9 @@ For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` f
 | 1209 | `esim_cancelled.json` | `cancel_reason: rejected` |
 | 1210 | `esim_failed.json` | Failed |
 | 1211 | `orders_create_coupon.json` | Created with `SAVE10` |
-| 1212 | `esim_agent.json` | Active, `payment_method: agent`, `cliq: null`; not in the lists |
+| 1212 | `esim_agent.json` | Active, `payment_method: agent`, `cliq: null`; in the lists next to the CliQ orders |
 
-`esims_list.json` holds 1201–1205 (so both 1203 without a discount and 1205 with a coupon), and `esims_list_page2.json` 1206–1210.
+`esims_list.json` holds 1201–1206 (so both 1203 without a discount and 1205 with a coupon), and `esims_list_page2.json` 1207, 1212 (the agent order), 1208–1210: 11 orders, newest first.
 
 ## Triggering errors
 
@@ -177,6 +177,6 @@ A created order is built from `orders_create.json` (or `orders_create_coupon.jso
 |---|---|---|
 | `GET /esims/{id}` | An id not in the table above, and not an order created in the mock | 404 `order_not_found` |
 
-`GET /esims` lists the orders created in the mock (newest first), then 1201–1210, in pages of **5** whatever `per_page` asks for (so "load more" is reachable), filtered by `status`. Signed in as phone `790000006`, the account has no fixture orders (11.1a).
+`GET /esims` lists the orders created in the mock (newest first), then the 11 orders of the list fixtures (1201–1210 and 1212), in pages of **5** whatever `per_page` asks for (so "load more" is reachable), filtered by `status`. Signed in as phone `790000006`, the account has no fixture orders (11.1a).
 
 **Polling.** An order created in the mock moves on as `GET /esims/{id}` reads it, one step every 2 reads: `awaiting_payment` → `processing` → `ready` with `install.available: false` → `ready` with the install data (from `esim_ready.json`). Fixture orders stay as their files have them. Tests can change this with `MockOrderProgression` (steps, moving the `awaiting_payment` fixtures too, and ending `cancelled` with `rejected` or `failed` instead).

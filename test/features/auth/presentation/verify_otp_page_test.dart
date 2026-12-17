@@ -16,6 +16,7 @@ import 'package:jawroam_app/features/auth/presentation/verify_otp_page.dart';
 import 'package:jawroam_app/core/models/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/fake_orders_repository.dart';
 import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/test_app.dart';
@@ -117,7 +118,7 @@ void main() {
     String email = 'omar@example.com',
   }) async {
     useGoldenPhone(tester);
-    final app = await pumpTestApp(tester);
+    final app = await pumpTestApp(tester, overrides: noOrdersOverrides);
     await app.go('/auth/register?from=%2Fesims');
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Omar Ali');
@@ -159,7 +160,10 @@ void main() {
     useGoldenPhone(tester);
     final app = await pumpTestApp(
       tester,
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        ...noOrdersOverrides,
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     final c = app.container;
     // Keep the auto-disposed draft alive until the page watches it.
@@ -233,7 +237,7 @@ void main() {
 
     testWidgets('an unknown purpose goes to login', (tester) async {
       useGoldenPhone(tester);
-      final app = await pumpTestApp(tester);
+      final app = await pumpTestApp(tester, overrides: noOrdersOverrides);
       await app.go('/auth/verify?purpose=nope');
       expect(app.location, '/auth/login');
     });
@@ -282,7 +286,10 @@ void main() {
       useGoldenPhone(tester);
       final app = await pumpTestApp(
         tester,
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          ...noOrdersOverrides,
+          authRepositoryProvider.overrideWithValue(repository),
+        ],
       );
       // As after an app restart: a deep link to 10.1.2, nothing in memory.
       await app.go('/auth/verify?purpose=register&from=%2Fesims');
@@ -393,7 +400,7 @@ void main() {
       tester,
     ) async {
       useGoldenPhone(tester);
-      final app = await pumpTestApp(tester);
+      final app = await pumpTestApp(tester, overrides: noOrdersOverrides);
       await app.go('/auth/verify?purpose=reset');
       expect(app.location, '/auth/forgot');
     });

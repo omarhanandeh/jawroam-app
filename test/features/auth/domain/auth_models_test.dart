@@ -67,7 +67,7 @@ void main() {
     test('auth_me.json', () async {
       final me = await parse('auth_me.json', Me.fromJson);
       expect(me.user.id, 42);
-      expect(me.esims, const EsimCounts(total: 10, awaitingPayment: 1));
+      expect(me.esims, const EsimCounts(total: 11, awaitingPayment: 1));
     });
 
     test('through the envelope, as a repository reads them', () async {

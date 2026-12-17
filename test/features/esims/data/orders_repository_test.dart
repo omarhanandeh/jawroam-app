@@ -51,17 +51,28 @@ void main() {
         final page1 = await orders.list();
         expect(page1.items.map((o) => o.id), [1201, 1202, 1203, 1204, 1205]);
         expect(page1.pagination.page, 1);
-        expect(page1.pagination.total, 10);
+        expect(page1.pagination.total, 11);
         expect(page1.pagination.hasMore, isTrue);
 
+        // The agent order 1212 sits by its date, between the CliQ orders.
         final page2 = await orders.list(page: 2);
-        expect(page2.items.map((o) => o.id), [1206, 1207, 1208, 1209, 1210]);
-        expect(page2.pagination.hasMore, isFalse);
-        expect(page2.pagination.nextPage, isNull);
+        expect(page2.items.map((o) => o.id), [1206, 1207, 1212, 1208, 1209]);
+        expect(page2.pagination.hasMore, isTrue);
+        expect(page2.items.map((o) => o.paymentMethod).toSet(), {
+          OrderPaymentMethod.cliq,
+          OrderPaymentMethod.agent,
+        });
+        final agent = page2.items.firstWhere((o) => o.id == 1212);
+        expect(agent.cliq, isNull);
 
         final page3 = await orders.list(page: 3);
-        expect(page3.items, isEmpty);
+        expect(page3.items.map((o) => o.id), [1210]);
         expect(page3.pagination.hasMore, isFalse);
+        expect(page3.pagination.nextPage, isNull);
+
+        final page4 = await orders.list(page: 4);
+        expect(page4.items, isEmpty);
+        expect(page4.pagination.hasMore, isFalse);
       });
 
       test('filters by status', () async {
@@ -80,7 +91,7 @@ void main() {
         expect(page1.items.first.id, created.id);
         expect(page1.items.first.status, OrderStatus.awaitingPayment);
         expect(page1.items, hasLength(MockOrdersRepository.pageSize));
-        expect(page1.pagination.total, 11);
+        expect(page1.pagination.total, 12);
 
         final awaiting = await repo().list(status: OrderStatus.awaitingPayment);
         expect(awaiting.items.map((o) => o.id), [created.id, 1201]);
@@ -380,7 +391,7 @@ void main() {
       final page1 = await repo.list();
       expect(last().uri.path, '/api/v1/mobile/esims');
       expect(last().queryParameters, {'page': 1, 'per_page': 20});
-      expect(page1.items, hasLength(5));
+      expect(page1.items, hasLength(6));
       expect(page1.pagination.hasMore, isTrue);
 
       adapter.reply(200, await fixtures.load('esims_list_page2.json'));

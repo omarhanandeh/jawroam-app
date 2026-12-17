@@ -16,6 +16,7 @@ import 'package:jawroam_app/features/auth/presentation/reset_password_page.dart'
 import 'package:jawroam_app/features/auth/presentation/verify_otp_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/fake_orders_repository.dart';
 import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/test_app.dart';
@@ -84,6 +85,7 @@ void main() {
       tester,
       config: _config,
       overrides: [
+        ...noOrdersOverrides,
         if (repository != null)
           authRepositoryProvider.overrideWithValue(repository),
       ],
@@ -221,7 +223,11 @@ void main() {
     tester,
   ) async {
     useGoldenPhone(tester);
-    final app = await pumpTestApp(tester, config: _config);
+    final app = await pumpTestApp(
+      tester,
+      overrides: noOrdersOverrides,
+      config: _config,
+    );
     await app.go('/auth/reset-password?from=%2Fesims');
     await tester.pumpAndSettle();
     expect(app.location, '/auth/forgot?from=%2Fesims');

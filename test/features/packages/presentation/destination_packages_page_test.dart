@@ -209,7 +209,9 @@ void main() {
     // Checkout needs sign-in: guests go to login and come back there.
     expect(
       app.router.state.uri.toString(),
-      AppRoutes.loginLocation(from: '/checkout?package_id=318&days=7&slug=turkey'),
+      AppRoutes.loginLocation(
+        from: '/checkout?package_id=318&days=7&slug=turkey',
+      ),
     );
   });
 

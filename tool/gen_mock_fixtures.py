@@ -268,7 +268,7 @@ write("auth_otp_verify_reset.json", ok({"reset_token": "mock-reset-token-5f2c9a"
 write("auth_login.json", ok({"token": TOKEN, "user": USER}, message="تم تسجيل الدخول"))
 write("auth_reset_password.json", ok({"token": "14|mockTokenAfterReset0123456789abcdefgh",
                                       "user": USER}, message="تم تغيير كلمة المرور"))
-write("auth_me.json", ok({"user": USER, "esims": {"total": 10, "awaiting_payment": 1}}))
+write("auth_me.json", ok({"user": USER, "esims": {"total": 11, "awaiting_payment": 1}}))
 write("profile.json", ok({"user": USER}, message="تم حفظ التغييرات"))
 write("empty_ok.json", ok({}))
 
@@ -458,8 +458,8 @@ O["cancelled"] = order(
 O["failed"] = order(
     1210, "JW-20261001-0003", "failed", PKG_500MB, TR_DEST, 2.5,
     "2026-10-01T07:45:00+00:00", "2026-10-01T08:10:00+00:00", "approved", ref="118402")
-# Placed by an agent for this customer (linked by phone): no CliQ block. Only
-# GET /esims/1212 serves it; the lists keep their 10 CliQ orders.
+# Placed by an agent for this customer (linked by phone): no CliQ block. The
+# lists show it by its date, between 1207 and 1208, next to the CliQ orders.
 O["agent"] = order(
     1212, "JW-20261207-0020", "active", PKG_3GB, TR_DEST, 9.0,
     "2026-12-07T12:00:00+00:00", "2026-12-07T12:00:00+00:00", None, method="agent",
@@ -469,12 +469,17 @@ O["agent"] = order(
 for state, o in O.items():
     write(f"esim_{state}.json", ok({"order": o}))
 
-PAGE1 = ["awaiting_payment", "processing", "ready", "ready_preparing", "active_data"]
-PAGE2 = ["active_unlimited", "active_no_usage", "expired", "cancelled", "failed"]
+# Newest first (API.md §6.4): 11 orders in pages of 6.
+PAGE1 = ["awaiting_payment", "processing", "ready", "ready_preparing", "active_data",
+         "active_unlimited"]
+PAGE2 = ["active_no_usage", "agent", "expired", "cancelled", "failed"]
+LIST_TOTAL = len(PAGE1) + len(PAGE2)
 write("esims_list.json", ok({"items": [O[s] for s in PAGE1],
-                             "pagination": {"page": 1, "per_page": 5, "total": 10, "has_more": True}}))
+                             "pagination": {"page": 1, "per_page": 6, "total": LIST_TOTAL,
+                                            "has_more": True}}))
 write("esims_list_page2.json", ok({"items": [O[s] for s in PAGE2],
-                                   "pagination": {"page": 2, "per_page": 5, "total": 10, "has_more": False}}))
+                                   "pagination": {"page": 2, "per_page": 6, "total": LIST_TOTAL,
+                                                  "has_more": False}}))
 write("esims_empty.json", ok({"items": [],
                               "pagination": {"page": 1, "per_page": 20, "total": 0, "has_more": False}}))
 

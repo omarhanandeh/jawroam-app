@@ -327,5 +327,11 @@
   "usageLastUpdated": "Last updated: {time}",
   "relativeJustNow": "just now",
   "relativeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
-  "relativeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}"
+  "relativeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "esimsTitle": "My orders",
+  "esimsEmptyTitle": "No orders yet",
+  "esimsEmptySubtitle": "Once you buy an eSIM, your order shows up here",
+  "esimsBrowsePlans": "Browse plans",
+  "esimsLoadMoreFailed": "We couldn’t load more orders",
+  "esimsRefreshFailed": "We couldn’t refresh your orders. Try again in a bit"
 }

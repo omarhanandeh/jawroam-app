@@ -392,7 +392,7 @@ void main() {
         signedIn = '+962791112222';
         final me = await repo.me();
         expect(me.user.phone, '+962791112222');
-        expect(me.esims.total, 10);
+        expect(me.esims.total, 11);
         expect(me.esims.awaitingPayment, 1);
         await repo.logout();
       });
@@ -648,7 +648,7 @@ void main() {
       expect(last().method, 'GET');
       expect(last().uri.toString(), 'https://api.test/api/v1/mobile/auth/me');
       expect(me.user.id, 42);
-      expect(me.esims.total, 10);
+      expect(me.esims.total, 11);
     });
 
     test('quiet me tells the session interceptor to stay out', () async {

@@ -18,10 +18,6 @@ void main() {
       markTestSkipped('python3 is not installed');
       return;
     }
-    expect(
-      result.exitCode,
-      0,
-      reason: '${result.stdout}${result.stderr}',
-    );
+    expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
   });
 }

@@ -1225,4 +1225,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get esimsTitle => 'My orders';
+
+  @override
+  String get esimsEmptyTitle => 'No orders yet';
+
+  @override
+  String get esimsEmptySubtitle =>
+      'Once you buy an eSIM, your order shows up here';
+
+  @override
+  String get esimsBrowsePlans => 'Browse plans';
+
+  @override
+  String get esimsLoadMoreFailed => 'We couldn’t load more orders';
+
+  @override
+  String get esimsRefreshFailed =>
+      'We couldn’t refresh your orders. Try again in a bit';
 }
