@@ -6,7 +6,7 @@ This file breaks the backend MVP from [API.md](API.md) §11 into small tasks, do
 - **Branch:** `mobile-v1`, created from the latest `origin/getroamify-integration`.
 - **Contract:** [API.md](API.md). The app-side tasks are in [TASKS.md](TASKS.md).
 
-Everything here was checked against `origin/getroamify-integration` at **`80125e3`** (2026-12-16, after PRs #147, #148 and #149, which only change `frontend/`; `config/legal.php`, `OtpService` and the OTP controllers are unchanged), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
+Everything here was checked against `origin/getroamify-integration` at **`2c9e708`** (2026-12-17, after PR #151, WhatsApp `esim_delivery` sending, and the guides image zoom, which only changes `frontend/`; the order statuses, `CliqOrderService`, the checkout and coupon services and the tutorials data are unchanged), by reading only. This pinned commit is recorded in API.md "Sources"; **before starting each group, re-check the services it reuses against the branch tip and update the pin** (see "Setup").
 
 ---
 
@@ -27,7 +27,7 @@ A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.
 
 | ID | Decision | Tasks affected |
 |---|---|---|
-| **R1** | The branch is **`mobile-v1`**, from the latest `origin/getroamify-integration`, pinned at `80125e3` (was `e6769f2`). The pin is re-checked before each group. | Setup |
+| **R1** | The branch is **`mobile-v1`**, from the latest `origin/getroamify-integration`, pinned at `2c9e708` (was `80125e3`, first `e6769f2`). The pin is re-checked before each group. | Setup |
 | **R2** | **Promo codes are in the MVP.** `GET /checkout/options` and `POST /orders` take an optional `coupon_code`, using the coupons from PR #146 (`CouponService`, `DiscountService::forQuote(..., $coupon)`, `CliqCheckoutService::start(..., $couponCode)`). | B-7.1, B-7.2, B-7.3, B-7.4 |
 | **R3** | No per-phone `mobile-otp` limiter, so `otp_cooldown` always reaches the app. | B-1.1, B-4.5 |
 | **R4** | A suspended user gets **403 `account_suspended`** everywhere, including on 🔒 endpoints with a valid token. | B-3.3 |
