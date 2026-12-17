@@ -358,5 +358,18 @@
   "profileLogoutConfirmTitle": "Log out?",
   "profileLogoutConfirmMessage": "You'll need to log in again to see your orders.",
   "profileDeleteAccount": "Delete account",
-  "profileVersion": "Jawroam • Version {version}"
+  "profileVersion": "Jawroam • Version {version}",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmMessage": "Your account will be deleted and can't be restored. Your past orders stay on record.",
+  "deleteAccountContinue": "Continue",
+  "deleteAccountPasswordTitle": "Enter your password",
+  "deleteAccountPasswordMessage": "To make sure it's you, enter your current password.",
+  "deleteAccountPasswordLabel": "Current password",
+  "deleteAccountWrongPassword": "Wrong password",
+  "deleteAccountLocked": "Too many attempts. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "deleteAccountOpenOrders": "You can't delete your account while an order isn't finished. Wait until it's done or cancelled, or contact us on WhatsApp.",
+  "deleteAccountFailed": "We couldn't delete your account right now. Please try again shortly.",
+  "deleteAccountSubmit": "Delete my account",
+  "deleteAccountDeleting": "Deleting…",
+  "deleteAccountDone": "Your account was deleted"
 }

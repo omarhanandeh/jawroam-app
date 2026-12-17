@@ -1330,4 +1330,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileVersion(String version) {
     return 'Jawroam • Version $version';
   }
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Your account will be deleted and can\'t be restored. Your past orders stay on record.';
+
+  @override
+  String get deleteAccountContinue => 'Continue';
+
+  @override
+  String get deleteAccountPasswordTitle => 'Enter your password';
+
+  @override
+  String get deleteAccountPasswordMessage =>
+      'To make sure it\'s you, enter your current password.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Current password';
+
+  @override
+  String get deleteAccountWrongPassword => 'Wrong password';
+
+  @override
+  String deleteAccountLocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Too many attempts. Try again in $_temp0';
+  }
+
+  @override
+  String get deleteAccountOpenOrders =>
+      'You can\'t delete your account while an order isn\'t finished. Wait until it\'s done or cancelled, or contact us on WhatsApp.';
+
+  @override
+  String get deleteAccountFailed =>
+      'We couldn\'t delete your account right now. Please try again shortly.';
+
+  @override
+  String get deleteAccountSubmit => 'Delete my account';
+
+  @override
+  String get deleteAccountDeleting => 'Deleting…';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted';
 }

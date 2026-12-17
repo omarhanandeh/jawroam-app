@@ -8,6 +8,7 @@
 // - Guests see the in-tab login prompt, then Language and Help, and the
 //   version.
 // - Logout asks first, then clears the session and goes to the Store.
+// - Delete account runs `startDeleteAccount` (T-5.3).
 
 import 'dart:ui' show ImageFilter;
 
@@ -35,6 +36,7 @@ import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../../l10n/app_localizations.dart';
+import 'delete_account_dialog.dart';
 import 'profile_controller.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -130,7 +132,7 @@ class ProfilePage extends ConsumerWidget {
               Center(
                 child: _DeleteAccountButton(
                   label: t.profileDeleteAccount,
-                  onPressed: () => _deleteAccount(context),
+                  onPressed: () => startDeleteAccount(context),
                 ),
               ),
             ],
@@ -176,9 +178,6 @@ class ProfilePage extends ConsumerWidget {
 
   /// The language sheet (11.3) arrives in T-5.4.
   void _openLanguage(BuildContext context) {}
-
-  /// Account deletion arrives in T-5.3.
-  void _deleteAccount(BuildContext context) {}
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final t = AppLocalizations.of(context)!;

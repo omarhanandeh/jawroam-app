@@ -758,7 +758,7 @@ Rules:
   - **Screens:** 11. **API:** `GET /auth/me`, `POST /auth/logout` (§4.6, §4.7). **Depends on:** T-2.3, T-0.18, T-0.19.
   - **Done when:** it matches Stitch 11, a guest sees the in-tab login prompt, logout returns the user to the Store as a guest, and "My orders" shows `esims.awaiting_payment` from `/auth/me` as a badge when it's above 0.
 
-- [ ] **T-5.3: Delete account**
+- [x] **T-5.3: Delete account**
   - **Files:** `lib/features/account/presentation/delete_account_dialog.dart`, `delete_account_controller.dart`.
   - **Screens:** 11 (no separate design; built with `ConfirmDialog` and a password field). **API:** `POST /account/delete` (§5.4). **Depends on:** T-5.1, T-5.2.
   - **Done when:**

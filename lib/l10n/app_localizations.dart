@@ -2251,6 +2251,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جوروم • الإصدار {version}'**
   String profileVersion(String version);
+
+  /// Step 1 of deleting the account (11): the confirm dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدك تحذف حسابك؟'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح ينحذف حسابك وما بتقدر ترجّعه. طلباتك القديمة بتضل محفوظة عنا.'**
+  String get deleteAccountConfirmMessage;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get deleteAccountContinue;
+
+  /// Step 2 of deleting the account: the current-password dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر'**
+  String get deleteAccountPasswordTitle;
+
+  /// No description provided for @deleteAccountPasswordMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نتأكد إنه إنت، اكتب كلمة السر الحالية.'**
+  String get deleteAccountPasswordMessage;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر غلط'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاولت كثير. جرّب كمان {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}'**
+  String deleteAccountLocked(int minutes);
+
+  /// Fallback when 409 account_has_open_orders has no server message.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب.'**
+  String get deleteAccountOpenOrders;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحذف حسابك هلأ، جرّب مرة ثانية بعد شوي'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف حسابي'**
+  String get deleteAccountSubmit;
+
+  /// No description provided for @deleteAccountDeleting.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الحذف...'**
+  String get deleteAccountDeleting;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'انحذف حسابك'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

@@ -1695,5 +1695,34 @@
         "example": "1.0.0"
       }
     }
-  }
+  },
+  "deleteAccountConfirmTitle": "بدك تحذف حسابك؟",
+  "@deleteAccountConfirmTitle": {
+    "description": "Step 1 of deleting the account (11): the confirm dialog."
+  },
+  "deleteAccountConfirmMessage": "رح ينحذف حسابك وما بتقدر ترجّعه. طلباتك القديمة بتضل محفوظة عنا.",
+  "deleteAccountContinue": "متابعة",
+  "deleteAccountPasswordTitle": "اكتب كلمة السر",
+  "@deleteAccountPasswordTitle": {
+    "description": "Step 2 of deleting the account: the current-password dialog."
+  },
+  "deleteAccountPasswordMessage": "عشان نتأكد إنه إنت، اكتب كلمة السر الحالية.",
+  "deleteAccountPasswordLabel": "كلمة السر الحالية",
+  "deleteAccountWrongPassword": "كلمة السر غلط",
+  "deleteAccountLocked": "حاولت كثير. جرّب كمان {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقايق} other{{minutes} دقيقة}}",
+  "@deleteAccountLocked": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountOpenOrders": "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب.",
+  "@deleteAccountOpenOrders": {
+    "description": "Fallback when 409 account_has_open_orders has no server message."
+  },
+  "deleteAccountFailed": "ما قدرنا نحذف حسابك هلأ، جرّب مرة ثانية بعد شوي",
+  "deleteAccountSubmit": "احذف حسابي",
+  "deleteAccountDeleting": "جاري الحذف...",
+  "deleteAccountDone": "انحذف حسابك"
 }

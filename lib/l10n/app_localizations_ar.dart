@@ -1336,4 +1336,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String profileVersion(String version) {
     return 'جوروم • الإصدار $version';
   }
+
+  @override
+  String get deleteAccountConfirmTitle => 'بدك تحذف حسابك؟';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'رح ينحذف حسابك وما بتقدر ترجّعه. طلباتك القديمة بتضل محفوظة عنا.';
+
+  @override
+  String get deleteAccountContinue => 'متابعة';
+
+  @override
+  String get deleteAccountPasswordTitle => 'اكتب كلمة السر';
+
+  @override
+  String get deleteAccountPasswordMessage =>
+      'عشان نتأكد إنه إنت، اكتب كلمة السر الحالية.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'كلمة السر الحالية';
+
+  @override
+  String get deleteAccountWrongPassword => 'كلمة السر غلط';
+
+  @override
+  String deleteAccountLocked(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'حاولت كثير. جرّب كمان $_temp0';
+  }
+
+  @override
+  String get deleteAccountOpenOrders =>
+      'ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب.';
+
+  @override
+  String get deleteAccountFailed =>
+      'ما قدرنا نحذف حسابك هلأ، جرّب مرة ثانية بعد شوي';
+
+  @override
+  String get deleteAccountSubmit => 'احذف حسابي';
+
+  @override
+  String get deleteAccountDeleting => 'جاري الحذف...';
+
+  @override
+  String get deleteAccountDone => 'انحذف حسابك';
 }
