@@ -780,7 +780,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     5. How long after approval do the LPA and QR arrive?
   - **Depends on:** B-2.2 and B-6.2 (to see the mapped output). It can run alongside Groups 3–7.
   - **Done when:** each question has an answer in API.md, and any mapping change (for example `daily_cap.period` for Roamify) has a task with tests.
-  - **Progress (2026-12-17):** questions 1–3 answered by the provider and recorded in API.md §2.3 and §8. Both providers' unlimited caps are per day, renewed every day, then the speed drops to `fup_policy`; Roamify reports usage for every package. Mapping change done with tests: Roamify `daily_cap.period = "day"` (`PackageOffers::dailyCapOf`, `~/esim` commit `b5985a2`). **Still open:** 4 (`total_data_bytes` for eSIM Access unlimited, and the usage bar for daily caps) and 5 (LPA and QR delivery time).
+  - **Progress (2026-12-17):** questions 1–3 answered by the provider and recorded in API.md §2.3 and §8. Both providers' unlimited caps are per day, renewed every day, then the speed drops to `fup_policy`; Roamify reports usage for every package. Mapping change done with tests: Roamify `daily_cap.period = "day"` (`PackageOffers::dailyCapOf`, `~/esim` commit `b5985a2`). Unlimited `usage` always means the whole plan (`~/esim` `d973ba3`), and `usage.daily` is in the contract but sent as `null` for every order (`dca54ca`). **Still open:** 4 (`total_data_bytes` for eSIM Access unlimited): the only local order is a 1-day plan, so it's inconclusive; verify with a multi-day unlimited order (3+ days) over 2 days, then fill `daily` from the provider's numbers if it resets daily. And 5 (LPA and QR delivery time).
 
 ---
 
