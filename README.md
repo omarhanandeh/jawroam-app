@@ -56,6 +56,38 @@ flutter test
 
 Tests always run against the mock (no defines are passed).
 
+## App icons and native splash
+
+The launcher icons and the native splash are generated from `assets/icon/` into `android/` and `ios/`, and the generated files are committed. The settings are in `flutter_launcher_icons.yaml` and `flutter_native_splash.yaml`.
+
+The two generators aren't dependencies of the app: the current `flutter_launcher_icons` can't resolve next to `flutter_svg` (they need different versions of `cli_util`). To regenerate, run them from a separate package:
+
+```sh
+mkdir -p /tmp/icon_tools && cat > /tmp/icon_tools/pubspec.yaml <<'EOF'
+name: icon_tools
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
+EOF
+(cd /tmp/icon_tools && flutter pub get)
+P=/tmp/icon_tools/.dart_tool/package_config.json
+dart --packages=$P ~/.pub-cache/hosted/pub.dev/flutter_launcher_icons-0.14.4/bin/flutter_launcher_icons.dart -f flutter_launcher_icons.yaml
+dart --packages=$P ~/.pub-cache/hosted/pub.dev/flutter_native_splash-<version>/bin/create.dart --path=flutter_native_splash.yaml
+```
+
+Run the `dart` lines from the repo root. Replace `<version>` with the version that `pub get` resolved.
+
+After regenerating, check `git diff`:
+
+- In `ios/Runner.xcodeproj/project.pbxproj`, `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` must stay `YES` (the icon tool sets it to `AppIcon`, a bug).
+- `ios/Runner/Info.plist` only gets reformatted and given `UIStatusBarHidden = false` (the default), so you can restore it.
+- `ios/Runner/Assets.xcassets/LaunchImage.imageset/` must hold transparent 1×1 images. The splash tool writes opaque black pixels, which show as a dot in the middle of the splash.
+
 ## Notes
 
 - Android builds need a full JDK 17. If the default Java on your machine can't compile (for example a JDK 25 runtime without `javac`), point Flutter at JDK 17: `flutter config --jdk-dir=<path to JDK 17>`.

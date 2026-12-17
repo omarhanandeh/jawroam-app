@@ -1,0 +1,20 @@
+# Launcher icons (T-R.5), generated into android/ and ios/ by
+# flutter_launcher_icons. The tool isn't a dependency of the app: its
+# current version can't resolve next to flutter_svg (cli_util). To
+# regenerate after changing assets/icon/, see the README ("App icons and
+# native splash"). The tool also changes
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS to "AppIcon"
+# in ios/Runner.xcodeproj (a tool bug): undo that, it must stay YES.
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  ios: true
+  # The store icon has no alpha (App Store rule).
+  remove_alpha_ios: true
+  min_sdk_android: 21
+  # Android 8+ adaptive icon: the transparent mark on white.
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  # The foreground already keeps the mark inside the safe zone; the tool's
+  # default 16% inset would shrink it to about 40% of the icon.
+  adaptive_icon_foreground_inset: 0

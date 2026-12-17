@@ -845,7 +845,7 @@ Rules:
     - Layouts hold at 1.3× text scale.
     - Screen reader order is correct in RTL.
 
-- [ ] **T-R.5: App icons and native splash**
+- [x] **T-R.5: App icons and native splash**
   - **Files:** Android and iOS launcher icons and the native splash, from Stitch; `pubspec.yaml`.
   - **Screens:** 00. **API:** none. **Depends on:** T-1.3.
   - **Done when:** the icons and splash match Stitch on both platforms, with no white flash before 00.
