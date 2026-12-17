@@ -571,7 +571,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `PUT /profile/password` 🔒, API.md §5.2. **Depends on:** B-5.2, B-5.3.
   - **Done when:** tests cover the current token still working, other tokens revoked, the website token cleared, `wrong_password`, `password_unchanged`, 422 rules, and 401 for a guest.
 
-- [ ] **B-5.6: `PATCH /settings`**
+- [x] **B-5.6: `PATCH /settings`**
   - **Files:** `Mobile/Account/SettingsController`, `Requests/Mobile/UpdateSettingsRequest.php`.
   - **What it does:** sets `users.locale` (`ar` or `en`) and returns `{user}`.
   - **Endpoint:** `PATCH /settings` 🔒, API.md §5.3. **Depends on:** B-3.5.
