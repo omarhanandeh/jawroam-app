@@ -61,6 +61,8 @@ import '../features/packages/domain/package_offers.dart';
 import '../features/store/domain/destination.dart';
 import '../features/store/presentation/widgets/destination_tile.dart';
 import '../l10n/app_localizations.dart';
+import '../core/widgets/menu_list.dart';
+import '../core/widgets/menu_tile.dart';
 
 /// Picks the Arabic or English sample text for the current locale.
 String _s(BuildContext context, String ar, String en) =>
@@ -90,6 +92,7 @@ class WidgetGalleryPage extends ConsumerWidget {
     ('OTP input, resend timer', _otpAndResend),
     ('Copy rows, device compat rows', _copyAndCompatRows),
     ('Install card', _installCards),
+    ('Menu list', _menu),
   ];
 
   @override
@@ -1143,3 +1146,28 @@ Widget _installCards(BuildContext context) {
     ),
   ]);
 }
+
+Widget _menu(BuildContext context) => _column([
+  const _Label('MenuList / MenuTile (11): value, badge, plain'),
+  MenuList(
+    children: [
+      MenuTile(
+        icon: Symbols.receipt_long,
+        label: _s(context, 'طلباتي', 'My orders'),
+        badgeCount: 2,
+        onTap: () {},
+      ),
+      MenuTile(
+        icon: Symbols.language,
+        label: _s(context, 'اللغة', 'Language'),
+        value: _s(context, 'العربية', 'English'),
+        onTap: () {},
+      ),
+      MenuTile(
+        icon: Symbols.support_agent,
+        label: _s(context, 'المساعدة', 'Help'),
+        onTap: () {},
+      ),
+    ],
+  ),
+]);

@@ -9,6 +9,7 @@ import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
+import '../features/account/presentation/profile_page.dart';
 import '../features/auth/domain/otp.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
@@ -405,9 +406,9 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
       ),
       StatefulShellBranch(
         routes: [
-          _page(
-            AppRoutes.account,
-            '11',
+          GoRoute(
+            path: AppRoutes.account,
+            builder: (context, state) => const ProfilePage(),
             routes: [
               // Redirected to /esims by appRedirect.
               _page('orders', '11.1'),

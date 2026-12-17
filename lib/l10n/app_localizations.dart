@@ -2167,6 +2167,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهت الباقة بتاريخ {date}'**
   String orderExpiredOn(String date);
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get profileTitle;
+
+  /// No description provided for @profileEditAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحساب'**
+  String get profileEditAccount;
+
+  /// No description provided for @profileMenuOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get profileMenuOrders;
+
+  /// No description provided for @profileMenuLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get profileMenuLanguage;
+
+  /// No description provided for @profileMenuChangePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get profileMenuChangePassword;
+
+  /// No description provided for @profileMenuHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get profileMenuHelp;
+
+  /// No description provided for @profileMenuPaymentMethods.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدفع المحفوظة'**
+  String get profileMenuPaymentMethods;
+
+  /// The Arabic language, always written in Arabic (11, 11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get languageNameArabic;
+
+  /// The English language, always written in English (11, 11.3).
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get languageNameEnglish;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get profileLogout;
+
+  /// No description provided for @profileLogoutConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدك تسجّل خروج؟'**
+  String get profileLogoutConfirmTitle;
+
+  /// No description provided for @profileLogoutConfirmMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تحتاج تسجّل دخولك مرة ثانية عشان تشوف طلباتك.'**
+  String get profileLogoutConfirmMessage;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get profileDeleteAccount;
+
+  /// The app version at the bottom of Profile (11).
+  ///
+  /// In ar, this message translates to:
+  /// **'جوروم • الإصدار {version}'**
+  String profileVersion(String version);
 }
 
 class _AppLocalizationsDelegate

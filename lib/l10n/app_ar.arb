@@ -1666,5 +1666,34 @@
         "type": "String"
       }
     }
+  },
+  "profileTitle": "حسابي",
+  "profileEditAccount": "تعديل الحساب",
+  "profileMenuOrders": "طلباتي",
+  "profileMenuLanguage": "اللغة",
+  "profileMenuChangePassword": "تغيير كلمة المرور",
+  "profileMenuHelp": "المساعدة",
+  "profileMenuPaymentMethods": "طرق الدفع المحفوظة",
+  "languageNameArabic": "العربية",
+  "@languageNameArabic": {
+    "description": "The Arabic language, always written in Arabic (11, 11.3)."
+  },
+  "languageNameEnglish": "English",
+  "@languageNameEnglish": {
+    "description": "The English language, always written in English (11, 11.3)."
+  },
+  "profileLogout": "تسجيل الخروج",
+  "profileLogoutConfirmTitle": "بدك تسجّل خروج؟",
+  "profileLogoutConfirmMessage": "رح تحتاج تسجّل دخولك مرة ثانية عشان تشوف طلباتك.",
+  "profileDeleteAccount": "حذف الحساب",
+  "profileVersion": "جوروم • الإصدار {version}",
+  "@profileVersion": {
+    "description": "The app version at the bottom of Profile (11).",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
   }
 }

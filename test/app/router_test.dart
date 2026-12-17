@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jawroam_app/features/account/presentation/profile_page.dart';
 import 'package:jawroam_app/app/placeholder_pages.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
@@ -62,6 +63,7 @@ void main() {
     if (pages.isNotEmpty) return pages.last.screen;
     if (find.byType(EsimDetailsPage).evaluate().isNotEmpty) return '11.1.1';
     if (find.byType(EsimsPage).evaluate().isNotEmpty) return '11.1';
+    if (find.byType(ProfilePage).evaluate().isNotEmpty) return '11';
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
     if (find.byType(InstallStepsPage).evaluate().isNotEmpty) {

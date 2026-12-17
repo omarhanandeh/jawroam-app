@@ -746,7 +746,7 @@ Rules:
   - **Screens:** 11, 11.2, 11.3, 11.4. **API:** `PATCH /profile`, `PUT /profile/password`, `PATCH /settings`, `POST /account/delete` (§5). **Depends on:** T-0.10, T-0.11.
   - **Done when:** mock and Dio tests pass for each method and error.
 
-- [ ] **T-5.2: Profile (11)**
+- [x] **T-5.2: Profile (11)**
   - **Files:** `lib/core/widgets/menu_list.dart`, `menu_tile.dart`; `lib/features/account/presentation/profile_page.dart`.
   - **What it shows:**
     - The avatar with `initials` and a verified badge, the name, the phone (LTR), and "Edit account" (`AppButton.accentOutline`: the 40px teal outline, as in Stitch 11).

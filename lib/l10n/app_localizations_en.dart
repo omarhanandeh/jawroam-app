@@ -1285,4 +1285,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderExpiredOn(String date) {
     return 'Plan ended on $date';
   }
+
+  @override
+  String get profileTitle => 'Account';
+
+  @override
+  String get profileEditAccount => 'Edit account';
+
+  @override
+  String get profileMenuOrders => 'My orders';
+
+  @override
+  String get profileMenuLanguage => 'Language';
+
+  @override
+  String get profileMenuChangePassword => 'Change password';
+
+  @override
+  String get profileMenuHelp => 'Help';
+
+  @override
+  String get profileMenuPaymentMethods => 'Saved payment methods';
+
+  @override
+  String get languageNameArabic => 'العربية';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get profileLogout => 'Log out';
+
+  @override
+  String get profileLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'You\'ll need to log in again to see your orders.';
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String profileVersion(String version) {
+    return 'Jawroam • Version $version';
+  }
 }

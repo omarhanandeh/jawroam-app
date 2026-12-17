@@ -344,5 +344,19 @@
   "installStepsEmptyTitle": "No install steps yet",
   "installStepsEmptySubtitle": "Our team can walk you through installing your eSIM on WhatsApp",
   "installStepsSupportMessage": "Hi, I need help installing my eSIM",
-  "orderExpiredOn": "Plan ended on {date}"
+  "orderExpiredOn": "Plan ended on {date}",
+  "profileTitle": "Account",
+  "profileEditAccount": "Edit account",
+  "profileMenuOrders": "My orders",
+  "profileMenuLanguage": "Language",
+  "profileMenuChangePassword": "Change password",
+  "profileMenuHelp": "Help",
+  "profileMenuPaymentMethods": "Saved payment methods",
+  "languageNameArabic": "العربية",
+  "languageNameEnglish": "English",
+  "profileLogout": "Log out",
+  "profileLogoutConfirmTitle": "Log out?",
+  "profileLogoutConfirmMessage": "You'll need to log in again to see your orders.",
+  "profileDeleteAccount": "Delete account",
+  "profileVersion": "Jawroam • Version {version}"
 }

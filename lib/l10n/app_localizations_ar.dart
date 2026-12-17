@@ -1291,4 +1291,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderExpiredOn(String date) {
     return 'انتهت الباقة بتاريخ $date';
   }
+
+  @override
+  String get profileTitle => 'حسابي';
+
+  @override
+  String get profileEditAccount => 'تعديل الحساب';
+
+  @override
+  String get profileMenuOrders => 'طلباتي';
+
+  @override
+  String get profileMenuLanguage => 'اللغة';
+
+  @override
+  String get profileMenuChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get profileMenuHelp => 'المساعدة';
+
+  @override
+  String get profileMenuPaymentMethods => 'طرق الدفع المحفوظة';
+
+  @override
+  String get languageNameArabic => 'العربية';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get profileLogout => 'تسجيل الخروج';
+
+  @override
+  String get profileLogoutConfirmTitle => 'بدك تسجّل خروج؟';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'رح تحتاج تسجّل دخولك مرة ثانية عشان تشوف طلباتك.';
+
+  @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String profileVersion(String version) {
+    return 'جوروم • الإصدار $version';
+  }
 }
