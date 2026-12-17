@@ -28,6 +28,7 @@ import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
+import '../features/esims/presentation/esim_details_page.dart';
 import '../features/esims/presentation/esims_page.dart';
 import '../features/store/presentation/all_destinations_controller.dart';
 import '../features/store/presentation/all_destinations_page.dart';
@@ -378,7 +379,15 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
           GoRoute(
             path: AppRoutes.esims,
             builder: (context, state) => const EsimsPage(),
-            routes: [_page(':id', '11.1.1')],
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => EsimDetailsPage(
+                  // A path that isn't a number reads as an unknown order.
+                  orderId: int.tryParse(state.pathParameters['id']!) ?? 0,
+                ),
+              ),
+            ],
           ),
         ],
       ),

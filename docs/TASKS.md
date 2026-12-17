@@ -688,7 +688,7 @@ Rules:
   - **Guests:** the tab shows `GuestLoginPrompt` (T-0.19) in place of the list, with no redirect. After login the user comes back to this tab.
   - **Done when:** it matches Stitch, `has_more` drives pagination, and a guest sees the in-tab login prompt.
 
-- [ ] **T-4.3: Order details, pending (11.1.1a)**
+- [x] **T-4.3: Order details, pending (11.1.1a)**
   - **Files:** `lib/features/esims/presentation/esim_details_page.dart` (picks the layout from `status`), `esim_details_controller.dart`, `widgets/pending_section.dart`, `widgets/order_payment_card.dart` (shared by 11.1.1a, b and c).
   - **What it shows:**
     - The amber status, the package card, and the payment card: method (CliQ), the CliQ reference in a `CopyRow`, "سعر الباقة" (package price) from `discount.original` (or `price` when `discount` is `null`), one line each for the package discount, the coupon discount (labelled with the `coupon_code` chip, as in Stitch 11.1.1c) and the payment discount when above 0, and the total (`price`). With `discount: null` it shows only the package price and total, as in Stitch 11.1.1a.

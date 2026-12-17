@@ -2101,6 +2101,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما قدرنا نحدّث الطلبات، جرّب كمان شوي'**
   String get esimsRefreshFailed;
+
+  /// Title of order details (11.1.1a/b/c).
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get orderDetailsTitle;
+
+  /// Status card of a processing order (11.1.1a layout).
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلنا الدفع وعم نجهّز شريحتك، ورح نبعتلك ياها على واتساب أول ما تجهز'**
+  String get orderProcessingMessage;
+
+  /// Status card of an order awaiting payment (11.1.1a).
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل المبلغ عن طريق CliQ ورح نأكد طلبك أول ما يوصلنا التحويل'**
+  String get orderAwaitingPaymentMessage;
+
+  /// Collapses the CliQ details on 11.1.1a.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء تفاصيل الدفع'**
+  String get orderHidePaymentDetails;
+
+  /// Heading of the CliQ details opened by Complete payment (11.1.1a).
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل التحويل'**
+  String get orderCliqDetailsTitle;
+
+  /// Screen-reader label of the coupon code chip in the payment card.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الخصم {code}'**
+  String orderCouponChipSemantics(String code);
 }
 
 class _AppLocalizationsDelegate

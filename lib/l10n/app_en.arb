@@ -333,5 +333,11 @@
   "esimsEmptySubtitle": "Once you buy an eSIM, your order shows up here",
   "esimsBrowsePlans": "Browse plans",
   "esimsLoadMoreFailed": "We couldn’t load more orders",
-  "esimsRefreshFailed": "We couldn’t refresh your orders. Try again in a bit"
+  "esimsRefreshFailed": "We couldn’t refresh your orders. Try again in a bit",
+  "orderDetailsTitle": "Order details",
+  "orderProcessingMessage": "We got your payment and we’re preparing your eSIM. We’ll send it on WhatsApp as soon as it’s ready",
+  "orderAwaitingPaymentMessage": "Send the amount with CliQ and we’ll confirm your order as soon as the transfer arrives",
+  "orderHidePaymentDetails": "Hide payment details",
+  "orderCliqDetailsTitle": "Transfer details",
+  "orderCouponChipSemantics": "Promo code {code}"
 }

@@ -1612,5 +1612,34 @@
   "esimsRefreshFailed": "ما قدرنا نحدّث الطلبات، جرّب كمان شوي",
   "@esimsRefreshFailed": {
     "description": "Toast when pull to refresh fails on My orders."
+  },
+  "orderDetailsTitle": "تفاصيل الطلب",
+  "@orderDetailsTitle": {
+    "description": "Title of order details (11.1.1a/b/c)."
+  },
+  "orderProcessingMessage": "وصلنا الدفع وعم نجهّز شريحتك، ورح نبعتلك ياها على واتساب أول ما تجهز",
+  "@orderProcessingMessage": {
+    "description": "Status card of a processing order (11.1.1a layout)."
+  },
+  "orderAwaitingPaymentMessage": "حوّل المبلغ عن طريق CliQ ورح نأكد طلبك أول ما يوصلنا التحويل",
+  "@orderAwaitingPaymentMessage": {
+    "description": "Status card of an order awaiting payment (11.1.1a)."
+  },
+  "orderHidePaymentDetails": "إخفاء تفاصيل الدفع",
+  "@orderHidePaymentDetails": {
+    "description": "Collapses the CliQ details on 11.1.1a."
+  },
+  "orderCliqDetailsTitle": "تفاصيل التحويل",
+  "@orderCliqDetailsTitle": {
+    "description": "Heading of the CliQ details opened by Complete payment (11.1.1a)."
+  },
+  "orderCouponChipSemantics": "كود الخصم {code}",
+  "@orderCouponChipSemantics": {
+    "description": "Screen-reader label of the coupon code chip in the payment card.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

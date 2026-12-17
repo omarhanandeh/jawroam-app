@@ -1251,4 +1251,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get esimsRefreshFailed => 'ما قدرنا نحدّث الطلبات، جرّب كمان شوي';
+
+  @override
+  String get orderDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get orderProcessingMessage =>
+      'وصلنا الدفع وعم نجهّز شريحتك، ورح نبعتلك ياها على واتساب أول ما تجهز';
+
+  @override
+  String get orderAwaitingPaymentMessage =>
+      'حوّل المبلغ عن طريق CliQ ورح نأكد طلبك أول ما يوصلنا التحويل';
+
+  @override
+  String get orderHidePaymentDetails => 'إخفاء تفاصيل الدفع';
+
+  @override
+  String get orderCliqDetailsTitle => 'تفاصيل التحويل';
+
+  @override
+  String orderCouponChipSemantics(String code) {
+    return 'كود الخصم $code';
+  }
 }

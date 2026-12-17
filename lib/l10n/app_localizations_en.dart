@@ -1245,4 +1245,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get esimsRefreshFailed =>
       'We couldn’t refresh your orders. Try again in a bit';
+
+  @override
+  String get orderDetailsTitle => 'Order details';
+
+  @override
+  String get orderProcessingMessage =>
+      'We got your payment and we’re preparing your eSIM. We’ll send it on WhatsApp as soon as it’s ready';
+
+  @override
+  String get orderAwaitingPaymentMessage =>
+      'Send the amount with CliQ and we’ll confirm your order as soon as the transfer arrives';
+
+  @override
+  String get orderHidePaymentDetails => 'Hide payment details';
+
+  @override
+  String get orderCliqDetailsTitle => 'Transfer details';
+
+  @override
+  String orderCouponChipSemantics(String code) {
+    return 'Promo code $code';
+  }
 }

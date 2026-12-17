@@ -17,6 +17,7 @@ import 'package:jawroam_app/features/auth/presentation/login_page.dart';
 import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
+import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/esims/presentation/esims_page.dart';
 import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
@@ -58,6 +59,7 @@ void main() {
       find.byType(PlaceholderPage),
     );
     if (pages.isNotEmpty) return pages.last.screen;
+    if (find.byType(EsimDetailsPage).evaluate().isNotEmpty) return '11.1.1';
     if (find.byType(EsimsPage).evaluate().isNotEmpty) return '11.1';
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
