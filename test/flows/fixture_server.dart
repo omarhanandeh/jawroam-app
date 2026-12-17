@@ -19,10 +19,15 @@ typedef Route = String;
 const Route offline = 'offline';
 
 class FixtureServer implements HttpClientAdapter {
-  FixtureServer(this.routes);
+  FixtureServer(this.routes, {Map<String, Object>? bodies})
+    : bodies = bodies ?? {};
 
   /// `METHOD /path` (without the `/api/v1/mobile` base) → answer.
   final Map<String, Route> routes;
+
+  /// `METHOD /path` → a 200 body of its own, for a response no fixture
+  /// has. Wins over [routes].
+  final Map<String, Object> bodies;
 
   /// Every request, as `METHOD /path`.
   final List<String> requests = [];
@@ -44,6 +49,15 @@ class FixtureServer implements HttpClientAdapter {
     final auth = options.headers['Authorization'] as String?;
     tokens.add(auth?.replaceFirst('Bearer ', ''));
 
+    if (bodies[key] case final body?) {
+      return ResponseBody.fromString(
+        jsonEncode(body),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     final route = routes[key];
     if (route == null) throw StateError('FixtureServer: no route for $key');
     if (route == offline) {
@@ -73,6 +87,22 @@ class FixtureServer implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+
+  /// A Dio client on this server, outside the app's providers (for the
+  /// app-config repository, which the test app takes as an argument).
+  Dio standaloneDio() => createApiDio(
+    baseUrl: 'https://api.test$basePath',
+    clientInfo: const ClientInfo(
+      platform: 'android',
+      appVersion: '1.0.0',
+      deviceModel: 'Pixel 8',
+    ),
+    languageCode: () => 'ar',
+    token: () => null,
+    onSignedOut: (_, _) {},
+    onUpdateRequired: () {},
+    adapter: this,
+  );
 
   /// Runs the app's real (Dio) repositories against this server, wired to
   /// the session as `dioProvider` wires them.

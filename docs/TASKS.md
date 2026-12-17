@@ -850,7 +850,7 @@ Rules:
   - **Screens:** 00. **API:** none. **Depends on:** T-1.3.
   - **Done when:** the icons and splash match Stitch on both platforms, with no white flash before 00.
 
-- [ ] **T-R.6: Flag and offline checks**
+- [x] **T-R.6: Flag and offline checks**
   - **Files:** test notes in `docs/QA.md`.
   - **Screens:** 00, 04, 11. **API:** `GET /app-config` (§3.1). **Depends on:** T-0.14, T-3.5, T-5.2.
   - **Done when:**
