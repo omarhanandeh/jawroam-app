@@ -814,7 +814,7 @@ Rules:
   - **Screens:** none. **API:** all of them. **Depends on:** every repository task.
   - **Done when:** each real repository parses every fixture for its endpoints and maps every error fixture to the right `ApiException`.
 
-- [ ] **T-R.2: Widget and flow tests**
+- [x] **T-R.2: Widget and flow tests**
   - **Files:** `test/widgets/`, `test/flows/`.
   - **Flows to cover:**
     - `OtpInput` and `PhoneField`.
