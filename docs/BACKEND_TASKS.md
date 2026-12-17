@@ -559,7 +559,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **API:** §5.1, §5.2, §5.4 (shared limit). **Depends on:** B-3.3.
   - **Done when:** tests show that wrong attempts from profile, password change and delete all share one counter, the 6th gives 429, and a correct password clears it.
 
-- [ ] **B-5.4: `PATCH /profile`**
+- [x] **B-5.4: `PATCH /profile`**
   - **Files:** `Mobile/Account/ProfileController@update`, `Requests/Mobile/UpdateProfileRequest.php`.
   - **What it does:** updates `name` and `email`. `current_password` is required **only when `email` changes**, checked through `PasswordAttempts`. The email must not belong to **any other user**, verified or not: the same check as sign-up, through `CustomerRegistrationService::availability()` (B-4.1). The phone can't be changed. Returns `{user}`.
   - **Endpoint:** `PATCH /profile` 🔒, API.md §5.1. **Depends on:** B-5.3, B-3.5, B-4.1.
