@@ -1172,4 +1172,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderSupportMessage(String orderNumber) {
     return 'مرحبا، عندي سؤال عن طلب رقم $orderNumber.';
   }
+
+  @override
+  String get orderActionEsimDetails => 'تفاصيل الشريحة';
+
+  @override
+  String get orderActionCompletePayment => 'كمّل الدفع';
+
+  @override
+  String get orderPriceUnknown => '—';
+
+  @override
+  String usageUsedOf(String used, String total) {
+    return 'مستخدم $used من $total';
+  }
+
+  @override
+  String usageUsed(String used) {
+    return 'مستخدم $used';
+  }
+
+  @override
+  String usageLeft(String remaining) {
+    return 'متبقي $remaining';
+  }
+
+  @override
+  String get usageUnavailable => 'بيانات الاستهلاك مش متوفرة لسا';
+
+  @override
+  String usageLastUpdated(String time) {
+    return 'آخر تحديث: $time';
+  }
+
+  @override
+  String get relativeJustNow => 'هلأ';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
 }

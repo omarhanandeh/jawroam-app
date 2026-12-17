@@ -663,7 +663,7 @@ Rules:
 
 ## Phase 4: My eSIMs
 
-- [ ] **T-4.1: Order card and usage bar**
+- [x] **T-4.1: Order card and usage bar**
   - **Files:** `lib/core/widgets/order_card.dart`, `usage_bar.dart`.
   - **What they show:**
     - The order card: flag, package title, price, order number, date, the CliQ method icon, a status badge and an action row.

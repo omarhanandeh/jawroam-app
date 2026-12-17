@@ -8,22 +8,20 @@
 //   status chip; on 06a the payment method and the order number.
 
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/phone.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/flag_avatar.dart';
 import '../../../../core/widgets/info_chip.dart';
+import '../../../../core/widgets/order_card.dart' show OrderFlagAvatar;
 import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/whatsapp_fab.dart' show WhatsAppLogo;
 import '../../../../core/utils/package_title.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../packages/domain/package.dart' show PackageType;
-import '../../../store/domain/destination.dart';
 import '../../domain/order.dart';
 import '../order_labels.dart';
 import 'checkout_sections.dart' show CheckoutCard;
@@ -125,17 +123,7 @@ class ResultOrderCard extends StatelessWidget {
             excludeSemantics: true,
             child: Row(
               children: [
-                FlagAvatar(
-                  url: destination?.flagUrl,
-                  code: destination?.type == DestinationType.country
-                      ? destination?.code
-                      : null,
-                  icon: switch (destination?.type) {
-                    DestinationType.country => null,
-                    DestinationType.global => Symbols.language,
-                    _ => Symbols.public,
-                  },
-                ),
+                OrderFlagAvatar(destination: destination),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -221,7 +209,7 @@ class ResultOrderCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                _methodIcon(order.paymentMethod),
+                orderPaymentMethodIcon(order.paymentMethod),
                 size: 16,
                 color: colors.textMuted,
               ),
@@ -248,13 +236,6 @@ class ResultOrderCard extends StatelessWidget {
       ],
     );
   }
-
-  static IconData _methodIcon(OrderPaymentMethod method) => switch (method) {
-    OrderPaymentMethod.cliq => Symbols.account_balance,
-    OrderPaymentMethod.card => Symbols.credit_card,
-    OrderPaymentMethod.agent => Symbols.support_agent,
-    OrderPaymentMethod.other => Symbols.payments,
-  };
 }
 
 /// The first read of the order failed: a short message with retry, in the

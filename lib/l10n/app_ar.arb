@@ -1511,5 +1511,82 @@
         "type": "String"
       }
     }
+  },
+  "orderActionEsimDetails": "تفاصيل الشريحة",
+  "@orderActionEsimDetails": {
+    "description": "Order card action for ready and active orders (11.1)."
+  },
+  "orderActionCompletePayment": "كمّل الدفع",
+  "@orderActionCompletePayment": {
+    "description": "Order card action for orders awaiting payment (11.1)."
+  },
+  "orderPriceUnknown": "—",
+  "@orderPriceUnknown": {
+    "description": "Shown in place of the price of a legacy order without one."
+  },
+  "usageUsedOf": "مستخدم {used} من {total}",
+  "@usageUsedOf": {
+    "description": "Usage bar (11.1.1c): data used of the plan total.",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "usageUsed": "مستخدم {used}",
+  "@usageUsed": {
+    "description": "Usage bar for unlimited plans: data used, no total.",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "usageLeft": "متبقي {remaining}",
+  "@usageLeft": {
+    "description": "Usage bar: data left.",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "usageUnavailable": "بيانات الاستهلاك مش متوفرة لسا",
+  "@usageUnavailable": {
+    "description": "Usage bar before the first usage reading."
+  },
+  "usageLastUpdated": "آخر تحديث: {time}",
+  "@usageLastUpdated": {
+    "description": "Usage bar: when the usage was last read; time is relative or a date.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeJustNow": "هلأ",
+  "@relativeJustNow": {
+    "description": "Relative time under a minute ago."
+  },
+  "relativeMinutesAgo": "{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
+  "@relativeMinutesAgo": {
+    "description": "Relative time in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}",
+  "@relativeHoursAgo": {
+    "description": "Relative time in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -1999,6 +1999,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحبا، عندي سؤال عن طلب رقم {orderNumber}.'**
   String orderSupportMessage(String orderNumber);
+
+  /// Order card action for ready and active orders (11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الشريحة'**
+  String get orderActionEsimDetails;
+
+  /// Order card action for orders awaiting payment (11.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل الدفع'**
+  String get orderActionCompletePayment;
+
+  /// Shown in place of the price of a legacy order without one.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get orderPriceUnknown;
+
+  /// Usage bar (11.1.1c): data used of the plan total.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم {used} من {total}'**
+  String usageUsedOf(String used, String total);
+
+  /// Usage bar for unlimited plans: data used, no total.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم {used}'**
+  String usageUsed(String used);
+
+  /// Usage bar: data left.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {remaining}'**
+  String usageLeft(String remaining);
+
+  /// Usage bar before the first usage reading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الاستهلاك مش متوفرة لسا'**
+  String get usageUnavailable;
+
+  /// Usage bar: when the usage was last read; time is relative or a date.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث: {time}'**
+  String usageLastUpdated(String time);
+
+  /// Relative time under a minute ago.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلأ'**
+  String get relativeJustNow;
+
+  /// Relative time in minutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}'**
+  String relativeMinutesAgo(int count);
+
+  /// Relative time in hours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}'**
+  String relativeHoursAgo(int count);
 }
 
 class _AppLocalizationsDelegate

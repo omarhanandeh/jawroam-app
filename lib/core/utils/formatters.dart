@@ -132,3 +132,21 @@ String formatDaysLeft(DateTime expiresAt, Locale locale, {DateTime? now}) {
   final count = daysLeft(expiresAt, now: now);
   return toWesternDigits(lookupAppLocalizations(locale).daysLeft(count));
 }
+
+/// How long ago [time] was, for "last updated": "هلأ" / "just now" under a
+/// minute, "قبل 10 دقائق" / "10 minutes ago" under an hour, "قبل 3 ساعات" /
+/// "3 hours ago" under a day, and [formatDateTime] after that. A time in
+/// the future (a skewed clock) reads as "just now". [now] defaults to the
+/// current time.
+String formatTimeAgo(DateTime time, Locale locale, {DateTime? now}) {
+  final l10n = lookupAppLocalizations(locale);
+  final ago = (now ?? DateTime.now()).difference(time);
+  if (ago.inMinutes < 1) return l10n.relativeJustNow;
+  if (ago.inHours < 1) {
+    return toWesternDigits(l10n.relativeMinutesAgo(ago.inMinutes));
+  }
+  if (ago.inDays < 1) {
+    return toWesternDigits(l10n.relativeHoursAgo(ago.inHours));
+  }
+  return formatDateTime(time, locale);
+}

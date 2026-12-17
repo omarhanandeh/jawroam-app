@@ -316,5 +316,16 @@
   "orderFailedGenericReason": "If you have any questions about the order, talk to us on WhatsApp.",
   "orderSupportTitle": "A problem with this order?",
   "orderSupportSubtitle": "We’ll send the order number with your message",
-  "orderSupportMessage": "Hi, I have a question about order {orderNumber}."
+  "orderSupportMessage": "Hi, I have a question about order {orderNumber}.",
+  "orderActionEsimDetails": "eSIM details",
+  "orderActionCompletePayment": "Complete payment",
+  "orderPriceUnknown": "—",
+  "usageUsedOf": "{used} used of {total}",
+  "usageUsed": "{used} used",
+  "usageLeft": "{remaining} left",
+  "usageUnavailable": "Usage not available yet",
+  "usageLastUpdated": "Last updated: {time}",
+  "relativeJustNow": "just now",
+  "relativeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "relativeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}"
 }

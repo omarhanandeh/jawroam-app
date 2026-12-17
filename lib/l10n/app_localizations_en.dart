@@ -1168,4 +1168,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderSupportMessage(String orderNumber) {
     return 'Hi, I have a question about order $orderNumber.';
   }
+
+  @override
+  String get orderActionEsimDetails => 'eSIM details';
+
+  @override
+  String get orderActionCompletePayment => 'Complete payment';
+
+  @override
+  String get orderPriceUnknown => '—';
+
+  @override
+  String usageUsedOf(String used, String total) {
+    return '$used used of $total';
+  }
+
+  @override
+  String usageUsed(String used) {
+    return '$used used';
+  }
+
+  @override
+  String usageLeft(String remaining) {
+    return '$remaining left';
+  }
+
+  @override
+  String get usageUnavailable => 'Usage not available yet';
+
+  @override
+  String usageLastUpdated(String time) {
+    return 'Last updated: $time';
+  }
+
+  @override
+  String get relativeJustNow => 'just now';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
 }
