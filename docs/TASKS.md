@@ -150,7 +150,7 @@ Rules:
       - `destinations_country.json`, `destinations_region.json`, `destinations_global.json`
       - `home.json` includes one banner of each `link.type`, including a `package` link with `link.destination`.
       - `destination_country.json`: data packages, eSIM Access unlimited offers for 3/7/14/30 days with `daily_cap.period = "day"`, one `best_value`, and `covering_regions`.
-      - `destination_region.json`: `covered_countries`, and a Roamify-style unlimited offer with `daily_cap.period = null`.
+      - `destination_region.json`: `covered_countries`, and a Roamify-style unlimited offer (one offer for its own duration) with `daily_cap.period = "day"` (B-8.1).
       - `tutorials_install_ios.json`, `tutorials_install_android.json`
     - **Auth:**
       - `auth_register.json` (200, `{phone, whatsapp_available}` only: no user and no token)
@@ -372,7 +372,7 @@ Rules:
     - The price, with the original price struck through when there's one.
     - The selected state and the gold badge.
   - **Screens:** 02, 03. **API:** `Package` (§2.3). **Depends on:** T-0.15, T-1.1.
-  - **Done when:** the card covers data, data under 1 GB, unlimited with `period = "day"`, unlimited with `period = null`, and best value; and the chips show counts.
+  - **Done when:** the card covers data, data under 1 GB, unlimited with `period = "day"` (both providers since B-8.1), unlimited with `period = null` (kept as a fallback: no "per day"), and best value; and the chips show counts.
 
 - [x] **T-1.11: Country packages (02, 02a, 02b)**
   - **Files:** `lib/features/packages/presentation/destination_packages_page.dart`, `destination_packages_controller.dart`, `widgets/covering_regions.dart`.
