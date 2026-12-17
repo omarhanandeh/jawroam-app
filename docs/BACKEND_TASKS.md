@@ -46,6 +46,12 @@ A review of the four plan files led to these changes. API.md, PLAN.md and TASKS.
 1. In `~/esim`, run `git fetch`, then `git switch -C mobile-v1 origin/getroamify-integration` (or `git switch mobile-v1` if it already points at the tip). Always branch from `origin`, never from a local branch that may be behind.
 2. **Before each group:** run `git fetch` and `git log <pinned>..origin/getroamify-integration`. If the base moved, re-read the services and controllers the group reuses (named in its tasks), merge the base into `mobile-v1`, fix the contract if anything changed, and update the pinned commit in API.md "Sources".
 3. Tests use MySQL `laravel_test`, as described in `~/esim/CLAUDE.md`.
+   To run the suite inside Docker on PHP 8.2.31, the same version as production, run this from `~/esim` with the compose stack up:
+   ```bash
+   docker compose exec app vendor/bin/phpunit -c phpunit.docker.xml
+   ```
+   `phpunit.docker.xml` connects to the `mysql` service's `laravel_test` database. It doesn't set `DB_USERNAME` or `DB_PASSWORD`: they come from the container's environment, and that user needs rights on `laravel_test`.
+   The Docker image lacks GD JPEG and `intl`, but production has both (DEPLOY.md "Server prerequisites"). So the 9 admin image tests fail in Docker only, and that's accepted. Don't use `intl` for sorting: destination names are compared by Unicode code point (`DestinationCatalog::sorted`), so Docker and production give the same order.
 4. **Never read or copy `.env`.** Config values are named in the deploy checklists only.
 
 ### Definition of done

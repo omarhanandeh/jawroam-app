@@ -10,9 +10,22 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 # After login:  AUTH=(-H "Authorization: Bearer $TOKEN")
 ```
 
+## Server prerequisites
+
+Production runs plain PHP, without Docker. Checked on 2026-12-17:
+
+- **PHP 8.2.31** (CLI), the same version as the local Docker container.
+- **Extensions:** `bcmath`, `gd` (with JPEG support), `intl`, `mbstring`, `pdo_mysql`, `zip`.
+- **CLI `memory_limit`:** `-1` (no limit).
+
+Differences from the local Docker image, which lacks GD JPEG and `intl`:
+
+- The 9 admin image tests fail in Docker only, because they need GD JPEG. Production has it, so this is accepted.
+- `intl` exists on production, but the destination sorting (`DestinationCatalog::sorted`) deliberately doesn't use it. Names are lower-cased and compared by Unicode code point, so Docker and production give the same order. Keep it that way.
+
 ## Before the deploy
 
-- [ ] **The full suite passes inside Docker on PHP 8.2.31**, the same version as production. From `~/esim`, with the compose stack up:
+- [ ] **The full suite passes inside Docker on PHP 8.2.31**, the same version as production, apart from the 9 admin image tests that fail in Docker only (see "Server prerequisites"). From `~/esim`, with the compose stack up:
   ```bash
   docker compose exec app vendor/bin/phpunit -c phpunit.docker.xml
   ```
