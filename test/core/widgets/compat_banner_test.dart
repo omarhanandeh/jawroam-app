@@ -105,7 +105,7 @@ void main() {
         child: const CompatBanner(variant: CompatBannerVariant.unknown),
       );
       expect(find.text('افحص'), findsNothing);
-      expect(find.byIcon(Symbols.chevron_left), findsNothing);
+      expect(find.byIcon(Symbols.chevron_right), findsNothing);
       expect(
         tester.getSemantics(find.byType(CompatBanner)),
         matchesSemantics(label: 'هل جهازك بيدعم eSIM؟'),
@@ -114,6 +114,8 @@ void main() {
     });
 
     testWidgets('the chevron points the reading direction', (tester) async {
+      // One glyph in both languages: `Icon` mirrors it in RTL. Where it
+      // points on screen is checked in chevron_direction_test.dart.
       await pumpWidgetInApp(
         tester,
         child: CompatBanner(
@@ -121,7 +123,7 @@ void main() {
           onCheck: () {},
         ),
       );
-      expect(find.byIcon(Symbols.chevron_left), findsOneWidget);
+      expect(find.byIcon(Symbols.chevron_right), findsOneWidget);
 
       await pumpWidgetInApp(
         tester,

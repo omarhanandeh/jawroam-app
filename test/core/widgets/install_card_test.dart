@@ -281,8 +281,10 @@ void main() {
     testWidgets('the steps chevron points forward in both directions', (
       tester,
     ) async {
+      // One glyph in both languages: `Icon` mirrors it in RTL. Where it
+      // points on screen is checked in chevron_direction_test.dart.
       for (final (locale, icon) in [
-        (const Locale('ar'), Symbols.chevron_left),
+        (const Locale('ar'), Symbols.chevron_right),
         (const Locale('en'), Symbols.chevron_right),
       ]) {
         await _pump(

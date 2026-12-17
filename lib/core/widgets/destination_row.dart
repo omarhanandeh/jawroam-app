@@ -104,12 +104,10 @@ class DestinationRow extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(width: 6),
-                  // Points to where the row leads: left in Arabic, right in
-                  // English.
+                  // Mirrors itself (`matchTextDirection`): left in Arabic,
+                  // right in English.
                   Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? Symbols.chevron_left
-                        : Symbols.chevron_right,
+                    Symbols.chevron_right,
                     size: 20,
                     color: colors.textMuted,
                   ),

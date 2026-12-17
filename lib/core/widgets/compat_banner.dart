@@ -94,7 +94,6 @@ class CompatBanner extends StatelessWidget {
         colors.warningText,
       ),
     };
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final radius = BorderRadius.circular(AppRadius.md);
 
     return Semantics(
@@ -144,11 +143,9 @@ class CompatBanner extends StatelessWidget {
                       style: AppTextStyles.labelMd.copyWith(color: actionColor),
                     ),
                     const SizedBox(width: AppSpacing.xs),
-                    Icon(
-                      rtl ? Symbols.chevron_left : Symbols.chevron_right,
-                      size: 18,
-                      color: actionColor,
-                    ),
+                    // Mirrors itself (`matchTextDirection`): left in Arabic,
+                    // right in English.
+                    Icon(Symbols.chevron_right, size: 18, color: actionColor),
                   ],
                 ],
               ),

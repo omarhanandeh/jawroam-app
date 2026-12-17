@@ -86,7 +86,6 @@ class CoveredCountriesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final t = AppLocalizations.of(context)!;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Material(
       color: colors.surface,
@@ -125,11 +124,9 @@ class CoveredCountriesButton extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 // Points to where it leads: left in Arabic, right in English.
-                Icon(
-                  rtl ? Symbols.chevron_left : Symbols.chevron_right,
-                  size: 20,
-                  color: colors.textMuted,
-                ),
+                // Mirrors itself (`matchTextDirection`): left in Arabic,
+                // right in English.
+                Icon(Symbols.chevron_right, size: 20, color: colors.textMuted),
               ],
             ),
           ),

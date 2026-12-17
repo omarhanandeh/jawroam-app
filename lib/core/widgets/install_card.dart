@@ -546,13 +546,9 @@ class _InstallCardState extends State<InstallCard> {
                       ],
                     ),
                   ),
-                  Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? Symbols.chevron_left
-                        : Symbols.chevron_right,
-                    size: 20,
-                    color: colors.primary,
-                  ),
+                  // Mirrors itself (`matchTextDirection`): left in Arabic,
+                  // right in English.
+                  Icon(Symbols.chevron_right, size: 20, color: colors.primary),
                 ],
               ),
             ),

@@ -118,7 +118,6 @@ class DeviceCompatRow extends StatelessWidget {
         ? t.checkoutDeviceUnsupportedHint
         : t.checkoutDeviceUnknownHint;
     final check = unsupported ? null : onCheck;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final separator = Localizations.localeOf(context).languageCode == 'ar'
         ? '، '
         : ', ';
@@ -187,8 +186,10 @@ class DeviceCompatRow extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
+                        // Mirrors itself (`matchTextDirection`): left in Arabic,
+                        // right in English.
                         Icon(
-                          rtl ? Symbols.chevron_left : Symbols.chevron_right,
+                          Symbols.chevron_right,
                           size: 18,
                           color: colors.secondary,
                         ),

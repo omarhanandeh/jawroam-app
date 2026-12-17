@@ -213,7 +213,7 @@ void main() {
       expect(find.text('تركيا'), findsOneWidget);
       expect(find.text('من'), findsOneWidget);
       expect(find.textContaining('2.50'), findsOneWidget);
-      expect(find.byIcon(Symbols.chevron_left), findsOneWidget);
+      expect(find.byIcon(Symbols.chevron_right), findsOneWidget);
       expect(tester.getSize(find.byType(DestinationRow)).height, 64);
 
       await tester.tap(find.byType(DestinationRow));
@@ -221,6 +221,8 @@ void main() {
     });
 
     testWidgets('in English the chevron points right', (tester) async {
+      // One glyph in both languages: `Icon` mirrors it in RTL. Where it
+      // points on screen is checked in chevron_direction_test.dart.
       await pumpWidgetInApp(
         tester,
         locale: const Locale('en'),

@@ -208,7 +208,7 @@ void main() {
         ),
       );
       expect(find.text('هل جهازك بيدعم eSIM؟'), findsOneWidget);
-      expect(find.byIcon(Symbols.chevron_left), findsOneWidget);
+      expect(find.byIcon(Symbols.chevron_right), findsOneWidget);
       await tester.tap(find.text('افحص'));
       expect(taps, 1);
 
