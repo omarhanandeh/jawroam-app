@@ -19,6 +19,7 @@ import 'package:jawroam_app/features/device_check/presentation/device_check_page
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/esims/presentation/esims_page.dart';
+import 'package:jawroam_app/features/esims/presentation/install_steps_page.dart';
 import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/all_destinations_page.dart';
@@ -63,6 +64,9 @@ void main() {
     if (find.byType(EsimsPage).evaluate().isNotEmpty) return '11.1';
     if (find.byType(AllDestinationsPage).evaluate().isNotEmpty) return '01.1';
     if (find.byType(DeviceCheckPage).evaluate().isNotEmpty) return '09';
+    if (find.byType(InstallStepsPage).evaluate().isNotEmpty) {
+      return 'install-steps';
+    }
     if (find.byType(RegisterPage).evaluate().isNotEmpty) return '10.1';
     if (find.byType(ForgotPasswordPage).evaluate().isNotEmpty) return '10.2';
     if (find.byType(LegalPage).evaluate().isNotEmpty) return '10.4';
@@ -152,6 +156,7 @@ void main() {
         '/account',
         '/account/help',
         '/device-check',
+        '/install-steps',
         '/legal/terms',
         '/auth/login',
       ]) {
@@ -267,6 +272,8 @@ void main() {
         '/account/payment-methods': '11.5',
         '/account/help': '11.6',
         '/device-check': '09',
+        '/install-steps': 'install-steps',
+        '/install-steps?platform=ios': 'install-steps',
         '/checkout?package_id=3&days=7': '04',
         '/checkout/card/9': '04c',
         '/checkout/processing/9': '04d',

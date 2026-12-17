@@ -1267,4 +1267,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderCouponChipSemantics(String code) {
     return 'Promo code $code';
   }
+
+  @override
+  String get installStepsWatchVideo => 'Watch the video';
+
+  @override
+  String get installStepsEmptyTitle => 'No install steps yet';
+
+  @override
+  String get installStepsEmptySubtitle =>
+      'Our team can walk you through installing your eSIM on WhatsApp';
+
+  @override
+  String get installStepsSupportMessage => 'Hi, I need help installing my eSIM';
 }

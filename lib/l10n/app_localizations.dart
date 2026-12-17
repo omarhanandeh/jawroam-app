@@ -2137,6 +2137,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كود الخصم {code}'**
   String orderCouponChipSemantics(String code);
+
+  /// Button on an install guide that opens its YouTube video.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الفيديو'**
+  String get installStepsWatchVideo;
+
+  /// Title when GET /tutorials returns no guides for this phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في خطوات تثبيت هلّأ'**
+  String get installStepsEmptyTitle;
+
+  /// Subtitle when there are no install guides, above the WhatsApp card.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريقنا بساعدك تثبّت شريحتك خطوة بخطوة على واتساب'**
+  String get installStepsEmptySubtitle;
+
+  /// WhatsApp message prefilled from the install-steps page.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، بدي مساعدة بتثبيت الشريحة'**
+  String get installStepsSupportMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -28,7 +28,9 @@ import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/store/domain/destination.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
+import '../features/esims/domain/tutorial.dart';
 import '../features/esims/presentation/esim_details_page.dart';
+import '../features/esims/presentation/install_steps_page.dart';
 import '../features/esims/presentation/esims_page.dart';
 import '../features/store/presentation/all_destinations_controller.dart';
 import '../features/store/presentation/all_destinations_page.dart';
@@ -44,6 +46,16 @@ abstract final class AppRoutes {
   static const String account = '/account';
   static const String accountPaymentMethods = '/account/payment-methods';
   static const String deviceCheck = '/device-check';
+  static const String installSteps = '/install-steps';
+
+  /// Install steps (T-4.4) for [platform] (`?platform=ios|android`), or
+  /// for this phone without it. Opened from 11.1.1b and Help (11.6).
+  static String installStepsLocation({TutorialPlatform? platform}) =>
+      switch (platform) {
+        TutorialPlatform.ios ||
+        TutorialPlatform.android => '$installSteps?platform=${platform!.wire}',
+        _ => installSteps,
+      };
   static const String checkout = '/checkout';
   static const String checkoutCard = '/checkout/card';
   static const String checkoutProcessing = '/checkout/processing';
@@ -412,6 +424,14 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   GoRoute(
     path: AppRoutes.deviceCheck,
     builder: (context, state) => const DeviceCheckPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.installSteps,
+    builder: (context, state) => InstallStepsPage(
+      platform: TutorialPlatform.tryPhone(
+        state.uri.queryParameters['platform'],
+      ),
+    ),
   ),
   // Checkout (04). Its follow-up pages are routes of their own, not
   // children: a child would also build checkout under it, which needs a

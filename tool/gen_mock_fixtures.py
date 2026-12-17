@@ -229,21 +229,43 @@ write("app_config.json", ok({
     },
 }))
 
-for platform, device, settings in [
-    ("ios", "iPhone", "الإعدادات ← الخلوي ← إضافة شريحة eSIM"),
-    ("android", "Android", "الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM"),
-]:
-    write(f"tutorials_install_{platform}.json", ok({"items": [
-        {"id": 5 if platform == "ios" else 6, "slug": f"install-{platform}",
-         "title": f"تثبيت الشريحة على {device}", "platform": platform, "stage": "install",
-         "youtube_id": "dQw4w9WgXcQ",
-         "body": f"## قبل البدء\n\n- تأكد من اتصالك بالإنترنت عبر Wi-Fi.\n\n"
-                 f"## الخطوات\n\n1. افتح {settings}.\n2. امسح رمز QR أو استخدم التثبيت السريع.\n"
-                 f"3. فعّل التجوال للبيانات على الشريحة الجديدة عند وصولك."},
-        {"id": 9, "slug": "install-qr-other-device", "title": "التثبيت باستخدام رمز QR من جهاز آخر",
-         "platform": "all", "stage": "install", "youtube_id": None,
-         "body": "افتح رمز QR على جهاز آخر، ثم امسحه من إعدادات الشرائح في هاتفك."},
-    ]}))
+# The server answers `title` and `body` in the `Accept-Language` language
+# (API.md §3.5); the mock reads the `_en` files when the app is in English.
+TUTORIAL_TEXT = {
+    "ar": {
+        "title": "تثبيت الشريحة على {device}",
+        "body": "## قبل البدء\n\n- تأكد من اتصالك بالإنترنت عبر Wi-Fi.\n\n"
+                "## الخطوات\n\n1. افتح {settings}.\n2. امسح رمز QR أو استخدم التثبيت السريع.\n"
+                "3. فعّل التجوال للبيانات على الشريحة الجديدة عند وصولك.",
+        "settings": {"ios": "الإعدادات ← الخلوي ← إضافة شريحة eSIM",
+                     "android": "الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM"},
+        "qr_title": "التثبيت باستخدام رمز QR من جهاز آخر",
+        "qr_body": "افتح رمز QR على جهاز آخر، ثم امسحه من إعدادات الشرائح في هاتفك.",
+    },
+    "en": {
+        "title": "Install your eSIM on {device}",
+        "body": "## Before you start\n\n- Make sure you're connected to Wi-Fi.\n\n"
+                "## Steps\n\n1. Open {settings}.\n2. Scan the QR code or use quick install.\n"
+                "3. Turn on data roaming for the new eSIM when you arrive.",
+        "settings": {"ios": "Settings → Cellular → Add eSIM",
+                     "android": "Settings → Connections → SIM manager → Add eSIM"},
+        "qr_title": "Install with a QR code from another device",
+        "qr_body": "Open the QR code on another device, then scan it from your phone's SIM settings.",
+    },
+}
+
+for platform, device in [("ios", "iPhone"), ("android", "Android")]:
+    for lang, text in TUTORIAL_TEXT.items():
+        suffix = "" if lang == "ar" else f"_{lang}"
+        write(f"tutorials_install_{platform}{suffix}.json", ok({"items": [
+            {"id": 5 if platform == "ios" else 6, "slug": f"install-{platform}",
+             "title": text["title"].format(device=device), "platform": platform, "stage": "install",
+             "youtube_id": "dQw4w9WgXcQ",
+             "body": text["body"].format(settings=text["settings"][platform])},
+            {"id": 9, "slug": "install-qr-other-device", "title": text["qr_title"],
+             "platform": "all", "stage": "install", "youtube_id": None,
+             "body": text["qr_body"]},
+        ]}))
 
 # ---------------------------------------------------------------- auth and account
 

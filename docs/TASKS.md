@@ -699,7 +699,7 @@ Rules:
   - **Screens:** 11.1.1a. **API:** `GET /esims/{id}` (§6.5). **Depends on:** T-4.2, T-3.4.
   - **Done when:** it matches Stitch 11.1.1a, `cancelled` / `failed` orders show a read-only summary with the reason, and a widget test covers the payment card with `discount: null`, a package discount only, and a coupon.
 
-- [ ] **T-4.4: Tutorials repository and install steps**
+- [x] **T-4.4: Tutorials repository and install steps**
   - **Files:** `lib/features/esims/data/tutorials_repository.dart` (interface, mock, Dio), `lib/features/esims/domain/tutorial.dart`, `lib/features/esims/presentation/install_steps_page.dart` (markdown body, YouTube link when `youtube_id` is set).
   - **Screens:** 11.1.1b (install-steps row), 11.6 (guide tiles). **API:** `GET /tutorials?platform=&stage=install` (§3.5). **Depends on:** T-0.10.
   - **Done when:**

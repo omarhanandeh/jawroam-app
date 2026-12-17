@@ -1273,4 +1273,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderCouponChipSemantics(String code) {
     return 'كود الخصم $code';
   }
+
+  @override
+  String get installStepsWatchVideo => 'شوف الفيديو';
+
+  @override
+  String get installStepsEmptyTitle => 'ما في خطوات تثبيت هلّأ';
+
+  @override
+  String get installStepsEmptySubtitle =>
+      'فريقنا بساعدك تثبّت شريحتك خطوة بخطوة على واتساب';
+
+  @override
+  String get installStepsSupportMessage => 'مرحبا، بدي مساعدة بتثبيت الشريحة';
 }

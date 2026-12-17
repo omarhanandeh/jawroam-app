@@ -1641,5 +1641,21 @@
         "type": "String"
       }
     }
+  },
+  "installStepsWatchVideo": "شوف الفيديو",
+  "@installStepsWatchVideo": {
+    "description": "Button on an install guide that opens its YouTube video."
+  },
+  "installStepsEmptyTitle": "ما في خطوات تثبيت هلّأ",
+  "@installStepsEmptyTitle": {
+    "description": "Title when GET /tutorials returns no guides for this phone."
+  },
+  "installStepsEmptySubtitle": "فريقنا بساعدك تثبّت شريحتك خطوة بخطوة على واتساب",
+  "@installStepsEmptySubtitle": {
+    "description": "Subtitle when there are no install guides, above the WhatsApp card."
+  },
+  "installStepsSupportMessage": "مرحبا، بدي مساعدة بتثبيت الشريحة",
+  "@installStepsSupportMessage": {
+    "description": "WhatsApp message prefilled from the install-steps page."
   }
 }

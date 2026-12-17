@@ -1,0 +1,26 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 5,
+        "slug": "install-ios",
+        "title": "Install your eSIM on iPhone",
+        "platform": "ios",
+        "stage": "install",
+        "youtube_id": "dQw4w9WgXcQ",
+        "body": "## Before you start\n\n- Make sure you're connected to Wi-Fi.\n\n## Steps\n\n1. Open Settings → Cellular → Add eSIM.\n2. Scan the QR code or use quick install.\n3. Turn on data roaming for the new eSIM when you arrive."
+      },
+      {
+        "id": 9,
+        "slug": "install-qr-other-device",
+        "title": "Install with a QR code from another device",
+        "platform": "all",
+        "stage": "install",
+        "youtube_id": null,
+        "body": "Open the QR code on another device, then scan it from your phone's SIM settings."
+      }
+    ]
+  }
+}

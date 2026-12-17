@@ -1,0 +1,84 @@
+// The install guides: `GET /tutorials?platform=&stage=` (API.md §3.5). A
+// public endpoint (🔓).
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/config/api_mode_provider.dart';
+import '../../../core/mock/mock_fixtures.dart';
+import '../../../core/network/api_response.dart';
+import '../../../core/network/dio_provider.dart';
+import '../domain/tutorial.dart';
+
+/// Reads the published guides. Throws `ApiException` when the request
+/// fails.
+abstract class TutorialsRepository {
+  /// The guides for [platform] (`ios` or `android`; the server adds the
+  /// `all` ones) at [stage], in the server's order. [platform] is always
+  /// sent, so Help can open the other phone's guide too.
+  Future<List<Tutorial>> fetch({
+    required TutorialPlatform platform,
+    TutorialStage stage = TutorialStage.install,
+  });
+}
+
+/// Answers from `tutorials_install_<platform>.json` (`_en` in English, as
+/// the server localises `title` and `body`). Any stage other than
+/// `install` has no guides in the mock: `items: []`.
+class MockTutorialsRepository implements TutorialsRepository {
+  MockTutorialsRepository(this._fixtures);
+
+  final MockFixtures _fixtures;
+
+  @override
+  Future<List<Tutorial>> fetch({
+    required TutorialPlatform platform,
+    TutorialStage stage = TutorialStage.install,
+  }) async {
+    final phone = platform == TutorialPlatform.ios ? 'ios' : 'android';
+    final english = _fixtures.languageCode?.call() == 'en';
+    final name = 'tutorials_install_$phone${english ? '_en' : ''}.json';
+    final list = await _fixtures.data(name, TutorialList.fromJson);
+    return stage == TutorialStage.install ? list.items : const [];
+  }
+}
+
+/// Calls the API.
+class DioTutorialsRepository implements TutorialsRepository {
+  DioTutorialsRepository(this._dio);
+
+  final Dio _dio;
+
+  @override
+  Future<List<Tutorial>> fetch({
+    required TutorialPlatform platform,
+    TutorialStage stage = TutorialStage.install,
+  }) async {
+    try {
+      final response = await _dio.get<Object?>(
+        '/tutorials',
+        queryParameters: {
+          if (platform == TutorialPlatform.ios ||
+              platform == TutorialPlatform.android)
+            'platform': platform.wire,
+          if (stage != TutorialStage.unknown) 'stage': stage.wire,
+        },
+      );
+      return ApiResponse.parse(
+        response.data,
+        TutorialList.fromJson,
+        statusCode: response.statusCode,
+      ).data.items;
+    } on DioException catch (e) {
+      throw e.apiException;
+    }
+  }
+}
+
+/// The [TutorialsRepository] for the current [ApiMode].
+final tutorialsRepositoryProvider = Provider<TutorialsRepository>((ref) {
+  return switch (ref.watch(apiModeProvider)) {
+    ApiMode.mock => MockTutorialsRepository(ref.watch(mockFixturesProvider)),
+    ApiMode.real => DioTutorialsRepository(ref.watch(dioProvider)),
+  };
+});

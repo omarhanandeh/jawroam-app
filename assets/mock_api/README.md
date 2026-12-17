@@ -1,6 +1,6 @@
 # Mock API fixtures
 
-The mock repositories (T-0.10 and each feature's `Mock…Repository`) answer from these files. Each one is shaped **exactly** like [docs/API.md](../../docs/API.md): the full response body, envelope included. Messages and localised names are in Arabic, the API's default language. When the app's language is English, the mock answers like the server would (`MockFixtures` + `lib/core/mock/mock_localization.dart`, not the files): every `Destination` swaps `name` and `name_alt`, and `covered_countries` and `order.package.destination` get the English name for their `code` (from the `name_alt` of the `destinations_*.json` rows, or a small table in the mock for countries no list has). Messages and banner titles stay Arabic.
+The mock repositories (T-0.10 and each feature's `Mock…Repository`) answer from these files. Each one is shaped **exactly** like [docs/API.md](../../docs/API.md): the full response body, envelope included. Messages and localised names are in Arabic, the API's default language. When the app's language is English, the mock answers like the server would (`MockFixtures` + `lib/core/mock/mock_localization.dart`, not the files): every `Destination` swaps `name` and `name_alt`, and `covered_countries` and `order.package.destination` get the English name for their `code` (from the `name_alt` of the `destinations_*.json` rows, or a small table in the mock for countries no list has). Messages and banner titles stay Arabic. Tutorials are the exception: they have their own `_en` files (see `GET /tutorials` below).
 
 Tests check the fixtures against API.md (`test/mock_api/`). When API.md changes, update the fixture in the same commit.
 
@@ -30,7 +30,7 @@ There are three kinds of file:
 | `GET /destinations/europe` (and any region or global) | 200 | `destination_region.json`: 42 `covered_countries`, eSIM Access unlimited offers for 3/7/14/30 days (`daily_cap.period = "day"`) and a Roamify unlimited offer for 10 days (`daily_cap.period = null`). A real region sells from one provider only; the mock has both so the page shows both cap texts. |
 
 For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` for the matching row of `destinations_*.json`, so every slug shows its own name, flag and price.
-| `GET /tutorials` | 200 | `tutorials_install_ios.json`, `tutorials_install_android.json` (by `platform`) |
+| `GET /tutorials` | 200 | `tutorials_install_ios.json`, `tutorials_install_android.json` (by `platform`); in English `tutorials_install_<platform>_en.json`, as the server localises `title` and `body`. Any `stage` other than `install` returns `items: []` (the install-steps page then shows only the WhatsApp help card). |
 | `POST /auth/register` | 200 | `auth_register.json` |
 | `POST /auth/otp/send` | 200 | `auth_otp_send.json` |
 | `POST /auth/otp/verify` (`purpose=register`) | **201** | `auth_otp_verify_register.json` |

@@ -469,8 +469,12 @@ void main() {
     });
 
     test('tutorials', () {
-      for (final platform in ['ios', 'android']) {
-        final name = 'tutorials_install_$platform.json';
+      for (final name in [
+        for (final platform in ['ios', 'android'])
+          for (final suffix in ['', '_en'])
+            'tutorials_install_$platform$suffix.json',
+      ]) {
+        final platform = name.contains('_ios') ? 'ios' : 'android';
         final items = dataOf(name)['items'] as List;
         expect(items, isNotEmpty);
         for (final t in items) {

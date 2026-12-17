@@ -339,5 +339,9 @@
   "orderAwaitingPaymentMessage": "Send the amount with CliQ and we’ll confirm your order as soon as the transfer arrives",
   "orderHidePaymentDetails": "Hide payment details",
   "orderCliqDetailsTitle": "Transfer details",
-  "orderCouponChipSemantics": "Promo code {code}"
+  "orderCouponChipSemantics": "Promo code {code}",
+  "installStepsWatchVideo": "Watch the video",
+  "installStepsEmptyTitle": "No install steps yet",
+  "installStepsEmptySubtitle": "Our team can walk you through installing your eSIM on WhatsApp",
+  "installStepsSupportMessage": "Hi, I need help installing my eSIM"
 }
