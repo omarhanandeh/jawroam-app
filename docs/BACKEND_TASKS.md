@@ -565,7 +565,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `PATCH /profile` 🔒, API.md §5.1. **Depends on:** B-5.3, B-3.5, B-4.1.
   - **Done when:** tests cover a name-only change (no password needed), an email change without a password (422), a wrong password (403 `wrong_password`), `email_taken` (409) for an email held by a verified and by an unverified user, keeping the user's own email (no error), a guest (401), and 429 after 5 wrong attempts.
 
-- [ ] **B-5.5: `PUT /profile/password`** *(C3)*
+- [x] **B-5.5: `PUT /profile/password`** *(C3)*
   - **Files:** `Mobile/Account/PasswordController`, `Requests/Mobile/ChangePasswordRequest.php`.
   - **What it does:** calls `CustomerPasswordService::change()`. A new password equal to the current one gives 422 `password_unchanged`. Then `MobileTokens::revokeOthers()` runs, and `users.api_token` is set to `null` so website sessions end (C3).
   - **Endpoint:** `PUT /profile/password` 🔒, API.md §5.2. **Depends on:** B-5.2, B-5.3.
