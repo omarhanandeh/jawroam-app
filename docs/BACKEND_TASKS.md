@@ -577,7 +577,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `PATCH /settings` 🔒, API.md §5.3. **Depends on:** B-3.5.
   - **Done when:** tests cover both locales, an invalid value (422) and a guest (401).
 
-- [ ] **B-5.7: `POST /account/delete`**
+- [x] **B-5.7: `POST /account/delete`**
   - **Files:** `app/Services/Customer/CustomerAccountDeletion.php` (new), `Mobile/Account/DeleteAccountController`, `Requests/Mobile/DeleteAccountRequest.php`.
   - **What it does, in order:**
     1. Checks the password, through `PasswordAttempts`.
