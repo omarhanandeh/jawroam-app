@@ -4,8 +4,11 @@
 //
 // When the page can't load (no connection, DNS, timeout) it shows the
 // 10.4b error: `wifi_off`, "ما قدرنا نفتح الصفحة" and a retry button.
-// Links that aren't web pages (WhatsApp, `tel:`, `mailto:`) open in their
-// own app.
+// The web view stays on the page it opened ([webViewNavigation]): the page
+// itself, its anchors and other jawroam.com pages that keep `embed=1` (a
+// device opened from the embedded devices list) load inside; any other link
+// (a page without `embed=1`, WhatsApp, `mailto:`, `tel:`, another site)
+// opens outside the app.
 //
 // Used by the device check (09, T-1.13) and the legal pages (10.4, T-2.12).
 // The web view itself sits behind [AppWebEngine], so tests can drive it
@@ -30,6 +33,59 @@ Uri? webPageUri(String? url) {
   if (uri == null || uri.host.isEmpty) return null;
   if (!uri.isScheme('http') && !uri.isScheme('https')) return null;
   return uri;
+}
+
+/// What the web view does with a navigation.
+enum WebViewNavigation {
+  /// Loads in the web view.
+  inside,
+
+  /// Opens outside the app (browser, WhatsApp, mail, phone).
+  outside,
+
+  /// Neither: nothing to open.
+  block,
+}
+
+/// The hosts of the website's embeddable pages.
+const _siteHosts = {'jawroam.com', 'www.jawroam.com'};
+
+/// Whether [request] stays in the web view showing [page] (the URL the app
+/// loaded: `…?embed=1` from app-config).
+///
+/// Inside: [page] itself and its anchors, and other pages of the site (its
+/// host, or jawroam.com) that keep `embed=1`. Frames inside the page (an
+/// embedded map or video) load as they are. Any other web page, and links
+/// that aren't web pages (WhatsApp, `mailto:`, `tel:`), open outside.
+WebViewNavigation webViewNavigation(
+  Uri? request, {
+  required Uri page,
+  bool isMainFrame = true,
+}) {
+  if (request == null) return WebViewNavigation.block;
+  final web = request.isScheme('http') || request.isScheme('https');
+  if (!web) {
+    // The page's own documents: frames may load them, the page may not
+    // turn into one.
+    if (request.isScheme('about') ||
+        request.isScheme('data') ||
+        request.isScheme('blob')) {
+      return isMainFrame ? WebViewNavigation.block : WebViewNavigation.inside;
+    }
+    if (request.isScheme('javascript')) return WebViewNavigation.block;
+    return WebViewNavigation.outside;
+  }
+  if (request.host.isEmpty) return WebViewNavigation.block;
+  if (!isMainFrame) return WebViewNavigation.inside;
+  if (request.removeFragment() == page.removeFragment()) {
+    return WebViewNavigation.inside;
+  }
+  final host = request.host.toLowerCase();
+  final sameSite = host == page.host.toLowerCase() || _siteHosts.contains(host);
+  if (sameSite && request.queryParametersAll['embed']?.contains('1') == true) {
+    return WebViewNavigation.inside;
+  }
+  return WebViewNavigation.outside;
 }
 
 /// What the page needs from a web view. [load] may be called again (retry,
@@ -63,7 +119,8 @@ class AppWebEngineCallbacks {
   /// The page itself (not one of its images or scripts) failed to load.
   final VoidCallback onError;
 
-  /// A link that isn't `http` / `https`, which the web view doesn't open.
+  /// A link that leaves the page ([WebViewNavigation.outside]), which the
+  /// web view doesn't open.
   final ValueChanged<Uri> onExternalLink;
 }
 
@@ -82,12 +139,23 @@ class WebViewEngine extends AppWebEngine {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
+            final page = _page;
             final uri = Uri.tryParse(request.url);
-            if (uri == null || uri.isScheme('http') || uri.isScheme('https')) {
-              return NavigationDecision.navigate;
+            // Before the first load there's no page to stay on.
+            if (page == null) return NavigationDecision.navigate;
+            switch (webViewNavigation(
+              uri,
+              page: page,
+              isMainFrame: request.isMainFrame,
+            )) {
+              case WebViewNavigation.inside:
+                return NavigationDecision.navigate;
+              case WebViewNavigation.outside:
+                callbacks.onExternalLink(uri!);
+                return NavigationDecision.prevent;
+              case WebViewNavigation.block:
+                return NavigationDecision.prevent;
             }
-            callbacks.onExternalLink(uri);
-            return NavigationDecision.prevent;
           },
           onPageStarted: (_) => failed = false,
           onProgress: callbacks.onProgress,
@@ -107,8 +175,14 @@ class WebViewEngine extends AppWebEngine {
 
   final WebViewController _controller;
 
+  /// The URL the app loaded, which the web view stays on.
+  Uri? _page;
+
   @override
-  void load(Uri url) => _controller.loadRequest(url);
+  void load(Uri url) {
+    _page = url;
+    _controller.loadRequest(url);
+  }
 
   @override
   Widget build(BuildContext context) => WebViewWidget(controller: _controller);
@@ -124,6 +198,7 @@ class AppWebViewPage extends StatefulWidget {
     required this.title,
     required this.url,
     this.onClose,
+    this.launcher,
   });
 
   /// Already translated.
@@ -132,6 +207,9 @@ class AppWebViewPage extends StatefulWidget {
 
   /// Called by the close button. Defaults to popping the page.
   final VoidCallback? onClose;
+
+  /// Opens links that leave the page; `url_launcher` when `null`.
+  final UriLauncher? launcher;
 
   /// The height of the progress bar.
   static const double progressHeight = 3;
@@ -165,7 +243,12 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
             });
           }
         },
-        onExternalLink: (uri) => openUrl(uri.toString()),
+        onExternalLink: (uri) {
+          final launcher = widget.launcher;
+          launcher == null
+              ? openUrl(uri.toString())
+              : openUrl(uri.toString(), launcher: launcher);
+        },
       ),
     );
     _engine.load(widget.url);

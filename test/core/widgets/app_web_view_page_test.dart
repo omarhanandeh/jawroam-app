@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/widgets/app_web_view_page.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../helpers/fake_web_engine.dart';
 import '../../helpers/golden.dart';
@@ -145,6 +146,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppWebViewPage), findsNothing);
     expect(FakeWebEngine.last.disposed, isTrue);
+  });
+
+  testWidgets('links that leave the page open outside the app', (tester) async {
+    stubNetworkImages();
+    final opened = <(Uri, LaunchMode)>[];
+    await tester.pumpWidget(
+      goldenApp(
+        AppWebViewPage(
+          title: 'T',
+          url: _terms,
+          launcher: (uri, mode) async {
+            opened.add((uri, mode));
+            return true;
+          },
+        ),
+        locale: const Locale('en'),
+      ),
+    );
+    final wa = Uri.parse('https://wa.me/962790000000');
+    FakeWebEngine.last.callbacks.onExternalLink(wa);
+    await tester.pump();
+    expect(opened, [(wa, LaunchMode.externalApplication)]);
+    // The page stays, with its bar.
+    expect(FakeWebEngine.last.loads, [_terms]);
+    expect(find.text('T'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsOneWidget);
   });
 
   testWidgets('works in English', (tester) async {
