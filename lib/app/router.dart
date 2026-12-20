@@ -215,8 +215,7 @@ abstract final class AppRoutes {
 /// 3. `/account/orders` → `/esims`.
 /// 4. Feature flags (PLAN §0.1): card routes → `/store` without
 ///    `card_payment`; payment-methods routes → `/account` without
-///    `saved_cards`. Without `links.devices_url`, `/device-check` → `/store`:
-///    the device check has no page to open.
+///    `saved_cards`.
 /// 5. `[auth]` routes send guests to login, with `from`.
 /// 6. Auth screens send a signed-in user on to `from` (or the Store): this is
 ///    how sign-in returns.
@@ -225,7 +224,6 @@ String? appRedirect({
   required SessionState session,
   required FeatureFlags features,
   required bool updateRequired,
-  bool deviceCheckAvailable = true,
 }) {
   final path = uri.path;
   final here = uri.toString();
@@ -253,10 +251,6 @@ String? appRedirect({
   if (!features.savedCards &&
       AppRoutes._under(path, AppRoutes.accountPaymentMethods)) {
     return AppRoutes.account;
-  }
-
-  if (!deviceCheckAvailable && AppRoutes._under(path, AppRoutes.deviceCheck)) {
-    return AppRoutes.store;
   }
 
   if (!session.isSignedIn && AppRoutes.needsAuth(path)) {
@@ -317,12 +311,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     remoteAppConfigProvider.select((c) => c.features),
     (_, _) => refresh.value++,
   );
-  ref.listen(
-    remoteAppConfigProvider.select(
-      (c) => deviceCheckUri(c.links.devicesUrl) != null,
-    ),
-    (_, _) => refresh.value++,
-  );
   ref.listen(updateRequiredProvider, (_, _) => refresh.value++);
 
   router = GoRouter(
@@ -334,9 +322,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       session: ref.read(sessionProvider),
       features: ref.read(remoteAppConfigProvider).features,
       updateRequired: ref.read(updateRequiredProvider),
-      deviceCheckAvailable:
-          deviceCheckUri(ref.read(remoteAppConfigProvider).links.devicesUrl) !=
-          null,
     ),
     routes: appRoutes(),
   );

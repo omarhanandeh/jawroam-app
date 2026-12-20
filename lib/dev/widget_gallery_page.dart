@@ -813,11 +813,11 @@ Widget _compatBanners(BuildContext context) {
       deviceName: 'iPhone 15 Pro',
       onCheck: check,
     ),
-    const _Label('Unknown (what the MVP always shows)'),
+    const _Label('Unknown (before the check, or no match)'),
     CompatBanner(variant: CompatBannerVariant.unknown, onCheck: check),
     const _Label('Unsupported'),
     CompatBanner(variant: CompatBannerVariant.unsupported, onCheck: check),
-    const _Label('Unknown, no links.devices_url: no "Check"'),
+    const _Label('Unknown, no onCheck: no "Check"'),
     const CompatBanner(variant: CompatBannerVariant.unknown),
   ]);
 }

@@ -698,11 +698,233 @@ abstract class AppLocalizations {
   /// **'الشريحة بتتحوّل على شبكة الدولة تلقائياً لما تنتقل بين الدول'**
   String get coveredCountriesNote;
 
-  /// Title of the device check (09): the website's device page in the in-app web view.
+  /// Title of the device check (09): this phone's eSIM support and the supported-devices list.
   ///
   /// In ar, this message translates to:
   /// **'فحص توافق الجهاز'**
   String get deviceCheckTitle;
+
+  /// Device check (09): line under the top bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد إنه الجهاز بيدعم eSIM قبل ما تشتري'**
+  String get deviceCheckSubtitle;
+
+  /// Device check (09): label of this phone's card.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك الحالي'**
+  String get deviceCheckCurrentDevice;
+
+  /// Device check (09): this phone's card when the phone doesn't report its model.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايلك'**
+  String get deviceCheckThisPhone;
+
+  /// Device check (09): read by screen readers while this phone is being checked.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفحص جهازك'**
+  String get deviceCheckChecking;
+
+  /// Device check (09): badge on this phone's card, supported.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيدعم eSIM'**
+  String get deviceCheckBadgeSupported;
+
+  /// Device check (09): badge on this phone's card, not supported.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما بيدعم eSIM'**
+  String get deviceCheckBadgeUnsupported;
+
+  /// Device check (09): badge on this phone's card, support depends on the version.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النسخة'**
+  String get deviceCheckBadgeVaries;
+
+  /// Device check (09): neutral card when this phone's model matches nothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نتأكد من جهازك'**
+  String get deviceCheckUnknownTitle;
+
+  /// Device check (09): text of the unknown card. {code} is *#06#, shown LTR.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على موديل جهازك بالقائمة، أو اطلب {code} من تطبيق الاتصال: إذا طلع رقم EID فجهازك بيدعم eSIM.'**
+  String deviceCheckUnknownBody(String code);
+
+  /// Device check (09): button of the unknown card; focuses the search.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على جهازك'**
+  String get deviceCheckFindMyPhone;
+
+  /// Device check (09): search field hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن موديل الجهاز، مثلاً Galaxy S23'**
+  String get deviceCheckSearchHint;
+
+  /// Device check (09): the brand chip that shows every brand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get deviceCheckAllBrands;
+
+  /// Device check (09): end of a brand's heading when only its popular phones show.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جهاز شائع واحد} =2{جهازين شائعين} few{{count} أجهزة شائعة} other{{count} جهاز شائع}}'**
+  String deviceCheckPopularCount(int count);
+
+  /// Device check (09): end of a brand's heading when all its phones show.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جهاز واحد} =2{جهازين} few{{count} أجهزة} other{{count} جهاز}}'**
+  String deviceCheckDevicesCount(int count);
+
+  /// Device check (09): under a brand's popular phones; shows all the brand's phones.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get deviceCheckShowAll;
+
+  /// Device check (09): tag on the list row of this phone's model.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك'**
+  String get deviceCheckYourDevice;
+
+  /// Device check (09): second line of a row whose support depends on the version.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب بلد الشراء'**
+  String get deviceCheckRowVaries;
+
+  /// Device check (09): second line of a row that doesn't support eSIM.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما بيدعم eSIM'**
+  String get deviceCheckRowUnsupported;
+
+  /// Device check (09): read by screen readers after a supported row's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيدعم eSIM'**
+  String get deviceCheckRowSupportedSemantics;
+
+  /// Device check (09): empty search result.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا هالموديل'**
+  String get deviceCheckNoResultsTitle;
+
+  /// Device check (09): under the empty search result.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمات أبسط، أو افحص جهازك بكود الاتصال تحت.'**
+  String get deviceCheckNoResultsSubtitle;
+
+  /// Device check (09): clears the search and the brand chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل الأجهزة'**
+  String get deviceCheckShowAllDevices;
+
+  /// Device check (09): title of the *#06# card at the bottom.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة أكيدة للفحص'**
+  String get deviceCheckTipTitle;
+
+  /// Device check (09): the *#06# card. {code} is *#06#, shown LTR in a chip; EID is highlighted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب {code} من تطبيق الاتصال، إذا ظهر رقم EID فجهازك بيدعم eSIM'**
+  String deviceCheckTipBody(String code);
+
+  /// Device check (09): WhatsApp message prefilled from this screen and its sheets.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، بدي أتأكد إذا جهازي بيدعم eSIM.'**
+  String get deviceCheckSupportMessage;
+
+  /// Supported sheet (09.1) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{device} بيدعم eSIM'**
+  String deviceSheetSupportedTitle(String device);
+
+  /// Supported sheet (09.1) subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تشتري وتثبّت شريحتك بدون مشاكل'**
+  String get deviceSheetSupportedSubtitle;
+
+  /// Supported sheet (09.1): the tip with a check mark.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي الجهاز متصل بالإنترنت وقت التثبيت'**
+  String get deviceSheetSupportedTip;
+
+  /// Supported sheet (09.1): goes to the Store.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الباقات'**
+  String get deviceSheetBrowsePackages;
+
+  /// Result sheets (09.1–09.3): closes the sheet and focuses the search.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص جهاز ثاني'**
+  String get deviceSheetCheckAnother;
+
+  /// Not supported sheet (09.2) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{device} ما بيدعم eSIM'**
+  String deviceSheetUnsupportedTitle(String device);
+
+  /// Not supported sheet (09.2) subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للأسف هالجهاز ما فيه خاصية الشريحة الإلكترونية'**
+  String get deviceSheetUnsupportedSubtitle;
+
+  /// Not supported sheet (09.2): the info card.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا عندك جهاز ثاني بيدعم eSIM، بتقدر تشتري الشريحة وتثبتها عليه'**
+  String get deviceSheetUnsupportedTip;
+
+  /// Varies sheet (09.3) title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{device}: حسب النسخة'**
+  String deviceSheetVariesTitle(String device);
+
+  /// Varies sheet (09.3) subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'في نسخ من هالجهاز بتدعم eSIM ونسخ ما بتدعم'**
+  String get deviceSheetVariesSubtitle;
+
+  /// Varies sheet (09.3): first numbered tip. {code} is *#06#, shown LTR.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب {code} من تطبيق الاتصال، إذا طلع رقم EID فجهازك بيدعم eSIM'**
+  String deviceSheetVariesTipDial(String code);
+
+  /// Varies sheet (09.3): second numbered tip.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو افتح تطبيق جوروم على نفس الجهاز وبنفحصه تلقائياً'**
+  String get deviceSheetVariesTipApp;
 
   /// In-app web view when the page can't load (10.4b, Stitch: "ما قدرنا نفتح الصفحة"). The message under it is errorOfflineMessage.
   ///

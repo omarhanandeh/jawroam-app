@@ -12,7 +12,7 @@
 // `warningText` on unsupported.
 //
 // Without [CompatBanner.onCheck] there's no action and the strip isn't
-// tappable: the Store passes `null` when `links.devices_url` is missing.
+// tappable.
 //
 // Feature-free: `DeviceCompatBanner` (features/device_check) picks the
 // variant and wires the tap.

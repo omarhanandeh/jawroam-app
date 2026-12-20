@@ -1,0 +1,27 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "status": "varies",
+    "matched_by": "identifier",
+    "model": "SM-A356E",
+    "device": {
+      "id": "samsung-galaxy-a35-5g",
+      "brand": {
+        "id": "samsung",
+        "name": "سامسونج"
+      },
+      "name": "Galaxy A35 5G",
+      "search_terms": [
+        "Galaxy A35 5G",
+        "جالاكسي A35",
+        "Samsung",
+        "سامسونج"
+      ],
+      "esim": "varies",
+      "popular": false,
+      "note": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز."
+    },
+    "note": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز."
+  }
+}

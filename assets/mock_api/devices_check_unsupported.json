@@ -1,0 +1,27 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "status": "unsupported",
+    "matched_by": "identifier",
+    "model": "SM-A145F",
+    "device": {
+      "id": "samsung-galaxy-a14",
+      "brand": {
+        "id": "samsung",
+        "name": "سامسونج"
+      },
+      "name": "Galaxy A14",
+      "search_terms": [
+        "Galaxy A14",
+        "جالاكسي A14",
+        "Samsung",
+        "سامسونج"
+      ],
+      "esim": "unsupported",
+      "popular": false,
+      "note": null
+    },
+    "note": null
+  }
+}

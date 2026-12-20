@@ -1290,7 +1290,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 04b CliQ | `POST /orders` (with `coupon_code` when applied), which returns `order.cliq` (alias, amount and reference) |
 | 06a Success | `GET /esims/{id}` (polling while `ready` and `install.available = false`) |
 | 06 Pending → 06a Success | `GET /esims/{id}` (polling) |
-| 09 Device check | `GET /devices` (list, chips) and `GET /devices/check` (the "your phone" card). Until the native screen ships, a web view of `app-config.links.devices_url`. |
+| 09 Device check | `GET /devices` (list, chips; kept on the phone, revalidated with `If-None-Match`) and `GET /devices/check` (the "your phone" card). The app no longer opens `links.devices_url`. |
 | 01 / 02 / 03 / 04a compat banners | `GET /devices/check` (cached on the phone) |
 | 10 Login | `POST /auth/login` |
 | 10.1 Sign up | `POST /auth/register` |

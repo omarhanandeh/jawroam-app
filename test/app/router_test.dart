@@ -104,13 +104,11 @@ void main() {
       SessionState session = const SessionGuest(),
       FeatureFlags features = const FeatureFlags(),
       bool updateRequired = false,
-      bool deviceCheckAvailable = true,
     }) => appRedirect(
       uri: Uri.parse(location),
       session: session,
       features: features,
       updateRequired: updateRequired,
-      deviceCheckAvailable: deviceCheckAvailable,
     );
 
     final signedIn = SessionSignedIn(
@@ -186,17 +184,9 @@ void main() {
       );
     });
 
-    test('without links.devices_url, /device-check → /store', () {
-      expect(redirect('/device-check', deviceCheckAvailable: false), '/store');
-      expect(
-        redirect(
-          '/device-check',
-          session: signedIn,
-          deviceCheckAvailable: false,
-        ),
-        '/store',
-      );
+    test('the native device check always opens, signed in or not', () {
       expect(redirect('/device-check'), isNull);
+      expect(redirect('/device-check', session: signedIn), isNull);
     });
 
     test('flags on: card and payment-methods routes open', () {

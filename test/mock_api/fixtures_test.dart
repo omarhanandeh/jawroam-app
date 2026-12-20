@@ -329,6 +329,8 @@ void main() {
       'POST /account/delete': 'empty_ok.json',
       'GET /esims': 'esims_list.json',
       'GET /tutorials': 'tutorials_install_ios.json',
+      'GET /devices': 'devices.json',
+      'GET /devices/check': 'devices_check_supported.json',
       'PATCH /profile': 'profile.json',
       'PATCH /settings': 'profile.json',
       'PUT /profile/password': 'empty_ok.json',
@@ -557,6 +559,97 @@ void main() {
           }
         }
       }
+    });
+
+    test('devices and checks (§2.5, §3.6, §3.7)', () {
+      const deviceKeys = {
+        'id',
+        'brand',
+        'name',
+        'search_terms',
+        'esim',
+        'popular',
+        'note',
+      };
+      void checkDevice(Object? d, String where) {
+        expectKeys(d, deviceKeys, where);
+        final device = d! as Json;
+        expectKeys(device['brand'], {'id', 'name'}, where);
+        expect(device['esim'], isIn(['supported', 'unsupported', 'varies']));
+        expect(device['popular'], isA<bool>(), reason: where);
+        final terms = (device['search_terms'] as List).cast<String>();
+        expect(terms, contains(device['name']), reason: where);
+        expect(terms.toSet(), hasLength(terms.length), reason: where);
+      }
+
+      for (final suffix in ['', '_en']) {
+        final name = 'devices$suffix.json';
+        final data = dataOf(name);
+        expectKeys(data, {'brands', 'items', 'total', 'data_version'}, name);
+        final items = (data['items'] as List).cast<Json>();
+        expect(data['total'], items.length, reason: name);
+        for (final d in items) {
+          checkDevice(d, name);
+        }
+        // What the mock must offer (one of each status, a popular one).
+        expect(items.map((d) => d['esim']).toSet(), {
+          'supported',
+          'unsupported',
+          'varies',
+        }, reason: name);
+        expect(items.where((d) => d['popular'] == true), isNotEmpty);
+        // Popular first within each brand, brands in the brands' order.
+        final brands = (data['brands'] as List).cast<Json>();
+        for (final b in brands) {
+          expectKeys(b, {'id', 'name', 'devices_count'}, name);
+          final own = items.where((d) => (d['brand'] as Json)['id'] == b['id']);
+          expect(b['devices_count'], own.length, reason: '$name ${b['id']}');
+          final flags = own.map((d) => d['popular'] as bool).toList();
+          expect(flags, [...flags]..sort((x, y) => x == y ? 0 : (x ? -1 : 1)));
+        }
+        expect(
+          items.map((d) => (d['brand'] as Json)['id']).toSet().toList(),
+          brands.map((b) => b['id']),
+        );
+
+        for (final status in [
+          'supported',
+          'unsupported',
+          'varies',
+          'unknown',
+        ]) {
+          final file = 'devices_check_$status$suffix.json';
+          final check = dataOf(file);
+          expectKeys(check, {
+            'status',
+            'matched_by',
+            'model',
+            'device',
+            'note',
+          }, file);
+          expect(check['status'], status, reason: file);
+          if (status == 'unknown') {
+            expect(check['device'], isNull, reason: file);
+            expect(check['matched_by'], isNull, reason: file);
+            expect(check['note'], isNull, reason: file);
+          } else {
+            checkDevice(check['device'], file);
+            expect(check['matched_by'], 'identifier', reason: file);
+            // The matched device is in the list, the same in both.
+            final id = (check['device'] as Json)['id'];
+            expect(items.singleWhere((d) => d['id'] == id), check['device']);
+          }
+        }
+      }
+      // Device names are Latin in both languages; brands are localised.
+      expect(
+        (dataOf('devices.json')['items'] as List).map(
+          (d) => (d as Json)['name'],
+        ),
+        (dataOf('devices_en.json')['items'] as List).map(
+          (d) => (d as Json)['name'],
+        ),
+      );
     });
 
     test('auth bodies', () {

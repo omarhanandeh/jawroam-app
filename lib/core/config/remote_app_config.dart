@@ -76,8 +76,9 @@ class AppLinks {
   factory AppLinks.fromJson(Object? json) =>
       AppLinks(devicesUrl: _string(_map(json)['devices_url']));
 
-  /// The device-compatibility page for Device check (09). `null` hides the
-  /// device-check entry (T-1.13).
+  /// The website's device-compatibility page. The app no longer opens it:
+  /// Device check (09) is native (API.md §3.6, §3.7). Kept as the server
+  /// still sends it for older builds.
   final String? devicesUrl;
 
   @override

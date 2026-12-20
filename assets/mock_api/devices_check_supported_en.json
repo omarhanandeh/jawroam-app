@@ -1,0 +1,27 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "status": "supported",
+    "matched_by": "identifier",
+    "model": "iPhone16,1",
+    "device": {
+      "id": "apple-iphone-15-pro",
+      "brand": {
+        "id": "apple",
+        "name": "Apple"
+      },
+      "name": "iPhone 15 Pro",
+      "search_terms": [
+        "iPhone 15 Pro",
+        "آيفون 15 برو",
+        "Apple",
+        "أبل"
+      ],
+      "esim": "supported",
+      "popular": true,
+      "note": "iPhone models sold in mainland China don’t support eSIM."
+    },
+    "note": "iPhone models sold in mainland China don’t support eSIM."
+  }
+}

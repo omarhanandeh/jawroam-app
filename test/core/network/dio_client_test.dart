@@ -17,8 +17,13 @@ class FakeAdapter implements HttpClientAdapter {
   /// Runs while the request is in flight.
   void Function()? onFetch;
 
-  /// Queues a JSON (or raw string) reply.
-  void reply(int status, Object body) => _replies.add((status, body));
+  /// Queues a JSON (or raw string) reply, with extra response [headers]
+  /// such as `ETag`.
+  void reply(
+    int status,
+    Object body, {
+    Map<String, List<String>> headers = const {},
+  }) => _replies.add((status, body, headers));
 
   /// Queues a transport failure (no response).
   void fail(DioExceptionType type) => _replies.add(type);
@@ -35,15 +40,18 @@ class FakeAdapter implements HttpClientAdapter {
     if (next is DioExceptionType) {
       throw DioException(requestOptions: options, type: next);
     }
-    final (status, body) = next as (int, Object);
+    final (status, body, extra) =
+        next as (int, Object, Map<String, List<String>>);
     final text = body is String ? body : jsonEncode(body);
     return ResponseBody.fromString(
       text,
       status,
       headers: {
-        Headers.contentTypeHeader: [
-          body is String ? 'text/html' : Headers.jsonContentType,
-        ],
+        if (text.isNotEmpty)
+          Headers.contentTypeHeader: [
+            body is String ? 'text/html' : Headers.jsonContentType,
+          ],
+        ...extra,
       },
     );
   }

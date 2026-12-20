@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../app/router.dart';
-import '../../../../core/config/app_config_provider.dart';
 import '../../../../core/models/money.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -24,7 +23,6 @@ import '../../../../core/widgets/selectable_option_card.dart';
 import '../../../../core/widgets/whatsapp_fab.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../device_check/domain/compat_state.dart';
-import '../../../device_check/presentation/device_check_page.dart';
 import '../../../packages/domain/package.dart';
 import '../../../store/domain/destination.dart';
 import '../../domain/checkout_options.dart';
@@ -180,16 +178,13 @@ class OrderSummaryCard extends StatelessWidget {
 }
 
 /// The [DeviceCompatRow] for [compatStateProvider], opening the device
-/// check when `links.devices_url` is set.
+/// check (09). Unsupported is a warning only: checkout isn't blocked.
 class CheckoutDeviceRow extends ConsumerWidget {
   const CheckoutDeviceRow({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(compatStateProvider);
-    final devicesUrl = ref.watch(
-      remoteAppConfigProvider.select((config) => config.links.devicesUrl),
-    );
     return DeviceCompatRow(
       variant: switch (state.status) {
         CompatStatus.supported => CompatBannerVariant.supported,
@@ -197,9 +192,7 @@ class CheckoutDeviceRow extends ConsumerWidget {
         CompatStatus.unsupported => CompatBannerVariant.unsupported,
       },
       deviceName: state.deviceName,
-      onCheck: deviceCheckUri(devicesUrl) == null
-          ? null
-          : () => context.push(AppRoutes.deviceCheck),
+      onCheck: () => context.push(AppRoutes.deviceCheck),
     );
   }
 }

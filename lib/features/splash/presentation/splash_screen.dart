@@ -7,8 +7,9 @@
 // when there's a token, see SessionNotifier.restore), then goes to `from` or
 // the Store, to update-required when this version is below
 // `min_app_version`, or to login with the server's message when the account
-// is suspended.
+// is suspended. It also starts this phone's eSIM check in the background.
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -25,6 +26,7 @@ import '../../../core/session/session_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../device_check/data/device_check_providers.dart';
 
 /// The Splash route: shows [SplashView] while it loads, then routes.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -60,6 +62,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ref.read(updateRequiredProvider.notifier).require();
       return;
     }
+    // This phone's eSIM support for the compat banners, at most once a day
+    // (API.md §3.7). In the background: routing doesn't wait for it.
+    unawaited(ref.read(deviceCheckProvider.notifier).checkIfStale());
     final from = AppRoutes.safeFrom(widget.from);
     final session = ref.read(sessionProvider);
     if (session is SessionGuest && session.reason != null) {

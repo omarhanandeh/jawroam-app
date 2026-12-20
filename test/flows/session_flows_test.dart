@@ -37,6 +37,7 @@ void main() {
       user = await fixtureUser(tester);
       final server = FixtureServer({
         'GET /auth/me': 'auth_me.json',
+        'GET /devices/check': 'devices_check_unknown.json',
         'GET /home': 'home.json',
         'GET /esims': 'errors/account_suspended',
       });
@@ -51,7 +52,13 @@ void main() {
 
       await tapAndSettle(tester, find.text('شرائحي'));
 
-      expect(server.requests, ['GET /auth/me', 'GET /home', 'GET /esims']);
+      // Splash also checks this phone in the background (API.md §3.7).
+      expect(server.requests, [
+        'GET /auth/me',
+        'GET /devices/check',
+        'GET /home',
+        'GET /esims',
+      ]);
       expect(server.tokens.last, '7|abc', reason: 'a signed-in call');
       final session = app.container.read(sessionProvider);
       expect(session.isSignedIn, isFalse);

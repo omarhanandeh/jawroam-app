@@ -1,21 +1,28 @@
-// Golden images of the device check (09) in Arabic and English at 390×844:
-// loading (the progress bar at 40%) and the error with retry. Compared with
-// the Stitch web view frames 10.4 `12934cbc` (bar and progress) and 10.4b
-// `9fb3f443` (error); 09 has no MVP frame of its own.
+// Golden images of the native device check in Arabic and English at
+// 390×844, on the mock API: 09 for a matched phone (an iPhone 15 Pro, Stitch
+// `1980073d`), 09 for a phone that matches nothing (the neutral card), and
+// the result sheets 09.1 supported (`16fb5b60`), 09.2 not supported
+// (`17327286`) and 09.3 varies (`e0fd0bba`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/app/router.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
+import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/fake_web_engine.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/test_app.dart';
 
-const _withDevices = RemoteAppConfig(
-  links: AppLinks(devicesUrl: 'https://jawroam.com/ar/devices'),
+const _config = RemoteAppConfig(
+  support: SupportInfo(whatsappUrl: 'https://wa.me/962790000000'),
+);
+
+const _iphone = ClientInfo(
+  platform: 'ios',
+  appVersion: '1.0.0',
+  deviceModel: 'iPhone16,1',
 );
 
 void main() {
@@ -24,33 +31,97 @@ void main() {
     await loadGoldenFonts();
   });
 
-  Future<void> open(WidgetTester tester, Locale locale) async {
+  Future<void> open(
+    WidgetTester tester,
+    Locale locale, {
+    ClientInfo client = _iphone,
+  }) async {
     SharedPreferences.setMockInitialValues({'locale': locale.languageCode});
     useGoldenPhone(tester);
-    final app = await pumpTestApp(tester, config: _withDevices);
+    final app = await pumpTestApp(tester, client: client, config: _config);
     await app.go(AppRoutes.deviceCheck);
+    await pumpUntilPainted(tester);
+  }
+
+  Future<void> sheet(WidgetTester tester, String deviceId) async {
+    final row = find.byKey(ValueKey('device-$deviceId'));
+    await tester.scrollUntilVisible(
+      row,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('device-check-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
   }
 
   for (final locale in goldenLocales) {
     final lang = locale.languageCode;
 
-    testWidgets('09 loading, $lang', (tester) async {
+    testWidgets('09 matched phone, $lang', (tester) async {
       await open(tester, locale);
-      FakeWebEngine.last.callbacks.onProgress(40);
-      await tester.pumpAndSettle();
       await expectLater(
         find.byType(DeviceCheckPage),
-        matchesGoldenFile(goldenFile('09_device_check_loading', locale)),
+        matchesGoldenFile(goldenFile('09_device_check', locale)),
       );
     });
 
-    testWidgets('09 error (10.4b), $lang', (tester) async {
+    testWidgets('09 unmatched phone, $lang', (tester) async {
+      await open(tester, locale, client: testAppClient);
+      await expectLater(
+        find.byType(DeviceCheckPage),
+        matchesGoldenFile(goldenFile('09_device_check_unknown', locale)),
+      );
+    });
+
+    testWidgets('09 lower part (brands and the *#06# card), $lang', (
+      tester,
+    ) async {
       await open(tester, locale);
-      FakeWebEngine.last.callbacks.onError();
+      await tester.drag(
+        find.byKey(const ValueKey('device-check-list')),
+        const Offset(0, -2000),
+      );
       await tester.pumpAndSettle();
       await expectLater(
         find.byType(DeviceCheckPage),
-        matchesGoldenFile(goldenFile('09_device_check_error', locale)),
+        matchesGoldenFile(goldenFile('09_device_check_bottom', locale)),
+      );
+    });
+
+    testWidgets('09.1 supported sheet, $lang', (tester) async {
+      await open(tester, locale);
+      await sheet(tester, 'samsung-galaxy-s23');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(goldenFile('09.1_device_supported_sheet', locale)),
+      );
+    });
+
+    testWidgets('09.2 not supported sheet, $lang', (tester) async {
+      await open(tester, locale);
+      await tester.tap(find.byKey(const ValueKey('brand-samsung')));
+      await tester.pumpAndSettle();
+      await sheet(tester, 'samsung-galaxy-a14');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          goldenFile('09.2_device_not_supported_sheet', locale),
+        ),
+      );
+    });
+
+    testWidgets('09.3 varies sheet, $lang', (tester) async {
+      await open(tester, locale);
+      await sheet(tester, 'honor-x9d');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(goldenFile('09.3_device_varies_sheet', locale)),
       );
     });
   }

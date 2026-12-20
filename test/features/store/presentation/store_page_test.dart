@@ -144,7 +144,7 @@ void main() {
       expect(find.text('جوروم'), findsOneWidget);
       expect(find.text('تسجيل الدخول'), findsOneWidget);
       expect(find.bySemanticsLabel('وين بدك شريحة eSIM؟'), findsOneWidget);
-      // The MVP always shows "unknown", with its Check link (devices_url).
+      // The test phone (Pixel 8) matches no device in the mock: "unknown".
       final banner = tester.widget<CompatBanner>(find.byType(CompatBanner));
       expect(banner.variant, CompatBannerVariant.unknown);
       expect(banner.onCheck, isNotNull);
@@ -298,15 +298,15 @@ void main() {
       expect(find.text('تسجيل الدخول'), findsOneWidget);
     });
 
-    testWidgets('the compat banner has no Check link without devices_url', (
-      tester,
-    ) async {
+    testWidgets('the compat banner links to the device check without '
+        'devices_url', (tester) async {
       tester.view.physicalSize = const Size(390, 1600) * 2;
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       await pumpTestApp(tester);
       final banner = tester.widget<CompatBanner>(find.byType(CompatBanner));
-      expect(banner.onCheck, isNull);
+      // The device check is native: it doesn't need the website's page.
+      expect(banner.onCheck, isNotNull);
       // And no WhatsApp button without support.whatsapp_url.
       expect(find.byType(WhatsAppLogo), findsNothing);
     });

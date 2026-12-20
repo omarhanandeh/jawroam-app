@@ -1,0 +1,219 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "brands": [
+      {
+        "id": "apple",
+        "name": "أبل",
+        "devices_count": 4
+      },
+      {
+        "id": "samsung",
+        "name": "سامسونج",
+        "devices_count": 4
+      },
+      {
+        "id": "google",
+        "name": "جوجل",
+        "devices_count": 2
+      },
+      {
+        "id": "honor",
+        "name": "هونر",
+        "devices_count": 1
+      }
+    ],
+    "items": [
+      {
+        "id": "apple-iphone-16-pro-max",
+        "brand": {
+          "id": "apple",
+          "name": "أبل"
+        },
+        "name": "iPhone 16 Pro Max",
+        "search_terms": [
+          "iPhone 16 Pro Max",
+          "آيفون 16 برو ماكس",
+          "Apple",
+          "أبل"
+        ],
+        "esim": "supported",
+        "popular": true,
+        "note": "أجهزة iPhone المباعة في الصين القارية ما بتدعم eSIM."
+      },
+      {
+        "id": "apple-iphone-15-pro",
+        "brand": {
+          "id": "apple",
+          "name": "أبل"
+        },
+        "name": "iPhone 15 Pro",
+        "search_terms": [
+          "iPhone 15 Pro",
+          "آيفون 15 برو",
+          "Apple",
+          "أبل"
+        ],
+        "esim": "supported",
+        "popular": true,
+        "note": "أجهزة iPhone المباعة في الصين القارية ما بتدعم eSIM."
+      },
+      {
+        "id": "apple-iphone-13",
+        "brand": {
+          "id": "apple",
+          "name": "أبل"
+        },
+        "name": "iPhone 13",
+        "search_terms": [
+          "iPhone 13",
+          "آيفون 13",
+          "Apple",
+          "أبل"
+        ],
+        "esim": "supported",
+        "popular": false,
+        "note": "أجهزة iPhone المباعة في الصين القارية ما بتدعم eSIM."
+      },
+      {
+        "id": "apple-iphone-x",
+        "brand": {
+          "id": "apple",
+          "name": "أبل"
+        },
+        "name": "iPhone X",
+        "search_terms": [
+          "iPhone X",
+          "آيفون X",
+          "Apple",
+          "أبل"
+        ],
+        "esim": "unsupported",
+        "popular": false,
+        "note": null
+      },
+      {
+        "id": "samsung-galaxy-s24-ultra",
+        "brand": {
+          "id": "samsung",
+          "name": "سامسونج"
+        },
+        "name": "Galaxy S24 Ultra",
+        "search_terms": [
+          "Galaxy S24 Ultra",
+          "جالاكسي S24 الترا",
+          "Samsung",
+          "سامسونج"
+        ],
+        "esim": "supported",
+        "popular": true,
+        "note": null
+      },
+      {
+        "id": "samsung-galaxy-s23",
+        "brand": {
+          "id": "samsung",
+          "name": "سامسونج"
+        },
+        "name": "Galaxy S23",
+        "search_terms": [
+          "Galaxy S23",
+          "جالاكسي S23",
+          "Samsung",
+          "سامسونج"
+        ],
+        "esim": "supported",
+        "popular": true,
+        "note": null
+      },
+      {
+        "id": "samsung-galaxy-a35-5g",
+        "brand": {
+          "id": "samsung",
+          "name": "سامسونج"
+        },
+        "name": "Galaxy A35 5G",
+        "search_terms": [
+          "Galaxy A35 5G",
+          "جالاكسي A35",
+          "Samsung",
+          "سامسونج"
+        ],
+        "esim": "varies",
+        "popular": false,
+        "note": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز."
+      },
+      {
+        "id": "samsung-galaxy-a14",
+        "brand": {
+          "id": "samsung",
+          "name": "سامسونج"
+        },
+        "name": "Galaxy A14",
+        "search_terms": [
+          "Galaxy A14",
+          "جالاكسي A14",
+          "Samsung",
+          "سامسونج"
+        ],
+        "esim": "unsupported",
+        "popular": false,
+        "note": null
+      },
+      {
+        "id": "google-pixel-9",
+        "brand": {
+          "id": "google",
+          "name": "جوجل"
+        },
+        "name": "Pixel 9",
+        "search_terms": [
+          "Pixel 9",
+          "بكسل 9",
+          "Google",
+          "جوجل"
+        ],
+        "esim": "supported",
+        "popular": true,
+        "note": null
+      },
+      {
+        "id": "google-pixel-3",
+        "brand": {
+          "id": "google",
+          "name": "جوجل"
+        },
+        "name": "Pixel 3",
+        "search_terms": [
+          "Pixel 3",
+          "بكسل 3",
+          "Google",
+          "جوجل"
+        ],
+        "esim": "varies",
+        "popular": false,
+        "note": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز."
+      },
+      {
+        "id": "honor-x9d",
+        "brand": {
+          "id": "honor",
+          "name": "هونر"
+        },
+        "name": "Honor X9d",
+        "search_terms": [
+          "Honor X9d",
+          "هونر X9d",
+          "Honor",
+          "هونر"
+        ],
+        "esim": "varies",
+        "popular": false,
+        "note": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز."
+      }
+    ],
+    "total": 11,
+    "data_version": "3f0c9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f"
+  }
+}

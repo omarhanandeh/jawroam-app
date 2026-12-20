@@ -15,6 +15,7 @@ import 'auth_contract_test.dart' show authContract;
 import 'catalogue_contract_test.dart' show catalogueContract;
 import 'checkout_contract_test.dart' show checkoutContract;
 import 'contract.dart';
+import 'devices_contract_test.dart' show devicesContract;
 import 'orders_contract_test.dart' show ordersContract;
 import 'tutorials_contract_test.dart' show tutorialsContract;
 
@@ -48,6 +49,7 @@ final List<RepositoryContract<Object?>> allContracts = [
   appConfigContract,
   catalogueContract,
   tutorialsContract,
+  devicesContract,
   authContract,
   accountContract,
   checkoutContract,

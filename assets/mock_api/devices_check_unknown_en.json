@@ -1,0 +1,11 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "status": "unknown",
+    "matched_by": null,
+    "model": "23049PCD8G",
+    "device": null,
+    "note": null
+  }
+}

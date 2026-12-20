@@ -322,6 +322,83 @@ for brand in BRANDS:
             "items": [guide] + general_guides("android", "Android", text),
             "brands": [brand_ref(b, lang) for b in BRANDS]}))
 
+# ---------------------------------------------------------------- devices
+
+# The supported-devices catalogue (API.md §3.6) and the phone checks (§3.7),
+# in Arabic (`devices.json`) and English (`devices_en.json`). `name` is the
+# Latin model name in both languages; brand names and notes follow the
+# language. The mock answers a check by model code
+# (MockDevicesRepository.checkFixtures): iPhone16,1 → supported,
+# SM-A145F → unsupported, SM-A356E → varies, any other code → unknown.
+
+DEVICES_VERSION = "3f0c9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f"
+DEVICE_BRANDS = {
+    "apple": {"ar": "أبل", "en": "Apple"},
+    "samsung": {"ar": "سامسونج", "en": "Samsung"},
+    "google": {"ar": "جوجل", "en": "Google"},
+    "honor": {"ar": "هونر", "en": "Honor"},
+}
+CHINA_NOTE = {
+    "ar": "أجهزة iPhone المباعة في الصين القارية ما بتدعم eSIM.",
+    "en": "iPhone models sold in mainland China don’t support eSIM.",
+}
+REGION_NOTE = {
+    "ar": "دعم eSIM بهالنسخة بيعتمد على البلد اللي انباع فيه الجهاز.",
+    "en": "eSIM support on this version depends on the country the phone was sold in.",
+}
+# id, brand, Latin name, Arabic name, esim, popular, note
+DEVICES = [
+    ("apple-iphone-16-pro-max", "apple", "iPhone 16 Pro Max", "آيفون 16 برو ماكس", "supported", True, CHINA_NOTE),
+    ("apple-iphone-15-pro", "apple", "iPhone 15 Pro", "آيفون 15 برو", "supported", True, CHINA_NOTE),
+    ("apple-iphone-13", "apple", "iPhone 13", "آيفون 13", "supported", False, CHINA_NOTE),
+    ("apple-iphone-x", "apple", "iPhone X", "آيفون X", "unsupported", False, None),
+    ("samsung-galaxy-s24-ultra", "samsung", "Galaxy S24 Ultra", "جالاكسي S24 الترا", "supported", True, None),
+    ("samsung-galaxy-s23", "samsung", "Galaxy S23", "جالاكسي S23", "supported", True, None),
+    ("samsung-galaxy-a35-5g", "samsung", "Galaxy A35 5G", "جالاكسي A35", "varies", False, REGION_NOTE),
+    ("samsung-galaxy-a14", "samsung", "Galaxy A14", "جالاكسي A14", "unsupported", False, None),
+    ("google-pixel-9", "google", "Pixel 9", "بكسل 9", "supported", True, None),
+    ("google-pixel-3", "google", "Pixel 3", "بكسل 3", "varies", False, REGION_NOTE),
+    ("honor-x9d", "honor", "Honor X9d", "هونر X9d", "varies", False, REGION_NOTE),
+]
+
+
+def device(row, lang):
+    id_, brand, name, name_ar, esim, popular, note = row
+    names = DEVICE_BRANDS[brand]
+    terms = []
+    for term in (name, name_ar, names["en"], names["ar"]):
+        if term not in terms:
+            terms.append(term)
+    return {
+        "id": id_, "brand": {"id": brand, "name": names[lang]}, "name": name,
+        "search_terms": terms, "esim": esim, "popular": popular,
+        "note": note[lang] if note else None,
+    }
+
+
+DEVICE = {row[0]: row for row in DEVICES}
+
+for lang in ("ar", "en"):
+    suffix = "" if lang == "ar" else f"_{lang}"
+    items = [device(r, lang) for r in DEVICES]
+    write(f"devices{suffix}.json", ok({
+        "brands": [{"id": b, "name": n[lang], "devices_count": sum(1 for r in DEVICES if r[1] == b)}
+                   for b, n in DEVICE_BRANDS.items()],
+        "items": items, "total": len(items), "data_version": DEVICES_VERSION,
+    }))
+    for status, device_id, model in [("supported", "apple-iphone-15-pro", "iPhone16,1"),
+                                      ("unsupported", "samsung-galaxy-a14", "SM-A145F"),
+                                      ("varies", "samsung-galaxy-a35-5g", "SM-A356E")]:
+        d = device(DEVICE[device_id], lang)
+        write(f"devices_check_{status}{suffix}.json", ok({
+            "status": status, "matched_by": "identifier", "model": model,
+            "device": d, "note": d["note"],
+        }))
+    write(f"devices_check_unknown{suffix}.json", ok({
+        "status": "unknown", "matched_by": None, "model": "23049PCD8G",
+        "device": None, "note": None,
+    }))
+
 # ---------------------------------------------------------------- auth and account
 
 USER = {

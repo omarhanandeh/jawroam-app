@@ -563,7 +563,201 @@
   },
   "deviceCheckTitle": "فحص توافق الجهاز",
   "@deviceCheckTitle": {
-    "description": "Title of the device check (09): the website's device page in the in-app web view."
+    "description": "Title of the device check (09): this phone's eSIM support and the supported-devices list."
+  },
+  "deviceCheckSubtitle": "تأكد إنه الجهاز بيدعم eSIM قبل ما تشتري",
+  "@deviceCheckSubtitle": {
+    "description": "Device check (09): line under the top bar."
+  },
+  "deviceCheckCurrentDevice": "جهازك الحالي",
+  "@deviceCheckCurrentDevice": {
+    "description": "Device check (09): label of this phone's card."
+  },
+  "deviceCheckThisPhone": "موبايلك",
+  "@deviceCheckThisPhone": {
+    "description": "Device check (09): this phone's card when the phone doesn't report its model."
+  },
+  "deviceCheckChecking": "بنفحص جهازك",
+  "@deviceCheckChecking": {
+    "description": "Device check (09): read by screen readers while this phone is being checked."
+  },
+  "deviceCheckBadgeSupported": "بيدعم eSIM",
+  "@deviceCheckBadgeSupported": {
+    "description": "Device check (09): badge on this phone's card, supported."
+  },
+  "deviceCheckBadgeUnsupported": "ما بيدعم eSIM",
+  "@deviceCheckBadgeUnsupported": {
+    "description": "Device check (09): badge on this phone's card, not supported."
+  },
+  "deviceCheckBadgeVaries": "حسب النسخة",
+  "@deviceCheckBadgeVaries": {
+    "description": "Device check (09): badge on this phone's card, support depends on the version."
+  },
+  "deviceCheckUnknownTitle": "ما قدرنا نتأكد من جهازك",
+  "@deviceCheckUnknownTitle": {
+    "description": "Device check (09): neutral card when this phone's model matches nothing."
+  },
+  "deviceCheckUnknownBody": "دوّر على موديل جهازك بالقائمة، أو اطلب {code} من تطبيق الاتصال: إذا طلع رقم EID فجهازك بيدعم eSIM.",
+  "@deviceCheckUnknownBody": {
+    "description": "Device check (09): text of the unknown card. {code} is *#06#, shown LTR.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "*#06#"
+      }
+    }
+  },
+  "deviceCheckFindMyPhone": "دوّر على جهازك",
+  "@deviceCheckFindMyPhone": {
+    "description": "Device check (09): button of the unknown card; focuses the search."
+  },
+  "deviceCheckSearchHint": "ابحث عن موديل الجهاز، مثلاً Galaxy S23",
+  "@deviceCheckSearchHint": {
+    "description": "Device check (09): search field hint."
+  },
+  "deviceCheckAllBrands": "الكل",
+  "@deviceCheckAllBrands": {
+    "description": "Device check (09): the brand chip that shows every brand."
+  },
+  "deviceCheckPopularCount": "{count, plural, =1{جهاز شائع واحد} =2{جهازين شائعين} few{{count} أجهزة شائعة} other{{count} جهاز شائع}}",
+  "@deviceCheckPopularCount": {
+    "description": "Device check (09): end of a brand's heading when only its popular phones show.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceCheckDevicesCount": "{count, plural, =1{جهاز واحد} =2{جهازين} few{{count} أجهزة} other{{count} جهاز}}",
+  "@deviceCheckDevicesCount": {
+    "description": "Device check (09): end of a brand's heading when all its phones show.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceCheckShowAll": "عرض الكل",
+  "@deviceCheckShowAll": {
+    "description": "Device check (09): under a brand's popular phones; shows all the brand's phones."
+  },
+  "deviceCheckYourDevice": "جهازك",
+  "@deviceCheckYourDevice": {
+    "description": "Device check (09): tag on the list row of this phone's model."
+  },
+  "deviceCheckRowVaries": "حسب بلد الشراء",
+  "@deviceCheckRowVaries": {
+    "description": "Device check (09): second line of a row whose support depends on the version."
+  },
+  "deviceCheckRowUnsupported": "ما بيدعم eSIM",
+  "@deviceCheckRowUnsupported": {
+    "description": "Device check (09): second line of a row that doesn't support eSIM."
+  },
+  "deviceCheckRowSupportedSemantics": "بيدعم eSIM",
+  "@deviceCheckRowSupportedSemantics": {
+    "description": "Device check (09): read by screen readers after a supported row's name."
+  },
+  "deviceCheckNoResultsTitle": "ما لقينا هالموديل",
+  "@deviceCheckNoResultsTitle": {
+    "description": "Device check (09): empty search result."
+  },
+  "deviceCheckNoResultsSubtitle": "جرّب كلمات أبسط، أو افحص جهازك بكود الاتصال تحت.",
+  "@deviceCheckNoResultsSubtitle": {
+    "description": "Device check (09): under the empty search result."
+  },
+  "deviceCheckShowAllDevices": "عرض كل الأجهزة",
+  "@deviceCheckShowAllDevices": {
+    "description": "Device check (09): clears the search and the brand chip."
+  },
+  "deviceCheckTipTitle": "طريقة أكيدة للفحص",
+  "@deviceCheckTipTitle": {
+    "description": "Device check (09): title of the *#06# card at the bottom."
+  },
+  "deviceCheckTipBody": "اطلب {code} من تطبيق الاتصال، إذا ظهر رقم EID فجهازك بيدعم eSIM",
+  "@deviceCheckTipBody": {
+    "description": "Device check (09): the *#06# card. {code} is *#06#, shown LTR in a chip; EID is highlighted.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "*#06#"
+      }
+    }
+  },
+  "deviceCheckSupportMessage": "مرحبا، بدي أتأكد إذا جهازي بيدعم eSIM.",
+  "@deviceCheckSupportMessage": {
+    "description": "Device check (09): WhatsApp message prefilled from this screen and its sheets."
+  },
+  "deviceSheetSupportedTitle": "{device} بيدعم eSIM",
+  "@deviceSheetSupportedTitle": {
+    "description": "Supported sheet (09.1) title.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Galaxy S23"
+      }
+    }
+  },
+  "deviceSheetSupportedSubtitle": "تقدر تشتري وتثبّت شريحتك بدون مشاكل",
+  "@deviceSheetSupportedSubtitle": {
+    "description": "Supported sheet (09.1) subtitle."
+  },
+  "deviceSheetSupportedTip": "خلّي الجهاز متصل بالإنترنت وقت التثبيت",
+  "@deviceSheetSupportedTip": {
+    "description": "Supported sheet (09.1): the tip with a check mark."
+  },
+  "deviceSheetBrowsePackages": "تصفّح الباقات",
+  "@deviceSheetBrowsePackages": {
+    "description": "Supported sheet (09.1): goes to the Store."
+  },
+  "deviceSheetCheckAnother": "فحص جهاز ثاني",
+  "@deviceSheetCheckAnother": {
+    "description": "Result sheets (09.1–09.3): closes the sheet and focuses the search."
+  },
+  "deviceSheetUnsupportedTitle": "{device} ما بيدعم eSIM",
+  "@deviceSheetUnsupportedTitle": {
+    "description": "Not supported sheet (09.2) title.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Galaxy A14"
+      }
+    }
+  },
+  "deviceSheetUnsupportedSubtitle": "للأسف هالجهاز ما فيه خاصية الشريحة الإلكترونية",
+  "@deviceSheetUnsupportedSubtitle": {
+    "description": "Not supported sheet (09.2) subtitle."
+  },
+  "deviceSheetUnsupportedTip": "إذا عندك جهاز ثاني بيدعم eSIM، بتقدر تشتري الشريحة وتثبتها عليه",
+  "@deviceSheetUnsupportedTip": {
+    "description": "Not supported sheet (09.2): the info card."
+  },
+  "deviceSheetVariesTitle": "{device}: حسب النسخة",
+  "@deviceSheetVariesTitle": {
+    "description": "Varies sheet (09.3) title.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Honor X9d"
+      }
+    }
+  },
+  "deviceSheetVariesSubtitle": "في نسخ من هالجهاز بتدعم eSIM ونسخ ما بتدعم",
+  "@deviceSheetVariesSubtitle": {
+    "description": "Varies sheet (09.3) subtitle."
+  },
+  "deviceSheetVariesTipDial": "اطلب {code} من تطبيق الاتصال، إذا طلع رقم EID فجهازك بيدعم eSIM",
+  "@deviceSheetVariesTipDial": {
+    "description": "Varies sheet (09.3): first numbered tip. {code} is *#06#, shown LTR.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "*#06#"
+      }
+    }
+  },
+  "deviceSheetVariesTipApp": "أو افتح تطبيق جوروم على نفس الجهاز وبنفحصه تلقائياً",
+  "@deviceSheetVariesTipApp": {
+    "description": "Varies sheet (09.3): second numbered tip."
   },
   "webViewErrorTitle": "ما قدرنا نفتح الصفحة",
   "@webViewErrorTitle": {

@@ -1,20 +1,41 @@
 // Whether this phone supports eSIM, for the compat banners on 01, 02 and 03
-// (T-1.6).
+// and the device row at checkout (04, 04a).
 //
-// The MVP has no device-check API (PLAN §6 step 9, API.md §9), so the state is
-// always [CompatState.unknown] and the banner asks "Does your phone support
-// eSIM? Check". The native check (Post-MVP, `/devices/check`) will override
-// [compatStateProvider] with the real answer.
+// It comes from this phone's check (`GET /devices/check`, API.md §3.7;
+// [deviceCheckProvider]), run in the background at launch and kept on the
+// phone. Until there's an answer, and when the answer is `unknown` or
+// `varies` (support depends on the version), the banner asks "Does your
+// phone support eSIM? Check". Unsupported is only ever a warning: checkout
+// isn't blocked (PLAN §0 #10).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/device_check_providers.dart';
+import 'device.dart';
 
 enum CompatStatus { supported, unknown, unsupported }
 
 class CompatState {
   const CompatState({required this.status, this.deviceName});
 
-  /// What the MVP always shows.
+  /// Before the first answer, and when the phone can't be matched.
   static const CompatState unknown = CompatState(status: CompatStatus.unknown);
+
+  /// The banner's state for [result].
+  factory CompatState.fromCheck(DeviceCheckResult? result) {
+    final name = result?.device?.name;
+    return switch (result?.status) {
+      DeviceCheckStatus.supported => CompatState(
+        status: CompatStatus.supported,
+        deviceName: name,
+      ),
+      DeviceCheckStatus.unsupported => CompatState(
+        status: CompatStatus.unsupported,
+        deviceName: name,
+      ),
+      _ => unknown,
+    };
+  }
 
   final CompatStatus status;
 
@@ -31,5 +52,7 @@ class CompatState {
   int get hashCode => Object.hash(status, deviceName);
 }
 
-/// This phone's eSIM support. Always [CompatState.unknown] in the MVP.
-final compatStateProvider = Provider<CompatState>((ref) => CompatState.unknown);
+/// This phone's eSIM support, from the last check.
+final compatStateProvider = Provider<CompatState>(
+  (ref) => CompatState.fromCheck(ref.watch(deviceCheckProvider).result),
+);

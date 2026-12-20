@@ -71,7 +71,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 04d | Processing *(Post-MVP, `card_payment`)* | Full-screen spinner. Calls `POST /orders/{id}/verify` **once immediately** after the SDK returns, then polls no faster than every 30s until the result is final. Leads to 06a or the failure screen. | `/checkout/processing/:orderId` |
 | 06 | Order received (CliQ pending) | Amber clock, "We received your order", the subtitle **"We'll confirm your order as soon as we receive the transfer."** (the design's "usually under a minute" isn't used: an admin confirms CliQ transfers by hand), a **WhatsApp chip** with the user's phone (where the eSIM will be sent), order card with "Awaiting confirmation", "Track order" (goes to order details), a WhatsApp link "transferred and no eSIM?", and "Back to store". | `/checkout/pending/:orderId` |
 | 06a | Payment success | Green check, order card (method and order no.), an install card with **Quick install** and **Show QR**, and "Back to store". While the order is `ready` but `install.available` is `false`, the install card shows "being prepared" and the page polls every 15s until it's available. In the MVP it's reached when a CliQ order on 06 is confirmed; Post-MVP it's also reached from 04d. | `/checkout/success/:orderId` |
-| 09 | Device check | **MVP:** a web view of `app-config.links.devices_url` (the website's device page, in the current language). **Post-MVP (native):** auto-detected device card, model search, brand chips, devices grouped by brand, an `*#06#` info card and WhatsApp help; tapping a model opens a result sheet. | `/device-check` |
+| 09 | Device check | Native (2026-12-20; it was a web view of `links.devices_url`): this phone's card from `GET /devices/check` ("ما قدرنا نتأكد من جهازك" with "دوّر على جهازك" when it matches nothing), model search and brand chips that work offline on the list kept on the phone, popular devices first per brand with "عرض الكل", an `*#06#` info card and the WhatsApp button; tapping a model opens its result sheet. No minimum-OS badge (no data). | `/device-check` |
 | 09.1 | Supported sheet | "Browse packages" (pop or go to Store) or "Check another device". | sheet |
 | 09.2 | Not supported sheet | Outlined "Check another device" and a WhatsApp link. | sheet |
 | 09.3 | Varies sheet | Numbered tips (`*#06#` EID, open the app on that device) and the same actions. | sheet |
@@ -118,7 +118,7 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
     ├─ payment-methods                 11.5 / 11.5a (+ 11.5.1 sheet)   [auth] [flag: saved_cards]
     └─ help                            11.6
 /notifications                         11.7  [auth]   (Post-MVP)
-/device-check                          09 (MVP: web view of links.devices_url; 09.1/2/3 sheets Post-MVP)
+/device-check                          09 (native) and its sheets 09.1/2/3
 /checkout?package_id=&days=            04 / 04a / 04b   [auth]   (Post-MVP top-up adds &esim_id=)
 /checkout/card/:orderId                04c              [flag: card_payment]
 /checkout/processing/:orderId          04d              [flag: card_payment]
@@ -391,7 +391,7 @@ lib/
     │   └── presentation/  store_page.dart, all_destinations_page.dart, controllers, widgets/
     ├── packages/          # 02, 03 + covered-countries sheet
     │   ├── data/ domain/ presentation/ (destination_packages_page.dart, widgets/)
-    ├── device_check/      # 09 (MVP web view), compat state used by CompatBanner; 09.1–09.3 Post-MVP
+    ├── device_check/      # 09 and 09.1–09.3, the catalogue and check kept on the phone, compat state for CompatBanner
     ├── auth/              # 10, 10.1, 10.1.1, 10.1.2, 10.2, 10.3
     │   ├── data/          auth_repository.dart
     │   ├── domain/        auth_user.dart, otp.dart (channel, purpose, send result), registration.dart
@@ -453,7 +453,7 @@ The full contract is in **[API.md](API.md)**. It's a **target design** for a new
 | 04 Checkout, 04a, promo row | `GET /checkout/options?package_id=&days=&coupon_code=` | §6.1 | `days` always sent; `coupon_code` once a code is applied. `methods[]` contains only `cliq` in the MVP, with `available`, `unavailable_reason`, `original`, `package_discount`, `coupon_discount`, `payment_discount`, `total` and `coupon` (`applied`, `reason`). An unusable code still returns 200 with a `reason`. `contact` gives the read-only phone only. |
 | 04b CliQ | `POST /orders` `{package_id, days, payment_method: cliq, coupon_code?}` | §6.2 | Returns `order.cliq.{payment_ref, alias, amount}`. No expiry and no countdown: the order stays pending until an admin approves or cancels it. A second CliQ order the same day gives 429 `cliq_daily_limit`; a coupon that can't be used gives 422 `coupon_*`. |
 | 06 Pending → 06a Success | `GET /esims/{id}` | §6.5 | Poll at most every 15s. `ready` or `active` leads to 06a; `cancelled` or `failed` leads to the failure state. On 06a (and 11.1.1b), keep polling every 15s while `ready` and `install.available` is `false`. |
-| 09 Device check | Web view of `app-config.links.devices_url` | §3.1 | The native catalogue is Post-MVP. |
+| 09 Device check | `GET /devices`, `GET /devices/check` | §3.6, §3.7 | The list is kept on the phone and revalidated (ETag / 304). The check runs at launch at most once a day per model and data version, and feeds the compat banners (01, 02, 03) and 04a. |
 | 10 Login | `POST /auth/login` | §4.4 | Errors: `invalid_credentials`, `account_suspended`, `too_many_attempts`. No verification step. |
 | 10.1 Sign up | `POST /auth/register` | §4.1 | Checks only: creates no account and returns no token. Returns `{phone, whatsapp_available}`. One `accept_terms` field. |
 | 10.1.1 / 10.1.1b | `POST /auth/otp/send` `{purpose, channel}` | §4.2 | `resend_cooldown`, `sends_remaining` and `blocked_until`. Errors `otp_cooldown` and `otp_blocked` carry the same timings in `data`. |

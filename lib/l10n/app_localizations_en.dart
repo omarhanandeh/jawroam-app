@@ -413,6 +413,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceCheckTitle => 'Device check';
 
   @override
+  String get deviceCheckSubtitle =>
+      'Make sure the phone supports eSIM before you buy';
+
+  @override
+  String get deviceCheckCurrentDevice => 'Your device';
+
+  @override
+  String get deviceCheckThisPhone => 'Your phone';
+
+  @override
+  String get deviceCheckChecking => 'Checking your phone';
+
+  @override
+  String get deviceCheckBadgeSupported => 'Supports eSIM';
+
+  @override
+  String get deviceCheckBadgeUnsupported => 'No eSIM';
+
+  @override
+  String get deviceCheckBadgeVaries => 'Depends on version';
+
+  @override
+  String get deviceCheckUnknownTitle => 'We couldn\'t confirm your phone';
+
+  @override
+  String deviceCheckUnknownBody(String code) {
+    return 'Look for your model in the list, or dial $code in your phone app: if an EID shows, your phone supports eSIM.';
+  }
+
+  @override
+  String get deviceCheckFindMyPhone => 'Find your phone';
+
+  @override
+  String get deviceCheckSearchHint => 'Search for a model, e.g. Galaxy S23';
+
+  @override
+  String get deviceCheckAllBrands => 'All';
+
+  @override
+  String deviceCheckPopularCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count popular phones',
+      one: '1 popular phone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceCheckDevicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phones',
+      one: '1 phone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deviceCheckShowAll => 'Show all';
+
+  @override
+  String get deviceCheckYourDevice => 'Yours';
+
+  @override
+  String get deviceCheckRowVaries => 'Depends on where it was bought';
+
+  @override
+  String get deviceCheckRowUnsupported => 'Doesn\'t support eSIM';
+
+  @override
+  String get deviceCheckRowSupportedSemantics => 'Supports eSIM';
+
+  @override
+  String get deviceCheckNoResultsTitle => 'We couldn\'t find that model';
+
+  @override
+  String get deviceCheckNoResultsSubtitle =>
+      'Try simpler words, or check your phone with the dial code below.';
+
+  @override
+  String get deviceCheckShowAllDevices => 'Show all devices';
+
+  @override
+  String get deviceCheckTipTitle => 'A sure way to check';
+
+  @override
+  String deviceCheckTipBody(String code) {
+    return 'Dial $code in your phone app. If an EID shows, your phone supports eSIM.';
+  }
+
+  @override
+  String get deviceCheckSupportMessage =>
+      'Hi, I\'d like to check whether my phone supports eSIM.';
+
+  @override
+  String deviceSheetSupportedTitle(String device) {
+    return '$device supports eSIM';
+  }
+
+  @override
+  String get deviceSheetSupportedSubtitle =>
+      'You can buy and install your eSIM with no trouble';
+
+  @override
+  String get deviceSheetSupportedTip =>
+      'Keep the phone online while you install';
+
+  @override
+  String get deviceSheetBrowsePackages => 'Browse packages';
+
+  @override
+  String get deviceSheetCheckAnother => 'Check another device';
+
+  @override
+  String deviceSheetUnsupportedTitle(String device) {
+    return '$device doesn\'t support eSIM';
+  }
+
+  @override
+  String get deviceSheetUnsupportedSubtitle =>
+      'Sorry, this phone doesn\'t have eSIM';
+
+  @override
+  String get deviceSheetUnsupportedTip =>
+      'If you have another phone that supports eSIM, you can buy the eSIM and install it there';
+
+  @override
+  String deviceSheetVariesTitle(String device) {
+    return '$device: depends on the version';
+  }
+
+  @override
+  String get deviceSheetVariesSubtitle =>
+      'Some versions of this phone support eSIM and some don\'t';
+
+  @override
+  String deviceSheetVariesTipDial(String code) {
+    return 'Dial $code in your phone app. If an EID shows, it supports eSIM';
+  }
+
+  @override
+  String get deviceSheetVariesTipApp =>
+      'Or open the Jawroam app on that phone and we\'ll check it for you';
+
+  @override
   String get webViewErrorTitle => 'Couldn\'t open the page';
 
   @override

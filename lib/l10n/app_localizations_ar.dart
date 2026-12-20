@@ -425,6 +425,157 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceCheckTitle => 'فحص توافق الجهاز';
 
   @override
+  String get deviceCheckSubtitle => 'تأكد إنه الجهاز بيدعم eSIM قبل ما تشتري';
+
+  @override
+  String get deviceCheckCurrentDevice => 'جهازك الحالي';
+
+  @override
+  String get deviceCheckThisPhone => 'موبايلك';
+
+  @override
+  String get deviceCheckChecking => 'بنفحص جهازك';
+
+  @override
+  String get deviceCheckBadgeSupported => 'بيدعم eSIM';
+
+  @override
+  String get deviceCheckBadgeUnsupported => 'ما بيدعم eSIM';
+
+  @override
+  String get deviceCheckBadgeVaries => 'حسب النسخة';
+
+  @override
+  String get deviceCheckUnknownTitle => 'ما قدرنا نتأكد من جهازك';
+
+  @override
+  String deviceCheckUnknownBody(String code) {
+    return 'دوّر على موديل جهازك بالقائمة، أو اطلب $code من تطبيق الاتصال: إذا طلع رقم EID فجهازك بيدعم eSIM.';
+  }
+
+  @override
+  String get deviceCheckFindMyPhone => 'دوّر على جهازك';
+
+  @override
+  String get deviceCheckSearchHint => 'ابحث عن موديل الجهاز، مثلاً Galaxy S23';
+
+  @override
+  String get deviceCheckAllBrands => 'الكل';
+
+  @override
+  String deviceCheckPopularCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جهاز شائع',
+      few: '$count أجهزة شائعة',
+      two: 'جهازين شائعين',
+      one: 'جهاز شائع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceCheckDevicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جهاز',
+      few: '$count أجهزة',
+      two: 'جهازين',
+      one: 'جهاز واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deviceCheckShowAll => 'عرض الكل';
+
+  @override
+  String get deviceCheckYourDevice => 'جهازك';
+
+  @override
+  String get deviceCheckRowVaries => 'حسب بلد الشراء';
+
+  @override
+  String get deviceCheckRowUnsupported => 'ما بيدعم eSIM';
+
+  @override
+  String get deviceCheckRowSupportedSemantics => 'بيدعم eSIM';
+
+  @override
+  String get deviceCheckNoResultsTitle => 'ما لقينا هالموديل';
+
+  @override
+  String get deviceCheckNoResultsSubtitle =>
+      'جرّب كلمات أبسط، أو افحص جهازك بكود الاتصال تحت.';
+
+  @override
+  String get deviceCheckShowAllDevices => 'عرض كل الأجهزة';
+
+  @override
+  String get deviceCheckTipTitle => 'طريقة أكيدة للفحص';
+
+  @override
+  String deviceCheckTipBody(String code) {
+    return 'اطلب $code من تطبيق الاتصال، إذا ظهر رقم EID فجهازك بيدعم eSIM';
+  }
+
+  @override
+  String get deviceCheckSupportMessage =>
+      'مرحبا، بدي أتأكد إذا جهازي بيدعم eSIM.';
+
+  @override
+  String deviceSheetSupportedTitle(String device) {
+    return '$device بيدعم eSIM';
+  }
+
+  @override
+  String get deviceSheetSupportedSubtitle =>
+      'تقدر تشتري وتثبّت شريحتك بدون مشاكل';
+
+  @override
+  String get deviceSheetSupportedTip =>
+      'خلّي الجهاز متصل بالإنترنت وقت التثبيت';
+
+  @override
+  String get deviceSheetBrowsePackages => 'تصفّح الباقات';
+
+  @override
+  String get deviceSheetCheckAnother => 'فحص جهاز ثاني';
+
+  @override
+  String deviceSheetUnsupportedTitle(String device) {
+    return '$device ما بيدعم eSIM';
+  }
+
+  @override
+  String get deviceSheetUnsupportedSubtitle =>
+      'للأسف هالجهاز ما فيه خاصية الشريحة الإلكترونية';
+
+  @override
+  String get deviceSheetUnsupportedTip =>
+      'إذا عندك جهاز ثاني بيدعم eSIM، بتقدر تشتري الشريحة وتثبتها عليه';
+
+  @override
+  String deviceSheetVariesTitle(String device) {
+    return '$device: حسب النسخة';
+  }
+
+  @override
+  String get deviceSheetVariesSubtitle =>
+      'في نسخ من هالجهاز بتدعم eSIM ونسخ ما بتدعم';
+
+  @override
+  String deviceSheetVariesTipDial(String code) {
+    return 'اطلب $code من تطبيق الاتصال، إذا طلع رقم EID فجهازك بيدعم eSIM';
+  }
+
+  @override
+  String get deviceSheetVariesTipApp =>
+      'أو افتح تطبيق جوروم على نفس الجهاز وبنفحصه تلقائياً';
+
+  @override
   String get webViewErrorTitle => 'ما قدرنا نفتح الصفحة';
 
   @override
