@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'الأكثر طلباً'**
   String get storeMostPopular;
 
+  /// Store (01) heading over the featured regions and global destinations (home.featured_regions), below the popular countries.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجهات مميزة'**
+  String get storeFeaturedRegions;
+
   /// Store (01) link under the popular countries to All destinations (01.1). count is "+190" (the number of countries with packages), already in Western digits and an LTR isolate.
   ///
   /// In ar, this message translates to:

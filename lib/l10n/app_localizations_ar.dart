@@ -267,6 +267,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeMostPopular => 'الأكثر طلباً';
 
   @override
+  String get storeFeaturedRegions => 'وجهات مميزة';
+
+  @override
   String storeShowAllCountries(String count) {
     return 'عرض كل الدول ($count)';
   }

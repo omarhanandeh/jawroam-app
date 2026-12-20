@@ -45,6 +45,11 @@ void main() {
     expect(home.popular, hasLength(4));
     expect(home.popular.first.slug, 'turkey');
 
+    expect(home.featuredRegions.map((d) => (d.slug, d.type)), [
+      ('europe', DestinationType.region),
+      ('global', DestinationType.global),
+    ], reason: 'the fixture has one region and one global destination');
+
     expect(home.tabs.countries, 6);
     expect(home.tabs.regions, 3);
     expect(home.tabs.global, 1);
@@ -68,6 +73,71 @@ void main() {
     expect(home.banners.single.link.type, BannerLinkType.none);
     expect(home.popular, isEmpty);
     expect(home.tabs.countries, 0);
+  });
+
+  group('featured_regions', () {
+    Map<String, dynamic> region(int id, Object? type, String code) => {
+      'id': id,
+      'type': type,
+      'code': code,
+      'slug': 'r$id',
+      'name': 'R$id',
+    };
+
+    test('a missing key is an empty list (older backends)', () {
+      final home = HomeData.fromJson({'banners': [], 'popular': []});
+      expect(home.featuredRegions, isEmpty);
+    });
+
+    test('null or a non-list is an empty list', () {
+      expect(
+        HomeData.fromJson({'featured_regions': null}).featuredRegions,
+        isEmpty,
+      );
+      expect(
+        HomeData.fromJson({'featured_regions': 'x'}).featuredRegions,
+        isEmpty,
+      );
+    });
+
+    test('only type decides region or global, never the code', () {
+      final home = HomeData.fromJson({
+        'featured_regions': [
+          // A global code typed region stays a region...
+          region(1, 'region', 'GL-139'),
+          // ...and a region code typed global stays global.
+          region(2, 'global', 'EU-42'),
+        ],
+      });
+      expect(home.featuredRegions.map((d) => d.type), [
+        DestinationType.region,
+        DestinationType.global,
+      ]);
+    });
+
+    test('keeps the server order', () {
+      final home = HomeData.fromJson({
+        'featured_regions': [
+          region(3, 'global', 'GL-139'),
+          region(1, 'region', 'EU-42'),
+        ],
+      });
+      expect(home.featuredRegions.map((d) => d.id), [3, 1]);
+    });
+
+    test('skips countries, unknown types and invalid entries', () {
+      final home = HomeData.fromJson({
+        'featured_regions': [
+          region(1, 'country', 'TR'),
+          region(2, 'continent', 'AF-10'),
+          region(3, null, 'XX'),
+          {'id': 4, 'type': 'region'},
+          'not an object',
+          region(5, 'region', 'EU-42'),
+        ],
+      });
+      expect(home.featuredRegions.map((d) => d.id), [5]);
+    });
   });
 
   test('a package id sent as a number is accepted', () {

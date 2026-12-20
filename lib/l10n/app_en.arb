@@ -66,6 +66,7 @@
   "storeTabRegions": "Regions",
   "storeTabGlobal": "Global",
   "storeMostPopular": "Most popular",
+  "storeFeaturedRegions": "Featured destinations",
   "storeShowAllCountries": "Show all countries ({count})",
   "storeListEmpty": "No destinations here yet",
   "storeDestinationsFailed": "We couldn’t load the destinations",

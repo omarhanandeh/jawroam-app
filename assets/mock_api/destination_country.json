@@ -275,7 +275,7 @@
           "amount": 15.0,
           "currency": "JOD"
         },
-        "is_popular": false
+        "is_popular": true
       }
     ]
   }

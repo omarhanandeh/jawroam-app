@@ -28,6 +28,11 @@ final catalogueContract = RepositoryContract<DioCatalogueRepository>(
         final home = result! as HomeData;
         expect(home.banners, hasLength((c.data['banners'] as List).length));
         expect(home.popular, hasLength((c.data['popular'] as List).length));
+        expect(
+          home.featuredRegions,
+          hasLength((c.data['featured_regions'] as List).length),
+          reason: 'a featured region was dropped',
+        );
       },
     ),
     EndpointContract(

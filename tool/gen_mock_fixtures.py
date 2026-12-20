@@ -80,7 +80,9 @@ REGIONS = [
     region(41, "region", "ME-12", "middle-east", "الشرق الأوسط", "Middle East", 12, 7.5),
     region(42, "region", "AS-14", "asia", "آسيا", "Asia", 14, 8.0),
 ]
-GLOBAL = region(90, "global", "GL-120", "global", "عالمي", "Global", 120, 15.0)
+# `is_popular` is `countries.is_featured`: featured regions and global are
+# the ones `home.featured_regions` lists (API.md §3.2).
+GLOBAL = region(90, "global", "GL-120", "global", "عالمي", "Global", 120, 15.0, popular=True)
 
 write("destinations_country.json", ok({"items": COUNTRIES, "total": len(COUNTRIES)}))
 write("destinations_region.json", ok({"items": REGIONS, "total": len(REGIONS)}))
@@ -200,6 +202,8 @@ write("home.json", ok({
          "link": {"type": "package", "value": "303", "destination": dest_link(TURKEY)}},
     ],
     "popular": [d for d in COUNTRIES if d["is_popular"]],
+    # One region and one global destination; `type` alone says which.
+    "featured_regions": [d for d in REGIONS + [GLOBAL] if d["is_popular"]],
     "tabs": {
         "countries": {"count": len(COUNTRIES)},
         "regions": {"count": len(REGIONS)},

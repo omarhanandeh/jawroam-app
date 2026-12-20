@@ -6,7 +6,10 @@
 // the floating WhatsApp button.
 //
 // - Countries shows "الأكثر طلباً": `home.popular`, then "عرض كل الدول
-//   (+N)" with N from `home.tabs.countries.count`.
+//   (+N)" with N from `home.tabs.countries.count`, then "وجهات مميزة":
+//   `home.featured_regions`, hidden when empty. Stitch has no frame for
+//   that section; it reuses the popular list's heading and rows (agreed
+//   layout, 2026-12-20).
 // - Regions and Global show their whole list from `GET /destinations?type=`
 //   (a few rows each), so they have neither the heading nor the link.
 //
@@ -118,9 +121,10 @@ class StorePage extends ConsumerWidget {
         const SizedBox(height: _blockGap),
       ],
       _tabs(context, ref, tab),
-      if (tab == DestinationType.country)
-        ..._popular(context, home)
-      else ...[
+      if (tab == DestinationType.country) ...[
+        ..._popular(context, home),
+        ..._featuredRegions(context, home),
+      ] else ...[
         const SizedBox(height: _blockGap),
         _TabList(type: tab),
       ],
@@ -141,17 +145,10 @@ class StorePage extends ConsumerWidget {
   /// every country.
   List<Widget> _popular(BuildContext context, HomeData home) {
     final t = AppLocalizations.of(context)!;
-    final colors = AppColors.of(context);
     final count = home.tabs.countries;
     return [
       const SizedBox(height: 10),
-      Semantics(
-        header: true,
-        child: Text(
-          t.storeMostPopular,
-          style: AppTextStyles.labelLg.copyWith(color: colors.primary),
-        ),
-      ),
+      _SectionHeading(t.storeMostPopular),
       const SizedBox(height: _blockGap),
       if (home.popular.isEmpty) const _EmptyList() else _Rows(home.popular),
       if (count > 0) ...[
@@ -163,6 +160,39 @@ class StorePage extends ConsumerWidget {
         ),
       ],
     ];
+  }
+
+  /// The Countries tab, under the popular countries: "وجهات مميزة" and the
+  /// featured region and global rows. Nothing when the list is empty (or an
+  /// older backend doesn't send it).
+  List<Widget> _featuredRegions(BuildContext context, HomeData home) {
+    if (home.featuredRegions.isEmpty) return const [];
+    return [
+      const SizedBox(height: AppSpacing.lg),
+      _SectionHeading(AppLocalizations.of(context)!.storeFeaturedRegions),
+      const SizedBox(height: _blockGap),
+      _Rows(home.featuredRegions),
+    ];
+  }
+}
+
+/// A list heading on the Countries tab, such as "الأكثر طلباً".
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: AppTextStyles.labelLg.copyWith(
+          color: AppColors.of(context).primary,
+        ),
+      ),
+    );
   }
 }
 

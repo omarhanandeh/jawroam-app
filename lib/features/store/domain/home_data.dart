@@ -1,5 +1,5 @@
-// `data` of `GET /home` (API.md §3.2): banners, popular destinations and the
-// tab counts of the Store tab (01, 01a).
+// `data` of `GET /home` (API.md §3.2): banners, popular countries, featured
+// regions and the tab counts of the Store tab (01, 01a).
 
 import '../../../core/models/json_read.dart';
 import 'destination.dart';
@@ -156,18 +156,33 @@ class HomeData {
   const HomeData({
     required this.banners,
     required this.popular,
+    this.featuredRegions = const [],
     required this.tabs,
   });
 
   factory HomeData.fromJson(Map<String, dynamic> json) => HomeData(
     banners: readList(json['banners'], HomeBanner.fromJson),
     popular: readList(json['popular'], Destination.fromJson),
+    featuredRegions: readList(json['featured_regions'], _featuredRegionOrNull),
     tabs: HomeTabCounts.fromJson(json['tabs']),
   );
+
+  /// A `featured_regions` entry, or `null` (skipped) when its `type` isn't
+  /// `region` or `global`. Only `type` decides: the server types global by
+  /// the region row's code (API.md §2.2), so the app never guesses from the
+  /// code or the name.
+  static Destination? _featuredRegionOrNull(Map<String, dynamic> json) {
+    final destination = Destination.fromJson(json);
+    return destination.type.isRegionLike ? destination : null;
+  }
 
   final List<HomeBanner> banners;
 
   /// At most 10 popular countries.
   final List<Destination> popular;
+
+  /// At most 10 featured regions and global destinations, shown under the
+  /// popular countries. Empty when the key is missing (older backends).
+  final List<Destination> featuredRegions;
   final HomeTabCounts tabs;
 }

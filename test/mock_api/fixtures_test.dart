@@ -394,7 +394,12 @@ void main() {
 
     test('home', () {
       final data = dataOf('home.json');
-      expect(data.keys.toSet(), {'banners', 'popular', 'tabs'});
+      expect(data.keys.toSet(), {
+        'banners',
+        'popular',
+        'featured_regions',
+        'tabs',
+      });
       final banners = (data['banners'] as List).cast<Json>();
       final types = {for (final b in banners) (b['link'] as Json)['type']};
       expect(types, {'none', 'url', 'country', 'region', 'package'});
@@ -412,7 +417,18 @@ void main() {
       expect(popular.length, lessThanOrEqualTo(10));
       for (final d in popular) {
         checkDestination(d, 'home.popular');
+        expect((d as Json)['type'], 'country', reason: 'home.popular');
       }
+      final featured = (data['featured_regions'] as List).cast<Json>();
+      expect(featured.length, lessThanOrEqualTo(10));
+      for (final d in featured) {
+        checkDestination(d, 'home.featured_regions');
+        expect(d['is_popular'], isTrue, reason: 'featured = is_featured');
+      }
+      expect(featured.map((d) => d['type']).toSet(), {
+        'region',
+        'global',
+      }, reason: 'one region and one global destination');
       final tabs = data['tabs'] as Json;
       expect(tabs.keys.toSet(), {'countries', 'regions', 'global'});
       for (final t in tabs.values) {

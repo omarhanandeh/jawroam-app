@@ -34,6 +34,10 @@ class _Catalogue implements CatalogueRepository {
 
   final MockCatalogueRepository _mock;
 
+  /// When set, `fetchHome` returns these featured regions instead of the
+  /// fixture's.
+  List<Destination>? featuredRegions;
+
   /// While set, `fetchHome` waits for it.
   Completer<void>? holdHome;
 
@@ -54,7 +58,15 @@ class _Catalogue implements CatalogueRepository {
       homeFailures--;
       throw _offline;
     }
-    return _mock.fetchHome();
+    final home = await _mock.fetchHome();
+    final featured = featuredRegions;
+    if (featured == null) return home;
+    return HomeData(
+      banners: home.banners,
+      popular: home.popular,
+      featuredRegions: featured,
+      tabs: home.tabs,
+    );
   }
 
   @override
@@ -142,8 +154,8 @@ void main() {
       expect(find.text('عالمية'), findsOneWidget);
       expect(find.text('الأكثر طلباً'), findsOneWidget);
 
-      // home.json: 4 popular countries, 6 countries in all.
-      expect(find.byType(DestinationRow), findsNWidgets(4));
+      // home.json: 4 popular countries (6 in all) and 2 featured regions.
+      expect(find.byType(DestinationRow), findsNWidgets(6));
       expect(find.text('تركيا'), findsOneWidget);
       expect(find.textContaining('Turkey'), findsNothing, reason: '01.1 only');
       expect(find.text('عرض كل الدول (\u2066+6\u2069)'), findsOneWidget);
@@ -165,7 +177,7 @@ void main() {
       catalogue.holdHome!.complete();
       await tester.pumpAndSettle();
       expect(find.byType(SkeletonRow), findsNothing);
-      expect(find.byType(DestinationRow), findsNWidgets(4));
+      expect(find.byType(DestinationRow), findsNWidgets(6));
     });
 
     testWidgets('shows an error with retry when /home fails', (tester) async {
@@ -181,7 +193,7 @@ void main() {
       await tapAndSettle(tester, find.text('جرّب مرة ثانية'));
       expect(catalogue.homeCalls, 2);
       expect(find.byType(ErrorView), findsNothing);
-      expect(find.byType(DestinationRow), findsNWidgets(4));
+      expect(find.byType(DestinationRow), findsNWidgets(6));
     });
 
     testWidgets('popular rows open the country page', (tester) async {
@@ -299,6 +311,93 @@ void main() {
       expect(find.byType(WhatsAppLogo), findsNothing);
     });
 
+    group('featured regions', () {
+      testWidgets('the Countries tab shows them under the popular countries '
+          'and the link', (tester) async {
+        await start(tester);
+        final heading = find.text('وجهات مميزة');
+        expect(heading, findsOneWidget);
+        expect(
+          find.bySemanticsLabel('وجهات مميزة'),
+          findsOneWidget,
+          reason: 'announced as a heading',
+        );
+        expect(
+          tester
+              .getSemantics(heading)
+              .getSemanticsData()
+              .flagsCollection
+              .isHeader,
+          isTrue,
+        );
+        final link = find.text('عرض كل الدول (\u2066+6\u2069)');
+        expect(
+          tester.getTopLeft(heading).dy,
+          greaterThan(tester.getBottomLeft(link).dy),
+          reason: 'below the popular countries and their link',
+        );
+        expect(find.text('أوروبا'), findsOneWidget);
+        expect(find.text('42 دولة'), findsOneWidget);
+        expect(find.text('عالمي'), findsOneWidget);
+        expect(find.text('120 دولة'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('أوروبا')).dy,
+          lessThan(tester.getTopLeft(find.text('عالمي')).dy),
+          reason: 'in the server order',
+        );
+      });
+
+      testWidgets('a region opens 03', (tester) async {
+        final (app, _) = await start(tester);
+        await tapAndSettle(tester, find.text('أوروبا'));
+        expect(top(app), '/store/region/europe');
+      });
+
+      testWidgets('global opens 03 by its type', (tester) async {
+        final (app, _) = await start(tester);
+        await tapAndSettle(tester, find.text('عالمي'));
+        expect(top(app), '/store/region/global');
+      });
+
+      testWidgets('hidden when the list is empty', (tester) async {
+        await start(tester, catalogue: _Catalogue()..featuredRegions = []);
+        expect(find.text('وجهات مميزة'), findsNothing);
+        expect(find.text('أوروبا'), findsNothing);
+        expect(find.text('الأكثر طلباً'), findsOneWidget);
+        expect(find.byType(DestinationRow), findsNWidgets(4));
+      });
+
+      testWidgets('not on the Regions and Global tabs', (tester) async {
+        await start(tester);
+        await tapAndSettle(tester, find.text('مناطق'));
+        expect(find.text('وجهات مميزة'), findsNothing);
+        expect(find.text('أوروبا'), findsOneWidget, reason: 'the tab list');
+        await tapAndSettle(tester, find.text('عالمية'));
+        expect(find.text('وجهات مميزة'), findsNothing);
+        expect(find.byType(DestinationRow), findsOneWidget);
+      });
+
+      testWidgets('right to left in Arabic: the icon is on the right', (
+        tester,
+      ) async {
+        await start(tester);
+        final context = tester.element(find.text('وجهات مميزة'));
+        expect(Directionality.of(context), TextDirection.rtl);
+        final row = find.ancestor(
+          of: find.text('أوروبا'),
+          matching: find.byType(DestinationRow),
+        );
+        final icon = find.descendant(
+          of: row,
+          matching: find.byIcon(Symbols.public),
+        );
+        expect(
+          tester.getCenter(icon).dx,
+          greaterThan(tester.getCenter(find.text('أوروبا')).dx),
+        );
+      });
+    });
+
     testWidgets('works in English, left to right', (tester) async {
       SharedPreferences.setMockInitialValues({'locale': 'en'});
       await start(tester);
@@ -309,6 +408,7 @@ void main() {
       expect(find.text('Countries'), findsOneWidget);
       expect(find.text('Most popular'), findsOneWidget);
       expect(find.text('Show all countries (\u2066+6\u2069)'), findsOneWidget);
+      expect(find.text('Featured destinations'), findsOneWidget);
     });
   });
 }

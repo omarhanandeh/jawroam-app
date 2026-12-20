@@ -129,6 +129,40 @@
         "is_popular": true
       }
     ],
+    "featured_regions": [
+      {
+        "id": 40,
+        "type": "region",
+        "code": "EU-42",
+        "slug": "europe",
+        "name": "أوروبا",
+        "name_alt": "Europe",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/europe.jpg",
+        "countries_count": 42,
+        "from_price": {
+          "amount": 6.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      },
+      {
+        "id": 90,
+        "type": "global",
+        "code": "GL-120",
+        "slug": "global",
+        "name": "عالمي",
+        "name_alt": "Global",
+        "flag_url": null,
+        "image_url": "https://jawroam.com/storage/countries/global.jpg",
+        "countries_count": 120,
+        "from_price": {
+          "amount": 15.0,
+          "currency": "JOD"
+        },
+        "is_popular": true
+      }
+    ],
     "tabs": {
       "countries": {
         "count": 6

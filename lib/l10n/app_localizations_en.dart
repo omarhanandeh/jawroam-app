@@ -261,6 +261,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeMostPopular => 'Most popular';
 
   @override
+  String get storeFeaturedRegions => 'Featured destinations';
+
+  @override
   String storeShowAllCountries(String count) {
     return 'Show all countries ($count)';
   }
