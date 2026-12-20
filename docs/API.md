@@ -536,11 +536,7 @@ Used by All destinations (01.1) and the lists on the Store tab.
 "data": { "items": [ /* Destination */ ], "total": 190 }
 ```
 
-This list isn't paginated, because the full list has fewer than 250 rows. The order depends on `type`:
-- `country`: by `sort`, then by the localised name.
-- `region` and `global`: featured first (`is_featured = true`), then by `sort` ascending, then by the localised name, then by `id`.
-
-A `null` `sort` counts as `0`.
+This list isn't paginated, because the full list has fewer than 250 rows. Every `type` uses the same order: featured first (`is_featured = true`), then by `sort` ascending, then by the localised name, then by `id`. A `null` `sort` counts as `0`. A `search` keeps that order. ✅ **Changed 2026-12-20:** `country` used to ignore `is_featured`, so a non-featured country with the default `sort` 0 came before a featured one with a higher `sort`. Only the order changed; the website's endpoints keep theirs.
 
 ### 3.4 `GET /destinations/{slug}` 🔓
 
