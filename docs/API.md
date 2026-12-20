@@ -463,11 +463,11 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
   "store_urls": { "ios": "https://apps.apple.com/…", "android": "https://play.google.com/…" },
   "features": { "card_payment": false, "saved_cards": false },
   "links": {
-    "devices_url": "https://jawroam.com/ar/devices"
+    "devices_url": "https://jawroam.com/ar/devices?embed=1"
   },
   "legal": {
-    "terms_url": "https://jawroam.com/ar/terms",
-    "privacy_url": "https://jawroam.com/ar/privacy",
+    "terms_url": "https://jawroam.com/ar/terms?embed=1",
+    "privacy_url": "https://jawroam.com/ar/privacy?embed=1",
     "terms_version": "1.0",
     "privacy_version": "1.0"
   },
@@ -484,8 +484,10 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 | `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. Versions default to `1.0.0`. A store URL that isn't set is `null`, and the app then hides its store button. |
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
-| `links.devices_url` | `{frontend_url}/{lang}/devices`, the website's device-compatibility page, in the request's language. The app opens it in a web view for Device check (09) in the MVP. |
-| `legal.terms_url`, `legal.privacy_url` | `{frontend_url}/{lang}/terms` and `{frontend_url}/{lang}/privacy`, in the request's language. |
+| `links.devices_url` | `https://jawroam.com/{lang}/devices?embed=1`, the website's device-compatibility page, in the request's language. The app opens it in a web view for Device check (09) in the MVP. Always the live site, like the legal links below. |
+| `legal.terms_url`, `legal.privacy_url` | `https://jawroam.com/{lang}/terms?embed=1` and `https://jawroam.com/{lang}/privacy?embed=1`, in the request's language. |
+| *(all three links)* | Always the live site, never `FRONTEND_URL` or `APP_URL`. The language comes from `Accept-Language` (`ar` or `en`, else `ar`). The URLs are fixed in `config('mobile.site_urls')`, one per language, with no env override, so a staging or local backend still links to the real pages. The site only serves them with the language prefix. |
+| *(`?embed=1`)* | The website's embed mode, for the app's web view. The page shows only its content, with its own styling and direction (RTL for `ar`). It has no header, menu, footer, floating WhatsApp button, bottom bar, banners, install prompt or popups. It loads no tracking scripts (GTM, and with it Meta Pixel and GA), and it is not indexed. A device page opened from the embedded list (`/{lang}/devices/{id}`) stays embedded. Other links inside the content (for example "View eSIM plans" or Contact) open the normal site. Without `?embed=1` the pages are unchanged. |
 | `legal.terms_version`, `legal.privacy_version` | `config('legal.terms_version')` and `config('legal.privacy_version')`. |
 | `support.whatsapp_number` | `Setting::getValue('contact.whatsapp_number')`, in E.164. |
 | `support.whatsapp_url` | `https://wa.me/{digits}`. |
@@ -1241,7 +1243,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 - Missing headers give 422.
 - An old app version gives 426, except on `/app-config`.
 - The feature flags default to `false`.
-- The legal URLs and `links.devices_url` follow the request's language.
+- The legal URLs and `links.devices_url` follow the request's language and carry `?embed=1`.
 
 **What it enables in the app:** Phase 0 networking and 00 Splash.
 
