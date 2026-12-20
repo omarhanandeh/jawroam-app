@@ -34,6 +34,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
   - `MOBILE_LATEST_APP_VERSION_IOS`, `MOBILE_LATEST_APP_VERSION_ANDROID`
   - `MOBILE_STORE_URL_IOS`, `MOBILE_STORE_URL_ANDROID`
   - `MOBILE_FEATURE_CARD_PAYMENT`, `MOBILE_FEATURE_SAVED_CARDS`: leave them unset or `false` (card payment and saved cards are Post-MVP).
+  - `MOBILE_GLOBAL_REGION_CODES` (optional, read as `config('mobile.global_region_codes')`): the comma-separated `countries.code` values of the region rows the app lists as Global (API.md §2.2). Leave it unset for the default, `GL-139`. Setting it to an empty value means the app has no Global destinations. Check that each code exists as an enabled `REGION` row; a code that isn't there is ignored. Changing it needs `php artisan config:cache` again.
   - `FRONTEND_URL` (read as `config('app.frontend_url')`): it must already be set to the website's URL, because `share_url` and the legal links use it.
   - `SANCTUM_STATEFUL_DOMAINS` isn't needed: Sanctum runs in token mode only.
 - [ ] **Admin settings are in place:** `contact.cliq_number` is set and the main store exists. Without them, CliQ checkout returns `cliq_unavailable`. The SMS and WhatsApp credentials are already in `settings`.
@@ -69,7 +70,8 @@ curl -s "${H[@]}" "$BASE/nope"                                # 404 not_found, m
 
 **Catalogue**
 ```bash
-curl -s "${H[@]}" "$BASE/home"
+curl -s "${H[@]}" "$BASE/home"                                # featured_regions present; tabs.global.count ≥ 1
+curl -s "${H[@]}" "$BASE/destinations?type=global" | jq '[.data.items[].code]'   # ["GL-139"], and not in type=region
 curl -s "${H[@]}" "$BASE/destinations?type=country&search=tur"
 curl -s "${H[@]}" "$BASE/destinations/turkey"                 # no data_type 3, prices {amount,currency}
 curl -s "${H[@]}" "$BASE/tutorials?stage=install"

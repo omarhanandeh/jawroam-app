@@ -233,7 +233,7 @@ Comes from `countries`. It's used in the lists on 01 and 01.1 and in the header 
 
 | Field | Source |
 |---|---|
-| `type` | `country`, `region` or `global`. A row with `countries.type = 'REGION'` (`Country::isRegion()`) is a `region`; every other row is a `country`. ✅ **Decided:** a region is `global` when its packages have `esim_packages.region = 'global'`. (The base branch has no global flag on `countries`; `PublicStoreController` uses the same column, plus a name match that the mobile API doesn't use.) |
+| `type` | `country`, `region` or `global`. A row with `countries.type = 'REGION'` (`Country::isRegion()`) is a `region`, or `global` when its `code` is in `config('mobile.global_region_codes')` (default `['GL-139']`, case-insensitive; `DestinationCatalog::typeOf()`). Every other row is a `country`. ✅ **Decided 2026-12-20:** global is decided by the region row's code, **not** by `esim_packages.region` (the sync writes the country-code list there, never `'global'`) or by the name. The same rule types every `Destination`: lists, `home.popular` / `featured_regions`, `covering_regions`, banner links, checkout and an order's `package.destination`. A global row appears only under `type=global` and in `tabs.global.count`, never in the Regions tab. Mobile API only: the website keeps its own rule. |
 | `code` | `countries.code`. For a region this is the region code, for example `EU-42`. |
 | `slug` | `countries.slug`. The English slug is used in both languages, so routes stay the same when the user switches language. |
 | `name` | `name_ar` for `ar`, `name` for `en`. |
@@ -504,6 +504,7 @@ Used by the Store tab (01 and 01a).
     { "id": 4, "title": "…", "image_url": "https://…", "link": { "type": "package", "value": "318", "destination": { "slug": "turkey", "type": "country" } } }
   ],
   "popular": [ /* Destination, at most 10 */ ],
+  "featured_regions": [ /* Destination, type region or global, at most 10 */ ],
   "tabs": {
     "countries": { "count": 190 },
     "regions":   { "count": 8 },
@@ -516,8 +517,9 @@ Used by the Store tab (01 and 01a).
 |---|---|
 | `banners` | Rows in `banners` with `position = 'home'` and `is_active`, inside their `start_date` / `end_date`, ordered by `sort_order`. `image_url` is `mobile_image`, or `desktop_image` when that's empty. `link.type` is `banners.link_type` (`none`, `url`, `country`, `region` or `package`), and `link.value` is `link_value`. `link.destination` is `{slug, type}` (the `Destination` fields) for `country`, `region` and `package` links, and `null` for `url` and `none`. |
 | Package links | For `link_type = package`, `link_value` is an `esim_packages.id`. **The app opens that package's destination page** (02 for a country, 03 for a region or global) using `link.destination`, and preselects the package when it's in the list. The server fills `link.destination` from the package's location (the same rule as `Country::matchesPackage()`). A package banner whose package isn't purchasable (§2.3), or has no matching destination, is **left out** of `banners`. |
-| `popular` | Countries with `is_featured = true`, ordered by `sort`. Only those with a purchasable package are included (§2.2). |
-| `tabs.*.count` | The number of destinations of each type that have a purchasable package. It feeds the "Show all countries (+190)" link. |
+| `popular` | Enabled countries (`status = 'enabled'`) with `is_featured = true` and at least one purchasable package (§2.2), ordered by `countries.sort` ascending, then the localised name, then `id`. A `null` `sort` counts as `0`. At most 10 (`HomeController::POPULAR_LIMIT`). Regions and global are never in it. |
+| `featured_regions` | The same rule for regions and global: enabled `REGION` rows with `is_featured = true` and at least one purchasable package, ordered by `sort` ascending, then the localised name, then `id` (a `null` `sort` counts as `0`). At most 10 (`HomeController::FEATURED_REGIONS_LIMIT`). Each entry's `type` is `region` or `global` (§2.2). ✅ **Added 2026-12-20**, additive: older app builds ignore the key. |
+| `tabs.*.count` | The number of destinations of each type that have a purchasable package. A global row (§2.2) counts in `global` only, never in `regions`. It feeds the "Show all countries (+190)" link. |
 
 ### 3.3 `GET /destinations` 🔓
 
@@ -534,7 +536,11 @@ Used by All destinations (01.1) and the lists on the Store tab.
 "data": { "items": [ /* Destination */ ], "total": 190 }
 ```
 
-This list isn't paginated, because the full list has fewer than 250 rows. It's ordered by `sort`, then by the localised name.
+This list isn't paginated, because the full list has fewer than 250 rows. The order depends on `type`:
+- `country`: by `sort`, then by the localised name.
+- `region` and `global`: featured first (`is_featured = true`), then by `sort` ascending, then by the localised name, then by `id`.
+
+A `null` `sort` counts as `0`.
 
 ### 3.4 `GET /destinations/{slug}` 🔓
 
@@ -555,7 +561,7 @@ Returns everything for the country page (02) and the region or global page (03) 
 |---|---|
 | `covered_countries` | Regions and global only; empty for a country. It has one entry for each ISO code in `sub_locations`, with the name from `countries`. It feeds the country sheet on 03. |
 | `packages` | The purchasable offers for this destination (`Country::matchesPackage()`), ordered by `type`, then `days`, then `price`. The app splits them into the Data and Unlimited tabs and builds the duration chips from `days`. |
-| `covering_regions` | Countries only; empty for regions. Lists the regions whose `sub_locations` include this country's code and that have a purchasable package. It feeds the "regional plans that cover this country" block on 02. |
+| `covering_regions` | Countries only; empty for regions. Lists the regions whose `sub_locations` include this country's code and that have a purchasable package. They're ordered like the region list (§3.3): featured first, then `sort`, then the localised name, then `id`. It feeds the "regional plans that cover this country" block on 02. |
 
 **Errors:** 404 `destination_not_found`.
 

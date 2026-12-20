@@ -285,7 +285,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - [x] **B-2.4: Destinations and `DestinationResource`**
   - **Files:** `app/Support/Mobile/DestinationCatalog.php` (destinations of a type with at least one purchasable package, and their `from_price`), `app/Http/Resources/Mobile/DestinationResource.php`.
   - **Rules:**
-    - `type`: `REGION` → `region`; a region is `global` when its packages have `esim_packages.region = 'global'`; anything else is `country`.
+    - `type`: `REGION` → `region`; a region is `global` when its `code` is in `config('mobile.global_region_codes')` (default `GL-139`; changed 2026-12-20, it no longer reads `esim_packages.region`); anything else is `country`.
     - `name` comes from `name_ar` / `name`.
     - `name_alt` is the name in the other language: `name` (English) for an `ar` request, `name_ar` for `en`; `null` when that column is empty. It's on every `DestinationResource`, wherever it's used (lists, `home.popular`, the 02/03 header, `covering_regions`). The app shows it as the second line of the 01.1 rows.
     - `flag_url` is built from `code` for countries.
