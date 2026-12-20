@@ -38,23 +38,50 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
   - `FRONTEND_URL` (read as `config('app.frontend_url')`): it must already be set to the website's URL, because `share_url` and the legal links use it.
   - `SANCTUM_STATEFUL_DOMAINS` isn't needed: Sanctum runs in token mode only.
 - [ ] **Admin settings are in place:** `contact.cliq_number` is set and the main store exists. Without them, CliQ checkout returns `cliq_unavailable`. The SMS and WhatsApp credentials are already in `settings`.
+- [ ] **Check the live supported-devices file on the server.** It is edited from the admin (Supported devices), and until this release it was also tracked in git. `git status` alone can hide edits to it: a clone where it has git's `skip-worktree` (or `assume-unchanged`) flag shows it as clean even when it differs (the development clone had `skip-worktree`). From the Laravel root on the server:
+  ```bash
+  git status --short storage/data/
+  git ls-files -v storage/data/supported-devices.json     # "S" = skip-worktree, "h" = assume-unchanged, "H" = no flag
+  git hash-object storage/data/supported-devices.json      # the file on disk …
+  git rev-parse HEAD:storage/data/supported-devices.json   # … against the committed one: different = edited on the server
+  ```
+  Write down the result. If the file was edited on the server, those edits exist only there: step 3 keeps them.
 - [ ] **Test accounts ready:** a verified Jordanian test customer with a delivered order, a throwaway customer to delete, and a staging phone you control for the OTP test.
 
 ## Deploy
 
-1. [ ] **Back up the database.** This release has two migrations. Check that the dump finished and isn't empty before going on.
+1. [ ] **Back up the database.** This release has three migrations. Check that the dump finished and isn't empty before going on.
 2. [ ] **Maintenance mode:** run plain `php artisan down`. Don't add `--render`, so the app gets the maintenance JSON envelope rather than an HTML page.
-3. [ ] **Get the code:** check out `mobile-v1` (the reviewed commit).
+3. [ ] **Get the code, keeping the live supported-devices file** (one time, for this release). This release stops tracking `storage/data/supported-devices.json` (it's now in `storage/data/.gitignore`; a fresh install copies `database/data/supported-devices.seed.json` there once, when the file is missing). Checking out a commit that untracks a file deletes it from the disk, so copy it aside first. Maintenance mode (step 2) keeps admins from editing it meanwhile.
+   ```bash
+   cp -p storage/data/supported-devices.json ~/supported-devices.before-mobile-v1.json
+   php -r 'json_decode(file_get_contents(getenv("HOME")."/supported-devices.before-mobile-v1.json"), true, 512, JSON_THROW_ON_ERROR); echo "backup ok\n";'
+   # Only if git ls-files -v showed S or h: clear the flag, then put the committed copy back so the checkout isn't refused.
+   git update-index --no-skip-worktree --no-assume-unchanged storage/data/supported-devices.json
+   git checkout -- storage/data/supported-devices.json
+   git checkout mobile-v1                                   # the reviewed commit; this removes the tracked file
+   cp -p ~/supported-devices.before-mobile-v1.json storage/data/supported-devices.json
+   git status --short storage/data/                         # must not list supported-devices.json (it's ignored now)
+   git check-ignore -v storage/data/supported-devices.json  # prints the .gitignore rule
+   ```
+   Check that the restored file belongs to the web server user (as before, for example `www-data`) and that its hash matches the one written down before the deploy (`git hash-object` or `sha1sum`). From now on deploys never touch this file.
 4. [ ] **Composer:** run `composer install --no-dev --optimize-autoloader`. This installs `laravel/sanctum`.
 5. [ ] **Check `personal_access_tokens`:** run `php artisan migrate:status` and confirm `2019_12_14_000001_create_personal_access_tokens_table` shows as run. If it doesn't, the next step creates it.
 6. [ ] **Migrations:** `php artisan migrate --force`. The two new ones are:
    - `2026_12_16_000001_add_source_to_orders_table`: adds nullable `orders.source`. Existing orders stay `null`, meaning website orders.
    - `2026_12_17_000001_add_deleted_at_to_users_table`: adds nullable, indexed `users.deleted_at`.
+   - `2026_12_20_000001_create_device_check_misses_table`: a new table for the model codes the device check couldn't match (API.md §7, M3).
 
-   Run `php artisan migrate:status` again and confirm both show as run, and that nothing else is pending.
+   Run `php artisan migrate:status` again and confirm all three show as run, and that nothing else is pending.
 7. [ ] **Caches:** `php artisan config:cache`, then `php artisan route:cache`.
 8. [ ] **Queue:** `php artisan queue:restart`, then check the Supervisor workers are running again (`supervisorctl status`). OTP SMS and WhatsApp messages and provider provisioning after approval are queued jobs.
 9. [ ] **Leave maintenance mode:** `php artisan up`.
+10. [ ] **Device model codes** (for `GET /devices/check`). Dry run first, read the report, then apply:
+    ```bash
+    php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --dry-run
+    php artisan devices:merge-identifiers database/data/device-identifiers.seed.json
+    ```
+    It only adds codes to devices that have none, never replaces codes an admin entered, lists unknown device ids (devices deleted or renamed on the server) and skips them, validates the whole result before writing, and backs up the previous file in `storage/data/backups`. On the current data the dry run reports about 164 codes for 112 devices; a different count means the server's data differs from the development copy, so check the unknown ids before applying. Running it again later adds nothing.
 
 ## Smoke tests
 
@@ -75,6 +102,10 @@ curl -s "${H[@]}" "$BASE/destinations?type=global" | jq '[.data.items[].code]'  
 curl -s "${H[@]}" "$BASE/destinations?type=country&search=tur"
 curl -s "${H[@]}" "$BASE/destinations/turkey"                 # no data_type 3, prices {amount,currency}
 curl -s "${H[@]}" "$BASE/tutorials?stage=install"
+curl -s "${H[@]}" "$BASE/devices" | jq '.data.total'          # same count as the admin's enabled devices
+curl -s -o /dev/null -w '%{http_code}\n' "${H[@]}" -H "If-None-Match: $(curl -s -D - -o /dev/null "${H[@]}" "$BASE/devices" | awk 'tolower($1)=="etag:"{print $2}' | tr -d '\r')" "$BASE/devices"   # 304
+curl -s "${H[@]}" "$BASE/devices/check?platform=ios&model=iPhone15,2" | jq '.data.status, .data.device.id'   # "supported", "apple-iphone-14-pro" (after step 10)
+curl -s "${H[@]}" "$BASE/devices/check?platform=android&model=ZZ-TEST-1" | jq '.data.status'                  # "unknown" (counted in device_check_misses)
 ```
 
 **Auth** (verified test customer)
@@ -120,5 +151,5 @@ curl -s "${H[@]}" "${AUTH[@]}" "$BASE/auth/me"                                  
 
 ## If something fails
 
-- An app-side failure: run `php artisan down`, check out the previous release, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, `php artisan up`. The two migrations only add nullable columns, so the previous code runs with them in place: don't roll them back.
+- An app-side failure: run `php artisan down`, move `storage/data/supported-devices.json` aside (the previous release tracks it, so its checkout would be refused or would replace it), check out the previous release, copy the live file back, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, `php artisan up`. The migrations only add nullable columns and a new table, so the previous code runs with them in place: don't roll them back. With the previous release, `git status` lists the restored live file as modified: that's expected, don't discard it.
 - Data damage: restore the backup from step 1.

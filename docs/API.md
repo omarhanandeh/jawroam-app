@@ -2,7 +2,7 @@
 
 **Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**.
 
-**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, notifications, the native device check, invoices, and order cancellation by the customer. **Usage is in the MVP** (§2.4).
+**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, notifications, invoices, and order cancellation by the customer. The native device check (§3.6, §3.7) was added on 2026-12-20. **Usage is in the MVP** (§2.4).
 
 **Sources:**
 - Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
@@ -448,6 +448,32 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 | `install.available` | `lpa !== null`. When it's `false`, the app shows "being prepared" and refreshes. Roamify can deliver late: if the instant order returns no profile yet, `RoamifyProvisionOrderJob` calls `/api/esim/apply` and polls until it's ready. |
 | `usage` | **In the MVP** (11.1.1c usage bar). Both providers fill the same `orders` columns (§8): the eSIM Access and Roamify usage syncs every 3 hours, plus their usage webhooks. `null` until the first reading arrives (`data_usage_bytes = null`); the app then shows "usage not available yet". Fields:<br>• `used_bytes` = `data_usage_bytes`.<br>• `unlimited` = the package is unlimited (`is_unlimited` or `data_type = 2`, from the snapshot). ✅ **Decided 2026-12-17:** it doesn't depend on `total_data_bytes`. For an unlimited order the top-level fields always mean the **whole plan**, because a provider's `total_data_bytes` there may be the daily cap. The app then shows "used X" with no bar total.<br>• `total_bytes` = `total_data_bytes` for a data eSIM; always `null` for unlimited.<br>• `remaining_bytes` = `max(0, total − used)` for a data eSIM with a total; always `null` for unlimited.<br>• `updated_at` = `usage_last_update_time`, shown as "last updated".<br>• `daily` = today's use against the daily cap, `{used_bytes, cap_bytes, remaining_bytes, capped, after_cap}`, or `null`. ✅ **Decided 2026-12-17:** the key is in the contract, but the server sends **`daily: null` for every order for now**, because it isn't known yet whether a provider's counter resets every day (§8.3, question 4). When it's filled, it comes from the provider's own daily numbers, never worked out from the reading history: `capped` is true when `used_bytes ≥ cap_bytes`, and `after_cap` is `daily_cap.after_cap`. Data eSIMs always get `null`.<br>Bytes, not MB, so nothing is rounded on the server; the app formats them.<br>**How the app shows an unlimited eSIM:** while `daily` is `null`, "X used in total" with no bar, plus the package's `daily_cap` as text, for example "1 GB a day at full speed, then 512 Kbps" (the same wording as the package card). When `daily` is set later: a bar "used today X of 1 GB", "X used in total" below it, and when `capped` is true, that the speed is `after_cap` until the cap renews. |
 
+### 2.5 `Device` (a phone in the supported-devices list)
+
+✅ **Added 2026-12-20.** Used by `GET /devices` (§3.6) and `GET /devices/check` (§3.7).
+
+```json
+{
+  "id": "samsung-galaxy-s23",
+  "brand": { "id": "samsung", "name": "سامسونج" },
+  "name": "Galaxy S23",
+  "search_terms": ["Galaxy S23", "جالاكسي S23", "Samsung", "سامسونج"],
+  "esim": "supported",
+  "popular": true,
+  "note": null
+}
+```
+
+| Field | Source |
+|---|---|
+| `id` | The device id in the supported-devices JSON (`SupportedDeviceRepository`, `storage/data/supported-devices.json`), for example `samsung-galaxy-s23`. A string, not a database id: this data has no table. |
+| `brand.id`, `brand.name` | The brand's `id` and its name in the request language (`name_ar`, or `name` when that's empty, for `ar`; `name` for `en`). These brand ids are **not** the `device_brands` slugs of `GET /tutorials` (§3.5), even where they look the same. |
+| `name` | The Latin model name (`model`) in **both** languages, as the design shows it ("iPhone 16 Pro Max" in the Arabic screen too). ✅ **Decided 2026-12-20.** |
+| `search_terms` | For the app's search on the phone: `model`, `model_ar`, the brand's `name` and `name_ar`, without empty or repeated values. The same in both languages. Searching should normalize the query and the terms the same way as the website's search (`App\Support\ArabicText::normalize`): lower-case; أ إ آ ٱ → ا; ى ی ئ → ي; ؤ → و; ة → ه; ک → ك; Arabic-Indic digits → 0–9; drop diacritics and tatweel; collapse spaces. Then "ايفون" finds "آيفون". |
+| `esim` | `unsupported` when `esim_supported` is false; `varies` when it's true and `regional_variations` is true (support depends on where the phone was sold); else `supported`. |
+| `popular` | The admin's "popular" flag. The app shows popular devices first. |
+| `note` | The device's caveat in the request language (`note_ar` / `note`, the other one when empty), or `null`. For example the China note on iPhones. |
+
 ---
 
 ## 3. Config and catalogue
@@ -484,7 +510,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 | `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. Versions default to `1.0.0`. A store URL that isn't set is `null`, and the app then hides its store button. |
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
-| `links.devices_url` | `https://jawroam.com/{lang}/devices?embed=1`, the website's device-compatibility page, in the request's language. The app opens it in a web view for Device check (09) in the MVP. Always the live site, like the legal links below. |
+| `links.devices_url` | `https://jawroam.com/{lang}/devices?embed=1`, the website's device-compatibility page, in the request's language. The app opened it in a web view for Device check (09) before the native screen (§3.6, §3.7); it stays for older app builds. Always the live site, like the legal links below. |
 | `legal.terms_url`, `legal.privacy_url` | `https://jawroam.com/{lang}/terms?embed=1` and `https://jawroam.com/{lang}/privacy?embed=1`, in the request's language. |
 | *(all three links)* | Always the live site, never `FRONTEND_URL` or `APP_URL`. The language comes from `Accept-Language` (`ar` or `en`, else `ar`). The URLs are fixed in `config('mobile.site_urls')`, one per language, with no env override, so a staging or local backend still links to the real pages. The site only serves them with the language prefix. |
 | *(`?embed=1`)* | The website's embed mode, for the app's web view. The page shows only its content, with its own styling and direction (RTL for `ar`). It has no header, menu, footer, floating WhatsApp button, bottom bar, banners, install prompt or popups. It loads no tracking scripts (GTM, and with it Meta Pixel and GA), and it is not indexed. A device page opened from the embedded list (`/{lang}/devices/{id}`) stays embedded. Other links inside the content (for example "View eSIM plans" or Contact) open the normal site. Without `?embed=1` the pages are unchanged. |
@@ -617,6 +643,74 @@ Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). C
 - The response is cached (`TutorialCache`) per platform, stage, `Accept-Language`, resolved brand and `phone_language`. An unknown or inactive slug uses the no-brand cache entry. Admin edits to guides or brands clear the cache.
 
 **Errors:** 422 `validation_failed` for an invalid `platform`, `stage`, `brand` or `phone_language`.
+
+### 3.6 `GET /devices` 🔓
+
+✅ **Added 2026-12-20.** Device check (09): the brand chips and the device list. It takes no parameters: the whole list comes in one response, and the app searches and filters it on the phone.
+
+```json
+"data": {
+  "brands": [
+    { "id": "apple", "name": "أبل", "devices_count": 37 },
+    { "id": "samsung", "name": "سامسونج", "devices_count": 55 }
+  ],
+  "items": [ /* Device (§2.5) */ ],
+  "total": 201,
+  "data_version": "3f0c…"
+}
+```
+
+- **What's listed:** enabled devices of enabled brands, the same set as the website's device pages.
+- **Not paginated** (§1.5 doesn't apply). The list has about 200 rows (about 40 KB).
+- **Order:** brands by their `sort_order`. Within a brand, `popular` devices first, then the order they have in the data. `brands` uses the same brand order and counts the brand's listed devices.
+- **`data_version`:** a hash of the stored data. It changes with every admin edit or import. The app can use it to drop an old cached `check` result.
+- **Caching:** the server caches the list per data version and language, so an admin edit shows at once. The response carries `ETag` (a hash of the body), `Cache-Control: public, max-age=3600` and `Vary: Accept-Language`. A request with `If-None-Match` set to the current `ETag` gets **304 Not Modified with no body**. The app should keep the last list on the phone, show it straight away, and revalidate it with `If-None-Match`.
+- Model codes (`identifiers`, §3.7) are never returned.
+
+### 3.7 `GET /devices/check` 🔓
+
+✅ **Added 2026-12-20.** This phone's eSIM support, for the "your phone" card on 09 and the compat banners on 01, 02, 03 and 04a.
+
+**Query:**
+
+| Param | Rule |
+|---|---|
+| `platform` | Optional, `in:ios,android`. Defaults to `X-Platform`. |
+| `model` | Optional, string, max 100. The phone's model code: `utsname.machine` on iOS (for example `iPhone15,2`), `Build.MODEL` on Android (for example `SM-S918B`). Defaults to `X-Device-Model`. It's cleaned the same way as that header (§1.1); a value that doesn't pass is treated as no model. |
+| `manufacturer` | Optional, string, max 100. Android's `Build.MANUFACTURER`. It's only recorded with an unknown code (below), never used to match. |
+
+```json
+"data": {
+  "status": "supported",
+  "matched_by": "identifier",
+  "model": "SM-S918B",
+  "device": { /* Device (§2.5) */ },
+  "note": null
+}
+```
+
+| Field | Rule |
+|---|---|
+| `status` | `supported`, `unsupported`, `varies` or `unknown`. The matched code's own `esim` override when it has one, else the device's `esim` (§2.5). `unknown` when nothing matched. |
+| `matched_by` | `identifier`, or `null` when `unknown`. |
+| `model` | The code that was checked, or `null` when there was none. |
+| `device` | The matched `Device`, or `null`. |
+| `note` | The caveat to show: the matched code's `note_key` text when it has one (for example "this is the China version of the phone, which doesn't support eSIM"), else the device's `note`, else `null`. |
+
+**Matching:**
+- **Model codes only, never names.** Each device in the data can carry `identifiers`: `{platform, value, esim, note_key}`. A `value` ending in `*` matches by prefix (`SM-S918*`). Codes compare without case and whitespace. An exact code wins over a prefix, and a longer prefix wins over a shorter one, so `SM-S9180` (a China model with `esim: unsupported`) can override `SM-S918*`. Each code belongs to one device. A name such as "Galaxy S23" is `unknown`: a wrong "yes" from a fuzzy name match is worse than "unknown".
+- Only enabled devices of enabled brands match.
+- iOS codes don't tell regional models apart (`iPhone15,2` is the same in every country). For iPhones, a match is `supported` with the device's China `note`.
+- **Unknown codes are counted** in `device_check_misses` (§7), one row per platform, manufacturer and model, with a count, for a later admin report. Simulator codes (`arm64`, `x86_64`, `i386`, the Android emulator's `sdk_gphone*`) and requests with no model aren't counted. Recording never fails the request.
+
+**What the app shows:**
+- `supported`: the green state.
+- `varies`: the yellow state with `note` and the *#06# tip (an EID means the phone supports eSIM).
+- `unsupported`: the red state with `note`. Checkout (04a) warns but **doesn't block**.
+- `unknown`: a neutral state ("ما قدرنا نتأكد من جهازك"), not red. The "your phone" card shows the phone's name with no badge. Actions: search the list (§3.6) and the *#06# tip. **Unknown never blocks checkout.**
+- The app runs the check in the background at launch and caches the result per `model` and `data_version` (§3.6), re-checking at most once a day.
+
+**Errors:** 422 `validation_failed` for an invalid `platform`, or a `model` or `manufacturer` over 100 characters.
 
 ---
 
@@ -1084,7 +1178,7 @@ The "Complete payment" button on 11.1.1a needs no extra call, because the `cliq`
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Only two changes are needed.** Every other part of the contract uses existing tables and columns. Both only add something and don't change what the website does.
+Checked against `origin/getroamify-integration`. **Three changes are needed** (M3 was added on 2026-12-20 for the device check). Every other part of the contract uses existing tables and columns. Both only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1093,6 +1187,7 @@ Checked against `origin/getroamify-integration`. **Only two changes are needed.*
 |---|---|---|---|
 | M1 | **`users.deleted_at`** (nullable timestamp). There are no soft deletes on the base branch. | Account deletion with anonymisation (§5.4). `users.status` is only `active` or `suspended`. `email` and `phone` are already nullable. | 5.4, `auth.mobile`, login |
 | M2 | **`orders.source`** (nullable string(10)): `mobile` for an order placed through §6.2, `null` for the website and every earlier order (the same values as `users.signup_source`). Set by `CliqCheckoutService::start()`, which the website calls without it. Not returned to the app. | Keeps app orders out of the website's purchase conversions: `PurchaseConversionService::isWebsiteStoreOrder()` requires `source` to be `null`, so app orders are never sent to GA4 or Meta as website purchases. No other existing column tells app and website orders apart. | 6.2 |
+| M3 | **`device_check_misses`** (new table): `platform` string(10), `manufacturer` string(100) default `''`, `model` string(100), `count` unsigned int, `first_seen_at`, `last_seen_at`; unique on (`platform`, `manufacturer`, `model`). | The model codes `GET /devices/check` couldn't match, for a later admin report of codes to add. Not returned to the app. | 3.7 |
 
 **Columns the base branch already added that this contract uses:**
 
@@ -1110,6 +1205,8 @@ Checked against `origin/getroamify-integration`. **Only two changes are needed.*
 - `users.currency_code`: the MVP uses JOD only.
 - A `registration_pending_at` column or any pending-registration table: the account is created only after the code is verified (§4.3), so the server keeps nothing between §4.1 and §4.3.
 - Notification and saved-card tables.
+
+**Supported-devices data (no migration):** the live JSON file (`config('devices.path')`, `storage/data/supported-devices.json`) is **not in git**, because admins edit it on each server; a fresh install copies the committed seed `database/data/supported-devices.seed.json` there once, when the file is missing, and an existing file is never overwritten. Model codes ship as `database/data/device-identifiers.seed.json` and are applied with `php artisan devices:merge-identifiers <file> [--dry-run]` (DEPLOY.md, step 10), which only fills devices that have no codes and backs up the file first. The file gains two optional keys per device: `popular` (boolean, default `false`) and `identifiers` (list of `{platform, value, esim, note_key}`, default `[]`), edited in Admin → Supported devices. Files without them still read and import. The website's `/api/v1/devices` payloads don't include them.
 
 **Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment` and `features.saved_cards`. The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
 
@@ -1171,7 +1268,6 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 - **Expiry before activation**: showing how long an unused eSIM stays valid (the backend's 6 months vs `unused_valid_time`).
 - **CliQ payment window**: an expiry and countdown, if it's ever wanted.
 - **Notifications** (11.7) and push notifications (FCM).
-- **Native device check** (09): `SupportedDeviceRepository` behind `/devices`.
 - **Other items:**
   - Order cancellation by the customer.
   - Invoices (`InvoiceService`).
@@ -1194,7 +1290,8 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 04b CliQ | `POST /orders` (with `coupon_code` when applied), which returns `order.cliq` (alias, amount and reference) |
 | 06a Success | `GET /esims/{id}` (polling while `ready` and `install.available = false`) |
 | 06 Pending → 06a Success | `GET /esims/{id}` (polling) |
-| 09 Device check | A web view of `app-config.links.devices_url` (MVP) |
+| 09 Device check | `GET /devices` (list, chips) and `GET /devices/check` (the "your phone" card). Until the native screen ships, a web view of `app-config.links.devices_url`. |
+| 01 / 02 / 03 / 04a compat banners | `GET /devices/check` (cached on the phone) |
 | 10 Login | `POST /auth/login` |
 | 10.1 Sign up | `POST /auth/register` |
 | 10.1.1 / 10.1.1b OTP sheet | `POST /auth/otp/send` with `purpose=register` |
