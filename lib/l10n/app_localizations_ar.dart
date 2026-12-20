@@ -1291,6 +1291,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get installStepsSupportMessage => 'مرحبا، بدي مساعدة بتثبيت الشريحة';
 
   @override
+  String get installStepsBrandTitle => 'شو نوع جهازك؟';
+
+  @override
+  String get installStepsBrandNotListed => 'جهازي مش موجود';
+
+  @override
+  String get installStepsImage => 'صورة من الخطوات';
+
+  @override
+  String get installStepsImageZoomHint => 'اضغط عشان تكبّر الصورة';
+
+  @override
+  String get installStepsImageError => 'ما قدرنا نحمّل الصورة';
+
+  @override
+  String get installStepsImageRetry => 'اضغط وجرّب كمان مرة';
+
+  @override
+  String get installStepsImageClose => 'سكّر';
+
+  @override
   String orderExpiredOn(String date) {
     return 'انتهت الباقة بتاريخ $date';
   }

@@ -11,6 +11,7 @@ class ClientInfo {
     required this.platform,
     required this.appVersion,
     this.deviceModel,
+    this.manufacturer,
   });
 
   /// `ios` or `android`.
@@ -21,6 +22,11 @@ class ClientInfo {
 
   /// For example `iPhone15,2`, or `null` when unknown.
   final String? deviceModel;
+
+  /// The maker as the phone reports it, for example `samsung` or `HONOR`
+  /// (`Build.MANUFACTURER`); `null` on iOS and when unknown. Not sent as a
+  /// header: the install-steps page uses it to preselect the phone's brand.
+  final String? manufacturer;
 
   @override
   String toString() =>

@@ -258,18 +258,69 @@ TUTORIAL_TEXT = {
     },
 }
 
+# The Android brands with their own guides (`brands`, API.md §3.5): the
+# brand picker's chips. Each has a `tutorials_install_android_<slug>.json`,
+# the answer with `brand=<slug>`: that brand's guide first, then the general
+# ones. Their bodies have a step image (an absolute URL, as the server sends).
+BRANDS = [
+    {"id": 11, "slug": "samsung", "name": {"ar": "سامسونج", "en": "Samsung"},
+     "settings": {"ar": "الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM",
+                  "en": "Settings → Connections → SIM manager → Add eSIM"}},
+    {"id": 12, "slug": "xiaomi", "name": {"ar": "شاومي", "en": "Xiaomi"},
+     "settings": {"ar": "الإعدادات ← بطاقات SIM وشبكات الجوال ← إضافة eSIM",
+                  "en": "Settings → SIM cards & mobile networks → Add eSIM"}},
+    {"id": 13, "slug": "honor", "name": {"ar": "هونر", "en": "HONOR"},
+     "settings": {"ar": "الإعدادات ← شبكة الجوال ← إدارة SIM ← إضافة eSIM",
+                  "en": "Settings → Mobile network → SIM management → Add eSIM"}},
+]
+BRAND_TEXT = {
+    "ar": {"title": "تثبيت الشريحة على {brand}",
+           "body": "## الخطوات\n\n1. افتح {settings}.\n2. امسح رمز QR.\n\n"
+                   "![شاشة إضافة eSIM]({image})"},
+    "en": {"title": "Install your eSIM on {brand}",
+           "body": "## Steps\n\n1. Open {settings}.\n2. Scan the QR code.\n\n"
+                   "![The Add eSIM screen]({image})"},
+}
+
+
+def brand_ref(brand, lang):
+    return {"slug": brand["slug"], "name": brand["name"][lang]}
+
+
+def general_guides(platform, device, text):
+    return [
+        {"id": 5 if platform == "ios" else 6, "slug": f"install-{platform}",
+         "title": text["title"].format(device=device), "platform": platform, "stage": "install",
+         "brand": None, "youtube_id": "dQw4w9WgXcQ",
+         "body": text["body"].format(settings=text["settings"][platform])},
+        {"id": 9, "slug": "install-qr-other-device", "title": text["qr_title"],
+         "platform": "all", "stage": "install", "brand": None, "youtube_id": None,
+         "body": text["qr_body"]},
+    ]
+
+
 for platform, device in [("ios", "iPhone"), ("android", "Android")]:
     for lang, text in TUTORIAL_TEXT.items():
         suffix = "" if lang == "ar" else f"_{lang}"
-        write(f"tutorials_install_{platform}{suffix}.json", ok({"items": [
-            {"id": 5 if platform == "ios" else 6, "slug": f"install-{platform}",
-             "title": text["title"].format(device=device), "platform": platform, "stage": "install",
-             "youtube_id": "dQw4w9WgXcQ",
-             "body": text["body"].format(settings=text["settings"][platform])},
-            {"id": 9, "slug": "install-qr-other-device", "title": text["qr_title"],
-             "platform": "all", "stage": "install", "youtube_id": None,
-             "body": text["qr_body"]},
-        ]}))
+        brands = [brand_ref(b, lang) for b in BRANDS] if platform == "android" else []
+        write(f"tutorials_install_{platform}{suffix}.json", ok({
+            "items": general_guides(platform, device, text), "brands": brands}))
+
+for brand in BRANDS:
+    for lang, text in TUTORIAL_TEXT.items():
+        suffix = "" if lang == "ar" else f"_{lang}"
+        guide = {
+            "id": brand["id"], "slug": f"install-{brand['slug']}",
+            "title": BRAND_TEXT[lang]["title"].format(brand=brand["name"][lang]),
+            "platform": "android", "stage": "install", "brand": brand_ref(brand, lang),
+            "youtube_id": None,
+            "body": BRAND_TEXT[lang]["body"].format(
+                settings=brand["settings"][lang],
+                image=f"{CDN}/tutorials/2026/12/{brand['slug']}-{lang}-step1.png"),
+        }
+        write(f"tutorials_install_android_{brand['slug']}{suffix}.json", ok({
+            "items": [guide] + general_guides("android", "Android", text),
+            "brands": [brand_ref(b, lang) for b in BRANDS]}))
 
 # ---------------------------------------------------------------- auth and account
 

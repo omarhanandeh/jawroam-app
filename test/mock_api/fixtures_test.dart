@@ -496,13 +496,19 @@ void main() {
     });
 
     test('tutorials', () {
+      const brandSlugs = ['samsung', 'xiaomi', 'honor'];
       for (final name in [
         for (final platform in ['ios', 'android'])
           for (final suffix in ['', '_en'])
             'tutorials_install_$platform$suffix.json',
+        for (final brand in brandSlugs)
+          for (final suffix in ['', '_en'])
+            'tutorials_install_android_$brand$suffix.json',
       ]) {
         final platform = name.contains('_ios') ? 'ios' : 'android';
-        final items = dataOf(name)['items'] as List;
+        final data = dataOf(name);
+        expect(data.keys.toSet(), {'items', 'brands'}, reason: name);
+        final items = data['items'] as List;
         expect(items, isNotEmpty);
         for (final t in items) {
           expectKeys(t, {
@@ -511,11 +517,44 @@ void main() {
             'title',
             'platform',
             'stage',
+            'brand',
             'youtube_id',
             'body',
           }, name);
           expect((t as Json)['platform'], isIn([platform, 'all']));
           expect(t['stage'], 'install');
+          final brand = t['brand'];
+          if (brand != null) {
+            expectKeys(brand, {'slug', 'name'}, name);
+            expect(t['platform'], 'android', reason: name);
+          }
+        }
+        final brands = data['brands'] as List;
+        if (platform == 'ios') {
+          expect(brands, isEmpty, reason: '$name: brands is [] on iOS');
+        } else {
+          expect(
+            brands.map((b) => (b as Json)['slug']),
+            brandSlugs,
+            reason: name,
+          );
+          for (final b in brands) {
+            expectKeys(b, {'slug', 'name'}, name);
+          }
+        }
+        // A brand file starts with that brand's guide; the others have none.
+        final first = (items.first as Json)['brand'] as Json?;
+        final brandOfFile = brandSlugs
+            .where((b) => name.contains('_android_$b'))
+            .firstOrNull;
+        expect(first?['slug'], brandOfFile, reason: name);
+        // Image URLs in the bodies are absolute (API.md §3.5).
+        for (final t in items) {
+          for (final m in RegExp(
+            r'!\[[^\]]*\]\(([^)]+)\)',
+          ).allMatches((t as Json)['body'] as String)) {
+            expect(Uri.parse(m[1]!).isAbsolute, isTrue, reason: name);
+          }
         }
       }
     });

@@ -1,5 +1,5 @@
-// The install guides: `GET /tutorials?platform=&stage=` (API.md §3.5). A
-// public endpoint (🔓).
+// The install guides: `GET /tutorials?platform=&stage=&brand=&phone_language=`
+// (API.md §3.5). A public endpoint (🔓).
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,32 +14,54 @@ import '../domain/tutorial.dart';
 /// fails.
 abstract class TutorialsRepository {
   /// The guides for [platform] (`ios` or `android`; the server adds the
-  /// `all` ones) at [stage], in the server's order. [platform] is always
-  /// sent, so Help can open the other phone's guide too.
-  Future<List<Tutorial>> fetch({
+  /// `all` ones) at [stage], in the server's order, with the brands that
+  /// have Android guides. [platform] is always sent, so Help can open the
+  /// other phone's guide too.
+  ///
+  /// [brand] is a brand slug (Android only; the server ignores it on iOS,
+  /// and an unknown one is the same as none): its guides come first.
+  /// [phoneLanguage] (`ar` or `en`) picks the guide whose screenshots match
+  /// the phone's own language.
+  Future<TutorialList> fetch({
     required TutorialPlatform platform,
     TutorialStage stage = TutorialStage.install,
+    String? brand,
+    String? phoneLanguage,
   });
 }
 
 /// Answers from `tutorials_install_<platform>.json` (`_en` in English, as
-/// the server localises `title` and `body`). Any stage other than
-/// `install` has no guides in the mock: `items: []`.
+/// the server localises `title` and `body`). On Android, a [brand] in that
+/// file's `brands` answers from `tutorials_install_android_<brand>.json`
+/// instead (the brand's guide first); any other brand is the same as none.
+/// The fixtures have one guide per phone language, so [phoneLanguage]
+/// changes nothing. Any stage other than `install` has no guides in the
+/// mock: `items: []` and `brands: []`.
 class MockTutorialsRepository implements TutorialsRepository {
   MockTutorialsRepository(this._fixtures);
 
   final MockFixtures _fixtures;
 
   @override
-  Future<List<Tutorial>> fetch({
+  Future<TutorialList> fetch({
     required TutorialPlatform platform,
     TutorialStage stage = TutorialStage.install,
+    String? brand,
+    String? phoneLanguage,
   }) async {
     final phone = platform == TutorialPlatform.ios ? 'ios' : 'android';
-    final english = _fixtures.languageCode?.call() == 'en';
-    final name = 'tutorials_install_$phone${english ? '_en' : ''}.json';
-    final list = await _fixtures.data(name, TutorialList.fromJson);
-    return stage == TutorialStage.install ? list.items : const [];
+    final suffix = _fixtures.languageCode?.call() == 'en' ? '_en' : '';
+    final list = await _fixtures.data(
+      'tutorials_install_$phone$suffix.json',
+      TutorialList.fromJson,
+    );
+    if (stage != TutorialStage.install) return const TutorialList([]);
+    final listed = DeviceBrand.find(list.brands, brand);
+    if (phone == 'ios' || listed == null) return list;
+    return _fixtures.data(
+      'tutorials_install_android_${listed.slug}$suffix.json',
+      TutorialList.fromJson,
+    );
   }
 }
 
@@ -50,9 +72,11 @@ class DioTutorialsRepository implements TutorialsRepository {
   final Dio _dio;
 
   @override
-  Future<List<Tutorial>> fetch({
+  Future<TutorialList> fetch({
     required TutorialPlatform platform,
     TutorialStage stage = TutorialStage.install,
+    String? brand,
+    String? phoneLanguage,
   }) async {
     try {
       final response = await _dio.get<Object?>(
@@ -62,13 +86,15 @@ class DioTutorialsRepository implements TutorialsRepository {
               platform == TutorialPlatform.android)
             'platform': platform.wire,
           if (stage != TutorialStage.unknown) 'stage': stage.wire,
+          'brand': ?brand,
+          'phone_language': ?phoneLanguage,
         },
       );
       return ApiResponse.parse(
         response.data,
         TutorialList.fromJson,
         statusCode: response.statusCode,
-      ).data.items;
+      ).data;
     } on DioException catch (e) {
       throw e.apiException;
     }

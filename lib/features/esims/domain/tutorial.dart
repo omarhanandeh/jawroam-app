@@ -64,6 +64,58 @@ enum TutorialStage {
   }
 }
 
+/// A phone brand with its own Android guides: `Tutorial.brand` and the
+/// `brands` of `GET /tutorials`. `name` is in the app's language.
+class DeviceBrand {
+  const DeviceBrand({required this.slug, required this.name});
+
+  /// Parses a brand. Throws [FormatException] when `slug` or `name` is
+  /// missing.
+  factory DeviceBrand.fromJson(Map<String, dynamic> json) {
+    final slug = readNonEmptyString(readString(json['slug'])?.trim());
+    final name = readNonEmptyString(readString(json['name'])?.trim());
+    if (slug == null || name == null) {
+      throw FormatException('Invalid device brand: $json');
+    }
+    return DeviceBrand(slug: slug, name: name);
+  }
+
+  /// The `brand` query value, for example `samsung`.
+  final String slug;
+  final String name;
+
+  /// The `brand` query rule (API.md §3.5): lower-case letters, digits and
+  /// dashes, at most 100 characters.
+  static final RegExp _slugRule = RegExp(r'^[a-z0-9-]{1,100}$');
+
+  /// Makers whose `Build.MANUFACTURER` isn't their brand slug.
+  static const Map<String, String> manufacturerAliases = {
+    'lge': 'lg',
+    'hmd global': 'nokia',
+    'redmi': 'xiaomi',
+    'poco': 'xiaomi',
+  };
+
+  /// The brand slug a phone made by [manufacturer] (`Build.MANUFACTURER`,
+  /// any case) most likely has: [manufacturerAliases], or the manufacturer
+  /// in lower case. `null` when there's none, or it can't be a slug.
+  static String? slugForManufacturer(String? manufacturer) {
+    final key = manufacturer?.trim().toLowerCase() ?? '';
+    final slug = manufacturerAliases[key] ?? key;
+    return _slugRule.hasMatch(slug) ? slug : null;
+  }
+
+  /// The brand in [brands] whose slug is [slug] (any case), or `null`.
+  static DeviceBrand? find(List<DeviceBrand> brands, String? slug) {
+    if (slug == null) return null;
+    final wanted = slug.toLowerCase();
+    for (final brand in brands) {
+      if (brand.slug.toLowerCase() == wanted) return brand;
+    }
+    return null;
+  }
+}
+
 /// One guide. `title` and `body` are already in the app's language
 /// (`Accept-Language`); `body` is Markdown.
 class Tutorial {
@@ -75,6 +127,7 @@ class Tutorial {
     required this.stage,
     required this.body,
     this.youtubeId,
+    this.brand,
   });
 
   /// Parses a `Tutorial`. Throws [FormatException] when `id` or `title` is
@@ -93,6 +146,7 @@ class Tutorial {
       stage: TutorialStage.parse(json['stage']),
       body: readString(json['body']) ?? '',
       youtubeId: readNonEmptyString(readString(json['youtube_id'])?.trim()),
+      brand: _brandOf(json['brand']),
     );
   }
 
@@ -108,19 +162,38 @@ class Tutorial {
   /// The YouTube video id, or `null` when the guide has no video.
   final String? youtubeId;
 
+  /// The brand of a brand guide; `null` for a general one.
+  final DeviceBrand? brand;
+
+  /// A brand that isn't a valid [DeviceBrand] is a general guide.
+  static DeviceBrand? _brandOf(Object? value) {
+    if (value is! Map<String, dynamic>) return null;
+    try {
+      return DeviceBrand.fromJson(value);
+    } on FormatException {
+      return null;
+    }
+  }
+
   /// The video's page, or `null` without [youtubeId].
   Uri? get youtubeUrl => youtubeId == null
       ? null
       : Uri.https('www.youtube.com', '/watch', {'v': youtubeId});
 }
 
-/// `GET /tutorials` `data`: the guides, in the server's `sort_order`.
+/// `GET /tutorials` `data`: the guides in the server's order (the asked
+/// brand's first), and the brands with Android guides.
 class TutorialList {
-  const TutorialList(this.items);
+  const TutorialList(this.items, {this.brands = const []});
 
-  /// Rows that aren't valid guides are skipped.
-  factory TutorialList.fromJson(Map<String, dynamic> json) =>
-      TutorialList(readList(json['items'], Tutorial.fromJson));
+  /// Rows that aren't valid guides or brands are skipped.
+  factory TutorialList.fromJson(Map<String, dynamic> json) => TutorialList(
+    readList(json['items'], Tutorial.fromJson),
+    brands: readList(json['brands'], DeviceBrand.fromJson),
+  );
 
   final List<Tutorial> items;
+
+  /// The brand picker's brands, in the server's order. Always empty on iOS.
+  final List<DeviceBrand> brands;
 }

@@ -1662,6 +1662,34 @@
   "@installStepsSupportMessage": {
     "description": "WhatsApp message prefilled from the install-steps page."
   },
+  "installStepsBrandTitle": "شو نوع جهازك؟",
+  "@installStepsBrandTitle": {
+    "description": "Heading above the brand chips on the Android install-steps page."
+  },
+  "installStepsBrandNotListed": "جهازي مش موجود",
+  "@installStepsBrandNotListed": {
+    "description": "Brand chip for a phone whose brand isn't in the list: shows the general Android guides."
+  },
+  "installStepsImage": "صورة من الخطوات",
+  "@installStepsImage": {
+    "description": "Screen-reader label of a guide image that has no alt text."
+  },
+  "installStepsImageZoomHint": "اضغط عشان تكبّر الصورة",
+  "@installStepsImageZoomHint": {
+    "description": "Screen-reader hint on a guide image: tapping opens it full screen."
+  },
+  "installStepsImageError": "ما قدرنا نحمّل الصورة",
+  "@installStepsImageError": {
+    "description": "Placeholder text when a guide image fails to load."
+  },
+  "installStepsImageRetry": "اضغط وجرّب كمان مرة",
+  "@installStepsImageRetry": {
+    "description": "Second line of the failed-image placeholder; tapping it loads the image again."
+  },
+  "installStepsImageClose": "سكّر",
+  "@installStepsImageClose": {
+    "description": "Tooltip of the close button on the full-screen guide image."
+  },
   "orderExpiredOn": "انتهت الباقة بتاريخ {date}",
   "@orderExpiredOn": {
     "description": "11.1.1c, expired eSIM: when the plan ended, instead of the days left.",

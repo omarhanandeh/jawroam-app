@@ -9,6 +9,7 @@
         "title": "Install your eSIM on Android",
         "platform": "android",
         "stage": "install",
+        "brand": null,
         "youtube_id": "dQw4w9WgXcQ",
         "body": "## Before you start\n\n- Make sure you're connected to Wi-Fi.\n\n## Steps\n\n1. Open Settings → Connections → SIM manager → Add eSIM.\n2. Scan the QR code or use quick install.\n3. Turn on data roaming for the new eSIM when you arrive."
       },
@@ -18,8 +19,23 @@
         "title": "Install with a QR code from another device",
         "platform": "all",
         "stage": "install",
+        "brand": null,
         "youtube_id": null,
         "body": "Open the QR code on another device, then scan it from your phone's SIM settings."
+      }
+    ],
+    "brands": [
+      {
+        "slug": "samsung",
+        "name": "Samsung"
+      },
+      {
+        "slug": "xiaomi",
+        "name": "Xiaomi"
+      },
+      {
+        "slug": "honor",
+        "name": "HONOR"
       }
     ]
   }

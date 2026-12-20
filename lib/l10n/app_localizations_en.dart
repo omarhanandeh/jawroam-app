@@ -1285,6 +1285,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installStepsSupportMessage => 'Hi, I need help installing my eSIM';
 
   @override
+  String get installStepsBrandTitle => 'What\'s your phone brand?';
+
+  @override
+  String get installStepsBrandNotListed => 'My brand isn\'t listed';
+
+  @override
+  String get installStepsImage => 'Step image';
+
+  @override
+  String get installStepsImageZoomHint => 'Tap to enlarge the image';
+
+  @override
+  String get installStepsImageError => 'Couldn\'t load the image';
+
+  @override
+  String get installStepsImageRetry => 'Tap to try again';
+
+  @override
+  String get installStepsImageClose => 'Close';
+
+  @override
   String orderExpiredOn(String date) {
     return 'Plan ended on $date';
   }

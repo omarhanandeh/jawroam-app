@@ -1,0 +1,55 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": 11,
+        "slug": "install-samsung",
+        "title": "تثبيت الشريحة على سامسونج",
+        "platform": "android",
+        "stage": "install",
+        "brand": {
+          "slug": "samsung",
+          "name": "سامسونج"
+        },
+        "youtube_id": null,
+        "body": "## الخطوات\n\n1. افتح الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM.\n2. امسح رمز QR.\n\n![شاشة إضافة eSIM](https://jawroam.com/storage/tutorials/2026/12/samsung-ar-step1.png)"
+      },
+      {
+        "id": 6,
+        "slug": "install-android",
+        "title": "تثبيت الشريحة على Android",
+        "platform": "android",
+        "stage": "install",
+        "brand": null,
+        "youtube_id": "dQw4w9WgXcQ",
+        "body": "## قبل البدء\n\n- تأكد من اتصالك بالإنترنت عبر Wi-Fi.\n\n## الخطوات\n\n1. افتح الإعدادات ← الاتصالات ← مدير شرائح SIM ← إضافة شريحة eSIM.\n2. امسح رمز QR أو استخدم التثبيت السريع.\n3. فعّل التجوال للبيانات على الشريحة الجديدة عند وصولك."
+      },
+      {
+        "id": 9,
+        "slug": "install-qr-other-device",
+        "title": "التثبيت باستخدام رمز QR من جهاز آخر",
+        "platform": "all",
+        "stage": "install",
+        "brand": null,
+        "youtube_id": null,
+        "body": "افتح رمز QR على جهاز آخر، ثم امسحه من إعدادات الشرائح في هاتفك."
+      }
+    ],
+    "brands": [
+      {
+        "slug": "samsung",
+        "name": "سامسونج"
+      },
+      {
+        "slug": "xiaomi",
+        "name": "شاومي"
+      },
+      {
+        "slug": "honor",
+        "name": "هونر"
+      }
+    ]
+  }
+}

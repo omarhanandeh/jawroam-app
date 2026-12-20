@@ -24,15 +24,37 @@ void main() {
     expect(info.deviceModel, 'iPhone15,2');
   });
 
+  test('reads the manufacturer, and leaves a blank one out', () async {
+    final info = await loadClientInfo(
+      platform: TargetPlatform.android,
+      appVersion: () async => '1.0.0',
+      deviceModel: (_) async => 'SM-S918B',
+      manufacturer: (platform) async {
+        expect(platform, TargetPlatform.android);
+        return ' samsung ';
+      },
+    );
+    expect(info.manufacturer, 'samsung');
+
+    final blank = await loadClientInfo(
+      platform: TargetPlatform.android,
+      appVersion: () async => '1.0.0',
+      manufacturer: (_) async => '',
+    );
+    expect(blank.manufacturer, isNull);
+  });
+
   test('falls back when the plugins fail', () async {
     final info = await loadClientInfo(
       platform: TargetPlatform.android,
       appVersion: () async => throw Exception('no package info'),
       deviceModel: (_) async => throw Exception('no device info'),
+      manufacturer: (_) async => throw Exception('no device info'),
     );
     expect(info.platform, 'android');
     expect(info.appVersion, kBuildAppVersion);
     expect(info.deviceModel, isNull);
+    expect(info.manufacturer, isNull);
   });
 
   test('blank values count as missing', () async {

@@ -2168,6 +2168,48 @@ abstract class AppLocalizations {
   /// **'مرحبا، بدي مساعدة بتثبيت الشريحة'**
   String get installStepsSupportMessage;
 
+  /// Heading above the brand chips on the Android install-steps page.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو نوع جهازك؟'**
+  String get installStepsBrandTitle;
+
+  /// Brand chip for a phone whose brand isn't in the list: shows the general Android guides.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازي مش موجود'**
+  String get installStepsBrandNotListed;
+
+  /// Screen-reader label of a guide image that has no alt text.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة من الخطوات'**
+  String get installStepsImage;
+
+  /// Screen-reader hint on a guide image: tapping opens it full screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط عشان تكبّر الصورة'**
+  String get installStepsImageZoomHint;
+
+  /// Placeholder text when a guide image fails to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحمّل الصورة'**
+  String get installStepsImageError;
+
+  /// Second line of the failed-image placeholder; tapping it loads the image again.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وجرّب كمان مرة'**
+  String get installStepsImageRetry;
+
+  /// Tooltip of the close button on the full-screen guide image.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكّر'**
+  String get installStepsImageClose;
+
   /// 11.1.1c, expired eSIM: when the plan ended, instead of the days left.
   ///
   /// In ar, this message translates to:

@@ -27,13 +27,15 @@ const String kBuildAppVersion = String.fromEnvironment(
 /// `runApp`, and override `clientInfoProvider` with the result.
 ///
 /// Never throws: an app version that can't be read becomes
-/// [kBuildAppVersion], and a device model that can't be read is left out.
+/// [kBuildAppVersion], and a device model or manufacturer that can't be read
+/// is left out.
 ///
 /// The parameters are for tests; by default they read the plugins.
 Future<ClientInfo> loadClientInfo({
   TargetPlatform? platform,
   Future<String> Function()? appVersion,
   Future<String?> Function(TargetPlatform platform)? deviceModel,
+  Future<String?> Function(TargetPlatform platform)? manufacturer,
 }) async {
   final target = platform ?? defaultTargetPlatform;
   return ClientInfo(
@@ -41,6 +43,7 @@ Future<ClientInfo> loadClientInfo({
     appVersion:
         await _orNull(appVersion ?? _packageVersion) ?? kBuildAppVersion,
     deviceModel: await _orNull(() => (deviceModel ?? _deviceModel)(target)),
+    manufacturer: await _orNull(() => (manufacturer ?? _manufacturer)(target)),
   );
 }
 
@@ -77,4 +80,11 @@ Future<String?> _deviceModel(TargetPlatform platform) async {
     TargetPlatform.android => (await plugin.androidInfo).model,
     _ => null,
   };
+}
+
+/// `Build.MANUFACTURER` on Android (for example `samsung` or `HONOR`);
+/// `null` elsewhere.
+Future<String?> _manufacturer(TargetPlatform platform) async {
+  if (kIsWeb || platform != TargetPlatform.android) return null;
+  return (await DeviceInfoPlugin().androidInfo).manufacturer;
 }

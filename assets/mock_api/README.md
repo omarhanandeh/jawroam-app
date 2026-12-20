@@ -30,7 +30,7 @@ There are three kinds of file:
 | `GET /destinations/europe` (and any region or global) | 200 | `destination_region.json`: 42 `covered_countries`, eSIM Access unlimited offers for 3/7/14/30 days (`daily_cap.period = "day"`) and a Roamify unlimited offer for 10 days (`daily_cap.period = null`). A real region sells from one provider only; the mock has both so the page shows both cap texts. |
 
 For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` for the matching row of `destinations_*.json`, so every slug shows its own name, flag and price.
-| `GET /tutorials` | 200 | `tutorials_install_ios.json`, `tutorials_install_android.json` (by `platform`); in English `tutorials_install_<platform>_en.json`, as the server localises `title` and `body`. Any `stage` other than `install` returns `items: []` (the install-steps page then shows only the WhatsApp help card). |
+| `GET /tutorials` | 200 | `tutorials_install_ios.json`, `tutorials_install_android.json` (by `platform`); in English `tutorials_install_<platform>_en.json`, as the server localises `title` and `body`. The Android files list three `brands` (samsung, xiaomi, honor); `brand=<slug>` for one of them answers from `tutorials_install_android_<slug>.json` (`_en` in English): that brand's guide, with a step image, then the general ones. Any other brand is the same as none, and `phone_language` changes nothing. Any `stage` other than `install` returns `items: []` and `brands: []` (the install-steps page then shows only the WhatsApp help card). |
 | `POST /auth/register` | 200 | `auth_register.json` |
 | `POST /auth/otp/send` | 200 | `auth_otp_send.json` |
 | `POST /auth/otp/verify` (`purpose=register`) | **201** | `auth_otp_verify_register.json` |

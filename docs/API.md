@@ -563,7 +563,7 @@ Returns everything for the country page (02) and the region or global page (03) 
 
 ### 3.5 `GET /tutorials` 🔓
 
-Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). Comes from `tutorials`.
+Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). Comes from `tutorials` and `device_brands`.
 
 **Query:**
 
@@ -571,26 +571,50 @@ Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). C
 |---|---|
 | `platform` | Optional. `in:ios,android`. Defaults to the `X-Platform` header. |
 | `stage` | Optional. `in:pre_purchase,install,on_arrival,troubleshooting` (`TutorialStage`). Defaults to `install`. |
+| `brand` | Optional. A device brand `slug` from `brands`: `string`, `max:100`, `regex:/^[a-z0-9-]+$/`. Android only: it is ignored on iOS. An unknown or inactive slug is the same as no brand (no error). |
+| `phone_language` | Optional. `in:ar,en`. The language of the phone screens the user wants in the video and images. It only picks the guide variant; it never changes the text language. Without it, the variant follows `Accept-Language`. |
 
 ```json
 "data": {
   "items": [
     {
-      "id": 5,
-      "slug": "install-iphone",
-      "title": "تثبيت الشريحة على iPhone",
-      "platform": "ios",
+      "id": 9,
+      "slug": "install-samsung",
+      "title": "تثبيت الشريحة على سامسونج",
+      "platform": "android",
       "stage": "install",
+      "brand": { "slug": "samsung", "name": "سامسونج" },
       "youtube_id": "abc123",
+      "body": "markdown… ![](https://api.jawroam.com/storage/tutorials/2026/12/step1.png)"
+    },
+    {
+      "id": 5,
+      "slug": "install-android",
+      "title": "تثبيت الشريحة على أندرويد",
+      "platform": "android",
+      "stage": "install",
+      "brand": null,
+      "youtube_id": null,
       "body": "markdown…"
     }
+  ],
+  "brands": [
+    { "slug": "samsung", "name": "سامسونج" },
+    { "slug": "xiaomi", "name": "شاومي" }
   ]
 }
 ```
 
-- Returns rows where `is_published = true` and `platform` is the requested platform or `all` (`TutorialPlatform`), ordered by `sort_order`.
-- `title` and `body` come from `title_ar` and `body_ar`, or from `title_en` and `body_en`, depending on `Accept-Language`.
-- If there are rows for both phone languages (`phone_language`), the one that matches `Accept-Language` is returned.
+- Returns rows where `is_published = true`, `stage` is the requested stage, and `platform` is the requested platform or `all` (`TutorialPlatform`).
+- **Order:** with no brand, the rows are ordered by `sort_order` (then `id`). With a brand, that brand's guides come first, then the general guides (Android without a brand, and `all`), each group by `sort_order`.
+- **`brand`:** `{ slug, name }` for a brand guide, `null` for a general one. `name` follows `Accept-Language`.
+- **`brands`:** the active brands (`is_active`) that have at least one published Android guide in the requested stage, ordered by the brand's `sort_order`, then `id`. It does not depend on `brand`. It feeds the brand picker. It is always `[]` on iOS.
+- **Text:** `title` and `body` come from `title_ar` and `body_ar`, or from `title_en` and `body_en`, depending on `Accept-Language` only (the other language is used when that one is empty).
+- **Phone language variant:** within rows of the same platform, stage and brand, if there are rows for both phone languages (`phone_language`), only the one matching `phone_language` is returned, or the one matching `Accept-Language` when the param is missing. Rows with `phone_language = null` are always kept. The choice is made separately for each brand and for the general guides.
+- **Images in `body`:** every image URL is absolute. Relative URLs (for example `/storage/tutorials/…`) are put on `APP_URL` (`ASSET_URL` if set), and `//host/…` gets `APP_URL`'s scheme. This covers markdown images `![](…)`, HTML `<img src="…">`, and the `[label]: …` definitions used by reference-style images. Links and URLs that are already absolute are left as they are. The website's `/api/v1/tutorials` bodies are not changed.
+- The response is cached (`TutorialCache`) per platform, stage, `Accept-Language`, resolved brand and `phone_language`. An unknown or inactive slug uses the no-brand cache entry. Admin edits to guides or brands clear the cache.
+
+**Errors:** 422 `validation_failed` for an invalid `platform`, `stage`, `brand` or `phone_language`.
 
 ---
 

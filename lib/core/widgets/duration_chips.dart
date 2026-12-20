@@ -5,17 +5,14 @@ import 'package:flutter/material.dart';
 
 import '../../features/packages/domain/package_offers.dart';
 import '../../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/package_title.dart';
+import 'pill_chip.dart';
 
 /// A row of pills that scrolls sideways: "All" with [total], then one per
 /// entry of [durations] with its count.
 ///
-/// Stitch 02: 36px pills, 14px side padding, 8px apart, label 13/600 and
-/// count 12/500. Unselected: white with a 1px `border`, `primary` label,
-/// muted count. Selected: `primary` filled, white label, count white 75%.
-/// Each pill takes a 48px-high tap area (PLAN §2.3).
+/// Stitch 02: [PillChip]s 8px apart.
 ///
 /// [selected] is the selected number of days, or `null` for "All".
 class DurationChips extends StatelessWidget {
@@ -40,7 +37,7 @@ class DurationChips extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// The pill's height.
-  static const double height = 36;
+  static const double height = PillChip.height;
 
   @override
   Widget build(BuildContext context) {
@@ -51,101 +48,33 @@ class DurationChips extends StatelessWidget {
       padding: padding,
       child: Row(
         children: [
-          _Chip(
-            label: t.durationChipAll,
-            count: total,
-            selected: selected == null,
-            onTap: () => onChanged(null),
-          ),
+          _chip(t, t.durationChipAll, total, selected == null, null),
           for (final d in durations) ...[
             const SizedBox(width: AppSpacing.sm),
-            _Chip(
-              label: PackageTitle.daysLabel(d.days, locale),
-              count: d.count,
-              selected: selected == d.days,
-              onTap: () => onChanged(d.days),
+            _chip(
+              t,
+              PackageTitle.daysLabel(d.days, locale),
+              d.count,
+              selected == d.days,
+              d.days,
             ),
           ],
         ],
       ),
     );
   }
-}
 
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final t = AppLocalizations.of(context)!;
-    final fg = selected ? colors.surface : colors.primary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      label: t.durationChipLabel(label, t.packageOffersCount(count)),
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          height: AppSpacing.minTouchTarget,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              height: DurationChips.height,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: selected ? colors.primary : colors.surface,
-                borderRadius: AppRadius.rFull,
-                border: Border.all(
-                  color: selected ? colors.primary : colors.border,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 18 / 13,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '($count)',
-                    textDirection: TextDirection.ltr,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 16 / 12,
-                      fontWeight: FontWeight.w500,
-                      color: selected
-                          ? colors.surface.withValues(alpha: 0.75)
-                          : colors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _chip(
+    AppLocalizations t,
+    String label,
+    int count,
+    bool isSelected,
+    int? days,
+  ) => PillChip(
+    label: label,
+    count: count,
+    selected: isSelected,
+    semanticsLabel: t.durationChipLabel(label, t.packageOffersCount(count)),
+    onTap: () => onChanged(days),
+  );
 }

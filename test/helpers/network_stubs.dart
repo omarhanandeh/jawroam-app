@@ -1,5 +1,6 @@
-// Keeps whole-screen tests off the network: banner and hero photos never
-// load (the slides show their titles, the hero its gradient), flags draw a
+// Keeps whole-screen tests off the network: banner, hero and guide photos
+// never load (the slides show their titles, the hero its gradient, guide
+// images their loading box), flags draw a
 // plain two-stripe SVG, web pages use [FakeWebEngine], and the promo
 // carousel stays still so `pumpAndSettle` can finish.
 
@@ -14,6 +15,7 @@ import 'package:jawroam_app/core/widgets/app_web_view_page.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/core/widgets/hero_strip.dart';
 import 'package:jawroam_app/core/widgets/promo_carousel.dart';
+import 'package:jawroam_app/features/esims/presentation/install_steps_page.dart';
 
 import 'fake_web_engine.dart';
 
@@ -39,6 +41,7 @@ const String _stubFlag =
 void stubNetworkImages() {
   promoImageProvider = (_) => const PendingImage();
   heroImageProvider = (_) => const PendingImage();
+  tutorialImageProvider = (_) => const PendingImage();
   flagSvgLoader = (_) => const SvgStringLoader(_stubFlag);
   PromoCarousel.autoAdvance = false;
   FakeWebEngine.reset();
@@ -47,6 +50,7 @@ void stubNetworkImages() {
     appWebEngineFactory = WebViewEngine.new;
     promoImageProvider = CachedNetworkImageProvider.new;
     heroImageProvider = CachedNetworkImageProvider.new;
+    tutorialImageProvider = CachedNetworkImageProvider.new;
     flagSvgLoader = SvgNetworkLoader.new;
     PromoCarousel.autoAdvance = true;
   });
