@@ -329,8 +329,8 @@ void main() {
     ) async {
       final fake = _FakeTutorials(mock: true);
       await open(tester, client: _android('samsung'), repository: fake);
-      // The brands are learnt first, then the matched brand is asked for.
-      expect(fake.asked.map((a) => a.brand), [null, 'samsung']);
+      // One request, with the manufacturer's slug.
+      expect(fake.asked.map((a) => a.brand), ['samsung']);
       expect(selected(tester, 'samsung'), isTrue);
       expect(selected(tester, 'none'), isFalse);
       expect(find.text('تثبيت الشريحة على سامسونج'), findsOneWidget);
@@ -358,9 +358,22 @@ void main() {
       expect(selected(tester, 'xiaomi'), isTrue);
     });
 
-    testWidgets('an unlisted manufacturer sends no brand', (tester) async {
+    testWidgets('an unlisted manufacturer selects "not listed"', (
+      tester,
+    ) async {
       final fake = _FakeTutorials(mock: true);
       await open(tester, client: _android('Google'), repository: fake);
+      // Sent as it is: the server answers an unknown slug as no brand.
+      expect(fake.asked.map((a) => a.brand), ['google']);
+      expect(selected(tester, 'none'), isTrue);
+      expect(find.text('تثبيت الشريحة على Android'), findsOneWidget);
+    });
+
+    testWidgets('a manufacturer that can\'t be a slug sends no brand', (
+      tester,
+    ) async {
+      final fake = _FakeTutorials(mock: true);
+      await open(tester, client: _android('Some Maker'), repository: fake);
       expect(fake.asked.map((a) => a.brand), [null]);
       expect(selected(tester, 'none'), isTrue);
     });
@@ -397,7 +410,7 @@ void main() {
       expect(selected(tester, 'none'), isTrue);
     });
 
-    testWidgets('the phone\'s brand is asked for once the brands are known', (
+    testWidgets('reopening asks for the phone\'s brand again, once', (
       tester,
     ) async {
       final fake = _FakeTutorials(mock: true);
@@ -412,6 +425,7 @@ void main() {
       unawaited(app.router.push(AppRoutes.installSteps));
       await tester.pumpAndSettle();
       expect(fake.asked.map((a) => a.brand), ['samsung']);
+      expect(selected(tester, 'samsung'), isTrue);
     });
 
     testWidgets('a failed brand switch shows the error under the chips', (

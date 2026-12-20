@@ -65,21 +65,6 @@ final installBrandChoiceProvider =
       InstallBrandNotifier.new,
     );
 
-/// The Android `brands` last received this session, so the phone's own
-/// brand can be asked for in the first request. Only [installGuidesProvider]
-/// reads and writes it; nothing watches it.
-class _KnownBrandsNotifier extends Notifier<List<DeviceBrand>?> {
-  @override
-  List<DeviceBrand>? build() => null;
-
-  void remember(List<DeviceBrand> brands) => state = brands;
-}
-
-final _knownBrandsProvider =
-    NotifierProvider<_KnownBrandsNotifier, List<DeviceBrand>?>(
-      _KnownBrandsNotifier.new,
-    );
-
 /// The page's guides, the brand chips and the selected brand.
 class InstallGuides {
   const InstallGuides(this.items, {this.brands = const [], this.brand});
@@ -97,11 +82,11 @@ class InstallGuides {
 /// when the language changes: `title` and `body` are localised by the
 /// server), for the phone's own language (`phone_language`).
 ///
-/// On Android the brand is the user's [installBrandChoiceProvider], or
-/// else the brand in `brands` that matches the phone's manufacturer
-/// ([DeviceBrand.slugForManufacturer]), or none. Before `brands` is known,
-/// the guides are asked for without a brand, then again with the matched
-/// brand.
+/// On Android the brand is the user's [installBrandChoiceProvider], or else
+/// the slug of the phone's manufacturer ([DeviceBrand.slugForManufacturer]),
+/// sent as it is: the server treats an unknown slug as no brand, so one
+/// request is enough. The selected chip is that brand when it's in the
+/// response's `brands`, otherwise "جهازي مش موجود".
 final installGuidesProvider = FutureProvider.autoDispose
     .family<InstallGuides, TutorialPlatform>((ref, platform) async {
       ref.watch(apiLanguageCodeProvider);
@@ -118,24 +103,12 @@ final installGuidesProvider = FutureProvider.autoDispose
       }
 
       final choice = ref.watch(installBrandChoiceProvider);
-      final String? wanted;
-      TutorialList? list;
-      if (choice != null) {
-        wanted = choice.slug;
-      } else {
-        final own = DeviceBrand.slugForManufacturer(
-          ref.read(clientInfoProvider).manufacturer,
-        );
-        var known = ref.read(_knownBrandsProvider);
-        if (known == null && own != null) {
-          list = await fetch(null);
-          known = list.brands;
-        }
-        wanted = DeviceBrand.find(known ?? const [], own)?.slug;
-        if (wanted != null) list = null;
-      }
-      list ??= await fetch(wanted);
-      ref.read(_knownBrandsProvider.notifier).remember(list.brands);
+      final wanted = choice != null
+          ? choice.slug
+          : DeviceBrand.slugForManufacturer(
+              ref.read(clientInfoProvider).manufacturer,
+            );
+      final list = await fetch(wanted);
       return InstallGuides(
         list.items,
         brands: list.brands,
