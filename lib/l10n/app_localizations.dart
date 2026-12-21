@@ -2438,6 +2438,24 @@ abstract class AppLocalizations {
   /// **'انتهت الباقة بتاريخ {date}'**
   String orderExpiredOn(String date);
 
+  /// 11.1.1c, when esim.can_top_up is true: opens WhatsApp support with orderTopUpMessage (API.md §2.4; top-up is on WhatsApp in v1).
+  ///
+  /// In ar, this message translates to:
+  /// **'اشحن الشريحة'**
+  String get orderTopUp;
+
+  /// Prefilled WhatsApp message of orderTopUp. destination is the order's destination name, plan its data and days (e.g. 5 GB • 30 يوم), orderNumber shown LTR.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، بدي أشحن شريحة {destination}، باقة {plan}، رقم الطلب {orderNumber}.'**
+  String orderTopUpMessage(String destination, String plan, String orderNumber);
+
+  /// 11.1.1c, when esim.can_top_up is false: opens the destination's packages (02 / 03).
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتري باقة جديدة'**
+  String get orderBuyNewPlan;
+
   /// No description provided for @profileTitle.
   ///
   /// In ar, this message translates to:
@@ -2768,7 +2786,7 @@ abstract class AppLocalizations {
   /// **'جرّب كلمة ثانية، أو احكينا على واتساب.'**
   String get helpFaqEmptySubtitle;
 
-  /// Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, top-up is Post-MVP.
+  /// Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, and top-up is done on WhatsApp (v1: no top-up checkout in the app).
   ///
   /// In ar, this message translates to:
   /// **'قبل الشراء'**
@@ -2885,7 +2903,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqRanOutA.
   ///
   /// In ar, this message translates to:
-  /// **'بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.'**
+  /// **'إذا شريحتك بتنشحن، اكبس «اشحن الشريحة» بصفحتها ومنشحنلك ياها على واتساب. غير هيك بتقدر تشتري باقة جديدة لنفس الوجهة من المتجر.'**
   String get faqRanOutA;
 
   /// No description provided for @faqMultiCountryQ.

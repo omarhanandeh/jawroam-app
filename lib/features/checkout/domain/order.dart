@@ -373,6 +373,7 @@ class OrderEsim {
     required this.expiresAt,
     required this.install,
     required this.usage,
+    this.canTopUp = false,
   });
 
   /// `null` when [json] isn't an object.
@@ -385,6 +386,7 @@ class OrderEsim {
       expiresAt: readDateTime(map['expires_at']),
       install: EsimInstall.fromJson(readMap(map['install'])),
       usage: EsimUsage.fromJsonOrNull(map['usage']),
+      canTopUp: readBool(map['can_top_up']),
     );
   }
 
@@ -397,6 +399,11 @@ class OrderEsim {
 
   /// `null` until the first reading.
   final EsimUsage? usage;
+
+  /// `esim.can_top_up`: the same eSIM can be topped up (API.md §2.4). In v1
+  /// that's done on WhatsApp, so 11.1.1c offers "اشحن الشريحة"; a missing
+  /// value reads as `false`.
+  final bool canTopUp;
 }
 
 /// An order.

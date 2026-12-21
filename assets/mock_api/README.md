@@ -56,9 +56,9 @@ For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` f
 | 1202 | `esim_processing.json` | Approved, provider not finished |
 | 1203 | `esim_ready.json` | Ready to install, **no discount** (`discount: null`) |
 | 1204 | `esim_ready_preparing.json` | Ready, `install.available: false` (being prepared) |
-| 1205 | `esim_active_data.json` | Active with usage, **with coupon** `JAW20` (15.00 − 0 − 3.00 − 0.60 = 11.40) |
-| 1206 | `esim_active_unlimited.json` | Active unlimited, `usage.unlimited: true` |
-| 1207 | `esim_active_no_usage.json` | Active, `usage: null` |
+| 1205 | `esim_active_data.json` | Active with usage, **with coupon** `JAW20` (15.00 − 0 − 3.00 − 0.60 = 11.40), **`can_top_up: true`** (the only one) |
+| 1206 | `esim_active_unlimited.json` | Active unlimited, `usage.unlimited: true`, `can_top_up: false` (daily-cap plan) |
+| 1207 | `esim_active_no_usage.json` | Active, `usage: null`, `can_top_up: false` |
 | 1208 | `esim_expired.json` | Expired (Europe) |
 | 1209 | `esim_cancelled.json` | `cancel_reason: rejected` |
 | 1210 | `esim_failed.json` | Failed |

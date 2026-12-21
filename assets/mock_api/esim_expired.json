@@ -59,7 +59,8 @@
           "unlimited": false,
           "updated_at": "2026-11-09T09:00:00+00:00",
           "daily": null
-        }
+        },
+        "can_top_up": false
       }
     }
   }

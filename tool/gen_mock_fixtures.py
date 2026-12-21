@@ -548,10 +548,12 @@ def usage(used, total, unlimited=False, at="2026-12-13T09:00:00+00:00"):
             "daily": None}
 
 
-def esim(oid, activated=None, expires=None, ready=True, use=None):
+def esim(oid, activated=None, expires=None, ready=True, use=None, top_up=False):
+    # can_top_up (API.md §2.4): only active_data is true. Unlimited (daily-cap)
+    # plans and expired eSIMs are always false.
     return {"iccid": f"89852000012345{oid:05d}" if ready else None,
             "activated_at": activated, "expires_at": expires,
-            "install": install(oid, ready), "usage": use}
+            "install": install(oid, ready), "usage": use, "can_top_up": top_up}
 
 
 def order(oid, number, status, pkg, dest, price, created, paid_at, cliq_status,
@@ -591,7 +593,7 @@ O["active_data"] = order(
     "2026-12-10T08:15:00+00:00", "2026-12-10T08:40:00+00:00", "approved",
     disc=discount("JAW20", 15.0, 0, 3.0, 0.6),
     esim_=esim(1205, "2026-12-12T07:15:00+00:00", "2027-01-11T07:15:00+00:00",
-               use=usage(1288490188, 5 * GB)), ref="562210")
+               use=usage(1288490188, 5 * GB), top_up=True), ref="562210")
 O["active_unlimited"] = order(
     1206, "JW-20261209-0029", "active", UNL7, TR_DEST, 21.0,
     "2026-12-09T13:00:00+00:00", "2026-12-09T13:30:00+00:00", "approved",

@@ -18,9 +18,19 @@
 // ended on …" instead of the days left, and no install card (nothing to
 // install any more).
 //
-// No "شحن الباقة" (top up) and no "تحميل الفاتورة" (invoice): both are
-// Post-MVP. Pull to refresh (the page's) reads the order, and so the usage,
-// again.
+// Under the usage, the package card ends with one full-width button, styled
+// like 11.1.1c's "شحن الباقة" (48px primary, `add_circle`):
+// - `esim.can_top_up` true: "اشحن الشريحة". Top-up is done on WhatsApp in
+//   v1 (API.md §2.4, §9): it opens WhatsApp (`support.whatsapp_url`) with a
+//   message in the app language naming the destination, the plan and the
+//   order number; the team tops the eSIM up from the agent portal.
+// - Otherwise (and always when expired): "اشتري باقة جديدة", which opens the
+//   destination's packages (02 / 03). Hidden when the order has no
+//   destination slug. Without a WhatsApp URL a top-uppable eSIM gets this
+//   one too.
+//
+// No "تحميل الفاتورة" (invoice): Post-MVP. Pull to refresh (the page's)
+// reads the order, and so the usage, again.
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -33,15 +43,19 @@ import '../../../../core/session/session_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/package_title.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/launchers.dart' show UriLauncher;
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/install_card.dart';
 import '../../../../core/widgets/package_card.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/usage_bar.dart';
+import '../../../../core/widgets/whatsapp_fab.dart';
 import '../../../../core/widgets/whatsapp_support_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../checkout/domain/order.dart';
+import '../../../packages/domain/package.dart';
 import 'order_details_cards.dart';
 import 'order_payment_card.dart';
 
@@ -94,9 +108,17 @@ class ActiveSection extends ConsumerWidget {
     final packageCard = OrderPackageCard(
       order: order,
       trailing: StatusBadge(status: order.status),
-      body: _expired
-          ? ColorFiltered(colorFilter: _greyscale, child: usage)
-          : usage,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          if (_expired)
+            ColorFiltered(colorFilter: _greyscale, child: usage)
+          else
+            usage,
+          _PlanAction(order: order, launcher: launcher),
+        ],
+      ),
     );
 
     return Column(
@@ -129,6 +151,74 @@ class ActiveSection extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// "اشحن الشريحة" (on WhatsApp) when the eSIM can be topped up, otherwise
+/// "اشتري باقة جديدة" (the destination's packages).
+class _PlanAction extends ConsumerWidget {
+  const _PlanAction({required this.order, this.launcher});
+
+  final Order order;
+  final UriLauncher? launcher;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context)!;
+    final whatsapp = supportWhatsAppUrl(ref);
+    final topUp =
+        whatsapp != null &&
+        order.status != OrderStatus.expired &&
+        (order.esim?.canTopUp ?? false);
+
+    if (topUp) {
+      return AppButton.primary(
+        key: const ValueKey('orderTopUp'),
+        label: t.orderTopUp,
+        leadingIcon: Symbols.add_circle,
+        expand: true,
+        onPressed: () => openSupportChat(
+          context,
+          url: whatsapp,
+          message: topUpMessage(order, t, Localizations.localeOf(context)),
+          launcher: launcher,
+        ),
+      );
+    }
+
+    final destination = order.package.destination;
+    final slug = destination?.slug;
+    if (destination == null || slug == null) return const SizedBox.shrink();
+    return AppButton.primary(
+      key: const ValueKey('orderBuyNewPlan'),
+      label: t.orderBuyNewPlan,
+      leadingIcon: Symbols.add_shopping_cart,
+      expand: true,
+      onPressed: () =>
+          context.push(AppRoutes.destination(destination.type, slug)),
+    );
+  }
+}
+
+/// The prefilled WhatsApp message of "اشحن الشريحة": "مرحبا، بدي أشحن شريحة
+/// تركيا، باقة 5 GB • 30 يوم، رقم الطلب JW-…".
+@visibleForTesting
+String topUpMessage(Order order, AppLocalizations t, Locale locale) {
+  final package = order.package;
+  final data = PackageTitle.dataLabel(
+    type: (package.type ?? PackageType.data).wire,
+    dataGb: package.dataGb,
+    dataMb: package.dataMb,
+    locale: locale,
+  );
+  final days = package.days == null
+      ? null
+      : PackageTitle.daysLabel(package.days!, locale);
+  final plan = [?data, ?days].join(' • ');
+  return t.orderTopUpMessage(
+    package.destination?.name ?? package.name,
+    plan.isEmpty ? package.name : plan,
+    order.orderNumber,
+  );
 }
 
 /// The usage bar, then the days left (or when the plan ended), then "last

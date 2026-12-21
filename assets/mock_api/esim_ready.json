@@ -52,7 +52,8 @@
           "qr_image_url": "https://jawroam.com/orders/1203/qr.png",
           "share_url": "https://jawroam.com/i/mk1203Xk3"
         },
-        "usage": null
+        "usage": null,
+        "can_top_up": false
       }
     }
   }

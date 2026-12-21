@@ -1468,6 +1468,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get orderTopUp => 'اشحن الشريحة';
+
+  @override
+  String orderTopUpMessage(
+    String destination,
+    String plan,
+    String orderNumber,
+  ) {
+    return 'مرحبا، بدي أشحن شريحة $destination، باقة $plan، رقم الطلب $orderNumber.';
+  }
+
+  @override
+  String get orderBuyNewPlan => 'اشتري باقة جديدة';
+
+  @override
   String get profileTitle => 'حسابي';
 
   @override
@@ -1722,7 +1737,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqRanOutA =>
-      'بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.';
+      'إذا شريحتك بتنشحن، اكبس «اشحن الشريحة» بصفحتها ومنشحنلك ياها على واتساب. غير هيك بتقدر تشتري باقة جديدة لنفس الوجهة من المتجر.';
 
   @override
   String get faqMultiCountryQ => 'هل بقدر أستعمل الشريحة بأكثر من دولة؟';

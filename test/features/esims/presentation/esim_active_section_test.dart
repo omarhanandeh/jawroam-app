@@ -1,9 +1,10 @@
 // Order details, active (11.1.1c, T-4.6): the "نشطة" badge, the usage for
 // a data, an unlimited (whole plan + daily cap text, API.md §2.4) and a
 // not-yet-read eSIM, the days left, the installed install card, the payment
-// card with the coupon, no top up or invoice, the expired variant without
-// install actions, pull to refresh, and golden images compared with Stitch
-// `a1d83566`.
+// card with the coupon, no invoice, "اشحن الشريحة" on WhatsApp when
+// `can_top_up` is true and "اشتري باقة جديدة" otherwise, the expired variant
+// without install actions, pull to refresh, and golden images compared with
+// Stitch `a1d83566`.
 
 import 'dart:async';
 import 'dart:convert';
@@ -28,6 +29,7 @@ import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/esims/presentation/widgets/active_section.dart';
+import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/golden.dart';
@@ -76,6 +78,33 @@ class _SequenceOrders implements OrdersRepository {
   );
 }
 
+/// The destination page (02 / 03) on screen, by its slug.
+List<String> shownDestinations() => find
+    .byType(DestinationPackagesPage)
+    .evaluate()
+    .map((e) => (e.widget as DestinationPackagesPage).slug)
+    .toList();
+
+/// Answers `url_launcher`'s platform channel and records each URL opened.
+List<String> mockUrlLauncher(WidgetTester tester) {
+  const channel = MethodChannel('plugins.flutter.io/url_launcher');
+  final launched = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+    call,
+  ) async {
+    final args = call.arguments as Map?;
+    if (call.method == 'launch') launched.add(args!['url'] as String);
+    return true;
+  });
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      null,
+    ),
+  );
+  return launched;
+}
+
 void main() {
   late User user;
 
@@ -94,6 +123,7 @@ void main() {
     String name, {
     String languageCode = 'ar',
     Json changes = const {},
+    Json esimChanges = const {},
   }) async {
     rootBundle.clear();
     final fixtures = MockFixtures(languageCode: () => languageCode);
@@ -102,7 +132,12 @@ void main() {
       final raw = (body['data'] as Json)['order'] as Json;
       return fixtures.localize(jsonDecode(jsonEncode(raw)) as Json);
     }))!;
-    return Order.fromJson({...json, ...changes});
+    final esim = json['esim'] as Json?;
+    return Order.fromJson({
+      ...json,
+      if (esim != null) 'esim': {...esim, ...esimChanges},
+      ...changes,
+    });
   }
 
   /// Text with the bidi isolates taken out.
@@ -119,12 +154,13 @@ void main() {
     WidgetTester tester,
     _SequenceOrders orders, {
     String locale = 'ar',
+    RemoteAppConfig config = _config,
   }) async {
     SharedPreferences.setMockInitialValues({'locale': locale});
     useGoldenPhone(tester);
     final app = await pumpTestApp(
       tester,
-      config: _config,
+      config: config,
       store: MemorySessionStore()
         ..write(StoredSession(token: '7|abc', user: user)),
       overrides: [ordersRepositoryProvider.overrideWithValue(orders)],
@@ -176,9 +212,60 @@ void main() {
     expect(find.text('JAW20'), findsOneWidget);
     expect(find.text('خصم الكود'), findsOneWidget);
     expect(find.text('عندك مشكلة بهالطلب؟'), findsOneWidget);
-    // No top up and no invoice (Post-MVP).
-    expect(find.text('شحن الباقة'), findsNothing);
+    // can_top_up: top up on WhatsApp, no "buy a new plan". No invoice
+    // (Post-MVP).
+    expect(find.byKey(const ValueKey('orderTopUp')), findsOneWidget);
+    expect(find.text('اشحن الشريحة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('orderBuyNewPlan')), findsNothing);
     expect(find.textContaining('الفاتورة'), findsNothing);
+  });
+
+  clocked('top up opens WhatsApp with the destination, plan and order', (
+    tester,
+  ) async {
+    final launched = mockUrlLauncher(tester);
+    final o = await order(tester, 'esim_active_data');
+    await open(tester, _SequenceOrders([o]));
+    final button = find.byKey(const ValueKey('orderTopUp'));
+    await tester.ensureVisible(button);
+    await tester.pump();
+    expect(tester.getSize(button).height, 48);
+    await tester.tap(button);
+    await tester.pump();
+    expect(launched, hasLength(1));
+    final uri = Uri.parse(launched.single);
+    expect(uri.host, 'wa.me');
+    expect(uri.path, '/962790000000');
+    expect(
+      stripBidiMarks(uri.queryParameters['text']!),
+      'مرحبا، بدي أشحن شريحة تركيا، باقة 5 GB • 30 يوم، '
+      'رقم الطلب JW-20261210-0033.',
+    );
+  });
+
+  clocked('no top up: "buy a new plan" opens the destination', (tester) async {
+    final o = await order(tester, 'esim_active_unlimited');
+    expect(o.esim!.canTopUp, isFalse);
+    await open(tester, _SequenceOrders([o]));
+    expect(find.byKey(const ValueKey('orderTopUp')), findsNothing);
+    final button = find.byKey(const ValueKey('orderBuyNewPlan'));
+    expect(find.text('اشتري باقة جديدة'), findsOneWidget);
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(shownDestinations(), ['turkey']);
+  });
+
+  clocked('top up needs the WhatsApp number, else "buy a new plan"', (
+    tester,
+  ) async {
+    final o = await order(tester, 'esim_active_data');
+    await open(tester, _SequenceOrders([o]), config: const RemoteAppConfig());
+    expect(find.byKey(const ValueKey('orderTopUp')), findsNothing);
+    expect(find.byKey(const ValueKey('orderBuyNewPlan')), findsOneWidget);
   });
 
   clocked('active unlimited: used in total, no bar, the daily cap as text', (
@@ -224,6 +311,30 @@ void main() {
     expect(find.text('تثبيت سريع'), findsNothing);
     expect(find.text('حفظ الصورة'), findsNothing);
     expect(find.text('طريقة الدفع'), findsOneWidget);
+    // An expired eSIM is never topped up, even if the flag says so.
+    expect(find.byKey(const ValueKey('orderTopUp')), findsNothing);
+    expect(find.byKey(const ValueKey('orderBuyNewPlan')), findsOneWidget);
+  });
+
+  clocked('expired with can_top_up still offers a new plan (region)', (
+    tester,
+  ) async {
+    final o = await order(
+      tester,
+      'esim_expired',
+      esimChanges: {'can_top_up': true},
+    );
+    expect(o.esim!.canTopUp, isTrue);
+    await open(tester, _SequenceOrders([o]));
+    expect(find.byKey(const ValueKey('orderTopUp')), findsNothing);
+    final button = find.byKey(const ValueKey('orderBuyNewPlan'));
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(shownDestinations(), ['europe']);
   });
 
   clocked('pull to refresh reloads the usage', (tester) async {
@@ -264,6 +375,29 @@ void main() {
       Directionality.of(tester.element(find.byType(ActiveSection))),
       TextDirection.ltr,
     );
+  });
+
+  clocked('English top-up message and labels', (tester) async {
+    final launched = mockUrlLauncher(tester);
+    final o = await order(tester, 'esim_active_data', languageCode: 'en');
+    await open(tester, _SequenceOrders([o]), locale: 'en');
+    expect(find.text('Top up this eSIM'), findsOneWidget);
+    final button = find.byKey(const ValueKey('orderTopUp'));
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pump();
+    expect(
+      stripBidiMarks(Uri.parse(launched.single).queryParameters['text']!),
+      'Hi, I’d like to top up my Turkey eSIM, 5 GB • 30 days plan, '
+      'order JW-20261210-0033.',
+    );
+  });
+
+  clocked('English: "Buy a new plan" without top-up', (tester) async {
+    final o = await order(tester, 'esim_active_unlimited', languageCode: 'en');
+    await open(tester, _SequenceOrders([o]), locale: 'en');
+    expect(find.text('Buy a new plan'), findsOneWidget);
   });
 
   group('golden', () {

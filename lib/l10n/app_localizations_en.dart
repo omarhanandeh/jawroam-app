@@ -1459,6 +1459,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get orderTopUp => 'Top up this eSIM';
+
+  @override
+  String orderTopUpMessage(
+    String destination,
+    String plan,
+    String orderNumber,
+  ) {
+    return 'Hi, I’d like to top up my $destination eSIM, $plan plan, order $orderNumber.';
+  }
+
+  @override
+  String get orderBuyNewPlan => 'Buy a new plan';
+
+  @override
   String get profileTitle => 'Account';
 
   @override
@@ -1712,7 +1727,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqRanOutA =>
-      'You can buy a new package for the same destination in the Store. Need help? Message us on WhatsApp.';
+      'If your eSIM can be topped up, tap “Top up this eSIM” on its page and we’ll top it up for you on WhatsApp. Otherwise, buy a new package for the same destination in the Store.';
 
   @override
   String get faqMultiCountryQ => 'Can I use the eSIM in more than one country?';

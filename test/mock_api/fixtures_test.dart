@@ -87,7 +87,14 @@ const discountKeys = {
   'coupon_discount',
   'payment_discount',
 };
-const esimKeys = {'iccid', 'activated_at', 'expires_at', 'install', 'usage'};
+const esimKeys = {
+  'iccid',
+  'activated_at',
+  'expires_at',
+  'install',
+  'usage',
+  'can_top_up',
+};
 const installKeys = {
   'available',
   'lpa',
@@ -255,6 +262,13 @@ void checkOrder(Object? o, String where) {
     expectKeys(esim['install'], installKeys, '$where.esim.install');
     final install = esim['install'] as Json;
     expect(install['available'], install['lpa'] != null, reason: where);
+    // A real bool; never true for an expired eSIM or a daily-cap
+    // (unlimited) plan (API.md §2.4).
+    expect(esim['can_top_up'], isA<bool>(), reason: '$where.esim.can_top_up');
+    final package = o['package'] as Json;
+    if (o['status'] == 'expired' || package['type'] == 'unlimited') {
+      expect(esim['can_top_up'], isFalse, reason: '$where.esim.can_top_up');
+    }
     if (esim['usage'] != null) {
       expectKeys(esim['usage'], usageKeys, '$where.esim.usage');
       // Sent as null for every order for now (API.md §2.4).
@@ -816,6 +830,10 @@ void main() {
         usage['remaining_bytes'],
         (usage['total_bytes'] as int) - (usage['used_bytes'] as int),
       );
+
+      // One eSIM can be topped up (on WhatsApp, v1), the others can't.
+      expect(esim('active_data')!['can_top_up'], isTrue);
+      expect(esim('active_no_usage')!['can_top_up'], isFalse);
 
       expect(order('active_unlimited')['status'], 'active');
       final unlimited = esim('active_unlimited')!['usage'] as Json;

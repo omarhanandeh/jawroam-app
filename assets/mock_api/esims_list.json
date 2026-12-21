@@ -169,7 +169,8 @@
             "qr_image_url": "https://jawroam.com/orders/1203/qr.png",
             "share_url": "https://jawroam.com/i/mk1203Xk3"
           },
-          "usage": null
+          "usage": null,
+          "can_top_up": false
         }
       },
       {
@@ -222,7 +223,8 @@
             "qr_image_url": null,
             "share_url": null
           },
-          "usage": null
+          "usage": null,
+          "can_top_up": false
         }
       },
       {
@@ -300,7 +302,8 @@
             "unlimited": false,
             "updated_at": "2026-12-13T09:00:00+00:00",
             "daily": null
-          }
+          },
+          "can_top_up": true
         }
       },
       {
@@ -365,7 +368,8 @@
             "unlimited": true,
             "updated_at": "2026-12-13T09:00:00+00:00",
             "daily": null
-          }
+          },
+          "can_top_up": false
         }
       }
     ],

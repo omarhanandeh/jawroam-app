@@ -1893,6 +1893,29 @@
       }
     }
   },
+  "orderTopUp": "اشحن الشريحة",
+  "@orderTopUp": {
+    "description": "11.1.1c, when esim.can_top_up is true: opens WhatsApp support with orderTopUpMessage (API.md §2.4; top-up is on WhatsApp in v1)."
+  },
+  "orderTopUpMessage": "مرحبا، بدي أشحن شريحة {destination}، باقة {plan}، رقم الطلب {orderNumber}.",
+  "@orderTopUpMessage": {
+    "description": "Prefilled WhatsApp message of orderTopUp. destination is the order's destination name, plan its data and days (e.g. 5 GB • 30 يوم), orderNumber shown LTR.",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBuyNewPlan": "اشتري باقة جديدة",
+  "@orderBuyNewPlan": {
+    "description": "11.1.1c, when esim.can_top_up is false: opens the destination's packages (02 / 03)."
+  },
   "profileTitle": "حسابي",
   "profileEditAccount": "تعديل الحساب",
   "profileMenuOrders": "طلباتي",
@@ -2002,7 +2025,7 @@
   "helpFaqEmptySubtitle": "جرّب كلمة ثانية، أو احكينا على واتساب.",
   "faqGroupBeforeBuying": "قبل الشراء",
   "@faqGroupBeforeBuying": {
-    "description": "Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, top-up is Post-MVP."
+    "description": "Help (11.6) FAQ group. Every faq* answer must stay true for the MVP: CliQ is confirmed by hand, and top-up is done on WhatsApp (v1: no top-up checkout in the app)."
   },
   "faqGroupInstall": "التثبيت والتفعيل",
   "faqGroupUsage": "الاستخدام",
@@ -2022,7 +2045,7 @@
   "faqUsageQ": "كيف بعرف قديش ضايلي إنترنت؟",
   "faqUsageA": "من تبويب «شرائحي» افتح الشريحة، وبتشوف قديش استهلكت وقديش ضايلك.",
   "faqRanOutQ": "خلصت باقتي، شو بعمل؟",
-  "faqRanOutA": "بتقدر تشتري باقة جديدة من المتجر لنفس الوجهة. إذا بدك مساعدة احكينا على واتساب.",
+  "faqRanOutA": "إذا شريحتك بتنشحن، اكبس «اشحن الشريحة» بصفحتها ومنشحنلك ياها على واتساب. غير هيك بتقدر تشتري باقة جديدة لنفس الوجهة من المتجر.",
   "faqMultiCountryQ": "هل بقدر أستعمل الشريحة بأكثر من دولة؟",
   "faqMultiCountryA": "باقة الدولة بتشتغل بهديك الدولة بس. باقات المناطق والباقات العالمية بتشتغل بكل الدول المشمولة فيها.",
   "faqPaymentMethodsQ": "شو طرق الدفع المتاحة؟",
