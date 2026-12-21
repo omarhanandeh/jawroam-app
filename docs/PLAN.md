@@ -89,7 +89,7 @@ Already set up in this project: ar/en ARB localization with RTL (Arabic is the d
 | 11.1a | Empty | "No orders yet" with a "Browse plans" CTA that opens the Store tab. | state |
 | 11.1.1a | Order details, pending | Amber status, package card, payment card (method, CliQ ref with copy, package price, discount lines from `order.discount` when present, total), "Complete payment" (reopens the CliQ details) and "Cancel order", plus a WhatsApp row with the order number. | `/esims/:id` |
 | 11.1.1b | Order details, not installed | Install card: delivered-on-WhatsApp line, **Quick install**, QR (180px) with "Save image" (system share sheet), and an "Install steps" row. While `install.available` is `false`: "being prepared" and polling every 15s until available. Payment card with package price, the discount lines from `order.discount` (package, coupon with its code, payment; each only when above 0) and total. "Download invoice" is Post-MVP. | `/esims/:id` |
-| 11.1.1c | Order details, installed | Shown when the order status is `active` (the eSIM was activated); `ready` shows 11.1.1b. "Active" chip with a pulsing dot, days left (from `esim.expires_at`, which is set only after activation). **Usage bar (MVP)**: "used X of Y", "Z left" and "last updated" from `esim.usage`. For unlimited eSIMs it shows "used X" with no total, and before the first reading it shows "usage not available yet". The **Top up** button is Post-MVP. Install card in its installed state with a reinstall warning. Payment card with the same discount lines as 11.1.1b. "Download invoice" is Post-MVP. | `/esims/:id` |
+| 11.1.1c | Order details, installed | Shown when the order status is `active` (the eSIM was activated); `ready` shows 11.1.1b. "Active" chip with a pulsing dot, days left (from `esim.expires_at`, which is set only after activation). **Usage bar (MVP)**: "used X of Y", "Z left" and "last updated" from `esim.usage`. For unlimited eSIMs it shows "used X" with no total, and before the first reading it shows "usage not available yet". **Top up (v1, decided 2026-12-21):** when `esim.can_top_up` is true, "اشحن الشريحة" opens WhatsApp (`support.whatsapp_url`) with the destination, plan and order number prefilled, and the team tops up from the agent portal; otherwise (and always when expired, or without a WhatsApp URL) "اشتري باقة جديدة" opens the destination's packages. The in-app top-up sheet and CliQ top-up checkout (11.1.2) stay Post-MVP. Install card in its installed state with a reinstall warning. Payment card with the same discount lines as 11.1.1b. "Download invoice" is Post-MVP. | `/esims/:id` |
 | 11.1.2 | Top-up sheet | Remaining-data and days chips, an "added to the same eSIM" note, single-select options, and "Continue • price" that goes to checkout. | sheet |
 | 11.2 | Edit account | Initials avatar, name and email inputs, read-only verified phone with a WhatsApp helper, sticky "Save changes" that is disabled until the form changes. **Changing the email asks for the current password** in a dialog (the API requires it). | `/account/edit` |
 | 11.3 | Language sheet | العربية / English rows. Switches the app language immediately and saves it with `PATCH /settings`. | sheet |
@@ -145,6 +145,7 @@ StatefulShellRoute.indexedStack  (AppShell + BottomTabBar: المتجر | شرا
   - Compat banner, or "Check another device" → `/device-check` → 09.1 "Browse packages" → pop.
   - Login ↔ Register (form checked, nothing saved) → OTP sheet → Verify (account created) → signed in → `from`, or the Store. If verify finds the phone or email taken, it goes back to Register with the field error.
   - Forgot → OTP sheet → Verify (reset) → New password → signed in (the reset returns a token).
+  - Installed eSIM → "اشحن الشريحة" → WhatsApp (v1), or "اشتري باقة جديدة" → destination packages.
   - *(Post-MVP)* Installed eSIM → Top-up sheet → `/checkout?package_id=…&esim_id=…`.
   - *(Post-MVP)* Notification CTA → install link, top-up sheet, checkout, or `/esims/:id`.
   - Pending order or CliQ notification → `/esims/:id` → "Complete payment" (the CliQ details are already in `GET /esims/{id}`).
@@ -188,8 +189,8 @@ Several Stitch frames are titled differently from the numbers in this plan. Use 
 | 11.1 - My Orders (طلباتي) / 11.1a - My Orders (Empty) | `7444793e`, `e20ec701` | 11.1 / 11.1a | |
 | 11.1.1a - Order Details (Pending) | `0039c240` | 11.1.1a | |
 | 11.1.1b - Order Details (Not Installed) | `f3ca2f3f` | 11.1.1b | |
-| 11.1.1 - Order Details (تفاصيل الطلب) | `a1d83566` | 11.1.1c | Confirmed (2026-12-14): "نشطة" chip with a pulsing dot, usage bar, days left, "installed on your device" and the reinstall warning. Hide its "شحن الباقة" (top up) and "تحميل الفاتورة" (invoice) buttons (Post-MVP). Its coupon discount line is in the MVP (`order.discount`). |
-| 11.1.2 - Top Up Sheet | `54c67101` | 11.1.2 | Post-MVP. |
+| 11.1.1 - Order Details (تفاصيل الطلب) | `a1d83566` | 11.1.1c | Confirmed (2026-12-14): "نشطة" chip with a pulsing dot, usage bar, days left, "installed on your device" and the reinstall warning. Its "شحن الباقة" button is used as "اشحن الشريحة" (top up on WhatsApp, v1) when `esim.can_top_up` is true, and as "اشتري باقة جديدة" in the same place otherwise. Hide "تحميل الفاتورة" (invoice, Post-MVP). Its coupon discount line is in the MVP (`order.discount`). |
+| 11.1.2 - Top Up Sheet | `54c67101` | 11.1.2 | Post-MVP (in-app top-up with CliQ). v1 tops up on WhatsApp from 11.1.1c. |
 | تعديل الحساب | `67d23b0c` | 11.2 | |
 | 11.3 - Language Sheet / 11.4 - Change Password | `cab49653`, `4c6ffaf1` | 11.3 / 11.4 | |
 | 11.5 / 11.5a / 11.5.1 | `4a0f965c`, `51b8ba2f`, `198618cb` | 11.5 / 11.5a / 11.5.1 | Post-MVP. |
@@ -516,7 +517,7 @@ Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loadin
 24. **11.1 Orders list** (tab شرائحي) and the **11.1a** empty state, using `GET /esims` with pagination. Guests see the in-tab login prompt.
 25. **11.1.1a Pending details**: "Complete payment" reopens the CliQ details from the order's `cliq` block. Cancel order is hidden (Post-MVP).
 26. **11.1.1b Not installed**: `InstallCard` (quick install, QR, save image through the share sheet, steps), polling while `install.available` is `false`. Download invoice is hidden (Post-MVP).
-27. **11.1.1c Installed** (status `active`): status chip, days left from `esim.expires_at`, **`UsageBar` from `esim.usage`** (data, unlimited and "not available yet" states), install card in its installed state. Top up is hidden (Post-MVP).
+27. **11.1.1c Installed** (status `active`): status chip, days left from `esim.expires_at`, **`UsageBar` from `esim.usage`** (data, unlimited and "not available yet" states), install card in its installed state. "اشحن الشريحة" on WhatsApp when `esim.can_top_up` is true, else "اشتري باقة جديدة".
 
 **Phase 5: Account**
 
@@ -542,7 +543,7 @@ Everything here is built after the MVP release. The flagged features (Phases 7 a
 
 36. **11.7 Notifications** inbox, plus the bell and unread dot on 01a and the menu badge on 11.
 37. **09 Device check, native**: `/devices` catalogue, the 09.1–09.3 sheets, and `/devices/check` for the compat banners.
-38. **11.1.2 Top-up sheet** and checkout with `esim_id`.
+38. **11.1.2 Top-up sheet** and CliQ checkout with `esim_id` (v1 tops up on WhatsApp instead).
 39. Cancel order (11.1.1a) and invoice download. The full list of backend gaps is in [API.md §9](API.md#9-out-of-scope-post-mvp).
 40. Apple Pay / Google Pay in **04**, and coupons on card payments and top-ups.
 41. FAQ from `/faqs`, push notifications (FCM).

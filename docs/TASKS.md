@@ -726,7 +726,7 @@ Rules:
     - The **usage bar** from `esim.usage`.
     - The install card in its installed state, with the reinstall warning.
     - The shared payment card from T-4.3, with the discount lines (Stitch 11.1.1c shows the coupon chip and its discount).
-    - No Top up button and no "Download invoice" (Post-MVP).
+    - At the end of the package card (Stitch's "شحن الباقة" slot): "اشحن الشريحة" when `esim.can_top_up` is true, opening WhatsApp with the destination, plan and order number (top-up is on WhatsApp in v1, API.md §2.4); otherwise, and always when expired or without a WhatsApp URL, "اشتري باقة جديدة" opening the destination's packages. No "Download invoice" (Post-MVP).
     - The `expired` status shows the same layout greyed out, with no install actions.
   - **Screens:** 11.1.1c. **API:** `GET /esims/{id}` (`status = active` / `expired`, `esim.usage`, `esim.expires_at`). **Depends on:** T-4.3, T-4.1, T-3.8.
   - **Done when:**
@@ -891,7 +891,7 @@ Rules:
 
 - Card payment (04c, 04d, HyperPay), behind `features.card_payment`.
 - Saved cards (11.5, 11.5a, 11.5.1), behind `features.saved_cards`.
-- Top-up sheet (11.1.2) and top-up checkout.
+- Top-up sheet (11.1.2) and CliQ top-up checkout in the app. (v1 tops up on WhatsApp from 11.1.1c.)
 - Notifications inbox (11.7), the bell on 01a, and push notifications.
 - Native device check (09, 09.1–09.3) and the compat banners.
 - Cancel order by the customer, and invoice download.
