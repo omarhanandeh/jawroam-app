@@ -47,6 +47,17 @@ flutter run --debug \
 
 Plain `http://` works only in Android **debug** builds: `android/app/src/debug/res/xml/network_security_config.xml` allows cleartext traffic there. Release and profile builds don't include it, so they keep Android's default and refuse cleartext HTTP. On the Android emulator, `http://10.0.2.2:<port>` reaches the laptop's `localhost`. iOS isn't covered: its App Transport Security still blocks plain HTTP.
 
+## Push notifications
+
+Push (TASKS.md Phase 6) uses Firebase Cloud Messaging, project `jawroam-5a426`. The config files from `flutterfire configure` are committed (`lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`); they aren't secrets.
+
+- **Mock mode and tests never start Firebase.** `main()` calls `Firebase.initializeApp` only for the real API (`lib/core/push/firebase_setup.dart`).
+- **Behind `features.push_notifications`** from `/app-config`. While it's `false` the app doesn't ask for permission and gets no FCM token (auto-init is off on both platforms).
+- **The app asks after an order** (06): the in-app sheet, then the system prompt. On Android you can also turn notifications on in the phone's settings; the app notices when it comes back to the foreground.
+- **Debug builds print the token** to the log as `FCM token: …`, for "Send test message" in the Firebase console.
+- **A tapped push opens Order details** for its `order_id` custom data, whatever the `event`.
+- **iOS still needs:** the Apple Push Notifications key (`.p8`) uploaded in Firebase → Project settings → Cloud Messaging, and a real iPhone. `Runner.entitlements` has `aps-environment = development`; Xcode switches it to production when it exports for the App Store.
+
 ## Tests and checks
 
 ```sh

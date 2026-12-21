@@ -20,6 +20,10 @@ class DevicePushService implements PushService {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final PushMessaging _messaging;
+
+  /// The FCM side, for tests.
+  @visibleForTesting
+  PushMessaging get messaging => _messaging;
   final FlutterLocalNotificationsPlugin _plugin;
   final _localTaps = StreamController<PushMessage>.broadcast();
   Future<void>? _initialized;

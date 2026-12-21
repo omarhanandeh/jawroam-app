@@ -76,5 +76,10 @@
 	<!-- Push (Phase 6): no FCM token until the app enables messaging. -->
 	<key>FirebaseMessagingAutoInitEnabled</key>
 	<false/>
+	<!-- Push (Phase 6): lets FCM wake the app for a push. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

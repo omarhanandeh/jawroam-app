@@ -1,11 +1,7 @@
 // FCM through `firebase_messaging` (TASKS T-6.1, T-6.3).
 //
-// WAITING FOR THE FIREBASE FILES (T-6.1): this class is complete but not
-// used yet. `pushServiceProvider` gives `DevicePushService` an
-// `UnconfiguredPushMessaging` until `lib/firebase_options.dart`,
-// `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`
-// exist; then it calls `Firebase.initializeApp` and passes this class
-// instead (see push_service_provider.dart).
+// Used by `pushServiceProvider` once `main()` has started Firebase
+// (firebase_setup.dart).
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -55,7 +51,10 @@ class FirebasePushMessaging implements PushMessaging {
       // registration (`register()` / `onRegistered`), which the backend
       // doesn't use; the token API stays the default and works.
       // ignore: deprecated_member_use
-      return await _messaging.getToken();
+      final token = await _messaging.getToken();
+      // Debug builds only: for "Send test message" in the Firebase console.
+      if (kDebugMode) debugPrint('FCM token: $token');
+      return token;
     } catch (e) {
       debugPrint('FCM token failed: $e');
       return null;

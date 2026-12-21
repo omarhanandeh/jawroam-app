@@ -1,5 +1,7 @@
 plugins {
     id("com.android.application")
+    // Firebase (T-6.1): reads android/app/google-services.json.
+    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -56,6 +58,3 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
-// WAITING FOR THE FIREBASE FILES (T-6.1): once android/app/google-services.json
-// is in place, add `id("com.google.gms.google-services")` to the plugins
-// block above and to android/settings.gradle.kts (version "4.4.2" apply false).
