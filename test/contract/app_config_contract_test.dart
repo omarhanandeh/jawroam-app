@@ -24,6 +24,7 @@ final appConfigContract = RepositoryContract<DioAppConfigRepository>(
         expect(config.minAppVersion.android, min['android']);
         expect(config.features.cardPayment, false);
         expect(config.features.savedCards, false);
+        expect(config.features.pushNotifications, false);
         expect(config.legal.termsUrl, (data['legal'] as Map)['terms_url']);
         final support = data['support'] as Map;
         expect(config.support.whatsappNumber, support['whatsapp_number']);

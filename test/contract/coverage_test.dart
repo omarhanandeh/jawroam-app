@@ -17,6 +17,7 @@ import 'checkout_contract_test.dart' show checkoutContract;
 import 'contract.dart';
 import 'devices_contract_test.dart' show devicesContract;
 import 'orders_contract_test.dart' show ordersContract;
+import 'push_tokens_contract_test.dart' show pushTokensContract;
 import 'tutorials_contract_test.dart' show tutorialsContract;
 
 /// `METHOD /path` → the error codes in its API.md section.
@@ -54,6 +55,7 @@ final List<RepositoryContract<Object?>> allContracts = [
   accountContract,
   checkoutContract,
   ordersContract,
+  pushTokensContract,
 ].cast();
 
 void main() {

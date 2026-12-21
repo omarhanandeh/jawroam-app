@@ -218,7 +218,7 @@ write("app_config.json", ok({
         "ios": "https://apps.apple.com/app/jawroam/id0000000000",
         "android": "https://play.google.com/store/apps/details?id=com.jawroam.app",
     },
-    "features": {"card_payment": False, "saved_cards": False},
+    "features": {"card_payment": False, "saved_cards": False, "push_notifications": False},
     "links": {"devices_url": "https://jawroam.com/ar/devices"},
     "legal": {
         "terms_url": "https://jawroam.com/ar/terms",

@@ -44,10 +44,15 @@ void main() {
 
     test('reads true flags', () {
       final config = RemoteAppConfig.fromJson({
-        'features': {'card_payment': true, 'saved_cards': true},
+        'features': {
+          'card_payment': true,
+          'saved_cards': true,
+          'push_notifications': true,
+        },
       });
       expect(config.features.cardPayment, isTrue);
       expect(config.features.savedCards, isTrue);
+      expect(config.features.pushNotifications, isTrue);
     });
 
     test('missing features → all false', () {
@@ -71,7 +76,11 @@ void main() {
     ]) {
       test('non-boolean flag ${value.runtimeType} $value → false', () {
         final config = RemoteAppConfig.fromJson({
-          'features': {'card_payment': value, 'saved_cards': value},
+          'features': {
+            'card_payment': value,
+            'saved_cards': value,
+            'push_notifications': value,
+          },
         });
         expect(config.features, const FeatureFlags());
       });

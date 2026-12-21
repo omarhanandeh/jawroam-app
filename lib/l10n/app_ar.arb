@@ -1935,6 +1935,50 @@
   "profileLogoutConfirmTitle": "بدك تسجّل خروج؟",
   "profileLogoutConfirmMessage": "رح تحتاج تسجّل دخولك مرة ثانية عشان تشوف طلباتك.",
   "profileDeleteAccount": "حذف الحساب",
+  "pushAskTitle": "بدك نخبرك لما تجهز شريحتك؟",
+  "@pushAskTitle": {
+    "description": "Push explanation sheet on 06 (T-6.5), before the system prompt."
+  },
+  "pushAskBody": "منبعتلك إشعار لما تجهز شريحتك، وإذا صار أي إشي على طلبك.",
+  "@pushAskBody": {
+    "description": "Push explanation sheet body."
+  },
+  "pushAskYes": "آه، خبّروني",
+  "@pushAskYes": {
+    "description": "Push explanation sheet: shows the system prompt."
+  },
+  "pushAskNotNow": "مش هلّق",
+  "@pushAskNotNow": {
+    "description": "Push explanation sheet: asks again at the next order, at most twice in total."
+  },
+  "pushOffTitle": "الإشعارات مطفية",
+  "@pushOffTitle": {
+    "description": "حسابي (11) hint when notifications aren't allowed and the app won't ask again (T-6.8)."
+  },
+  "pushOffBody": "شغّلها عشان نخبرك لما تجهز شريحتك.",
+  "@pushOffBody": {
+    "description": "حسابي hint body."
+  },
+  "pushOffAction": "افتح الإعدادات",
+  "@pushOffAction": {
+    "description": "حسابي hint: opens the system notification settings for the app."
+  },
+  "pushChannelOrders": "الطلبات",
+  "@pushChannelOrders": {
+    "description": "Android notification channel `orders` (API.md §6.6)."
+  },
+  "pushChannelOrdersDescription": "لما تجهز شريحتك أو يتغيّر وضع طلبك",
+  "@pushChannelOrdersDescription": {
+    "description": "Android channel `orders` description."
+  },
+  "pushChannelUsage": "الاستهلاك",
+  "@pushChannelUsage": {
+    "description": "Android notification channel `usage` (data_low)."
+  },
+  "pushChannelUsageDescription": "لما تقرّب باقتك تخلص",
+  "@pushChannelUsageDescription": {
+    "description": "Android channel `usage` description."
+  },
   "profileVersion": "جوروم • الإصدار {version}",
   "@profileVersion": {
     "description": "The app version at the bottom of Profile (11).",

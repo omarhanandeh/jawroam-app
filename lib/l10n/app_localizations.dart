@@ -2534,6 +2534,72 @@ abstract class AppLocalizations {
   /// **'حذف الحساب'**
   String get profileDeleteAccount;
 
+  /// Push explanation sheet on 06 (T-6.5), before the system prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدك نخبرك لما تجهز شريحتك؟'**
+  String get pushAskTitle;
+
+  /// Push explanation sheet body.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبعتلك إشعار لما تجهز شريحتك، وإذا صار أي إشي على طلبك.'**
+  String get pushAskBody;
+
+  /// Push explanation sheet: shows the system prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'آه، خبّروني'**
+  String get pushAskYes;
+
+  /// Push explanation sheet: asks again at the next order, at most twice in total.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هلّق'**
+  String get pushAskNotNow;
+
+  /// حسابي (11) hint when notifications aren't allowed and the app won't ask again (T-6.8).
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مطفية'**
+  String get pushOffTitle;
+
+  /// حسابي hint body.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّلها عشان نخبرك لما تجهز شريحتك.'**
+  String get pushOffBody;
+
+  /// حسابي hint: opens the system notification settings for the app.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعدادات'**
+  String get pushOffAction;
+
+  /// Android notification channel `orders` (API.md §6.6).
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get pushChannelOrders;
+
+  /// Android channel `orders` description.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تجهز شريحتك أو يتغيّر وضع طلبك'**
+  String get pushChannelOrdersDescription;
+
+  /// Android notification channel `usage` (data_low).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستهلاك'**
+  String get pushChannelUsage;
+
+  /// Android channel `usage` description.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تقرّب باقتك تخلص'**
+  String get pushChannelUsageDescription;
+
   /// The app version at the bottom of Profile (11).
   ///
   /// In ar, this message translates to:

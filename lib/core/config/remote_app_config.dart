@@ -38,10 +38,14 @@ class PlatformValues {
   int get hashCode => Object.hash(ios, android);
 }
 
-/// The backend feature flags (PLAN §0.1). Both are `false` in the MVP.
+/// The backend feature flags (PLAN §0.1). All `false` in the MVP.
 @immutable
 class FeatureFlags {
-  const FeatureFlags({this.cardPayment = false, this.savedCards = false});
+  const FeatureFlags({
+    this.cardPayment = false,
+    this.savedCards = false,
+    this.pushNotifications = false,
+  });
 
   /// A missing object, a missing key or a non-boolean value is `false`.
   factory FeatureFlags.fromJson(Object? json) {
@@ -49,6 +53,7 @@ class FeatureFlags {
     return FeatureFlags(
       cardPayment: map['card_payment'] == true,
       savedCards: map['saved_cards'] == true,
+      pushNotifications: map['push_notifications'] == true,
     );
   }
 
@@ -58,14 +63,20 @@ class FeatureFlags {
   /// Saved payment methods (11.5, 11.5a, 11.5.1).
   final bool savedCards;
 
+  /// Push notifications (API.md §5.5, §6.6, TASKS Phase 6). While it's
+  /// `false` the app doesn't ask for permission, doesn't register a token
+  /// and shows no push UI.
+  final bool pushNotifications;
+
   @override
   bool operator ==(Object other) =>
       other is FeatureFlags &&
       other.cardPayment == cardPayment &&
-      other.savedCards == savedCards;
+      other.savedCards == savedCards &&
+      other.pushNotifications == pushNotifications;
 
   @override
-  int get hashCode => Object.hash(cardPayment, savedCards);
+  int get hashCode => Object.hash(cardPayment, savedCards, pushNotifications);
 }
 
 /// Website links, in the request's language.

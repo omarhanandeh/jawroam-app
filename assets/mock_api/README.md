@@ -43,6 +43,7 @@ For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` f
 | `GET /auth/me` | 200 | `auth_me.json` |
 | `PATCH /profile`, `PATCH /settings` | 200 | `profile.json` |
 | `PUT /profile/password`, `POST /account/delete` | 200 | `empty_ok.json` |
+| `POST /push-tokens`, `DELETE /push-tokens` | 200 | `empty_ok.json` |
 | `GET /checkout/options` | 200 | `checkout_options.json` (no code), `checkout_options_coupon.json` (with a code), `checkout_options_unavailable.json` |
 | `POST /orders` | **201** | `orders_create.json` (no code), `orders_create_coupon.json` (`SAVE10`) |
 | `GET /esims` | 200 | `esims_list.json` (page 1, `has_more: true`), `esims_list_page2.json`, `esims_empty.json` |

@@ -29,6 +29,7 @@ import '../../../core/widgets/whatsapp_fab.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/order.dart';
 import '../../esims/presentation/install_polling.dart';
+import '../../notifications/presentation/push_permission_sheet.dart';
 import 'order_polling_controller.dart';
 import 'widgets/checkout_sections.dart' show CheckoutCard;
 import 'widgets/order_result_widgets.dart';
@@ -48,6 +49,15 @@ class PaymentPendingPage extends ConsumerStatefulWidget {
 class _PaymentPendingPageState extends ConsumerState<PaymentPendingPage>
     with WidgetsBindingObserver, PollingVisibility {
   bool _left = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Right after `POST /orders`: maybe ask for notifications (T-6.5).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) askForPushAfterOrder(context, ref, widget.orderId);
+    });
+  }
 
   @override
   OrderPoller get poller =>

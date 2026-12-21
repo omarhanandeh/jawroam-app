@@ -13,6 +13,12 @@ Future<void> main() async {
     loadClientInfo(),
     SharedPreferences.getInstance(),
   ).wait;
+  // WAITING FOR THE FIREBASE FILES (T-6.1): in real-API builds only
+  // (`!AppConfig.useMockApi`), call
+  // `await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);`
+  // here, then switch pushServiceProvider to FirebasePushMessaging()
+  // (lib/core/push/push_service_provider.dart). Mock builds and tests never
+  // touch Firebase.
   runApp(
     ProviderScope(
       overrides: [

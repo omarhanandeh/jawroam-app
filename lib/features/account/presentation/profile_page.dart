@@ -37,6 +37,7 @@ import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../notifications/presentation/push_off_hint.dart';
 import 'delete_account_dialog.dart';
 import 'language_sheet.dart';
 import 'profile_controller.dart';
@@ -96,6 +97,7 @@ class ProfilePage extends ConsumerWidget {
           ?.awaitingPayment;
       children = [
         _ProfileCard(user: user),
+        if (watchPushOffHint(ref)) const PushOffHint(),
         MenuList(
           children: [
             MenuTile(

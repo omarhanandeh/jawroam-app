@@ -898,6 +898,8 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
 - **Tap handling is generic** (decided 2026-12-21). Any push with an `order_id` opens that order, whatever its `event` or `type`, including events this app version doesn't know, so the server can add events later (for example an expiry reminder) with no app update. A push without an `order_id` just opens the app.
 - **The Firebase files are committed** (decided 2026-12-21): `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` and `lib/firebase_options.dart`. They aren't secrets; the API keys are restricted in the Google Cloud console.
 
+**Progress (2026-12-21):** everything that doesn't need the Firebase files or a real iPhone is built and tested (T-6.2, T-6.5 to T-6.8 done). T-6.3 and T-6.4 are written and tested with the mock service, but stay open until T-6.1: `lib/core/push/firebase_push_messaging.dart` is ready and not wired yet, and the channels and foreground display need checking on a phone. The files differ a little from the plan: the service is `push_service.dart` (interface, `MockPushService`), `device_push_service.dart` (permission, channels and foreground display with `flutter_local_notifications`, shared by Android and iOS) and `firebase_push_messaging.dart` (FCM only); taps are routed in `push_controller.dart`. Already in place for T-6.1: the packages, `POST_NOTIFICATIONS`, auto-init off (manifest and `Info.plist`), `default_notification_channel_id = orders`, core library desugaring and `compileSdk` 37 (`flutter_local_notifications` 23 needs it). Each remaining step is marked `WAITING FOR THE FIREBASE FILES (T-6.1)` in the code.
+
 - [ ] **T-6.1: Firebase and native setup**
   - **Files:** `pubspec.yaml` (`firebase_core`, `firebase_messaging`, `flutter_local_notifications`, latest stable versions for this Flutter); `lib/firebase_options.dart` (from `flutterfire configure`, project `jawroam-5a426`); `android/app/google-services.json`; `ios/Runner/GoogleService-Info.plist`; `android/app/build.gradle.kts` and `android/settings.gradle.kts` (Google services plugin); `android/app/src/main/AndroidManifest.xml` (`POST_NOTIFICATIONS`, `default_notification_channel_id = orders`, `default_notification_icon`, `default_notification_color`, auto-init off); `android/app/src/main/res/drawable*/ic_stat_notification` (monochrome small icon); `ios/Runner/Runner.entitlements` (`aps-environment`); `ios/Runner/Info.plist` (`UIBackgroundModes: remote-notification`, auto-init off); the Runner target's Push Notifications capability; `README.md` (a "Push notifications" section).
   - **By hand first (owner):**
@@ -911,7 +913,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
     - The iOS build compiles with the capability; a real iPhone gets a test message once the Apple Push Notifications key is in Firebase.
     - `USE_MOCK_API=true` builds and `flutter test` don't touch Firebase.
 
-- [ ] **T-6.2: Push flag, push-token repository, fixtures and contract**
+- [x] **T-6.2: Push flag, push-token repository, fixtures and contract**
   - **Files:** `lib/core/config/remote_app_config.dart` (`FeatureFlags.pushNotifications`, `push_notifications == true`, else `false`); `lib/features/notifications/data/push_tokens_repository.dart` (interface, `MockPushTokensRepository` that records calls, `DioPushTokensRepository`, provider): `register({token, platform, locale, appVersion})` → `POST /push-tokens`, `remove()` → `DELETE /push-tokens`; `tool/gen_mock_fixtures.py` (`app_config.json` gets `features.push_notifications: false`); `test/contract/push_tokens_contract_test.dart` (added to `allContracts` in `coverage_test.dart`, with 422 `validation_failed`); `test/mock_api/fixtures_test.dart` (`POST /push-tokens` and `DELETE /push-tokens` → `empty_ok.json`); `assets/mock_api/README.md`.
   - **Screens:** none. **API:** §3.1, §5.5, §5.6. **Depends on:** T-0.10, T-R.1.
   - **Done when:** `test/contract/coverage_test.dart` and `test/mock_api/fixtures_test.dart` pass (they fail today because §5.5–5.6 and §10 list the two endpoints), `--check` passes, and the flag parses `true`, `false`, missing and invalid values (missing and invalid read as `false`).
@@ -932,7 +934,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
   - **Screens:** none. **API:** §6.6. **Depends on:** T-6.3.
   - **Done when:** on an Android 13+ phone, an `esim_ready` push lands in "Orders" and a `data_low` push in "Usage", in both app states, and tests cover the channel choice and the refresh.
 
-- [ ] **T-6.5: Asking for permission after the first purchase**
+- [x] **T-6.5: Asking for permission after the first purchase**
   - **Files:** `lib/core/push/push_permission.dart` (`asked` flag in `SharedPreferences`); the order-received flow (06, `payment_pending_page.dart`); ARB strings.
   - **When:** once, the first time an order is created (`POST /orders` succeeds and 06 opens), and only when the flag is `true`. **Never on launch.** Android 12 and below have no runtime prompt (notifications are on by default), so the app goes straight to registering.
   - **How** (decided 2026-12-21):
@@ -944,7 +946,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
   - **Screens:** 06. **API:** none directly. **Depends on:** T-6.3, T-3.9.
   - **Done when:** widget tests with the fake service cover: flag off (no sheet), already allowed (no sheet, registers), "آه، خبّروني" then granted (registers) or denied (no register, hint shown, never asked again), "مش هلّق" once (asked again at the next order) and twice (never again).
 
-- [ ] **T-6.6: Token registration lifecycle**
+- [x] **T-6.6: Token registration lifecycle**
   - **Files:** `lib/core/push/push_registrar.dart` (listens to the session, the locale, the permission and token refresh); `lib/core/session/session_provider.dart` (logout); tests.
   - **Registers** (`POST /push-tokens` with the FCM token, `platform` and `app_version` from `ClientInfo`, `locale` from the locale provider) when the flag is `true`, the user is signed in and notifications are allowed:
     - after login (10), sign-up (10.1.2) and a password reset that signs in (10.3), all through `SessionNotifier.signIn`;
@@ -960,7 +962,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
   - **Screens:** 00, 10, 10.1.2, 10.3, 11, 11.3. **API:** §5.5, §5.6. **Depends on:** T-6.2, T-6.3, T-2.3, T-5.4.
   - **Done when:** tests with the fake service and the mock repository cover each trigger above, the order "DELETE then logout", and that nothing is sent while the flag is `false`, while signed out, or while permission is denied.
 
-- [ ] **T-6.7: Opening the order from a tapped notification**
+- [x] **T-6.7: Opening the order from a tapped notification**
   - **Files:** `lib/core/push/push_router.dart`; `lib/app/router.dart` (if needed); tests.
   - **The three cases:** app killed (`getInitialMessage()`), in the background (`onMessageOpenedApp`), in the foreground (the local notification's response on Android; `onMessageOpenedApp` on iOS).
   - **What opens:** Order details for `order_id` (`/esims/{id}`, under the شرائحي tab, so back returns to the list), for **any** event, known or not. It waits for Splash (config, update check, session restore); update-required still wins. Signed out (decided 2026-12-21): login with `from=/esims/{id}`, then the order. Order details loads `GET /esims/{id}` and shows its own not-found state for an order of another account. No `order_id`: the app just opens.
@@ -968,7 +970,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
   - **Screens:** 11.1, 11.1.1a/b/c. **API:** §6.6, §6.5. **Depends on:** T-6.3, T-6.4.
   - **Done when:** widget tests with the fake service open the right order for each case, for each event in §6.6 and for an unknown event, a signed-out tap goes through login, and a payload without a valid `order_id` does nothing.
 
-- [ ] **T-6.8: "Notifications are off" hint in حسابي**
+- [x] **T-6.8: "Notifications are off" hint in حسابي**
   - **Files:** `lib/features/account/presentation/profile_page.dart`, a small widget; ARB strings.
   - **What it shows:** only when the flag is `true`, the user is signed in, notifications aren't allowed, and the app won't ask again (the system prompt was shown, or "مش هلّق" twice): a short line saying notifications are off, so we can't tell them when their eSIM is ready, with "Open settings", which opens the system notification settings for the app (`app_settings`, decided 2026-12-21). It disappears when permission is on again (checked on resume). No Stitch frame: built from the existing card and text-button styles.
   - **Screens:** 11. **API:** none. **Depends on:** T-6.5, T-5.2.

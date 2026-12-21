@@ -334,6 +334,8 @@ void main() {
       'GET /checkout/options': 'checkout_options.json',
       'POST /orders': 'orders_create.json',
       'GET /esims/{id}': 'esim_ready.json',
+      // §10's "A tapped push" row: the same endpoint (§6.6).
+      'GET /esims/{order_id}': 'esim_ready.json',
       'POST /auth/login': 'auth_login.json',
       'POST /auth/register': 'auth_register.json',
       'POST /auth/otp/send': 'auth_otp_send.json',
@@ -348,6 +350,8 @@ void main() {
       'PATCH /profile': 'profile.json',
       'PATCH /settings': 'profile.json',
       'PUT /profile/password': 'empty_ok.json',
+      'POST /push-tokens': 'empty_ok.json',
+      'DELETE /push-tokens': 'empty_ok.json',
     };
 
     final doc = File('docs/API.md').readAsStringSync();
@@ -922,7 +926,11 @@ void main() {
         'legal',
         'support',
       });
-      expect(data['features'], {'card_payment': false, 'saved_cards': false});
+      expect(data['features'], {
+        'card_payment': false,
+        'saved_cards': false,
+        'push_notifications': false,
+      });
       expect((data['links'] as Json)['devices_url'], isA<String>());
       expectKeys(data['support'], {
         'whatsapp_number',

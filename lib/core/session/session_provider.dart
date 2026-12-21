@@ -245,11 +245,31 @@ class SessionNotifier extends Notifier<SessionState> {
     );
   }
 
-  /// Logs out on the user's request: deletes the token on the server
-  /// (`POST /auth/logout`) when it can, then clears everything with
+  final List<Future<void> Function()> _beforeLogout = [];
+
+  /// Adds [hook] to run at the start of [logout], while still signed in
+  /// (the push registrar's `DELETE /push-tokens`). A failed or slow hook
+  /// never keeps the user signed in. Returns a function that removes it.
+  void Function() addBeforeLogout(Future<void> Function() hook) {
+    _beforeLogout.add(hook);
+    return () => _beforeLogout.remove(hook);
+  }
+
+  /// Logs out on the user's request: runs the [addBeforeLogout] hooks
+  /// (this device's `DELETE /push-tokens`), deletes the token on the
+  /// server (`POST /auth/logout`) when it can, then clears everything with
   /// [signOut]. A failed or slow request doesn't keep the user signed in.
   Future<void> logout() async {
     if (state is SessionSignedIn) {
+      // The hooks first, while the token still works: this device's push
+      // token (API.md §5.6). The server removes it with the token anyway.
+      for (final hook in List.of(_beforeLogout)) {
+        try {
+          await hook().timeout(restoreWait);
+        } catch (e) {
+          debugPrint('Before-logout step failed: $e');
+        }
+      }
       try {
         await _auth.logout().timeout(restoreWait);
       } catch (e) {

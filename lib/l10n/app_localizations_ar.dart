@@ -1523,6 +1523,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileDeleteAccount => 'حذف الحساب';
 
   @override
+  String get pushAskTitle => 'بدك نخبرك لما تجهز شريحتك؟';
+
+  @override
+  String get pushAskBody =>
+      'منبعتلك إشعار لما تجهز شريحتك، وإذا صار أي إشي على طلبك.';
+
+  @override
+  String get pushAskYes => 'آه، خبّروني';
+
+  @override
+  String get pushAskNotNow => 'مش هلّق';
+
+  @override
+  String get pushOffTitle => 'الإشعارات مطفية';
+
+  @override
+  String get pushOffBody => 'شغّلها عشان نخبرك لما تجهز شريحتك.';
+
+  @override
+  String get pushOffAction => 'افتح الإعدادات';
+
+  @override
+  String get pushChannelOrders => 'الطلبات';
+
+  @override
+  String get pushChannelOrdersDescription =>
+      'لما تجهز شريحتك أو يتغيّر وضع طلبك';
+
+  @override
+  String get pushChannelUsage => 'الاستهلاك';
+
+  @override
+  String get pushChannelUsageDescription => 'لما تقرّب باقتك تخلص';
+
+  @override
   String profileVersion(String version) {
     return 'جوروم • الإصدار $version';
   }

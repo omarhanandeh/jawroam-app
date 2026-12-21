@@ -1514,6 +1514,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteAccount => 'Delete account';
 
   @override
+  String get pushAskTitle => 'Want us to tell you when your eSIM is ready?';
+
+  @override
+  String get pushAskBody =>
+      'We’ll send you a notification when your eSIM is ready, or if anything changes with your order.';
+
+  @override
+  String get pushAskYes => 'Yes, notify me';
+
+  @override
+  String get pushAskNotNow => 'Not now';
+
+  @override
+  String get pushOffTitle => 'Notifications are off';
+
+  @override
+  String get pushOffBody =>
+      'Turn them on so we can tell you when your eSIM is ready.';
+
+  @override
+  String get pushOffAction => 'Open settings';
+
+  @override
+  String get pushChannelOrders => 'Orders';
+
+  @override
+  String get pushChannelOrdersDescription =>
+      'When your eSIM is ready or your order changes';
+
+  @override
+  String get pushChannelUsage => 'Usage';
+
+  @override
+  String get pushChannelUsageDescription => 'When your data is running low';
+
+  @override
   String profileVersion(String version) {
     return 'Jawroam • Version $version';
   }
