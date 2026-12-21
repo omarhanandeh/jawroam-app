@@ -790,12 +790,207 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 
 ---
 
+## Group 9: Push notifications (FCM) *(built 2026-12-21 on `mobile-v1`, not committed or deployed)*
+
+This group comes after the MVP. The contract is in API.md §3.1 (`features.push_notifications`), §5.5–5.6 (push tokens) and §6.6 (events, texts and payload).
+
+**Scope (v1):** six kinds of push, all about the user's own orders: eSIM ready, a CliQ payment reminder, order rejected, order cancelled, order failed, and data almost used up (80 %). **No marketing pushes**; the existing SMS stay exactly as they are. Android and iOS, through the FCM HTTP v1 API. Firebase project: `jawroam-5a426`.
+
+**What the base branch already has** (checked on `mobile-v1` at `411fe49`, reading only):
+
+- **A queue worker runs today.** `QUEUE_CONNECTION=database` (`.env.example`), with Supervisor (`docker/supervisor/laravel-worker.conf`): 2 workers on `orders,default` and 2 on `webhooks`, `--tries=3`. `config/queue.php` has `after_commit = true` and `retry_after = 180`. The scheduler runs `queue:retry all` daily at 03:00, so **a failed push job would be retried hours later**; every push therefore has a 3-hour stale guard (B-9.7). No new queue or worker: push jobs use `default`.
+- **"Success" has one writer.** `orders.status = 'success'` (`OrderStatus::Success`) is set only by `Order::markSuccess()`, through the compare-and-set `transitionFromNonTerminal()`. Admin approval (`CliqOrderService::approve()`) only starts provisioning: the order is `processing` until the provider delivers. An admin retry of a failed order also ends in `markSuccess()`.
+- **Roamify can reach `success` before the LPA arrives** (`RoamifyProvisionOrderJob` polls; `Order::storeActivationCode()` stores it later), as the WhatsApp "eSIM ready" message already handles.
+- **There's no "I've sent the transfer" step.** A customer can't mark a CliQ transfer as sent, on the website or in the app. `CliqOrderService::markPaid()` is an admin or agent action, allowed only on **approved** orders, and records `paid_at`. So nothing a customer does can stop the payment reminder; only the order moving on does.
+- **Usage is synced automatically**, by four paths:
+  - Scheduled pulls, **every 3 hours** each (`app/Console/Kernel.php`): `esim:sync-usage` (writes in `EsimUsageSyncService::store()`) and `roamify:sync-usage` (writes in `RoamifyUsageSyncService::store()`). Neither checks the 80 % rule today.
+  - Webhooks: eSIM Access `DATA_USAGE` (`ProcessDataUsageWebhook`, which re-reads the numbers from the provider) and Roamify `esim.usage` (`ProcessRoamifyWebhook::usage()` → `RoamifyUsageSyncService::record()`, about every 4 hours per active eSIM). Both run the 80 % rule for the SMS (`LOW_DATA_THRESHOLD_PERCENT = 80.0`, `SmsOnceGuard`).
+- **There's no per-device row.** `user_devices` is a log of sightings: `UserDeviceRecorder` writes a new row on each login or Quick Install, and `model:prune` deletes rows after 180 days. What maps one-to-one to an app install is its **Sanctum token** (one per device, max 5 per user, B-3.3).
+- **Status changes don't fire model events.** `Order::mark*()` and `CliqOrderService::reject()` update with the query builder, so an Eloquent observer would miss them. The push hooks are called explicitly next to the existing side effects, like `queueEsimReadyWhatsApp()`.
+- **Every Sanctum token deletion is a query-builder delete** (`MobileTokens::revokeCurrent/revokeOthers/revokeAll`, the 6th-token prune), so `ON DELETE CASCADE` from push tokens removes the push token on logout, password change and reset, account deletion and pruning, with no code in those paths.
+
+### Push decisions (approved 2026-12-21)
+
+| ID | Decision | Tasks |
+|---|---|---|
+| **P1** | A push token belongs to one user and one Sanctum token (`push_tokens.personal_access_token_id`, unique, cascade on delete). `user_device_id` is nullable and only records the latest login sighting, set null when that row is pruned. | B-9.2, B-9.3 |
+| **P2** | Library: **`google/auth`** (official Google library, v1.56, PHP `^8.1`, Guzzle `^7.8.2`, which the lock already satisfies at 7.10.0) for the OAuth token, and Laravel's `Http` client for the FCM v1 call. Not `kreait/laravel-firebase`: its last Laravel 10 release is 5.10.0 (2024-11); 6.x and later need Laravel 11+. | B-9.5 |
+| **P3** | Switch: `config('mobile.features.push_notifications')`, env `MOBILE_FEATURE_PUSH_NOTIFICATIONS`, default `false`. When it's `false`, the app doesn't ask for permission or register, and the server queues and sends nothing. The two endpoints work either way. | B-9.1, B-9.7 |
+| **P4** | Every order that `GET /esims` lists for the user gets pushes (`customer_user_id` = the user, unpaid card checkouts excluded): app orders, website orders and agent orders linked to the customer. | B-9.8 |
+| **P5** | `esim_ready` is sent only after the order **becomes `success`**, never at approval or earlier. If the LPA isn't there yet at that moment (Roamify), it waits until `storeActivationCode()` stores it, so the push never arrives before the eSIM can be installed. CliQ orders get the "approved" wording; other orders the normal one. | B-9.6, B-9.8 |
+| **P6** | `payment_reminder`: CliQ only, once per order, **1 hour** after the order was created, only if the order is still `awaiting_payment` then. | B-9.9 |
+| **P7** | `order_failed` is sent **10 minutes** after the failure, only if the order is still failed then. Its text promises nothing about money. | B-9.6, B-9.8 |
+| **P8** | `data_low`: data plans only (never `is_unlimited` or `data_type 2`), checked on all four usage paths (both webhooks and both 3-hourly syncs). One shared guard per top-up cycle, so it's sent once whichever path sees it first. Push only; the SMS code isn't touched. | B-9.10 |
+| **P9** | Suspended users get nothing. **Every event has a 3-hour stale guard.** One push per event per order (per top-up cycle for `data_low`). | B-9.7 |
+| **P10** | The text is in the locale the app sent with the token (`push_tokens.locale`). The app registers again when the user changes the language. | B-9.3, B-9.6 |
+| **P11** | *(2026-12-21)* **Top-up stays on WhatsApp for v1.** No top-up and no CliQ top-up in the app. The customer asks on WhatsApp, and the team tops up from the **agent portal** (Orders → the order → Top Up), signed in as the main store: `POST /api/v1/orders/{order}/topup` (`Agent\TopUpController`), `TopUpService::start()` charges the main store wallet, then `provision()` (eSIM Access) or `RoamifyTopUpJob`. The admin portal has no top-up action; its "top-up requests" are agent wallet funding. | B-9.13, B-9.14 |
+| **P12** | `data_low` has three texts: **rechargeable** (top up the same eSIM on WhatsApp), **not rechargeable** (buy a new plan in the app) for Roamify `with_top_up = false` and every daily-limit plan, and **neutral** (no top-up advice) when the provider can't tell. eSIM Access is checked live in the send job (the TOPUP package list for the ICCID, cached 6 hours). | B-9.13 |
+| **P13** | `topup_ready` on every delivered top-up, whichever path (agent portal, website card, Roamify job, reconciler): one hook in `TopUpService::succeed()`, once per top-up, wrapped so it can never affect the top-up, the wallet or a refund. Arabic day counts agree with the number (يوم واحد، يومين، 3–10 أيام، 11+ يوم) in every push. | B-9.14 |
+| **P14** | The eSIM Access top-up flag is fixed from real data, not guessed: recorded `/open/package/list` responses use **`supportTopUpType`**. `esim.can_top_up` follows the same rules as the push and never calls a provider. | B-9.12, B-9.15 |
+
+### Tasks
+
+- [x] **B-9.1: Config and the `/app-config` switch**
+  - **Files:** `config/mobile.php` (`features.push_notifications` from `MOBILE_FEATURE_PUSH_NOTIFICATIONS`, default `false`; `push.credentials` from `MOBILE_FCM_CREDENTIALS`, the absolute path of the service account JSON, default `null`; `push.project_id` from `MOBILE_FCM_PROJECT_ID`, default `null`), `app/Http/Resources/Mobile/AppConfigResource.php` (adds `features.push_notifications`).
+  - The config only holds the **path**. Nothing reads the file at config time, and no code, test or log ever prints its contents.
+  - **API:** §3.1. **Depends on:** B-1.7.
+  - **Done when:** the config test confirms `false` / `null` with no env set and a real boolean when set; the `/app-config` test checks the new key, `false` by default.
+
+- [x] **B-9.2: Migration `push_tokens`**
+  - **Files:** `database/migrations/<date>_create_push_tokens_table.php`, `app/Models/PushToken.php`, a `pushTokens()` relation on `User`.
+  - **Columns:** `id`; `user_id` (FK `users`, cascade on delete); `personal_access_token_id` (FK `personal_access_tokens`, **unique**, cascade on delete); `user_device_id` (nullable FK `user_devices`, null on delete); `token` (text, the FCM registration token); `token_hash` (char 64, `sha256` of `token`, **unique**); `platform` (string 10); `locale` (string 5); `app_version` (string 20); `last_registered_at`; timestamps.
+  - The model hides `token` from arrays and JSON, and never logs it.
+  - **Migration:** one new table; rolls back. **Depends on:** B-3.1.
+  - **Done when:** it runs up and down on `laravel_test`, and a test deletes a Sanctum token with a query-builder delete and finds the push token gone.
+
+- [x] **B-9.3: `POST /push-tokens` and `DELETE /push-tokens`**
+  - **Files:** `Mobile/Account/PushTokenController` (`store`, `destroy`), `Requests/Mobile/RegisterPushTokenRequest.php` (extends `MobileFormRequest`), `app/Support/Mobile/PushTokens.php`, routes behind `auth.mobile`, field names and messages in `lang/{ar,en}/mobile.php`.
+  - **What `store` does** (an idempotent upsert, in one transaction):
+    - Validates `token` (required string, max 4096), `platform` (`in:ios,android`), `locale` (`in:ar,en`), `app_version` (semver, max 20).
+    - Deletes any other row with the same `token_hash` (the phone was signed in to another account, or the token moved to a new Sanctum token), then writes or updates the row for the **current** Sanctum token. One FCM token is never held by two users.
+    - Sets `user_device_id` to the user's latest `user_devices` row and `last_registered_at = now()`.
+    - Returns 200 with `data: {}`.
+  - **What `destroy` does:** deletes the row of the current Sanctum token, if any; 200 with `data: {}` either way. No body.
+  - **API:** §5.5, §5.6. **Depends on:** B-9.2, B-3.3.
+  - **Done when:** tests cover a first registration; the same call twice (one row); a token refresh (row updated); the same FCM token from a second user (moves to them); a locale change; each field rule in ar and en; `destroy` with and without a row; a guest (401); and the sweep test lists both routes as protected.
+
+- [x] **B-9.4: Removal on logout, password change, reset and account deletion**
+  - **Files:** `app/Services/Customer/CustomerAccountDeletion.php` (also deletes the user's `push_tokens` inside its transaction: the cascade already does it, this makes it explicit); tests only for the other paths.
+  - **Depends on:** B-9.3, B-5.7.
+  - **Done when:** tests show the push token gone after `POST /auth/logout` (only that device's), `PUT /profile/password` (all but the current device's), `POST /auth/reset-password` (all), `POST /account/delete` (all) and the 6th-login prune (that device's).
+
+- [x] **B-9.5: FCM client**
+  - **Files:** `composer.json` / `composer.lock` (`google/auth:^1.56`), `app/Support/Mobile/Push/FcmClient.php`, `app/Support/Mobile/Push/FcmResult.php`.
+  - **What it does:**
+    - Gets an OAuth access token with `Google\Auth\Credentials\ServiceAccountCredentials` for the scope `https://www.googleapis.com/auth/firebase.messaging`, from the file at `config('mobile.push.credentials')`, and caches it in Laravel's cache until 5 minutes before it expires.
+    - Sends one message with `Http::timeout(10)->withToken(...)->post("https://fcm.googleapis.com/v1/projects/{project_id}/messages:send", ...)`.
+    - Maps the answer to `FcmResult`: `sent` (200, keeps the message name); `invalid_token` (404 `UNREGISTERED`, 403 `SENDER_ID_MISMATCH`, 400 `INVALID_ARGUMENT` when the error names `message.token`); `retry` (429, 500, 503, timeouts, with the `Retry-After` seconds when given); `fatal` (401, including `THIRD_PARTY_AUTH_ERROR` when APNs isn't set up, other 400s, missing credentials or project id). A `fatal` result never deletes the token.
+    - Logs only the result, the HTTP status, the FCM error code and the push token's id: never the FCM token, the access token, the message body or the credentials.
+  - **Composer:** adds `google/auth` (with `firebase/php-jwt` and `psr/cache`). **Depends on:** B-9.1.
+  - **Done when:** unit tests with `Http::fake()` and a fake credentials object cover each result row, `Retry-After`, the access token being fetched once for two sends, and nothing secret in the logs. No test reads a real credentials file or calls Google. The suite also runs inside Docker on PHP 8.2.
+
+- [x] **B-9.6: Push messages**
+  - **Files:** `app/Support/Mobile/Push/OrderPushMessage.php`, the `push.*` keys in `lang/{ar,en}/mobile.php`.
+  - **What it builds,** for one event, one order and one push token, the FCM v1 `message` from API.md §6.6:
+    - `notification.title` and `body` in the token's locale;
+    - `data` (`type = order`, `event`, `order_id`, all strings);
+    - `android.priority = HIGH`, `android.notification.channel_id` (`usage` for `data_low`, `orders` for the rest) and `tag = order-{id}`;
+    - `apns.headers.apns-collapse-id = order-{id}` and `apns.payload.aps.sound = default`.
+  - `esim_ready` picks the CliQ text when `Order::isCliq()`, the normal text otherwise (P5).
+  - `:destination` is the order's destination name in the token's locale (B-6.1 `OrderPackage`), falling back to the package name. `:remaining` is formatted like the app does (for example `1.2 GB`), with Western digits.
+  - **Texts:** exactly the table in API.md §6.6, in Jordanian Arabic and plain English. `data_low` gives no percentage (approved 2026-12-21): the first reading may already be past 80 %.
+  - **Depends on:** B-6.1.
+  - **Done when:** a key-by-key test for each event in both locales, including both `esim_ready` variants; every `data` value is a string; `push.*` has no formal phrasing ("يرجى", "يجب أن", "حقل") and the same keys in both languages (`OrderPushMessageTest`).
+
+- [x] **B-9.7: Migration `push_deliveries`, the planner and the send job**
+  - **Files:** `database/migrations/<date>_create_push_deliveries_table.php`, `app/Models/PushDelivery.php` (`MassPrunable`, 90 days), `app/Support/Mobile/Push/PushPlanner.php`, `app/Jobs/Mobile/SendPushJob.php`, `app/Console/Kernel.php` (prune daily).
+  - **Columns:** `id`; `user_id`; `order_id` (nullable); `push_token_id` (nullable FK, null on delete); `event` (string 30); `dedupe_key` (string 100: `order:{id}:{event}`, or `order:{id}:data_low:{cycle}`); `params` (json: `remaining_bytes` for `data_low`); `status` (`queued` / `sent` / `invalid_token` / `failed` / `skipped`); `attempts`; `error_code` (nullable); `fcm_message_id` (nullable); `sent_at`; timestamps; an index on `dedupe_key`; **unique (`dedupe_key`, `push_token_id`)**.
+  - **`PushPlanner::plan(Order $order, string $event, string $dedupeKey)`**, shared by every event:
+    - Does nothing when the switch is off, the order has no `customer_user_id` or isn't one `GET /esims` would list (P4), the user isn't active (P9), or the user has no push token.
+    - **Once per event:** does nothing when any `push_deliveries` row with that `dedupe_key` exists. Otherwise inserts one row per push token with `insertOrIgnore` (the unique index stops two paths racing on the same device) and dispatches `SendPushJob` for each new row.
+  - **`SendPushJob(deliveryId)`**, on `default`:
+    - `tries = 5`, `backoff = [10, 60, 300, 900]`, `retryUntil = +3 hours`, `timeout = 30`.
+    - Before sending: `skipped` when the switch is off, **the delivery is older than 3 hours** (so the 03:00 `queue:retry all` never sends a stale push), the push token is gone, the user is no longer active, or the event no longer holds (the order's app status changed, B-9.8 and B-9.9).
+    - `sent` → stores the message id. `invalid_token` → deletes the `PushToken` row. `retry` → `release()` after the larger of the backoff and `Retry-After`. `fatal` → `failed`, one warning log, no retry. `failed()` marks the row `failed`.
+    - One job per device, so a retry never sends twice to a device that already got it.
+  - **Migration:** one new table; rolls back. **Depends on:** B-9.2, B-9.5, B-9.6.
+  - **Done when:** tests with a fake `FcmClient` cover each result, the token pruned on `invalid_token`, release with `Retry-After`, the 3-hour stale skip, the switch off, a deleted token, a suspended user (nothing planned, and `skipped` when suspended after planning), and a second `plan()` for the same key adding nothing.
+
+- [x] **B-9.8: Order status pushes (`esim_ready`, `order_rejected`, `order_cancelled`, `order_failed`)**
+  - **Files:** `app/Support/Mobile/Push/OrderPushes.php` (`queue(Order $order)`), `app/Jobs/Mobile/PlanOrderPushJob.php`; one-line calls in `Order::markSuccess()` (when it made the transition), `Order::storeActivationCode()` (when it stored the code), `markFailed()` and `markCancelled()` (when they made the transition), `CliqOrderService::reject()` (when it rejected), `Admin\OrderController@cancel` and `@forceCancel` (after the status update), and `RoamifyRefundService::markCancelled()` (a Roamify cancellation once the refund is approved). The other writes of `status = cancelled` are `CustomerCheckoutService::abandon()` and `PaymentProcessor` (an abandoned card checkout): both leave `payment_status = cancelled` on an unpaid HyperPay order, which `GET /esims` hides, so no hook is needed. `failed` is only written by `markFailed()` (and `CancelOrderData` for the provider's own status, not stored as an order status). **No call in `CliqOrderService::approve()`** or anywhere else before `success`.
+  - **`queue()`** does nothing unless the switch is on and the order has `customer_user_id`. Then it dispatches `PlanOrderPushJob(orderId)` with `afterCommit()`, delayed 10 minutes when the order is failed (P7), inside `try/catch` with a warning log. It never throws and never changes what the caller returns.
+  - **`PlanOrderPushJob`** reads the order again and picks the event:
+    - `status = success` (app status `ready` or `active`) **and** an LPA (`install.available`) → `esim_ready`. Success without an LPA → nothing yet; `storeActivationCode()` queues it again once the code is stored (P5). An LPA without `success` → nothing.
+    - App status `cancelled` → `order_rejected` when `cancel_reason = rejected`, else `order_cancelled`.
+    - App status `failed` → `order_failed`.
+    - Anything else → nothing.
+    - Then `PushPlanner::plan($order, $event, "order:{id}:{event}")`.
+  - **Depends on:** B-9.7, B-3.4.
+  - **Done when:** tests cover:
+    - CliQ approval: **nothing at `approve()` or in `processing`**; one `esim_ready` with the CliQ text at `success`, even though `markSuccess()` and `storeActivationCode()` both call the hook;
+    - a card or agent order at `success`: the normal `esim_ready` text;
+    - Roamify `success` before the LPA: nothing at `markSuccess()`, the push at `storeActivationCode()`;
+    - CliQ reject → `order_rejected`; admin cancel and force-cancel → `order_cancelled`;
+    - failed → planned 10 minutes later; failed then retried to `processing` before then → nothing; retried to `success` → `esim_ready`;
+    - an order the app doesn't list (an unpaid card checkout), a linked agent order (pushed), the switch off, an order without `customer_user_id`: as P4;
+    - **FCM down** (`retry` on every call): the CliQ approve and reject endpoints, the admin cancel endpoints and the provider webhooks return exactly what they return today;
+    - the whole existing suite unchanged (the switch is `false` in tests, so the 32 test files using `Queue::fake()` see no new jobs).
+
+- [x] **B-9.9: CliQ payment reminder**
+  - **Files:** `app/Console/Commands/SendPaymentReminders.php` (`push:payment-reminders`), `app/Console/Kernel.php` (every 5 minutes, `withoutOverlapping()`).
+  - **Why a scheduled command:** nothing is added to `CliqCheckoutService::start()`, so the website and app checkout paths don't change, and it still works for orders placed while the switch was off.
+  - **What it does:** nothing when the switch is off. Otherwise it finds CliQ orders (`Order::scopeCliq`) that are still `awaiting_payment` (`MobileOrderStatus::scopeTo(['awaiting_payment'])`), with `customer_user_id` set, created **between 4 hours and 1 hour ago** (1 hour, plus the 3-hour stale guard), and calls `PushPlanner::plan($order, 'payment_reminder', "order:{id}:payment_reminder")`. The send job checks again that the order is still `awaiting_payment`.
+  - **Depends on:** B-9.7, B-3.4.
+  - **Done when:** tests (with the clock moved) cover 59 minutes (nothing), 61 minutes (one reminder), the next run (nothing more), an order approved, rejected or cancelled before the hour (nothing), an order approved after planning but before sending (`skipped`), an order 5 hours old (nothing), a non-CliQ order (nothing), and a suspended user (nothing).
+
+- [x] **B-9.10: "Almost used up" push**
+  - **Files:** `app/Support/Mobile/Push/UsagePushes.php` (`check(Order $order, ?int $totalBytes, ?int $usedBytes)`); called after the reading is stored on all four usage paths, from three places: `ProcessDataUsageWebhook::handle()` (eSIM Access webhook), `EsimUsageSyncService::store()` (eSIM Access sync) and `RoamifyUsageSyncService::updateOrder()`, which both the Roamify sync (`store()`) and the Roamify webhook (`record()`) go through. Inside `try/catch`; the SMS code next to it isn't changed. The unlimited rule is `EsimResource::isUnlimitedPackage()` (made public), the same as `usage.unlimited`.
+  - **What it does:** nothing unless the switch is on, the order has `customer_user_id`, it's activated, it's a data plan (not `is_unlimited`, not `data_type 2`), `total > 0` and used ≥ 80 % (so 100 % counts too). The cycle is the latest successful top-up (`SmsOnceGuard::lastTopUpAt()`), so it re-opens after a top-up. It calls `PushPlanner::plan($order, 'data_low', "order:{id}:data_low:{top-up time or 0}")`, with `:remaining` from the reading. The shared `dedupe_key` is the once-guard: whichever of the four paths sees 80 % first sends it, and the others add nothing.
+  - It runs synchronously inside the sync loop, so it's cheap: the switch and the arithmetic come first, and the database is read only above 80 % (the order is read again then, because the eSIM Access sync loads it with a few columns only).
+  - **Depends on:** B-9.7.
+  - **Done when:** tests cover 79 % (nothing); 80 % from each of the four paths (one push); a webhook then a sync both at 85 % (one push); a top-up then 80 % again (one more); an unlimited plan of each provider (nothing); an order not activated (nothing); and the SMS: its `data_usage_logs.low_data_sms_sent` and `used_up_sms_sent_at` behave exactly as before, and the existing SMS tests pass unchanged.
+
+- [x] **B-9.11: Push lifecycle test**
+  - **Files:** `tests/Feature/Mobile/Push/PushLifecycleTest.php` (tests only).
+  - **What it covers:** register a token through the API, place a CliQ order, move the clock 1 hour (one `payment_reminder`), approve it (provider mocked; nothing), deliver the eSIM (one `esim_ready`, CliQ text), send usage past 80 % by webhook and by sync (one `data_low`), then log out: nothing more is sent. Repeated with a rejected order (one `payment_reminder` if the hour passed, one `order_rejected`). Each push has the right locale and `order_id`.
+  - **Depends on:** B-9.8, B-9.9, B-9.10.
+  - **Done when:** it passes for an eSIM Access package. Roamify is covered by the per-path tests (`DataLowPushTest`, both Roamify paths; `OrderStatusPushTest`, a Roamify success before the LPA).
+
+- [x] **B-9.12: eSIM Access top-up flag (sync fix)**
+  - **Evidence:** the key was never guessed. Recorded responses in `provider_logs` and in a database backup from before 2026-12-01 (when full catalogue responses stopped being stored) show only `supportTopUpType`, about 540,000 times in package items (`packageCode`, `retailPrice`, `unusedValidTime` …) and on every eSIM in `/open/esim/query`. Values against `dataType`: data plans have `1` (6,950) or `2` (289,741), daily plans `1` (33,979) or `3` (209,884). All 47 eSIMs we've topped up have `2`; the 3 eSIMs with `1` never were.
+  - **Files:** `app/DTOs/EsimAccess/EsimPackageData.php` reads `supportTopUpType` (it read `supportTopupType`, so all 3,438 eSIM Access rows had `null`). `app/Http/Resources/Mobile/PackageResource.php`: `topup_supported` now uses `TopUpEligibility::flagAllows()` (set, not `1`, and never a daily-limit plan).
+  - **Website and agents:** no screen uses the column (the agent portal only types it in `packages-browser.tsx`). The agent API's packages answer returns it as `support_topup_type`, which was always `null` and now carries the provider's value.
+  - **Resync:** nothing to run by hand. `sync:esim-packages` runs daily at 06:00 and its upsert already rewrites `support_topup_type` on every package the provider returns, so the first run after deploy fills it. To fill it at once: `php artisan sync:esim-packages`. Packages the provider no longer lists keep `null`; for those, `can_top_up` reads `false` until the push job's live check caches an answer.
+  - **Done when:** `SyncEsimPackagesTest` stores 1, 2, 3 and `null` from `supportTopUpType`, and a resync fills an existing row.
+
+- [x] **B-9.13: `data_low` texts by top-up support**
+  - **Files:** `app/Support/Mobile/TopUpEligibility.php` (`forPush()`); `app/Jobs/Mobile/SendPushJob.php` (`withTopUpAnswer()`, timeout 120 s, below `retry_after` 180 s); `OrderPushMessage` body variants `body`, `body_no_topup`, `body_neutral`; both lang files.
+  - **What it does:** before the first send of a `data_low` push, `forPush()` answers `true` (Roamify `with_top_up = true`, or eSIM Access lists top-up packages), `false` (Roamify `false`, a daily-limit plan without asking the provider, or an empty eSIM Access list) or `null` (the provider failed; Roamify `with_top_up` never stored and Roamify can't be reached). It's stored in `push_deliveries.params.topup`, so a retry and every device use the same text. The eSIM Access answer is cached 6 hours per eSIM; a failure isn't cached.
+  - **Done when:** `DataLowPushTest` covers each text, a daily plan with no provider call, two devices with one provider call, and the stored answer; `OrderPushMessageTest` has every text in both languages.
+
+- [x] **B-9.14: `topup_ready` push**
+  - **Files:** `app/Support/Mobile/Push/TopUpPushes.php` (`queue()`, `params()`), `app/Jobs/Mobile/PlanTopUpPushJob.php`, one line in `TopUpService::succeed()` after the existing top-up SMS, `OrderPushes::stillHolds()` (the top-up is still `success`), `OrderPushMessage::days()`, both lang files.
+  - **What it does:** when `succeed()` makes the transition, `queue()` dispatches `PlanTopUpPushJob` after the commit (nothing with the switch off or without a customer account; it never throws). The job skips a top-up that isn't `success` or was delivered more than 3 hours ago, and plans `topup_ready` with the dedupe key `order:{id}:topup_ready:{topup id}` and `params` `topup_id`, `volume_bytes`, `days` (only for a duration in days) and `unlimited`, from the top-up's `package_snapshot`.
+  - **Done when:** `TopUpReadyPushTest`: one push from the agent portal (both languages), a website card top-up (`ProvisionPaidTopupJob`), the Roamify job and the reconciler; a replayed request, a second `succeed()` and a retried plan job add nothing, a second top-up adds one; a failed top-up, an eSIM without a customer, a 4-hour-old delivery and a top-up no longer `success` send nothing; with the switch off, FCM down or the push code throwing, the agent's answer, the wallet charge and the top-up row are identical, and a refund is unchanged.
+
+- [x] **B-9.15: `esim.can_top_up`**
+  - **Files:** `app/Http/Resources/Mobile/EsimResource.php`, `TopUpEligibility::forDisplay()`.
+  - **What it does:** `false` unless the order is `success` with an ICCID and hasn't expired; Roamify `with_top_up === true`; daily-limit plans `false`; eSIM Access: the cached live answer, else the current package flag (then the snapshot's), else `false`. It never calls a provider, so `GET /esims` never waits.
+  - **WhatsApp number:** the app already has it: `support.whatsapp_number` and `support.whatsapp_url` in `/app-config` (`AppConfigController`, the admin setting `contact.whatsapp_number`, the same as the website's `PublicSettingsController`). No new key.
+  - **Done when:** `CanTopUpTest` covers both providers, flags 1, 2, 3 and `null`, the package row winning over the snapshot, the cached answer, a failure not cached, expired and undelivered orders, and the list; neither provider is called.
+
+**Progress (2026-12-21):** all tasks built on `mobile-v1`, not committed. Tests in `tests/Feature/Mobile/Push/` (105 tests): `PushTokenEndpointsTest`, `PushTokenRemovalTest`, `FcmClientTest`, `OrderPushMessageTest`, `SendPushJobTest`, `OrderStatusPushTest`, `PaymentReminderTest`, `DataLowPushTest`, `PushSafetyTest` (with push on and FCM down, or the push code throwing, the admin CliQ approve and reject, force-cancel, both usage webhooks and checkout answer exactly as with push off) and `PushLifecycleTest`. `AppConfigTest` and `MobileConfigTest` were updated for the new keys. B-9.12 to B-9.15 added `TopUpReadyPushTest` (12), `tests/Feature/Mobile/Esims/CanTopUpTest.php` (15) and two `SyncEsimPackagesTest` tests, and extended `DataLowPushTest` and `OrderPushMessageTest`; `EsimResourceTest` has the new key. Composer added only `google/auth` 1.56.1, `firebase/php-jwt` 7.3.1 and `psr/cache` 3.0.0, resolved inside the PHP 8.2 container.
+
+**Deploy checklist, Group 9:**
+- **Back up the database first.** This group has two migrations.
+- **Firebase** (project `jawroam-5a426`): the Android and iOS apps are added in the console. **iOS pushes need the APNs auth key**, which waits for the Apple Developer account; until it's uploaded, FCM refuses iOS sends (`THIRD_PARTY_AUTH_ERROR`), which are logged as `failed` and never delete the token. A service account with only the **Firebase Cloud Messaging API Admin** role (`roles/firebasemessaging.admin`); its JSON key is placed on the server by the owner, **outside the repository and the web root**, readable by `www-data` only. It's never committed, copied into the repo or pasted anywhere.
+- **Migrations:** `php artisan migrate` (`push_tokens`, `push_deliveries`).
+- **eSIM Access top-up flag:** optional `php artisan sync:esim-packages` right after deploy; otherwise the 06:00 sync fills `support_topup_type`. Check: `select support_topup_type, count(*) from esim_packages where provider = 'esim_access' and is_active = 1 group by 1;` shows 1, 2 and 3, not only `NULL`.
+- **Composer:** `composer install --no-dev` (adds `google/auth`).
+- **Env keys** (names only):
+  - `MOBILE_FEATURE_PUSH_NOTIFICATIONS` (leave `false` for the first deploy)
+  - `MOBILE_FCM_CREDENTIALS` (absolute path of the JSON key)
+  - `MOBILE_FCM_PROJECT_ID` (`jawroam-5a426`)
+- **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Queue and scheduler:** `php artisan queue:restart`, then `supervisorctl status`. No new worker: the jobs use `default`. `php artisan schedule:list` shows `push:payment-reminders` every 5 minutes and the `PushDelivery` prune daily at 04:15. DEPLOY.md has the same steps.
+- **Maintenance:** plain `php artisan down` (no `--render`).
+- **Smoke test** (switch still `false`, then `true` with an Android test phone):
+  ```bash
+  curl -s "${H[@]}" "$BASE/app-config" | jq .data.features             # push_notifications: false
+  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/push-tokens" \
+    -d token='<test-fcm-token>' -d platform=android -d locale=ar -d app_version=1.1.0   # 200
+  curl -s "${H[@]}" "${AUTH[@]}" -X DELETE "$BASE/push-tokens"          # 200
+  ```
+  Then set `MOBILE_FEATURE_PUSH_NOTIFICATIONS=true`, `config:cache`, `queue:restart`, register the test phone again, place a CliQ order and **reject it in the admin panel**: the phone gets `order_rejected` in its locale, and `push_deliveries` shows one `sent` row.
+
+---
+
 ## Post-MVP (not detailed)
 
 - Card payment (HyperPay mSDK): `card` in checkout options, `POST /orders` with `card`, and `POST /orders/{id}/verify`.
 - Saved cards: `/payment-methods`.
-- Top-up: options and checkout for both providers.
-- Notifications inbox and push (FCM).
+- Top-up in the app: options and checkout for both providers. *(v1: WhatsApp and the agent portal, P11.)*
+- Notifications inbox (push notifications are planned in Group 9).
 - Cancel order by the customer.
 - Invoices (`InvoiceService`).
 - Device check API (`SupportedDeviceRepository` behind `/devices`).

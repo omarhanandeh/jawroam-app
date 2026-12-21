@@ -1,6 +1,6 @@
 # Deploying `mobile-v1`
 
-This is one checklist for deploying the whole mobile API (Groups 1–7 in BACKEND_TASKS.md) in a single release. Run it on staging first, then on production. Commands run from the Laravel app root on the server.
+This is one checklist for deploying the whole mobile API (Groups 1–7 and Group 9, push notifications, in BACKEND_TASKS.md) in a single release. Run it on staging first, then on production. Commands run from the Laravel app root on the server.
 
 The smoke tests use the shell variables from BACKEND_TASKS.md "Deploy checklists":
 
@@ -27,7 +27,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
 
 - [ ] **The full suite passes inside Docker on PHP 8.2.31**, the same version as production, apart from the 9 admin image tests that fail in Docker only (see "Server prerequisites"). From `~/esim`, with the compose stack up:
   ```bash
-  docker compose exec app vendor/bin/phpunit -c phpunit.docker.xml
+  docker compose exec app php -d memory_limit=1G vendor/bin/phpunit -c phpunit.docker.xml
   ```
 - [ ] **The env keys are in the server's `.env`.** Only their names are listed here. Never copy values into docs, tickets or chat.
   - `MOBILE_MIN_APP_VERSION_IOS`, `MOBILE_MIN_APP_VERSION_ANDROID`
@@ -37,6 +37,15 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
   - `MOBILE_GLOBAL_REGION_CODES` (optional, read as `config('mobile.global_region_codes')`): the comma-separated `countries.code` values of the region rows the app lists as Global (API.md §2.2). Leave it unset for the default, `GL-139`. Setting it to an empty value means the app has no Global destinations. Check that each code exists as an enabled `REGION` row; a code that isn't there is ignored. Changing it needs `php artisan config:cache` again.
   - `FRONTEND_URL` (read as `config('app.frontend_url')`): it must already be set to the website's URL, because `share_url` and the legal links use it.
   - `SANCTUM_STATEFUL_DOMAINS` isn't needed: Sanctum runs in token mode only.
+  - **Push notifications** (API.md §6.6, BACKEND_TASKS.md Group 9):
+    - `MOBILE_FEATURE_PUSH_NOTIFICATIONS`: leave it unset or `false` for this deploy. It's turned on after the push smoke test below.
+    - `MOBILE_FCM_CREDENTIALS`: the absolute path of the Firebase service account JSON key (see "Firebase" below). Only the path goes in `.env`, never the key's contents.
+    - `MOBILE_FCM_PROJECT_ID`: `jawroam-5a426`.
+- [ ] **Firebase (push notifications).** In the Firebase console, project `jawroam-5a426`:
+  - The Android app and the iOS app are added to the project.
+  - **iOS needs the APNs auth key** (Apple Developer account → Keys → a key with Apple Push Notifications service, uploaded under Project settings → Cloud Messaging → Apple app configuration). Until it's uploaded, FCM refuses every iOS push (`THIRD_PARTY_AUTH_ERROR`): the server logs those as `failed` in `push_deliveries` and keeps the tokens, and Android pushes work normally.
+  - A service account with only the **Firebase Cloud Messaging API Admin** role (`roles/firebasemessaging.admin`), and one JSON key for it.
+  - The owner puts the JSON key on the server, **outside the repository and the web root** (for example `/etc/jawroam/fcm-service-account.json`), owned by `root:www-data` with mode `640`, so the PHP-FPM and queue workers (`www-data`) can read it and nothing else can. It's never committed, copied into the repo, attached to a ticket or pasted anywhere. Nobody reads it during the deploy: `config:cache` stores only the path.
 - [ ] **Admin settings are in place:** `contact.cliq_number` is set and the main store exists. Without them, CliQ checkout returns `cliq_unavailable`. The SMS and WhatsApp credentials are already in `settings`.
 - [ ] **Check the live supported-devices file on the server.** It is edited from the admin (Supported devices), and until this release it was also tracked in git. `git status` alone can hide edits to it: a clone where it has git's `skip-worktree` (or `assume-unchanged`) flag shows it as clean even when it differs (the development clone had `skip-worktree`). From the Laravel root on the server:
   ```bash
@@ -50,7 +59,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
 
 ## Deploy
 
-1. [ ] **Back up the database.** This release has three migrations. Check that the dump finished and isn't empty before going on.
+1. [ ] **Back up the database.** This release has five migrations. Check that the dump finished and isn't empty before going on.
 2. [ ] **Maintenance mode:** run plain `php artisan down`. Don't add `--render`, so the app gets the maintenance JSON envelope rather than an HTML page.
 3. [ ] **Get the code, keeping the live supported-devices file** (one time, for this release). This release stops tracking `storage/data/supported-devices.json` (it's now in `storage/data/.gitignore`; a fresh install copies `database/data/supported-devices.seed.json` there once, when the file is missing). Checking out a commit that untracks a file deletes it from the disk, so copy it aside first. Maintenance mode (step 2) keeps admins from editing it meanwhile.
    ```bash
@@ -65,17 +74,20 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
    git check-ignore -v storage/data/supported-devices.json  # prints the .gitignore rule
    ```
    Check that the restored file belongs to the web server user (as before, for example `www-data`) and that its hash matches the one written down before the deploy (`git hash-object` or `sha1sum`). From now on deploys never touch this file.
-4. [ ] **Composer:** run `composer install --no-dev --optimize-autoloader`. This installs `laravel/sanctum`.
+4. [ ] **Composer:** run `composer install --no-dev --optimize-autoloader`. This installs `laravel/sanctum`, and `google/auth` (with `firebase/php-jwt` and `psr/cache`) for push notifications.
 5. [ ] **Check `personal_access_tokens`:** run `php artisan migrate:status` and confirm `2019_12_14_000001_create_personal_access_tokens_table` shows as run. If it doesn't, the next step creates it.
-6. [ ] **Migrations:** `php artisan migrate --force`. The two new ones are:
+6. [ ] **Migrations:** `php artisan migrate --force`. The new ones are:
    - `2026_12_16_000001_add_source_to_orders_table`: adds nullable `orders.source`. Existing orders stay `null`, meaning website orders.
    - `2026_12_17_000001_add_deleted_at_to_users_table`: adds nullable, indexed `users.deleted_at`.
    - `2026_12_20_000001_create_device_check_misses_table`: a new table for the model codes the device check couldn't match (API.md §7, M3).
+   - `2026_12_21_000001_create_push_tokens_table`: one FCM token per signed-in app device (API.md §7, M4). It cascades from `personal_access_tokens`.
+   - `2026_12_21_000002_create_push_deliveries_table`: the push send log and once-per-event guard (API.md §7, M5).
 
-   Run `php artisan migrate:status` again and confirm all three show as run, and that nothing else is pending.
+   Run `php artisan migrate:status` again and confirm all five show as run, and that nothing else is pending.
 7. [ ] **Caches:** `php artisan config:cache`, then `php artisan route:cache`.
-8. [ ] **Queue:** `php artisan queue:restart`, then check the Supervisor workers are running again (`supervisorctl status`). OTP SMS and WhatsApp messages and provider provisioning after approval are queued jobs.
+8. [ ] **Queue and scheduler:** `php artisan queue:restart`, then check the Supervisor workers are running again (`supervisorctl status`). OTP SMS and WhatsApp messages, provider provisioning after approval and push notifications are queued jobs; push uses the existing `default` queue, so no new worker is needed. Run `php artisan schedule:list` and check that `push:payment-reminders` (every 5 minutes) and the `PushDelivery` prune (daily 04:15) are listed. They do nothing while push is off.
 9. [ ] **Leave maintenance mode:** `php artisan up`.
+   - [ ] **eSIM Access top-up flag** (B-9.12, optional now): `php artisan sync:esim-packages` fills `esim_packages.support_topup_type` from the provider's `supportTopUpType`. Without it, the daily 06:00 sync does the same. Check: `select support_topup_type, count(*) from esim_packages where provider = 'esim_access' and is_active = 1 group by 1;` lists 1, 2 and 3 rather than only `NULL`. The website and the agent portal don't use it. The agent API's packages answer (`GET /api/v1/packages`) returns it as `support_topup_type`, which was always `null` and now carries the provider's value.
 10. [ ] **Device model codes** (for `GET /devices/check`). Dry run first, read the report, then apply:
     ```bash
     php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --dry-run
@@ -149,7 +161,17 @@ curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/account/delete" -d current_passwor
 curl -s "${H[@]}" "${AUTH[@]}" "$BASE/auth/me"                                            # 401 unauthenticated
 ```
 
+**Push notifications** (an Android test phone with the app build that registers for push, signed in as the test customer)
+```bash
+curl -s "${H[@]}" "$BASE/app-config" | jq .data.features    # push_notifications: false
+curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/push-tokens" \
+  -d token='<any test string>' -d platform=android -d locale=ar -d app_version=1.0.0   # 200
+curl -s "${H[@]}" "${AUTH[@]}" -X DELETE "$BASE/push-tokens"   # 200
+```
+Then turn push on: set `MOBILE_FEATURE_PUSH_NOTIFICATIONS=true`, run `php artisan config:cache` and `php artisan queue:restart`, and open the app on the test phone so it registers. Place a CliQ order from the phone and **reject it in the admin panel**: within a minute the phone shows "ما وصلنا تحويلك", and `push_deliveries` has one row for the order with `status = sent`. A `failed` row with `error_code = not_configured` or `credentials_unavailable` means the env path or the key file is wrong: check them, then `config:cache` and `queue:restart` again. To turn push off again, set the key to `false` and repeat both commands; nothing else changes.
+
 ## If something fails
 
-- An app-side failure: run `php artisan down`, move `storage/data/supported-devices.json` aside (the previous release tracks it, so its checkout would be refused or would replace it), check out the previous release, copy the live file back, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, `php artisan up`. The migrations only add nullable columns and a new table, so the previous code runs with them in place: don't roll them back. With the previous release, `git status` lists the restored live file as modified: that's expected, don't discard it.
+- An app-side failure: run `php artisan down`, move `storage/data/supported-devices.json` aside (the previous release tracks it, so its checkout would be refused or would replace it), check out the previous release, copy the live file back, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, `php artisan up`. The migrations only add nullable columns and new tables, so the previous code runs with them in place: don't roll them back. With the previous release, `git status` lists the restored live file as modified: that's expected, don't discard it.
+- Push notifications misbehaving: set `MOBILE_FEATURE_PUSH_NOTIFICATIONS=false`, `php artisan config:cache`, `php artisan queue:restart`. Nothing is planned or sent after that, queued pushes are skipped, and nothing else changes.
 - Data damage: restore the backup from step 1.

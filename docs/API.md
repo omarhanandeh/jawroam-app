@@ -2,7 +2,7 @@
 
 **Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**.
 
-**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, notifications, invoices, and order cancellation by the customer. The native device check (§3.6, §3.7) was added on 2026-12-20. **Usage is in the MVP** (§2.4).
+**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, the notifications inbox, invoices, and order cancellation by the customer. The native device check (§3.6, §3.7) was added on 2026-12-20. **Push notifications** (§3.1 `features.push_notifications`, §5.5, §5.6, §6.6) were added on 2026-12-21, as backend Group 9 after the MVP. **Usage is in the MVP** (§2.4).
 
 **Sources:**
 - Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
@@ -148,6 +148,7 @@ Lists that can grow take `?page=1&per_page=20`. `per_page` is capped at 50. The 
   - A password change deletes all tokens except the current one, and clears `users.api_token`.
   - A password reset deletes all tokens, and clears `users.api_token`.
   - Account deletion deletes all tokens.
+  - Deleting a token, for any of these reasons or when a sixth token prunes the oldest, also deletes that device's push token (§5.5), through a database cascade.
 - **`auth.mobile` is the only protection for 🔒 mobile routes** (`AuthenticateMobileCustomer`, B-3.3). It runs the Sanctum guard itself, so routes use `auth.mobile` alone, never `auth:sanctum`: that would skip the customer rules below. `MobileEndpointSweepTest` counts only `auth.mobile` as protected. It runs before route-model binding, so a guest gets 401, not 404.
 - `auth.mobile` accepts the token only when it belongs to a `User` with `role = customer`, `status = active`, `deleted_at = null` and no linked agent. These are the same rules as `AuthenticateCustomer`. (The `deleted_at` check comes with the column, in B-5.1.)
   - A valid token whose user has `status = suspended` gives **403 `account_suspended`**, the same code as login (§4.4). The app signs the user out (clears the token and cached user) and shows the server's `message`.
@@ -301,7 +302,7 @@ As a result, the app can show and buy every list item the same way, and the dura
 | `popular` | `esim_packages.badge = 'popular'`. |
 | `speed` | `esim_packages.speed`, or `null`. |
 | `operators` | `EsimPackage::operatorNames()`, a list of strings. It already handles both providers: eSIM Access `operatorList` objects (`operatorName`) and Roamify carrier names (`signals[0].carriers`). Resolved, no provider check needed. |
-| `topup_supported` | Roamify: `esim_packages.with_top_up` (Roamify's `withTopUp`; `null` is treated as `false`). eSIM Access: `support_topup_type` is set and isn't `1`. 🛰️ The eSIM Access values still need checking. No MVP screen uses this field; it's included so Post-MVP top-up won't need a contract change. |
+| `topup_supported` | Roamify: `esim_packages.with_top_up` (Roamify's `withTopUp`; `null` is treated as `false`). eSIM Access: `support_topup_type` is set and isn't `1`, and the package isn't a daily-limit plan (`data_type` 2 or 3), which can never be topped up (`TopUpEligibility::flagAllows()`). ✅ **Checked 2026-12-21** against real `/open/package/list` responses: the provider's key is `supportTopUpType` (capital U); `1` = no top-up, `2` = top-up (every data plan we've topped up), `3` = only on daily plans. Until then the sync read `supportTopupType`, so the column was `null` everywhere and this field was `false` for every eSIM Access package. No MVP screen uses this field. |
 | `validity_starts` | `on_install` when `active_type = 1`, `on_first_use` when `active_type = 2` (`EsimPackage::validityFromFirstUse()`), otherwise `null`. Roamify fills `active_type` from its `activation` field (`installation` or `first-use`). Lets 02 / 03 say when the days start counting. |
 | `covered_countries_count` | The number of ISO codes in `location_code`. It's 1 for a single country. |
 
@@ -432,7 +433,8 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
     "unlimited": false,
     "updated_at": "2026-12-13T09:00:00+00:00",
     "daily": null
-  }
+  },
+  "can_top_up": true
 }
 ```
 
@@ -447,6 +449,7 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 | `install.share_url` | `Order::installLink()`: the website's short install page `{FRONTEND_URL}/i/{token}`, or `null` when the order has no install page. The token is random and never contains the ICCID or LPA, so the app can share or open it safely. |
 | `install.available` | `lpa !== null`. When it's `false`, the app shows "being prepared" and refreshes. Roamify can deliver late: if the instant order returns no profile yet, `RoamifyProvisionOrderJob` calls `/api/esim/apply` and polls until it's ready. |
 | `usage` | **In the MVP** (11.1.1c usage bar). Both providers fill the same `orders` columns (§8): the eSIM Access and Roamify usage syncs every 3 hours, plus their usage webhooks. `null` until the first reading arrives (`data_usage_bytes = null`); the app then shows "usage not available yet". Fields:<br>• `used_bytes` = `data_usage_bytes`.<br>• `unlimited` = the package is unlimited (`is_unlimited` or `data_type = 2`, from the snapshot). ✅ **Decided 2026-12-17:** it doesn't depend on `total_data_bytes`. For an unlimited order the top-level fields always mean the **whole plan**, because a provider's `total_data_bytes` there may be the daily cap. The app then shows "used X" with no bar total.<br>• `total_bytes` = `total_data_bytes` for a data eSIM; always `null` for unlimited.<br>• `remaining_bytes` = `max(0, total − used)` for a data eSIM with a total; always `null` for unlimited.<br>• `updated_at` = `usage_last_update_time`, shown as "last updated".<br>• `daily` = today's use against the daily cap, `{used_bytes, cap_bytes, remaining_bytes, capped, after_cap}`, or `null`. ✅ **Decided 2026-12-17:** the key is in the contract, but the server sends **`daily: null` for every order for now**, because it isn't known yet whether a provider's counter resets every day (§8.3, question 4). When it's filled, it comes from the provider's own daily numbers, never worked out from the reading history: `capped` is true when `used_bytes ≥ cap_bytes`, and `after_cap` is `daily_cap.after_cap`. Data eSIMs always get `null`.<br>Bytes, not MB, so nothing is rounded on the server; the app formats them.<br>**How the app shows an unlimited eSIM:** while `daily` is `null`, "X used in total" with no bar, plus the package's `daily_cap` as text, for example "1 GB a day at full speed, then 512 Kbps" (the same wording as the package card). When `daily` is set later: a bar "used today X of 1 GB", "X used in total" below it, and when `capped` is true, that the speed is `after_cap` until the cap renews. |
+| `can_top_up` | The same eSIM can be topped up, with no new install (`TopUpEligibility::forDisplay()`). Only for an `orders.status = success` order with an ICCID that hasn't expired. **Roamify:** `orders.with_top_up` is `true` (`null`, never stored, reads as `false`). **Daily-limit plans** (`data_type` 2 or 3): always `false`, as on the website. **eSIM Access:** the live answer the `data_low` push cached for this eSIM (6 hours; §6.6), else the package's `support_topup_type` (§2.3: anything but `1`), else `false`. Reading `GET /esims` or `GET /esims/{id}` never calls a provider. ✅ **v1:** there's no top-up in the app. When it's `true`, the app can offer "top up on WhatsApp" with `support.whatsapp_url` from `/app-config` (§3.1, the admin setting `contact.whatsapp_number`, the same number the website uses); the top-up itself is done by the team from the agent portal. |
 
 ### 2.5 `Device` (a phone in the supported-devices list)
 
@@ -487,7 +490,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
   "min_app_version": { "ios": "1.0.0", "android": "1.0.0" },
   "latest_app_version": { "ios": "1.0.0", "android": "1.0.0" },
   "store_urls": { "ios": "https://apps.apple.com/…", "android": "https://play.google.com/…" },
-  "features": { "card_payment": false, "saved_cards": false },
+  "features": { "card_payment": false, "saved_cards": false, "push_notifications": false },
   "links": {
     "devices_url": "https://jawroam.com/ar/devices?embed=1"
   },
@@ -510,6 +513,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 | `min_app_version`, `latest_app_version`, `store_urls` | New keys in `config/mobile.php`, read from env. Versions default to `1.0.0`. A store URL that isn't set is `null`, and the app then hides its store button. |
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
+| `features.push_notifications` | `config('mobile.features.push_notifications')`, env `MOBILE_FEATURE_PUSH_NOTIFICATIONS`, default `false`. While it's `false`, the app doesn't ask for notification permission and doesn't call §5.5, and the server sends no pushes (§6.6). |
 | `links.devices_url` | `https://jawroam.com/{lang}/devices?embed=1`, the website's device-compatibility page, in the request's language. The app opened it in a web view for Device check (09) before the native screen (§3.6, §3.7); it stays for older app builds. Always the live site, like the legal links below. |
 | `legal.terms_url`, `legal.privacy_url` | `https://jawroam.com/{lang}/terms?embed=1` and `https://jawroam.com/{lang}/privacy?embed=1`, in the request's language. |
 | *(all three links)* | Always the live site, never `FRONTEND_URL` or `APP_URL`. The language comes from `Accept-Language` (`ar` or `en`, else `ar`). The URLs are fixed in `config('mobile.site_urls')`, one per language, with no env override, so a staging or local backend still links to the real pages. The site only serves them with the language prefix. |
@@ -992,7 +996,7 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
 **Body:** `current_password` (required).
 
 **What it does** 🗄️ (needs `users.deleted_at`, §7):
-1. Deletes all of the user's mobile tokens and clears `users.api_token`, so website sessions end too.
+1. Deletes all of the user's mobile tokens and push tokens (§5.5), and clears `users.api_token`, so website sessions end too.
 2. Anonymises the user row:
    - `name = 'Deleted user'`
    - `email`, `phone` and `phone_normalized` set to `null`
@@ -1013,6 +1017,35 @@ The check runs after the password check, so a wrong password still gives `wrong_
 **200:** `data: {}`
 
 **Errors:** 403 `wrong_password`, 409 `account_has_open_orders`, 429 `too_many_attempts`.
+
+### 5.5 `POST /push-tokens` 🔒
+
+Registers this device for push notifications (§6.6), or updates its registration. The app calls it only while `features.push_notifications` is `true` and the user has allowed notifications: after login, sign-up and session restore, and again when FCM gives a new token, when the user changes the app language, and after an app update.
+
+**Body:**
+
+| Field | Rules |
+|---|---|
+| `token` | Required, string, max 4096. The FCM registration token. |
+| `platform` | Required, `in:ios,android`. |
+| `locale` | Required, `in:ar,en`. The app's current language; pushes to this device use it. |
+| `app_version` | Required, semver, max 20. |
+
+**What it does** 🗄️ (`push_tokens`, §7 M4):
+- It's an upsert, safe to repeat. One push token is kept **per mobile token** (§1.6), so each signed-in device has at most one.
+- If the same FCM token is held by another mobile token, of this user or another one (the phone was signed in to another account), that row is deleted first, so one phone never gets another account's pushes.
+- The row is deleted with its mobile token: on logout, password change or reset, account deletion and token pruning (§1.6).
+- It works whatever the value of `features.push_notifications`; only sending depends on it.
+
+**200:** `data: {}`
+
+**Errors:** 422 `validation_failed`.
+
+### 5.6 `DELETE /push-tokens` 🔒
+
+Removes this device's push token. No body. The app calls it before `POST /auth/logout`, and when the user turns notifications off in the phone's settings. Logout removes it anyway, so a failed call needs no retry.
+
+**200:** `data: {}`, also when there was nothing to remove.
 
 ---
 
@@ -1174,11 +1207,84 @@ The "Complete payment" button on 11.1.1a needs no extra call, because the `cliq`
 
 **Errors:** 404 `order_not_found`, which is also returned when the order belongs to another user.
 
+### 6.6 Push notifications
+
+Sent through the FCM HTTP v1 API (Firebase project `jawroam-5a426`) to every push token of the order's customer (§5.5), from queued jobs. Sending never blocks or changes an admin action, a provider webhook or the checkout: if FCM is down, those behave exactly as before. **No marketing pushes.** The existing SMS and WhatsApp messages are unchanged.
+
+**Rules for every event:**
+- Only when `features.push_notifications` is `true` (§3.1).
+- Only for orders that `GET /esims` lists for the user (§6.4): app orders, website orders and agent orders linked to the customer.
+- Never to a user who is suspended or deleted.
+- **Once per event per order** (`data_low`: once per top-up cycle; `topup_ready`: once per top-up). A device that registers later doesn't get pushes for events that were already sent.
+- **Stale guard:** a push that can't be sent within 3 hours of being planned (FCM errors, a stopped worker) is dropped, never sent late.
+- Before sending, the server checks again that the event still holds. For example, a reminder isn't sent once the order has been approved.
+- The text is in the device's `locale` from §5.5. `:destination` is the order's destination name in that language (`package.destination.name`, §2.4), or the package name when there's no destination. `:remaining` is the data left when the push was planned, formatted like the app: one decimal from 1 GB up (`1.2 GB`, `2 GB`), whole megabytes below (`512 MB`), base 1024, Western digits. The `data_low` text gives no percentage, because the first reading the server sees may already be past 80 %. `:volume` is the data a top-up added, in the same format. `:days` is a worded day count: Arabic agrees with the number (1 = يوم واحد, 2 = يومين, 3–10 = `N أيام`, 11 and up = `N يوم`), English says `1 day` / `N days` (`OrderPushMessage::days()`). Every Arabic push that prints days uses that rule.
+
+**Events:**
+
+| `event` | When it's sent | Not sent when |
+|---|---|---|
+| `esim_ready` | The order **becomes `orders.status = success`** (`Order::markSuccess()`; app status `ready`) and its LPA is stored (`install.available = true`). If the LPA arrives after the status (Roamify can deliver late, §2.4), the push waits for it. CliQ orders use the "approved" text, other orders the normal one. | At admin approval or while `processing`. Never before `success`. |
+| `payment_reminder` | CliQ only. The order is still `awaiting_payment` **1 hour** after it was created (checked every 5 minutes). | The order has moved on (approved, rejected or cancelled). There's no customer "I've sent the transfer" step to wait for. |
+| `order_rejected` | An admin rejected the CliQ order (`cancelled`, `cancel_reason = rejected`). | |
+| `order_cancelled` | The order became `cancelled` for any other reason (`cancel_reason = cancelled`). | |
+| `order_failed` | The order is still `failed` **10 minutes** after it failed. | An admin retried it in the meantime. |
+| `data_low` | **80 %** of a data plan is used. Checked by the usage webhooks of both providers and by both 3-hourly usage syncs (§8), with one shared guard, so it's sent once whichever sees it first. It's allowed again after a successful top-up, by any path (agent portal, website card, reconciler). **Which text:** decided in the send job, just before the first send, and stored with the push so retries and every device get the same one (`TopUpEligibility::forPush()`): **rechargeable** when Roamify's `with_top_up` is `true`, or eSIM Access lists top-up packages for the ICCID (`POST /open/package/list`, `type TOPUP`; the answer is cached 6 hours); **not rechargeable** when `with_top_up` is `false`, the plan is daily-limit (`data_type` 2 or 3, no provider call), or eSIM Access lists none; **neutral** (no top-up advice) when the provider can't answer, or Roamify's `with_top_up` was never stored and Roamify can't be reached. | Unlimited plans (`usage.unlimited = true`), and eSIMs that aren't activated. |
+| `topup_ready` | A top-up is **delivered** to the eSIM (`order_topups.status` becomes `success`), whichever path delivered it: the agent portal (the team's top-up after a WhatsApp request), a website card top-up, the Roamify top-up job or the reconciler. All of them end in `TopUpService::succeed()`, which queues it once, for the caller that made the transition. The text uses the top-up package's own data and days (`order_topups.package_snapshot`), not the eSIM's new total, which Roamify doesn't return. | The top-up isn't `success` any more when sending, the eSIM has no customer account (an agent's own customer), or it was delivered more than 3 hours before the push could be planned. Never changes the top-up, the wallet charge or a refund. |
+
+**Texts:**
+
+| `event` | Arabic title | Arabic body | English title | English body |
+|---|---|---|---|---|
+| `esim_ready` (CliQ) | شريحتك جاهزة | تمت الموافقة على طلبك ✅ وشريحتك جاهزة للتثبيت | Your eSIM is ready | Your order is approved ✅ and your eSIM is ready to install |
+| `esim_ready` (other) | شريحتك جاهزة | شريحة :destination جاهزة للتثبيت. افتح التطبيق وثبّتها قبل ما تسافر. | Your eSIM is ready | Your :destination eSIM is ready to install. Open the app and install it before you travel. |
+| `payment_reminder` | بانتظار تحويلك | طلبك لسه بانتظار تحويل CliQ، حوّل عشان نجهّزلك الشريحة | We’re waiting for your transfer | Your order is still waiting for your CliQ transfer. Send it so we can prepare your eSIM. |
+| `order_rejected` | ما وصلنا تحويلك | لغينا طلب :destination لأنه ما وصلنا تحويل CliQ. تأكّد من التحويل، وإذا حوّلت تواصل معنا على واتساب. | We didn’t receive your transfer | We cancelled your :destination order because your CliQ transfer didn’t reach us. Check your transfer, and if you sent it, contact us on WhatsApp. |
+| `order_cancelled` | انلغى طلبك | طلب شريحة :destination انلغى. إذا عندك أي سؤال، تواصل معنا على واتساب. | Your order was cancelled | Your :destination eSIM order was cancelled. If you have any questions, contact us on WhatsApp. |
+| `order_failed` | في مشكلة بطلبك | صارت مشكلة واحنا بنجهّز شريحة :destination. فريقنا بيتابعها، وبتقدر تحكي معنا على واتساب. | There’s a problem with your order | Something went wrong while preparing your :destination eSIM. Our team is following it up, and you can reach us on WhatsApp. |
+| `data_low` (rechargeable) | باقتك قرّبت تخلص | ضايلك :remaining بس من باقة :destination. بتقدر تشحن نفس الشريحة بدون تثبيت جديد، راسلنا على واتساب ومنساعدك. | Your data is running low | Only :remaining left on your :destination plan. You can top up the same eSIM with no new install. Message us on WhatsApp and we’ll help. |
+| `data_low` (not rechargeable) | باقتك قرّبت تخلص | ضايلك :remaining بس من باقة :destination. هاي الباقة ما بتنشحن، فاشتري باقة جديدة من التطبيق قبل ما تخلص. | Your data is running low | Only :remaining left on your :destination plan. This plan can’t be topped up, so get a new plan in the app before it runs out. |
+| `data_low` (neutral) | باقتك قرّبت تخلص | ضايلك :remaining بس من باقة :destination، فانتبه لاستهلاكك. | Your data is running low | Only :remaining left on your :destination plan, so keep an eye on your usage. |
+| `topup_ready` (data and days) | تم شحن شريحتك ✅ | انضافلك :volume على باقة :destination، وصالحة :days. ما بدك تثبّت إشي جديد. | Your eSIM is topped up ✅ | :volume added to your :destination plan, valid for :days. No new install needed. |
+| `topup_ready` (no days) | تم شحن شريحتك ✅ | انضافلك :volume على باقة :destination. ما بدك تثبّت إشي جديد. | Your eSIM is topped up ✅ | :volume added to your :destination plan. No new install needed. |
+| `topup_ready` (unlimited) | تم شحن شريحتك ✅ | انضافلك :days إنترنت غير محدود على باقة :destination. ما بدك تثبّت إشي جديد. | Your eSIM is topped up ✅ | :days of unlimited data added to your :destination plan. No new install needed. |
+| `topup_ready` (unlimited, no days) | تم شحن شريحتك ✅ | انضافلك إنترنت غير محدود على باقة :destination. ما بدك تثبّت إشي جديد. | Your eSIM is topped up ✅ | Unlimited data added to your :destination plan. No new install needed. |
+| `topup_ready` (data unknown) | تم شحن شريحتك ✅ | انضاف الشحن على باقة :destination. ما بدك تثبّت إشي جديد. | Your eSIM is topped up ✅ | Your top-up was added to your :destination plan. No new install needed. |
+
+Examples of `:days`: "وصالحة يوم واحد", "وصالحة يومين", "وصالحة 7 أيام", "وصالحة 30 يوم"; "valid for 1 day", "valid for 30 days". `topup_ready` (unlimited) is used when the top-up package is unlimited, and "no days" when its duration isn't in days or is missing.
+
+**Message** (one per device):
+
+```json
+{
+  "message": {
+    "token": "<FCM token>",
+    "notification": { "title": "شريحتك جاهزة", "body": "تمت الموافقة على طلبك ✅ وشريحتك جاهزة للتثبيت" },
+    "data": { "type": "order", "event": "esim_ready", "order_id": "1201" },
+    "android": {
+      "priority": "HIGH",
+      "notification": { "channel_id": "orders", "tag": "order-1201" }
+    },
+    "apns": {
+      "headers": { "apns-priority": "10", "apns-collapse-id": "order-1201" },
+      "payload": { "aps": { "sound": "default" } }
+    }
+  }
+}
+```
+
+- Every `data` value is a **string** (FCM requires it). `order_id` is the id that `GET /esims/{id}` takes: the order and its eSIM share it, so there's no separate eSIM id.
+- On a tap, the app opens Order details (11.1.1) for `order_id` and loads it with `GET /esims/{id}`. It never builds the screen from the push alone.
+- `topup_ready` carries the same `data` (`type: order`, `event`, `order_id`), so a tap opens the eSIM.
+- Android channels: `orders` for every order event and `topup_ready`, `usage` for `data_low`. The same `tag` / `apns-collapse-id` for one order means a newer push replaces the older one in the tray.
+- An FCM token that FCM rejects as no longer valid (`UNREGISTERED`, `SENDER_ID_MISMATCH`, or an invalid token argument) is deleted on the server. The app sends a fresh one through §5.5 on its next launch.
+- iOS needs the APNs key in Firebase. Until it's uploaded, iOS sends fail and are logged, and the tokens are kept.
+
 ---
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Three changes are needed** (M3 was added on 2026-12-20 for the device check). Every other part of the contract uses existing tables and columns. Both only add something and don't change what the website does.
+Checked against `origin/getroamify-integration`. **Five changes are needed** (M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1188,6 +1294,8 @@ Checked against `origin/getroamify-integration`. **Three changes are needed** (M
 | M1 | **`users.deleted_at`** (nullable timestamp). There are no soft deletes on the base branch. | Account deletion with anonymisation (§5.4). `users.status` is only `active` or `suspended`. `email` and `phone` are already nullable. | 5.4, `auth.mobile`, login |
 | M2 | **`orders.source`** (nullable string(10)): `mobile` for an order placed through §6.2, `null` for the website and every earlier order (the same values as `users.signup_source`). Set by `CliqCheckoutService::start()`, which the website calls without it. Not returned to the app. | Keeps app orders out of the website's purchase conversions: `PurchaseConversionService::isWebsiteStoreOrder()` requires `source` to be `null`, so app orders are never sent to GA4 or Meta as website purchases. No other existing column tells app and website orders apart. | 6.2 |
 | M3 | **`device_check_misses`** (new table): `platform` string(10), `manufacturer` string(100) default `''`, `model` string(100), `count` unsigned int, `first_seen_at`, `last_seen_at`; unique on (`platform`, `manufacturer`, `model`). | The model codes `GET /devices/check` couldn't match, for a later admin report of codes to add. Not returned to the app. | 3.7 |
+| M4 | **`push_tokens`** (new table): `user_id` (FK, cascade), `personal_access_token_id` (FK, **unique**, cascade on delete), `user_device_id` (nullable FK to `user_devices`, null on delete: the latest login sighting, for display only), `token` text, `token_hash` char(64) **unique**, `platform`, `locale`, `app_version`, `last_registered_at`. | One push token per signed-in device. `user_devices` can't hold it: it's a log of logins, pruned after 180 days, not one row per device. The cascade removes the push token whenever its mobile token is deleted (§1.6). | 5.5, 5.6, 6.6 |
+| M5 | **`push_deliveries`** (new table): `user_id`, `order_id`, `push_token_id` (nullable FK, null on delete), `event`, `dedupe_key`, `params` (json, for example `remaining_bytes`), `status` (`queued` / `sent` / `invalid_token` / `failed` / `skipped`), `attempts`, `error_code`, `fcm_message_id`, `sent_at`; unique on (`dedupe_key`, `push_token_id`). Rows are deleted after 90 days. | The once-per-event guard and a send log (§6.6). Not returned to the app. | 6.6 |
 
 **Columns the base branch already added that this contract uses:**
 
@@ -1204,11 +1312,11 @@ Checked against `origin/getroamify-integration`. **Three changes are needed** (M
 **Deliberately not added,** because only Post-MVP features need them:
 - `users.currency_code`: the MVP uses JOD only.
 - A `registration_pending_at` column or any pending-registration table: the account is created only after the code is verified (§4.3), so the server keeps nothing between §4.1 and §4.3.
-- Notification and saved-card tables.
+- Notifications-inbox and saved-card tables.
 
 **Supported-devices data (no migration):** the live JSON file (`config('devices.path')`, `storage/data/supported-devices.json`) is **not in git**, because admins edit it on each server; a fresh install copies the committed seed `database/data/supported-devices.seed.json` there once, when the file is missing, and an existing file is never overwritten. Model codes ship as `database/data/device-identifiers.seed.json` and are applied with `php artisan devices:merge-identifiers <file> [--dry-run]` (DEPLOY.md, step 10), which only fills devices that have no codes and backs up the file first. The file gains two optional keys per device: `popular` (boolean, default `false`) and `identifiers` (list of `{platform, value, esim, note_key}`, default `[]`), edited in Admin → Supported devices. Files without them still read and import. The website's `/api/v1/devices` payloads don't include them.
 
-**Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment` and `features.saved_cards`. The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
+**Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, `features.push_notifications`, `push.credentials` (env `MOBILE_FCM_CREDENTIALS`: the absolute path of the Firebase service account JSON, kept on the server outside git and the web root) and `push.project_id` (env `MOBILE_FCM_PROJECT_ID`). The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
 
 ---
 
@@ -1242,7 +1350,7 @@ This section says what the code shows each provider supports. "Live test" means 
 | **Usage** | ✅ Batched usage query (`esim:sync-usage`, every 3 hours) and the data-usage webhook. |
 | **Expiry, QR, install data, operators** | ✅ As in §2.4. `operatorNames()` reads `operatorList[].operatorName`. |
 | **Daily cap** | ✅ **Confirmed (B-8.1):** `volume` for `dataType 2` is per day, renewed every day of the chosen period; after it the speed drops to `fupPolicy`, shown as stored. |
-| **Top-up** | ⚠️ Live test: what each `support_topup_type` value means (Post-MVP). |
+| **Top-up** | ✅ **Checked 2026-12-21** from recorded `/open/package/list` responses (about 540,000 package items) and `/open/esim/query` responses (321 eSIMs): the key is `supportTopUpType`, on packages and on each eSIM. `1` = no top-up (data and daily plans), `2` = top-up (data plans only; all 47 eSIMs we've topped up have it), `3` = daily plans only, which we never top up. The package sync reads that key (it read `supportTopupType` before, so the column was empty). |
 
 ### 8.3 Still to test with real eSIMs
 
@@ -1264,10 +1372,10 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
   - `POST /orders/{id}/verify`.
   - These would use `payments`, `GatewayPaymentStatus` and `HyperPayConfig` from the base branch.
 - **Saved cards** (11.5): `/payment-methods`.
-- **Top-up** (11.1.2): mobile top-up options and checkout, using `TopUpService`, `TopUpPricingService` and `order_topups`. Both providers support it (Roamify through `RoamifyTopUpService` when the eSIM's `with_top_up` is true).
+- **Top-up in the app** (11.1.2): mobile top-up options and checkout, using `TopUpService`, `TopUpPricingService` and `order_topups`. Both providers support it (Roamify through `RoamifyTopUpService` when the eSIM's `with_top_up` is true). ✅ **Decided 2026-12-21 for v1:** no top-up in the app and no CliQ top-up. The customer asks on WhatsApp and the team tops up from the agent portal. The app only gets `esim.can_top_up` (§2.4), and the `data_low` and `topup_ready` pushes (§6.6).
 - **Expiry before activation**: showing how long an unused eSIM stays valid (the backend's 6 months vs `unused_valid_time`).
 - **CliQ payment window**: an expiry and countdown, if it's ever wanted.
-- **Notifications** (11.7) and push notifications (FCM).
+- **Notifications inbox** (11.7). Push notifications are in §6.6.
 - **Other items:**
   - Order cancellation by the customer.
   - Invoices (`InvoiceService`).
@@ -1282,7 +1390,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 
 | Screen | Endpoints |
 |---|---|
-| 00 Splash | `GET /app-config`, then `GET /auth/me` if a token is stored. A 426 response, or an app version below `min_app_version`, leads to the update screen. |
+| 00 Splash | `GET /app-config`, then `GET /auth/me` if a token is stored. A 426 response, or an app version below `min_app_version`, leads to the update screen. With a session and `features.push_notifications`, `POST /push-tokens`. |
 | 01 / 01a Store | `GET /home`, and `GET /destinations?type=` for each tab |
 | 01.1 All destinations | `GET /destinations?type=&search=` |
 | 02 / 03 Packages, covered-countries sheet | `GET /destinations/{slug}` |
@@ -1299,7 +1407,9 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` |
 | 10.3 New password | `POST /auth/reset-password` |
 | 10.4 Legal | URLs from `GET /app-config` |
-| 11 Profile | `GET /auth/me`, `POST /auth/logout`, `POST /account/delete` |
+| 11 Profile | `GET /auth/me`, `DELETE /push-tokens` then `POST /auth/logout`, `POST /account/delete` |
+| 10 Login, 10.1.2 Verify, 10.3 New password, 11.3 Language | `POST /push-tokens` after the call succeeds, when `features.push_notifications` is `true` |
+| A tapped push | `GET /esims/{order_id}` (§6.6), then Order details (11.1.1) |
 | 11.1 / 11.1a Orders | `GET /esims` |
 | 11.1.1a/b/c Details | `GET /esims/{id}` (11.1.1b polls while `install.available = false`), `GET /tutorials?stage=install` |
 | 11.2 Edit | `PATCH /profile` |
@@ -1500,3 +1610,11 @@ To use this group before Group 4 exists, seed a verified test user.
 ### Group 8: Provider checks (no code the app calls)
 
 Run the checks in §8.3 with real eSIMs from both providers (test accounts where they exist), and fix the resource mappings if the real data is different. The main outputs are `daily_cap.period` for each provider, and what `total_data_bytes` means for eSIM Access unlimited eSIMs. This group only reads data, so it can run at the same time as Group 2.
+
+### Group 9: Push notifications (after the MVP)
+
+Two migrations (`push_tokens`, `push_deliveries`, §7 M4–M5) and `google/auth` for the FCM OAuth token (`kreait/laravel-firebase` no longer supports Laravel 10). Then the switch in `/app-config`, `POST` and `DELETE /push-tokens`, removal with the mobile token, the FCM client, the message texts, the once-per-event planner and the send job with retries and the 3-hour stale guard, and the event hooks: order status, the CliQ payment reminder (a scheduled command every 5 minutes) and `data_low` on all four usage paths. Details and tests are in BACKEND_TASKS.md Group 9. The switch stays `false` until a test phone has received each event.
+
+Added 2026-12-21 (B-9.12 to B-9.15): the eSIM Access top-up flag fix in the package sync, `esim.can_top_up`, the three `data_low` texts (rechargeable on WhatsApp, not rechargeable, neutral), and `topup_ready` on every top-up path.
+
+**What it enables in the app:** push notifications on Android, and on iOS once the APNs key is in Firebase.
