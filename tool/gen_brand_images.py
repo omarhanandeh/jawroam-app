@@ -18,7 +18,8 @@ Pillow. Writes:
 - assets/icon/splash_android12.png: the Android 12+ splash icon, 288 dp
   (1152 px) with the same 120 dp symbol inside the 192 dp safe circle.
 - android/app/src/main/res/drawable-*/ic_stat_notification.png: the status
-  bar icon, a white silhouette of the symbol at every density.
+  bar icon, a white silhouette of the symbol at every density, inside
+  a 2 dp margin.
 
 The splash symbol's 120 dp must match `_Splash.nativeSymbolSize` in
 lib/features/splash/presentation/splash_screen.dart, so that the Flutter
@@ -119,12 +120,13 @@ def main() -> None:
     assert r * box <= 96 * 4, "symbol leaves the Android 12 safe circle"
     save(on_canvas(symbol, box, 288 * 4), ICON / "splash_android12.png")
 
-    # Status bar icon: 24 dp, the silhouette's bounds fitted into 22 dp.
+    # Status bar icon: 24 dp, the silhouette's bounds fitted into the
+    # 20 dp live area (Android's 2 dp margin on every side).
     bounds = silhouette.getchannel("A").getbbox()
     crop = silhouette.crop(bounds)
     for name, scale in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2),
                         ("xxhdpi", 3), ("xxxhdpi", 4)]:
-        canvas, live = round(24 * scale), 22 * scale
+        canvas, live = round(24 * scale), 20 * scale
         k = live / max(crop.size)
         size = (round(crop.width * k), round(crop.height * k))
         small = crop.resize(size, Image.Resampling.BOX)

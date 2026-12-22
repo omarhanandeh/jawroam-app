@@ -34,9 +34,9 @@ class DevicePushService implements PushService {
   /// default too.
   static const String androidIcon = '@drawable/ic_stat_notification';
 
-  /// The icon's accent colour, navy `#0B325E` like the manifest's
+  /// The icon's accent colour, brand teal `#14A3A8` like the manifest's
   /// `default_notification_color`.
-  static const Color androidColor = Color(0xFF0B325E);
+  static const Color androidColor = Color(0xFF14A3A8);
 
   bool get _android => defaultTargetPlatform == TargetPlatform.android;
   bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;

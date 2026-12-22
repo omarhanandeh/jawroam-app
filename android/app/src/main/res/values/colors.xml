@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0B325E</color>
-    <!-- FCM's default_notification_color (AndroidManifest.xml). -->
-    <color name="notification_accent">#0B325E</color>
+    <!-- FCM's default_notification_color (AndroidManifest.xml): brand teal,
+         which stays visible in dark mode (navy did not). -->
+    <color name="notification_accent">#14A3A8</color>
 </resources>

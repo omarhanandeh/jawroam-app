@@ -39,7 +39,7 @@
             android:value="orders" />
         <!-- The status bar icon and its accent for pushes FCM shows itself
              (app in the background): the brand symbol's white silhouette
-             (tool/gen_brand_images.py) on navy. -->
+             (tool/gen_brand_images.py) on brand teal. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_notification" />
