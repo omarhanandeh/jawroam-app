@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
+import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_response.dart';
 
 void main() {
@@ -123,6 +124,81 @@ void main() {
               .having((e) => e.statusCode, 'statusCode', 200),
         ),
       );
+    });
+  });
+
+  group('unexpected data is reported', () {
+    late List<(UnexpectedApiData, StackTrace)> reported;
+
+    setUp(() {
+      reported = [];
+      ApiResponse.onUnexpectedData = (e, s) => reported.add((e, s));
+      addTearDown(() => ApiResponse.onUnexpectedData = null);
+    });
+
+    Matcher serverError() => throwsA(
+      isA<ApiException>().having(
+        (e) => e.errorCode,
+        'errorCode',
+        ApiErrorCode.serverError,
+      ),
+    );
+
+    test('a body that is not JSON', () {
+      expect(() => ApiResponse.parse('<html>', identity), serverError());
+      expect(reported.single.$1.problem, 'body is not a JSON object');
+    });
+
+    test('data that is not an object', () {
+      expect(
+        () => ApiResponse.parse({'status': true, 'data': []}, identity),
+        serverError(),
+      );
+      expect(reported.single.$1.problem, 'data is not an object');
+    });
+
+    test("a FormatException, without its message (it quotes the JSON)", () {
+      expect(
+        () => ApiResponse.parse({
+          'status': true,
+          'data': {'name': 'Omar Hasan', 'phone': '', 'id': 5},
+        }, User.fromJson),
+        serverError(),
+      );
+      final (error, stack) = reported.single;
+      expect(error.problem, 'FormatException in data parser');
+      expect(error.toString(), isNot(contains('Omar')));
+      expect(stack.toString(), contains('user.dart'));
+    });
+
+    test('a TypeError from a cast is now a server_error too', () {
+      expect(
+        () => ApiResponse.parse({
+          'status': true,
+          'data': {'count': 'three'},
+        }, (d) => d['count'] as int),
+        serverError(),
+      );
+      expect(
+        reported.single.$1.problem,
+        startsWith('TypeError in data parser'),
+      );
+    });
+
+    test('an error envelope is not reported', () {
+      expect(
+        () => ApiResponse.parse({
+          'status': false,
+          'error_code': 'validation_failed',
+        }, identity),
+        throwsA(isA<ApiException>()),
+      );
+      expect(reported, isEmpty);
+    });
+
+    test('nothing is reported without a hook (mock mode, tests)', () {
+      ApiResponse.onUnexpectedData = null;
+      expect(() => ApiResponse.parse('<html>', identity), serverError());
     });
   });
 }

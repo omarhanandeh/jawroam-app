@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/brand/brand_assets.dart';
 import 'core/config/api_mode_provider.dart';
+import 'core/diagnostics/crash_reporter.dart';
+import 'core/diagnostics/firebase_crash_reporter.dart';
+import 'core/network/api_response.dart';
 import 'core/network/dio_provider.dart';
 import 'core/push/firebase_setup.dart';
 import 'core/storage/prefs.dart';
@@ -28,11 +31,20 @@ Future<void> main() async {
   final real = modes.read(apiModeProvider) == ApiMode.real;
   modes.dispose();
   final firebaseReady = real && await initializeFirebase();
+  // Crashlytics needs Firebase, so it's real-API builds only too.
+  final CrashReporter reporter = firebaseReady
+      ? await startCrashReporting(clientInfo: clientInfo, prefs: prefs)
+      : const NoopCrashReporter();
+  if (reporter.enabled) {
+    ApiResponse.onUnexpectedData = (error, stack) =>
+        reporter.recordError(error, stack);
+  }
   runApp(
     ProviderScope(
       overrides: [
         ...overrides,
         firebaseReadyProvider.overrideWithValue(firebaseReady),
+        crashReporterProvider.overrideWithValue(reporter),
       ],
       child: const JawroamApp(),
     ),

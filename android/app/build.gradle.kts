@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     // Firebase (T-6.1): reads android/app/google-services.json.
     id("com.google.gms.google-services")
+    // Crashlytics: uploads the R8 mapping file of release builds, so Java and
+    // Kotlin stack traces are readable in the console.
+    id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -40,6 +43,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Flutter minifies release builds with R8; send its mapping.txt
+            // to Crashlytics (the uploadCrashlyticsMappingFileRelease task
+            // runs as part of the build, and needs network).
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                mappingFileUploadEnabled = true
+            }
         }
     }
 }

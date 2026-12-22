@@ -58,6 +58,16 @@ Push (TASKS.md Phase 6) uses Firebase Cloud Messaging, project `jawroam-5a426`. 
 - **A tapped push opens Order details** for its `order_id` custom data, whatever the `event`.
 - **iOS still needs:** the Apple Push Notifications key (`.p8`) uploaded in Firebase → Project settings → Cloud Messaging, and a real iPhone. `Runner.entitlements` has `aps-environment = development`; Xcode switches it to production when it exports for the App Store.
 
+## Crash reporting
+
+Firebase Crashlytics, same project (`lib/core/diagnostics/`). What is sent, and the store declarations, are in [docs/STORE_PRIVACY.md](docs/STORE_PRIVACY.md).
+
+- **Real-API builds only.** Mock mode and tests never start Crashlytics (`crashReporterProvider` is a no-op unless `main()` starts it).
+- **Collection is off in debug builds** and on in release and profile builds. Native defaults are off too (`firebase_crashlytics_collection_enabled` in the manifest, `FirebaseCrashlyticsCollectionEnabled` in `Info.plist`), and `main()` turns collection on. A debug run's reports are deleted at the next launch.
+- **Reported:** fatal Flutter errors, uncaught async errors, native crashes, plus non-fatals for 5xx API answers and API responses the app can't read. 4xx answers are not reported.
+- **Readable stack traces.** Android: the Crashlytics Gradle plugin uploads R8's `mapping.txt` while `flutter build appbundle --release` runs, so the build needs network access. iOS: the *Upload Crashlytics dSYMs* build phase runs Crashlytics' `run` script for non-Debug builds. If it can't find the script, it prints a warning and the build still passes. Dart frames are readable as long as you don't build with `--obfuscate`. If you ever do, add `--split-debug-info=build/symbols` and upload the symbols with `firebase crashlytics:symbols:upload --app=<app id> build/symbols`.
+- **Test crash (debug builds, real API):** in حسابي, long-press the version line at the bottom. Pick *Native crash*, *Dart exception* or *Non-fatal*, then fully close the app and open it again (the same debug build, real API). That launch sends the test report. Reports show up in Firebase console → `jawroam-5a426` → Crashlytics, usually within a few minutes. The first report from a new app can take longer.
+
 ## Tests and checks
 
 ```sh

@@ -1,6 +1,8 @@
 // Profile / حسابي (11), from Stitch `84d0db7f`: the 64px tab-root bar, the
 // profile card (avatar with initials and a verified badge, name, phone,
-// "تعديل الحساب"), the menu, then logout, delete account and the version.
+// "تعديل الحساب"), the menu, then logout, delete account and the version
+// (in debug builds with Crashlytics, a long press on it opens the test-crash
+// sheet).
 //
 // - The bar has the notifications bell with the unread count while
 //   `features.notifications_inbox` is on and the user is signed in; it opens
@@ -20,6 +22,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,6 +30,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../app/router.dart';
 import '../../../core/config/app_config_provider.dart';
+import '../../../core/diagnostics/crash_reporter.dart';
 import '../../../core/locale/locale_provider.dart';
 import '../../../core/models/user.dart';
 import '../../../core/network/dio_provider.dart';
@@ -43,6 +47,7 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
+import '../../../dev/crash_test_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../notifications/presentation/notification_bell.dart';
 import '../../notifications/presentation/push_settings_tile.dart';
@@ -77,15 +82,24 @@ class ProfilePage extends ConsumerWidget {
       label: t.profileMenuHelp,
       onTap: () => context.push('${AppRoutes.account}/help'),
     );
+    final reporter = ref.watch(crashReporterProvider);
+    final versionLabel = Text(
+      t.profileVersion(ltrIsolate(version)),
+      style: AppTextStyles.labelSm.copyWith(
+        color: AppColors.of(context).textMuted,
+      ),
+    );
     final versionText = Center(
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.sm),
-        child: Text(
-          t.profileVersion(ltrIsolate(version)),
-          style: AppTextStyles.labelSm.copyWith(
-            color: AppColors.of(context).textMuted,
-          ),
-        ),
+        // Hidden, debug builds with Crashlytics only: a long press opens
+        // the test-crash sheet.
+        child: kDebugMode && reporter.enabled
+            ? GestureDetector(
+                onLongPress: () => showCrashTestSheet(context, reporter),
+                child: versionLabel,
+              )
+            : versionLabel,
       ),
     );
 

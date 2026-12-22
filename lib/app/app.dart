@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/diagnostics/crash_context.dart';
 import '../core/locale/locale_provider.dart';
 import '../core/push/push_controller.dart';
 import '../core/theme/app_theme.dart';
@@ -20,6 +21,8 @@ class JawroamApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     // Push notifications: registration, channels and taps (Phase 6).
     ref.watch(pushControllerProvider);
+    // Crash reports' locale, route and user id (real-API builds only).
+    ref.watch(crashContextProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(locale),

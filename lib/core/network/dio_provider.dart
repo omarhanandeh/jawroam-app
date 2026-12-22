@@ -6,17 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
 import '../config/update_required_provider.dart';
+import '../diagnostics/crash_reporter.dart';
 import '../locale/locale_provider.dart';
 import '../session/session_provider.dart';
 import 'interceptors/api_error_interceptor.dart';
 import 'interceptors/auth_token_interceptor.dart';
 import 'interceptors/client_headers_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
+import 'interceptors/server_error_report_interceptor.dart';
 import 'interceptors/session_expiry_interceptor.dart';
 import 'interceptors/update_required_interceptor.dart';
 
 export 'interceptors/api_error_interceptor.dart' show ApiDioException;
 export 'interceptors/client_headers_interceptor.dart' show ClientInfo;
+export 'interceptors/server_error_report_interceptor.dart'
+    show ApiServerFailure;
 export 'interceptors/session_expiry_interceptor.dart'
     show OnSignedOut, SignedOutReason;
 
@@ -33,7 +37,9 @@ export 'interceptors/session_expiry_interceptor.dart'
 ///    `account_suspended` → [onSignedOut].
 /// 5. [UpdateRequiredInterceptor]: 426 `update_required` →
 ///    [onUpdateRequired].
-/// 6. [LoggingInterceptor], when [log] is `true`.
+/// 6. [ServerErrorReportInterceptor], when there's [onServerError]: 5xx
+///    answers are reported to crash reporting.
+/// 7. [LoggingInterceptor], when [log] is `true`.
 Dio createApiDio({
   required String baseUrl,
   required ClientInfo clientInfo,
@@ -41,6 +47,7 @@ Dio createApiDio({
   required String? Function() token,
   required OnSignedOut onSignedOut,
   required void Function() onUpdateRequired,
+  void Function(ApiServerFailure failure, StackTrace stack)? onServerError,
   bool log = false,
   HttpClientAdapter? adapter,
 }) {
@@ -63,6 +70,8 @@ Dio createApiDio({
     ApiErrorInterceptor(),
     SessionExpiryInterceptor(token: token, onSignedOut: onSignedOut),
     UpdateRequiredInterceptor(onUpdateRequired: onUpdateRequired),
+    if (onServerError != null)
+      ServerErrorReportInterceptor(report: onServerError),
     if (log) LoggingInterceptor(),
   ]);
   return dio;
@@ -108,6 +117,7 @@ final dioProvider = Provider<Dio>((ref) {
   if (baseUrl == null) {
     throw StateError('dioProvider needs API_BASE_URL (mock mode has none)');
   }
+  final reporter = ref.watch(crashReporterProvider);
   final dio = createApiDio(
     baseUrl: baseUrl,
     clientInfo: ref.watch(clientInfoProvider),
@@ -116,6 +126,9 @@ final dioProvider = Provider<Dio>((ref) {
     onSignedOut: (reason, message) =>
         ref.read(onSignedOutProvider)(reason, message),
     onUpdateRequired: () => ref.read(onUpdateRequiredProvider)(),
+    onServerError: reporter.enabled
+        ? (failure, stack) => reporter.recordError(failure, stack)
+        : null,
     log: kDebugMode,
   );
   ref.onDispose(dio.close);

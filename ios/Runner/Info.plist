@@ -76,6 +76,9 @@
 	<!-- Push (Phase 6): no FCM token until the app enables messaging. -->
 	<key>FirebaseMessagingAutoInitEnabled</key>
 	<false/>
+	<!-- Crashlytics: off until main() turns it on (release builds of the real API only). -->
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
 	<!-- Push (Phase 6): lets FCM wake the app for a push. -->
 	<key>UIBackgroundModes</key>
 	<array>
