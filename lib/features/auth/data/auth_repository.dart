@@ -13,6 +13,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/network/interceptors/session_expiry_interceptor.dart';
 import '../../../core/session/session_provider.dart';
+import '../../notifications/data/notifications_repository.dart';
 import '../domain/auth_result.dart';
 import '../domain/otp.dart';
 import '../domain/registration.dart';
@@ -105,12 +106,19 @@ class MockAuthRepository implements AuthRepository {
     this._fixtures, {
     String? Function()? signedInPhone,
     DateTime Function()? now,
+    Future<int> Function()? unreadNotifications,
   }) : _signedInPhone = signedInPhone ?? (() => null),
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       // ignore: prefer_initializing_formals
+       _unreadNotifications = unreadNotifications;
 
   final MockFixtures _fixtures;
   final String? Function() _signedInPhone;
   final DateTime Function() _now;
+
+  /// The mock inbox's unread count for `/auth/me`; without it, the
+  /// fixture's.
+  final Future<int> Function()? _unreadNotifications;
 
   /// `OtpService`'s rules (API.md §4.2).
   static const Duration cooldown = Duration(seconds: 60);
@@ -373,6 +381,8 @@ class MockAuthRepository implements AuthRepository {
     return Me(
       user: _accounts[local] ?? me.user.copyWith(phone: _e164(local)),
       esims: me.esims,
+      unreadNotifications:
+          await _unreadNotifications?.call() ?? me.unreadNotifications,
     );
   }
 
@@ -520,6 +530,11 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ApiMode.mock => MockAuthRepository(
       ref.watch(mockFixturesProvider),
       signedInPhone: () => ref.read(sessionProvider).user?.phone,
+      unreadNotifications: () =>
+          switch (ref.read(notificationsRepositoryProvider)) {
+            final MockNotificationsRepository inbox => inbox.unreadCount(),
+            _ => Future.value(0),
+          },
     ),
     ApiMode.real => DioAuthRepository(
       ref.watch(dioProvider),

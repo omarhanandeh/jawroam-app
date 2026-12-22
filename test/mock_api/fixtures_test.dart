@@ -305,6 +305,42 @@ void checkMethod(Object? m, String where) {
   }
 }
 
+/// The push events of API.md §6.6.
+const pushEvents = {
+  'esim_ready',
+  'payment_reminder',
+  'order_rejected',
+  'order_cancelled',
+  'order_failed',
+  'data_low',
+  'topup_ready',
+};
+
+const notificationKeys = {
+  'id',
+  'event',
+  'title',
+  'body',
+  'order_id',
+  'read_at',
+  'created_at',
+};
+
+void checkNotification(Object? json, String where) {
+  expectKeys(json, notificationKeys, where);
+  final n = json! as Json;
+  expect(
+    n['id'],
+    matches(RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')),
+  );
+  expect(n['event'], isA<String>());
+  expect(n['title'], isA<String>().having((s) => s.isEmpty, 'empty', false));
+  expect(n['body'], isA<String>().having((s) => s.isEmpty, 'empty', false));
+  expect(n['order_id'], anyOf(isNull, isA<int>()));
+  expect(n['read_at'], anyOf(isNull, isA<String>()));
+  expect(DateTime.tryParse(n['created_at'] as String), isNotNull);
+}
+
 void main() {
   group('every success fixture', () {
     final bodies = allSuccessBodies();
@@ -352,6 +388,9 @@ void main() {
       'PUT /profile/password': 'empty_ok.json',
       'POST /push-tokens': 'empty_ok.json',
       'DELETE /push-tokens': 'empty_ok.json',
+      'GET /notifications': 'notifications.json',
+      'POST /notifications/{id}/read': 'notifications_read.json',
+      'POST /notifications/read-all': 'notifications_read_all.json',
     };
 
     final doc = File('docs/API.md').readAsStringSync();
@@ -395,6 +434,9 @@ void main() {
       expect(esims.keys.toSet(), {'total', 'awaiting_payment'});
       expect(esims['total'], isA<int>());
       expect(esims['awaiting_payment'], isA<int>());
+      final notifications = dataOf('auth_me.json')['notifications'] as Json;
+      expect(notifications.keys.toSet(), {'unread_count'});
+      expect(notifications['unread_count'], isA<int>());
     });
 
     test('Destination lists', () {
@@ -915,6 +957,66 @@ void main() {
       expect(withCoupon['price'], applied['total']);
     });
 
+    test('notifications inbox (§5.7–5.9)', () {
+      const pages = [
+        'notifications.json',
+        'notifications_page2.json',
+        'notifications_en.json',
+        'notifications_page2_en.json',
+        'notifications_empty.json',
+      ];
+      final all = <String, Json>{};
+      for (final name in pages) {
+        final data = dataOf(name);
+        expect(data.keys.toSet(), {'items', 'pagination', 'unread_count'});
+        expectKeys(data['pagination'], {
+          'page',
+          'per_page',
+          'total',
+          'has_more',
+        }, name);
+        for (final item in (data['items'] as List).cast<Json>()) {
+          checkNotification(item, name);
+          if (!name.endsWith('_en.json')) all[item['id'] as String] = item;
+        }
+      }
+      // Newest first, across both pages.
+      final times = [
+        for (final n in all.values) DateTime.parse(n['created_at'] as String),
+      ];
+      for (var i = 1; i < times.length; i++) {
+        expect(times[i].isAfter(times[i - 1]), isFalse);
+      }
+      // `unread_count` counts every page.
+      final unread = all.values.where((n) => n['read_at'] == null).length;
+      expect(dataOf('notifications.json')['unread_count'], unread);
+      expect(dataOf('notifications_empty.json')['unread_count'], 0);
+      // The seven push events (§6.6) are there, and an event this app
+      // version doesn't know, and an entry without an order.
+      final events = {for (final n in all.values) n['event']};
+      expect(events, containsAll(['esim_ready', 'data_low', 'topup_ready']));
+      expect(events.difference(pushEvents), isNotEmpty);
+      expect(all.values.where((n) => n['order_id'] == null), isNotEmpty);
+      // The English files are the same entries in English.
+      for (final (ar, en) in [
+        ('notifications.json', 'notifications_en.json'),
+        ('notifications_page2.json', 'notifications_page2_en.json'),
+      ]) {
+        final a = (dataOf(ar)['items'] as List).cast<Json>();
+        final e = (dataOf(en)['items'] as List).cast<Json>();
+        expect([for (final n in e) n['id']], [for (final n in a) n['id']]);
+        for (var i = 0; i < a.length; i++) {
+          expect(e[i]['title'], isNot(a[i]['title']));
+        }
+      }
+
+      final read = dataOf('notifications_read.json');
+      expect(read.keys.toSet(), {'notification', 'unread_count'});
+      checkNotification(read['notification'], 'notifications_read.json');
+      expect((read['notification'] as Json)['read_at'], isA<String>());
+      expect(dataOf('notifications_read_all.json'), {'unread_count': 0});
+    });
+
     test('app_config.json', () {
       final data = dataOf('app_config.json');
       expect(data.keys.toSet(), {
@@ -930,6 +1032,7 @@ void main() {
         'card_payment': false,
         'saved_cards': false,
         'push_notifications': false,
+        'notifications_inbox': false,
       });
       expect((data['links'] as Json)['devices_url'], isA<String>());
       expectKeys(data['support'], {

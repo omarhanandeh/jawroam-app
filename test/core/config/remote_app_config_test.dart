@@ -48,11 +48,13 @@ void main() {
           'card_payment': true,
           'saved_cards': true,
           'push_notifications': true,
+          'notifications_inbox': true,
         },
       });
       expect(config.features.cardPayment, isTrue);
       expect(config.features.savedCards, isTrue);
       expect(config.features.pushNotifications, isTrue);
+      expect(config.features.notificationsInbox, isTrue);
     });
 
     test('missing features → all false', () {
@@ -65,6 +67,15 @@ void main() {
       });
       expect(config.features.cardPayment, isTrue);
       expect(config.features.savedCards, isFalse);
+      expect(config.features.notificationsInbox, isFalse);
+    });
+
+    test('the inbox flag is independent of push', () {
+      final config = RemoteAppConfig.fromJson({
+        'features': {'push_notifications': false, 'notifications_inbox': true},
+      });
+      expect(config.features.pushNotifications, isFalse);
+      expect(config.features.notificationsInbox, isTrue);
     });
 
     for (final value in <Object?>[
@@ -80,6 +91,7 @@ void main() {
             'card_payment': value,
             'saved_cards': value,
             'push_notifications': value,
+            'notifications_inbox': value,
           },
         });
         expect(config.features, const FeatureFlags());

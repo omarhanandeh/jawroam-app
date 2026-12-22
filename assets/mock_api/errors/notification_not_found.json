@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "ما لقينا هالإشعار.",
+    "error_code": "notification_not_found"
+  }
+}

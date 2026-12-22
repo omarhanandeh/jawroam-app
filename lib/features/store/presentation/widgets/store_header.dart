@@ -2,11 +2,12 @@
 // the logo and wordmark on the start side and, for guests, "تسجيل الدخول"
 // on the end side.
 //
-// Signed in (01a, Stitch `28155919`), the Login button goes and the end
-// side stays empty. The frame puts a notifications bell with an unread dot
-// there; it stays hidden until the Notifications inbox ships (Post-MVP,
-// PLAN §6 steps 20 and 36). The header follows the session live: signing
-// in or out while the Store is open shows or hides Login at once.
+// Signed in (01a, Stitch `28155919`), the Login button goes. With
+// `features.notifications_inbox`, the end side has the notifications bell
+// with the unread count, which opens the inbox (11.7) in the Store tab;
+// without it, the end side stays empty. The header follows the session
+// live: signing in or out while the Store is open shows or hides Login and
+// the bell at once.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../notifications/presentation/notification_bell.dart';
 
 class StoreHeader extends ConsumerWidget implements PreferredSizeWidget {
   const StoreHeader({super.key});
@@ -58,7 +60,9 @@ class StoreHeader extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                if (!signedIn)
+                if (signedIn)
+                  const NotificationBell(location: AppRoutes.storeNotifications)
+                else
                   _LoginButton(
                     label: t.actionLogin,
                     onTap: () => context.push(

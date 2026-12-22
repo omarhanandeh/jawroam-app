@@ -1794,4 +1794,84 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faqRefundA =>
       'Refunds are covered in the Terms and Conditions. If something\'s wrong with your order, message us on WhatsApp and we\'ll help.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsTabAll => 'All';
+
+  @override
+  String get notificationsTabUnread => 'Unread';
+
+  @override
+  String notificationsTabUnreadCount(String count) {
+    return 'Unread ($count)';
+  }
+
+  @override
+  String get notificationsGroupToday => 'Today';
+
+  @override
+  String get notificationsGroupYesterday => 'Yesterday';
+
+  @override
+  String get notificationsGroupEarlier => 'Earlier';
+
+  @override
+  String get relativeYesterday => 'Yesterday';
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'We’ll tell you here when your eSIM is ready or something changes with your order.';
+
+  @override
+  String get notificationsUnreadEmptyTitle => 'No new notifications';
+
+  @override
+  String get notificationsUnreadEmptySubtitle => 'You’ve read them all.';
+
+  @override
+  String get notificationsRefreshFailed =>
+      'We couldn’t refresh your notifications. Try again in a bit';
+
+  @override
+  String get notificationsLoadMoreFailed =>
+      'We couldn’t load more notifications';
+
+  @override
+  String get notificationsMarkAllFailed =>
+      'We couldn’t mark them all as read. Try again';
+
+  @override
+  String notificationsBellLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notifications, $count unread',
+      one: 'Notifications, 1 unread',
+      zero: 'Notifications',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationUnreadLabel => 'Unread';
 }

@@ -104,29 +104,42 @@ class EsimCounts {
 
 /// `data` of `GET /auth/me`.
 class Me {
-  const Me({required this.user, required this.esims});
+  const Me({
+    required this.user,
+    required this.esims,
+    this.unreadNotifications = 0,
+  });
 
-  /// Parses `{user, esims}`. Throws [FormatException] when `user` is missing
-  /// or invalid; missing `esims` counts as zero.
+  /// Parses `{user, esims, notifications}`. Throws [FormatException] when
+  /// `user` is missing or invalid; missing counts are zero.
   factory Me.fromJson(Map<String, dynamic> json) {
     final user = readMap(json['user']);
     if (user == null) throw const FormatException('Invalid /auth/me');
     return Me(
       user: User.fromJson(user),
       esims: EsimCounts.fromJson(readMap(json['esims'])),
+      unreadNotifications:
+          readInt(readMap(json['notifications'])?['unread_count']) ?? 0,
     );
   }
 
   final User user;
   final EsimCounts esims;
 
+  /// `notifications.unread_count`: the user's unread inbox entries
+  /// (API.md §4.7, §5.7), for the bell.
+  final int unreadNotifications;
+
   @override
   bool operator ==(Object other) =>
-      other is Me && other.user == user && other.esims == esims;
+      other is Me &&
+      other.user == user &&
+      other.esims == esims &&
+      other.unreadNotifications == unreadNotifications;
 
   @override
-  int get hashCode => Object.hash(user, esims);
+  int get hashCode => Object.hash(user, esims, unreadNotifications);
 
   @override
-  String toString() => 'Me($user, $esims)';
+  String toString() => 'Me($user, $esims, unread: $unreadNotifications)';
 }

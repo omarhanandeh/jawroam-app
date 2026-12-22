@@ -1,0 +1,69 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": "7b5d8eb6-6b84-5905-bdbc-d19caed6c636",
+        "event": "esim_ready",
+        "title": "Your eSIM is ready",
+        "body": "Your Turkey eSIM is ready to install. Open the app and install it before you travel.",
+        "order_id": 1203,
+        "read_at": null,
+        "created_at": "2026-12-21T12:00:00+00:00"
+      },
+      {
+        "id": "e7ff8a37-db44-5aaa-9e25-914ddecb26c3",
+        "event": "data_low",
+        "title": "Your data is running low",
+        "body": "Only 1 GB left on your Turkey plan. You can top up the same eSIM with no new install. Message us on WhatsApp and we’ll help.",
+        "order_id": 1205,
+        "read_at": null,
+        "created_at": "2026-12-21T10:00:00+00:00"
+      },
+      {
+        "id": "61f6bcb8-bc7a-5b82-8c17-62f2448cd735",
+        "event": "topup_ready",
+        "title": "Your eSIM is topped up ✅",
+        "body": "3 GB added to your Turkey plan, valid for 7 days. No new install needed.",
+        "order_id": 1205,
+        "read_at": "2026-12-20T16:00:00+00:00",
+        "created_at": "2026-12-20T15:30:00+00:00"
+      },
+      {
+        "id": "ef2c7e44-2f29-5d78-88b9-af7f7955fd9b",
+        "event": "payment_reminder",
+        "title": "We’re waiting for your transfer",
+        "body": "Your order is still waiting for your CliQ transfer. Send it so we can prepare your eSIM.",
+        "order_id": 1201,
+        "read_at": "2026-12-20T09:05:00+00:00",
+        "created_at": "2026-12-20T09:00:00+00:00"
+      },
+      {
+        "id": "6ce7292e-28e1-55a4-b3bd-95cd1806bc1d",
+        "event": "order_failed",
+        "title": "There’s a problem with your order",
+        "body": "Something went wrong while preparing your Turkey eSIM. Our team is following it up, and you can reach us on WhatsApp.",
+        "order_id": 1210,
+        "read_at": "2026-12-18T09:00:00+00:00",
+        "created_at": "2026-12-18T08:20:00+00:00"
+      },
+      {
+        "id": "60a0bc28-5ea2-5a15-94ff-e45ddf4a8173",
+        "event": "order_rejected",
+        "title": "We didn’t receive your transfer",
+        "body": "We cancelled your Turkey order because your CliQ transfer didn’t reach us. Check your transfer, and if you sent it, contact us on WhatsApp.",
+        "order_id": 1209,
+        "read_at": "2026-12-16T12:00:00+00:00",
+        "created_at": "2026-12-16T11:00:00+00:00"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 6,
+      "total": 9,
+      "has_more": true
+    },
+    "unread_count": 2
+  }
+}

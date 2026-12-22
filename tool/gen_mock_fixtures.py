@@ -13,6 +13,7 @@ byte for byte with assets/mock_api (both ways, so a hand-edited fixture or one
 the script doesn't write fails); test/mock_api/generator_test.dart runs it.
 """
 import json
+import uuid
 import shutil
 import sys
 import tempfile
@@ -218,7 +219,8 @@ write("app_config.json", ok({
         "ios": "https://apps.apple.com/app/jawroam/id0000000000",
         "android": "https://play.google.com/store/apps/details?id=com.jawroam.app",
     },
-    "features": {"card_payment": False, "saved_cards": False, "push_notifications": False},
+    "features": {"card_payment": False, "saved_cards": False, "push_notifications": False,
+                 "notifications_inbox": False},
     "links": {"devices_url": "https://jawroam.com/ar/devices"},
     "legal": {
         "terms_url": "https://jawroam.com/ar/terms",
@@ -422,7 +424,8 @@ write("auth_otp_verify_reset.json", ok({"reset_token": "mock-reset-token-5f2c9a"
 write("auth_login.json", ok({"token": TOKEN, "user": USER}, message="تم تسجيل الدخول"))
 write("auth_reset_password.json", ok({"token": "14|mockTokenAfterReset0123456789abcdefgh",
                                       "user": USER}, message="تم تغيير كلمة السر"))
-write("auth_me.json", ok({"user": USER, "esims": {"total": 11, "awaiting_payment": 1}}))
+write("auth_me.json", ok({"user": USER, "esims": {"total": 11, "awaiting_payment": 1},
+                          "notifications": {"unread_count": 2}}))
 write("profile.json", ok({"user": USER}, message="تم حفظ التغييرات"))
 write("empty_ok.json", ok({}))
 
@@ -647,6 +650,97 @@ write("orders_create_coupon.json", ok({"order": order(
     "2026-12-14T09:45:00+00:00", None, "pending",
     disc=discount("SAVE10", 9.0, 0, 0.9, 0.41), ref="527730")}, message="تم إنشاء الطلب"))
 
+# ---------------------------------------------------------------- notifications inbox
+
+# GET /notifications (API.md §5.7): one entry per push event (§6.6), with the
+# push texts rendered by the server in the request language. Two events this
+# app doesn't know (an expiry reminder about an order, and an entry without
+# an order) show that the app uses `title` and `body` as they come. The mock
+# moves the times so the newest is 15 minutes old.
+INBOX_NS = uuid.UUID("6f1c9a0e-8b5d-5c1e-9a43-2d7f0b1e4c55")
+
+
+def note(key, event, order_id, created, read_at, ar, en):
+    def item(text):
+        return {"id": str(uuid.uuid5(INBOX_NS, key)), "event": event, "title": text[0],
+                "body": text[1], "order_id": order_id, "read_at": read_at, "created_at": created}
+    return item(ar), item(en)
+
+
+INBOX = [
+    note("order:1203:esim_ready", "esim_ready", 1203, "2026-12-21T12:00:00+00:00", None,
+         ("شريحتك جاهزة", "شريحة تركيا جاهزة للتثبيت. افتح التطبيق وثبّتها قبل ما تسافر."),
+         ("Your eSIM is ready",
+          "Your Turkey eSIM is ready to install. Open the app and install it before you travel.")),
+    note("order:1205:data_low:1", "data_low", 1205, "2026-12-21T10:00:00+00:00", None,
+         ("باقتك قرّبت تخلص",
+          "ضايلك 1 GB بس من باقة تركيا. بتقدر تشحن نفس الشريحة بدون تثبيت جديد، راسلنا على واتساب ومنساعدك."),
+         ("Your data is running low",
+          "Only 1 GB left on your Turkey plan. You can top up the same eSIM with no new install. "
+          "Message us on WhatsApp and we’ll help.")),
+    note("order:1205:topup_ready:31", "topup_ready", 1205, "2026-12-20T15:30:00+00:00",
+         "2026-12-20T16:00:00+00:00",
+         ("تم شحن شريحتك ✅", "انضافلك 3 GB على باقة تركيا، وصالحة 7 أيام. ما بدك تثبّت إشي جديد."),
+         ("Your eSIM is topped up ✅",
+          "3 GB added to your Turkey plan, valid for 7 days. No new install needed.")),
+    note("order:1201:payment_reminder", "payment_reminder", 1201, "2026-12-20T09:00:00+00:00",
+         "2026-12-20T09:05:00+00:00",
+         ("بانتظار تحويلك", "طلبك لسه بانتظار تحويل CliQ، حوّل عشان نجهّزلك الشريحة"),
+         ("We’re waiting for your transfer",
+          "Your order is still waiting for your CliQ transfer. Send it so we can prepare your eSIM.")),
+    note("order:1210:order_failed", "order_failed", 1210, "2026-12-18T08:20:00+00:00",
+         "2026-12-18T09:00:00+00:00",
+         ("في مشكلة بطلبك",
+          "صارت مشكلة واحنا بنجهّز شريحة تركيا. فريقنا بيتابعها، وبتقدر تحكي معنا على واتساب."),
+         ("There’s a problem with your order",
+          "Something went wrong while preparing your Turkey eSIM. Our team is following it up, "
+          "and you can reach us on WhatsApp.")),
+    note("order:1209:order_rejected", "order_rejected", 1209, "2026-12-16T11:00:00+00:00",
+         "2026-12-16T12:00:00+00:00",
+         ("ما وصلنا تحويلك",
+          "لغينا طلب تركيا لأنه ما وصلنا تحويل CliQ. تأكّد من التحويل، وإذا حوّلت تواصل معنا على واتساب."),
+         ("We didn’t receive your transfer",
+          "We cancelled your Turkey order because your CliQ transfer didn’t reach us. Check your "
+          "transfer, and if you sent it, contact us on WhatsApp.")),
+    # Page 2.
+    note("order:1206:esim_ready", "esim_ready", 1206, "2026-12-11T13:30:00+00:00",
+         "2026-12-11T14:00:00+00:00",
+         ("شريحتك جاهزة", "تمت الموافقة على طلبك ✅ وشريحتك جاهزة للتثبيت"),
+         ("Your eSIM is ready", "Your order is approved ✅ and your eSIM is ready to install")),
+    note("order:1207:expiry_reminder", "expiry_reminder", 1207, "2026-12-10T09:00:00+00:00",
+         "2026-12-10T10:00:00+00:00",
+         ("باقتك بتخلص بكرا", "باقة تركيا بتخلص بكرا. إذا بدك تضل متصل، اشتري باقة جديدة من التطبيق."),
+         ("Your plan ends tomorrow",
+          "Your Turkey plan ends tomorrow. To stay connected, get a new plan in the app.")),
+    note("service:2026-12", "service_update", None, "2026-12-01T10:00:00+00:00",
+         "2026-12-01T11:00:00+00:00",
+         ("عندك إشعار جديد", "حسّنّا تجهيز الشرائح، فصارت توصلك أسرع."),
+         ("You have a new notification", "We’ve improved how we prepare eSIMs, so yours arrives faster.")),
+]
+INBOX_PAGE1, INBOX_PAGE2 = INBOX[:6], INBOX[6:]
+INBOX_UNREAD = sum(1 for ar, _ in INBOX if ar["read_at"] is None)
+
+
+def inbox_page(rows, lang, page, has_more):
+    return ok({"items": [r[lang] for r in rows],
+               "pagination": {"page": page, "per_page": 6, "total": len(INBOX),
+                              "has_more": has_more},
+               "unread_count": INBOX_UNREAD})
+
+
+for suffix, lang in (("", 0), ("_en", 1)):
+    write(f"notifications{suffix}.json", inbox_page(INBOX_PAGE1, lang, 1, True))
+    write(f"notifications_page2{suffix}.json", inbox_page(INBOX_PAGE2, lang, 2, False))
+write("notifications_empty.json", ok({
+    "items": [], "pagination": {"page": 1, "per_page": 20, "total": 0, "has_more": False},
+    "unread_count": 0}))
+# POST /notifications/{id}/read (§5.8) on the newest entry.
+write("notifications_read.json", ok({
+    "notification": {**INBOX[0][0], "read_at": "2026-12-21T12:20:00+00:00"},
+    "unread_count": INBOX_UNREAD - 1}))
+# POST /notifications/read-all (§5.9).
+write("notifications_read_all.json", ok({"unread_count": 0}))
+
 # ---------------------------------------------------------------- errors
 
 
@@ -701,6 +795,8 @@ E = [
     ("coupon_not_for_payment_method", 422, "كود الخصم ما بينفع مع الدفع بـ CliQ."),
     # Orders (§6.5)
     ("order_not_found", 404, "ما لقينا هالطلب."),
+    # Notifications inbox (§5.8)
+    ("notification_not_found", 404, "ما لقينا هالإشعار."),
 ]
 for code, status, message in E:
     err(code, status, message)

@@ -17,7 +17,8 @@
     "features": {
       "card_payment": false,
       "saved_cards": false,
-      "push_notifications": false
+      "push_notifications": false,
+      "notifications_inbox": false
     },
     "links": {
       "devices_url": "https://jawroam.com/ar/devices"

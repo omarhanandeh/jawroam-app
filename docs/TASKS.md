@@ -888,7 +888,7 @@ Rules:
 
 ## Phase 6: Push notifications (after the MVP)
 
-Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.1 (`features.push_notifications`), §5.5–5.6 (`POST` / `DELETE /push-tokens`) and §6.6 (events, texts, payload, channels). The backend is BACKEND_TASKS.md Group 9 (built, not deployed). The notifications inbox (Stitch 11.7) is **not** part of this phase: it's Post-MVP (decided 2026-12-21), and the bell on 01a stays hidden.
+Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.1 (`features.push_notifications`), §5.5–5.6 (`POST` / `DELETE /push-tokens`) and §6.6 (events, texts, payload, channels). The backend is BACKEND_TASKS.md Group 9 (built, not deployed). The notifications inbox (Stitch 11.7) is **not** part of this phase: it was Post-MVP (decided 2026-12-21) and is now T-7.1 (2026-12-22).
 
 **Rules for the whole phase:**
 - **Behind `features.push_notifications`.** While it's `false` (or `/app-config` is unreachable), the app never asks for permission, never registers a token and shows no push UI. Firebase is initialised with **auto-init off** (`firebase_messaging_auto_init_enabled=false` in the Android manifest, `FirebaseMessagingAutoInitEnabled = NO` in `Info.plist`), so no FCM token is created until the flag is `true`. No Firebase Analytics.
@@ -1002,12 +1002,26 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
 
 ---
 
+## Phase 7: Notifications inbox, v1 (after the MVP)
+
+The contract is API.md §3.1 (`features.notifications_inbox`), §4.7 (`notifications.unread_count`) and §5.7–5.9. The backend is BACKEND_TASKS.md Group 10 (built, not deployed).
+
+- [x] **T-7.1: Inbox (11.7), the bells on 01a and حسابي** (2026-12-22)
+  - **Files:** `lib/core/config/remote_app_config.dart` (`FeatureFlags.notificationsInbox`); `Me.unreadNotifications` (`auth_result.dart`); `lib/features/notifications/` (`data/notifications_repository.dart`, `domain/inbox_notification.dart`, `domain/inbox_groups.dart`, `presentation/unread_count.dart`, `inbox_controller.dart`, `notifications_page.dart`, `notification_card.dart`, `notification_bell.dart`); `store_header.dart`, `profile_page.dart`, `profile_controller.dart`, `push_controller.dart`, `router.dart`; ARB strings; `tool/gen_mock_fixtures.py` and the `notifications*.json` fixtures.
+  - **Bells:** on the Store header (01a, where Login sits for guests) and in the حسابي bar, with the unread count (a red pill, "9+" above 9), only while the flag is `true` and the user is signed in. Each opens the inbox in its own tab (`/store/notifications`, `/account/notifications`); the router sends guests to login and closes the inbox while the flag is off. The T-6.10 Notifications row stays the push setting; the frame's count badge on that row is shown on the bell instead.
+  - **Count:** from `/auth/me` when a user signs in with the flag on, again on resume and when a push arrives or is tapped, and from every inbox answer.
+  - **11.7, simplified:** "الكل" and "غير مقروءة (n)" (`unread=1`), Today / Yesterday / Earlier on the phone's calendar, an icon per §6.6 event (a generic bell for any other), title, relative time, a two-line body, the unread tint and dot, "تحديد الكل كمقروء", empty states for both tabs, pull to refresh and paging. **No buttons on the cards** and no promo entries: tapping a card marks it read and opens Order details (under شرائحي, like a tapped push); an entry without `order_id` is only marked read. Title and body are always the server's: the app never builds text from `event`.
+  - **Differences from the frame:** the app's equal-width `UnderlineTabs` (PLAN §3) and `EmptyState`; the bell shows the count rather than a dot.
+  - **Done when:** contract and fixture tests cover §5.7–5.9; widget tests cover the flag, guests, both bells, the groups, marking one and all read, the Unread tab, paging with an unknown event, the empty states, resume and a push; goldens in both directions (11.7, 11.7 unread empty, 01a and 11 with the bell).
+
+---
+
 ## Post-MVP (not detailed)
 
 - Card payment (04c, 04d, HyperPay), behind `features.card_payment`.
 - Saved cards (11.5, 11.5a, 11.5.1), behind `features.saved_cards`.
 - Top-up sheet (11.1.2) and CliQ top-up checkout in the app. (v1 tops up on WhatsApp from 11.1.1c.)
-- Notifications inbox (11.7), the bell on 01a and the menu badge on 11 (waiting for a decision; push notifications are Phase 6).
+- Notifications inbox beyond v1: deleting entries, settings per kind, actions on the cards.
 - Native device check (09, 09.1–09.3) and the compat banners.
 - Cancel order by the customer, and invoice download.
 - Apple Pay and Google Pay. Coupons on card payments and top-ups.

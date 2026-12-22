@@ -194,7 +194,7 @@ Several Stitch frames are titled differently from the numbers in this plan. Use 
 | تعديل الحساب | `67d23b0c` | 11.2 | |
 | 11.3 - Language Sheet / 11.4 - Change Password | `cab49653`, `4c6ffaf1` | 11.3 / 11.4 | |
 | 11.5 / 11.5a / 11.5.1 | `4a0f965c`, `51b8ba2f`, `198618cb` | 11.5 / 11.5a / 11.5.1 | Post-MVP. |
-| 11.6 - Help / 11.7 - Notifications | `53a8884a`, `ac577a51` | 11.6 / 11.7 | 11.7 is Post-MVP. |
+| 11.6 - Help / 11.7 - Notifications | `53a8884a`, `ac577a51` | 11.6 / 11.7 | 11.7 is built as a simplified v1 (TASKS T-7.1): no card buttons, no promo entries. |
 
 #### Stitch inconsistencies to fix in the designs
 

@@ -16,6 +16,7 @@ import 'catalogue_contract_test.dart' show catalogueContract;
 import 'checkout_contract_test.dart' show checkoutContract;
 import 'contract.dart';
 import 'devices_contract_test.dart' show devicesContract;
+import 'notifications_contract_test.dart' show notificationsContract;
 import 'orders_contract_test.dart' show ordersContract;
 import 'push_tokens_contract_test.dart' show pushTokensContract;
 import 'tutorials_contract_test.dart' show tutorialsContract;
@@ -56,6 +57,7 @@ final List<RepositoryContract<Object?>> allContracts = [
   checkoutContract,
   ordersContract,
   pushTokensContract,
+  notificationsContract,
 ].cast();
 
 void main() {

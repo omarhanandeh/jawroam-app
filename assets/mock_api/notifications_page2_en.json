@@ -1,0 +1,42 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [
+      {
+        "id": "d410ca20-d7d8-5a5a-814d-139dbdf6dfda",
+        "event": "esim_ready",
+        "title": "Your eSIM is ready",
+        "body": "Your order is approved ✅ and your eSIM is ready to install",
+        "order_id": 1206,
+        "read_at": "2026-12-11T14:00:00+00:00",
+        "created_at": "2026-12-11T13:30:00+00:00"
+      },
+      {
+        "id": "46424cde-2ace-5478-a66d-bdfcb9d47ca7",
+        "event": "expiry_reminder",
+        "title": "Your plan ends tomorrow",
+        "body": "Your Turkey plan ends tomorrow. To stay connected, get a new plan in the app.",
+        "order_id": 1207,
+        "read_at": "2026-12-10T10:00:00+00:00",
+        "created_at": "2026-12-10T09:00:00+00:00"
+      },
+      {
+        "id": "e9008883-6096-5cb0-8ed8-66aa2c9403a1",
+        "event": "service_update",
+        "title": "You have a new notification",
+        "body": "We’ve improved how we prepare eSIMs, so yours arrives faster.",
+        "order_id": null,
+        "read_at": "2026-12-01T11:00:00+00:00",
+        "created_at": "2026-12-01T10:00:00+00:00"
+      }
+    ],
+    "pagination": {
+      "page": 2,
+      "per_page": 6,
+      "total": 9,
+      "has_more": false
+    },
+    "unread_count": 2
+  }
+}

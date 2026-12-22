@@ -20,7 +20,7 @@ There are three kinds of file:
 
 | Endpoint | HTTP | Fixture |
 |---|---|---|
-| `GET /app-config` | 200 | `app_config.json` (both feature flags `false`) |
+| `GET /app-config` | 200 | `app_config.json` (every feature flag `false`) |
 | `GET /home` | 200 | `home.json` (one banner per `link.type`) |
 | `GET /destinations?type=country` | 200 | `destinations_country.json` |
 | `GET /destinations?type=region` | 200 | `destinations_region.json` |
@@ -40,10 +40,13 @@ For `GET /destinations/{slug}` the mock swaps the page fixture's `destination` f
 | `POST /auth/login` | 200 | `auth_login.json` |
 | `POST /auth/reset-password` | 200 | `auth_reset_password.json` |
 | `POST /auth/logout` | 200 | `empty_ok.json` |
-| `GET /auth/me` | 200 | `auth_me.json` |
+| `GET /auth/me` | 200 | `auth_me.json` (`notifications.unread_count` is the mock inbox's live count) |
 | `PATCH /profile`, `PATCH /settings` | 200 | `profile.json` |
 | `PUT /profile/password`, `POST /account/delete` | 200 | `empty_ok.json` |
 | `POST /push-tokens`, `DELETE /push-tokens` | 200 | `empty_ok.json` |
+| `GET /notifications` | 200 | `notifications.json` (page 1, `has_more: true`), `notifications_page2.json`; `_en` in English, as the server renders `title` and `body` in the request language; `notifications_empty.json` |
+| `POST /notifications/{id}/read` | 200 | `notifications_read.json` |
+| `POST /notifications/read-all` | 200 | `notifications_read_all.json` |
 | `GET /checkout/options` | 200 | `checkout_options.json` (no code), `checkout_options_coupon.json` (with a code), `checkout_options_unavailable.json` |
 | `POST /orders` | **201** | `orders_create.json` (no code), `orders_create_coupon.json` (`SAVE10`) |
 | `GET /esims` | 200 | `esims_list.json` (page 1, `has_more: true`), `esims_list_page2.json`, `esims_empty.json` |
@@ -185,5 +188,13 @@ A created order is built from `orders_create.json` (or `orders_create_coupon.jso
 | `GET /esims/{id}` | An id not in the table above, and not an order created in the mock | 404 `order_not_found` |
 
 `GET /esims` lists the orders created in the mock (newest first), then the 11 orders of the list fixtures (1201–1210 and 1212), in pages of **5** whatever `per_page` asks for (so "load more" is reachable), filtered by `status`. Signed in as phone `790000006`, the account has no fixture orders (11.1a).
+
+### Notifications
+
+| Endpoint | Input | Error |
+|---|---|---|
+| `POST /notifications/{id}/read` | An id not in the notification fixtures | 404 `notification_not_found` |
+
+`GET /notifications` lists the 9 entries of `notifications.json` and `notifications_page2.json` (newest first, 2 unread), in pages of **6** whatever `per_page` asks for, and only the unread ones with `unread=1`. They cover the push events (§6.6) on fixture orders (so a tap opens a real order), two events this app version doesn't know (`expiry_reminder` on 1207, and `service_update` without an order), each with its own title and body. The mock moves every time so the newest entry is 15 minutes old, so Today, Yesterday and Earlier all show. Marking read is kept for the app run (`MockInboxBook`), and `/auth/me` counts the same. Signed in as phone `790000006`, the inbox is empty (the empty states). The inbox itself shows only with `features.notifications_inbox`, which is `false` in `app_config.json`: tests turn it on with a fixed config.
 
 **Polling.** An order created in the mock moves on as `GET /esims/{id}` reads it, one step every 2 reads: `awaiting_payment` → `processing` → `ready` with `install.available: false` → `ready` with the install data (from `esim_ready.json`). Fixture orders stay as their files have them. Tests can change this with `MockOrderProgression` (steps, moving the `awaiting_payment` fixtures too, and ending `cancelled` with `rejected` or `failed` instead).

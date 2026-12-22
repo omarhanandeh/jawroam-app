@@ -1,7 +1,8 @@
 // Push notifications at app level (TASKS T-6.4, T-6.6, T-6.7): starts the
 // registrar, sets up the Android channels, shows and handles foreground
 // pushes, re-reads the permission on resume, and opens the order of a
-// tapped push.
+// tapped push. A push that arrives or is tapped also refreshes the inbox's
+// unread count (the count itself is read again on resume too).
 //
 // Taps are generic (decided 2026-12-21): any push with an `order_id` opens
 // Order details for it, whatever its event, known to this version or not.
@@ -19,6 +20,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../features/esims/presentation/esim_details_controller.dart';
 import '../../features/esims/presentation/esims_controller.dart';
+import '../../features/notifications/presentation/inbox_controller.dart';
+import '../../features/notifications/presentation/unread_count.dart';
 import '../../l10n/app_localizations.dart';
 import '../config/app_config_provider.dart';
 import '../locale/locale_provider.dart';
@@ -107,11 +110,14 @@ class PushController {
   }
 
   /// Reloads what shows [orderId]: the orders list, and its details page
-  /// if open.
+  /// if open. Every push is also an inbox entry (API.md §5.7): the unread
+  /// count is read again and an open inbox reloads.
   void _refresh(int? orderId) {
     if (_ref.read(sessionProvider) is! SessionSignedIn) return;
     _ref.invalidate(esimsControllerProvider);
     if (orderId != null) _ref.invalidate(esimDetailsProvider(orderId));
+    unawaited(_ref.read(unreadNotificationsProvider.notifier).refresh());
+    _ref.invalidate(inboxControllerProvider);
   }
 
   /// Opens the order of a tapped push: at once, or once Splash is done.

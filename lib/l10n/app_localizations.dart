@@ -3025,6 +3025,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.'**
   String get faqRefundA;
+
+  /// Title of the notifications inbox (11.7).
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notificationsTitle;
+
+  /// 11.7 top bar action: marks every entry read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get notificationsMarkAllRead;
+
+  /// 11.7 tab with every entry.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get notificationsTabAll;
+
+  /// 11.7 tab with the unread entries, before the count is known.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروءة'**
+  String get notificationsTabUnread;
+
+  /// 11.7 Unread tab with the unread count, e.g. غير مقروءة (2). Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروءة ({count})'**
+  String notificationsTabUnreadCount(String count);
+
+  /// 11.7 group heading: entries from today.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get notificationsGroupToday;
+
+  /// 11.7 group heading: entries from yesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get notificationsGroupYesterday;
+
+  /// 11.7 group heading: older entries.
+  ///
+  /// In ar, this message translates to:
+  /// **'سابقاً'**
+  String get notificationsGroupEarlier;
+
+  /// Relative time of something that happened yesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get relativeYesterday;
+
+  /// Relative time in days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يوم}}'**
+  String relativeDaysAgo(int count);
+
+  /// 11.7 All tab with no entries.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عندك إشعارات لسا'**
+  String get notificationsEmptyTitle;
+
+  /// 11.7 All tab with no entries: what will show here.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نخبرك هون أول ما تجهز شريحتك أو يصير إشي على طلبك.'**
+  String get notificationsEmptySubtitle;
+
+  /// 11.7 Unread tab with nothing unread.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في إشعارات جديدة'**
+  String get notificationsUnreadEmptyTitle;
+
+  /// 11.7 Unread tab with nothing unread.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت كل إشعاراتك.'**
+  String get notificationsUnreadEmptySubtitle;
+
+  /// Toast when pull to refresh fails on 11.7.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحدّث الإشعارات، جرّب كمان شوي'**
+  String get notificationsRefreshFailed;
+
+  /// End of the 11.7 list when the next page failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نجيب باقي الإشعارات'**
+  String get notificationsLoadMoreFailed;
+
+  /// Toast when mark all read fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحدّد الكل كمقروء، جرّب مرة ثانية'**
+  String get notificationsMarkAllFailed;
+
+  /// Screen-reader label of the bell on 01a and 11, with the unread count.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{الإشعارات} =1{الإشعارات، إشعار واحد مش مقروء} =2{الإشعارات، إشعارين مش مقروءين} few{الإشعارات، {count} إشعارات مش مقروءة} other{الإشعارات، {count} إشعار مش مقروء}}'**
+  String notificationsBellLabel(int count);
+
+  /// Screen-reader state of an unread entry on 11.7.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مقروء'**
+  String get notificationUnreadLabel;
 }
 
 class _AppLocalizationsDelegate

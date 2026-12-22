@@ -1805,4 +1805,87 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get faqRefundA =>
       'شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsTabAll => 'الكل';
+
+  @override
+  String get notificationsTabUnread => 'غير مقروءة';
+
+  @override
+  String notificationsTabUnreadCount(String count) {
+    return 'غير مقروءة ($count)';
+  }
+
+  @override
+  String get notificationsGroupToday => 'اليوم';
+
+  @override
+  String get notificationsGroupYesterday => 'أمس';
+
+  @override
+  String get notificationsGroupEarlier => 'سابقاً';
+
+  @override
+  String get relativeYesterday => 'أمس';
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsEmptyTitle => 'ما عندك إشعارات لسا';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'رح نخبرك هون أول ما تجهز شريحتك أو يصير إشي على طلبك.';
+
+  @override
+  String get notificationsUnreadEmptyTitle => 'ما في إشعارات جديدة';
+
+  @override
+  String get notificationsUnreadEmptySubtitle => 'قرأت كل إشعاراتك.';
+
+  @override
+  String get notificationsRefreshFailed =>
+      'ما قدرنا نحدّث الإشعارات، جرّب كمان شوي';
+
+  @override
+  String get notificationsLoadMoreFailed => 'ما قدرنا نجيب باقي الإشعارات';
+
+  @override
+  String get notificationsMarkAllFailed =>
+      'ما قدرنا نحدّد الكل كمقروء، جرّب مرة ثانية';
+
+  @override
+  String notificationsBellLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الإشعارات، $count إشعار مش مقروء',
+      few: 'الإشعارات، $count إشعارات مش مقروءة',
+      two: 'الإشعارات، إشعارين مش مقروءين',
+      one: 'الإشعارات، إشعار واحد مش مقروء',
+      zero: 'الإشعارات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationUnreadLabel => 'مش مقروء';
 }

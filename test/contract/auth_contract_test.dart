@@ -167,6 +167,10 @@ final authContract = RepositoryContract<DioAuthRepository>(
         final esims = c.data['esims'] as Map;
         expect(me.esims.total, esims['total']);
         expect(me.esims.awaitingPayment, esims['awaiting_payment']);
+        expect(
+          me.unreadNotifications,
+          (c.data['notifications'] as Map)['unread_count'],
+        );
       },
     ),
   ],

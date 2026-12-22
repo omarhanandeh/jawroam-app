@@ -2,6 +2,11 @@
 // profile card (avatar with initials and a verified badge, name, phone,
 // "تعديل الحساب"), the menu, then logout, delete account and the version.
 //
+// - The bar has the notifications bell with the unread count while
+//   `features.notifications_inbox` is on and the user is signed in; it opens
+//   the inbox (11.7) in this tab. The frame's count badge on the
+//   Notifications row is shown on the bell instead: that row is the push
+//   settings (T-6.10).
 // - Menu: My orders (with the `esims.awaiting_payment` count from
 //   `/auth/me`), Language, Change password, Notifications (with
 //   `push_notifications`; on or off, `PushSettingsTile`), Help. Saved
@@ -12,6 +17,7 @@
 // - Delete account runs `startDeleteAccount` (T-5.3); Language opens the
 //   language sheet (11.3, T-5.4).
 
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -38,7 +44,9 @@ import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../notifications/presentation/notification_bell.dart';
 import '../../notifications/presentation/push_settings_tile.dart';
+import '../../notifications/presentation/unread_count.dart';
 import 'delete_account_dialog.dart';
 import 'language_sheet.dart';
 import 'profile_controller.dart';
@@ -148,11 +156,17 @@ class ProfilePage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppTopBar.tabRoot(title: t.profileTitle),
+      appBar: AppTopBar.tabRoot(
+        title: t.profileTitle,
+        actions: const [
+          NotificationBell(location: AppRoutes.accountNotifications),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           if (user == null) return;
           ref.invalidate(profileEsimCountsProvider);
+          unawaited(ref.read(unreadNotificationsProvider.notifier).refresh());
           try {
             await ref.read(profileEsimCountsProvider.future);
           } catch (_) {

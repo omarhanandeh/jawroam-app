@@ -2101,5 +2101,96 @@
   "faqCliqQ": "كيف بدفع بـ CliQ؟",
   "faqCliqA": "اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.",
   "faqRefundQ": "هل بقدر أسترجع المبلغ؟",
-  "faqRefundA": "شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك."
+  "faqRefundA": "شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.",
+  "notificationsTitle": "الإشعارات",
+  "@notificationsTitle": {
+    "description": "Title of the notifications inbox (11.7)."
+  },
+  "notificationsMarkAllRead": "تحديد الكل كمقروء",
+  "@notificationsMarkAllRead": {
+    "description": "11.7 top bar action: marks every entry read."
+  },
+  "notificationsTabAll": "الكل",
+  "@notificationsTabAll": {
+    "description": "11.7 tab with every entry."
+  },
+  "notificationsTabUnread": "غير مقروءة",
+  "@notificationsTabUnread": {
+    "description": "11.7 tab with the unread entries, before the count is known."
+  },
+  "notificationsTabUnreadCount": "غير مقروءة ({count})",
+  "@notificationsTabUnreadCount": {
+    "description": "11.7 Unread tab with the unread count, e.g. غير مقروءة (2). Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsGroupToday": "اليوم",
+  "@notificationsGroupToday": {
+    "description": "11.7 group heading: entries from today."
+  },
+  "notificationsGroupYesterday": "أمس",
+  "@notificationsGroupYesterday": {
+    "description": "11.7 group heading: entries from yesterday."
+  },
+  "notificationsGroupEarlier": "سابقاً",
+  "@notificationsGroupEarlier": {
+    "description": "11.7 group heading: older entries."
+  },
+  "relativeYesterday": "أمس",
+  "@relativeYesterday": {
+    "description": "Relative time of something that happened yesterday."
+  },
+  "relativeDaysAgo": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يوم}}",
+  "@relativeDaysAgo": {
+    "description": "Relative time in days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsEmptyTitle": "ما عندك إشعارات لسا",
+  "@notificationsEmptyTitle": {
+    "description": "11.7 All tab with no entries."
+  },
+  "notificationsEmptySubtitle": "رح نخبرك هون أول ما تجهز شريحتك أو يصير إشي على طلبك.",
+  "@notificationsEmptySubtitle": {
+    "description": "11.7 All tab with no entries: what will show here."
+  },
+  "notificationsUnreadEmptyTitle": "ما في إشعارات جديدة",
+  "@notificationsUnreadEmptyTitle": {
+    "description": "11.7 Unread tab with nothing unread."
+  },
+  "notificationsUnreadEmptySubtitle": "قرأت كل إشعاراتك.",
+  "@notificationsUnreadEmptySubtitle": {
+    "description": "11.7 Unread tab with nothing unread."
+  },
+  "notificationsRefreshFailed": "ما قدرنا نحدّث الإشعارات، جرّب كمان شوي",
+  "@notificationsRefreshFailed": {
+    "description": "Toast when pull to refresh fails on 11.7."
+  },
+  "notificationsLoadMoreFailed": "ما قدرنا نجيب باقي الإشعارات",
+  "@notificationsLoadMoreFailed": {
+    "description": "End of the 11.7 list when the next page failed."
+  },
+  "notificationsMarkAllFailed": "ما قدرنا نحدّد الكل كمقروء، جرّب مرة ثانية",
+  "@notificationsMarkAllFailed": {
+    "description": "Toast when mark all read fails."
+  },
+  "notificationsBellLabel": "{count, plural, =0{الإشعارات} =1{الإشعارات، إشعار واحد مش مقروء} =2{الإشعارات، إشعارين مش مقروءين} few{الإشعارات، {count} إشعارات مش مقروءة} other{الإشعارات، {count} إشعار مش مقروء}}",
+  "@notificationsBellLabel": {
+    "description": "Screen-reader label of the bell on 01a and 11, with the unread count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationUnreadLabel": "مش مقروء",
+  "@notificationUnreadLabel": {
+    "description": "Screen-reader state of an unread entry on 11.7."
+  }
 }

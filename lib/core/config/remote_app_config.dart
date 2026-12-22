@@ -45,6 +45,7 @@ class FeatureFlags {
     this.cardPayment = false,
     this.savedCards = false,
     this.pushNotifications = false,
+    this.notificationsInbox = false,
   });
 
   /// A missing object, a missing key or a non-boolean value is `false`.
@@ -54,6 +55,7 @@ class FeatureFlags {
       cardPayment: map['card_payment'] == true,
       savedCards: map['saved_cards'] == true,
       pushNotifications: map['push_notifications'] == true,
+      notificationsInbox: map['notifications_inbox'] == true,
     );
   }
 
@@ -68,15 +70,26 @@ class FeatureFlags {
   /// and shows no push UI.
   final bool pushNotifications;
 
+  /// The notifications inbox (11.7, API.md §5.7–5.9): the bell on 01a and
+  /// حسابي. Independent of [pushNotifications]. While it's `false` the app
+  /// shows no bell and no inbox.
+  final bool notificationsInbox;
+
   @override
   bool operator ==(Object other) =>
       other is FeatureFlags &&
       other.cardPayment == cardPayment &&
       other.savedCards == savedCards &&
-      other.pushNotifications == pushNotifications;
+      other.pushNotifications == pushNotifications &&
+      other.notificationsInbox == notificationsInbox;
 
   @override
-  int get hashCode => Object.hash(cardPayment, savedCards, pushNotifications);
+  int get hashCode => Object.hash(
+    cardPayment,
+    savedCards,
+    pushNotifications,
+    notificationsInbox,
+  );
 }
 
 /// Website links, in the request's language.

@@ -1,0 +1,14 @@
+{
+  "status": true,
+  "message": "OK",
+  "data": {
+    "items": [],
+    "pagination": {
+      "page": 1,
+      "per_page": 20,
+      "total": 0,
+      "has_more": false
+    },
+    "unread_count": 0
+  }
+}

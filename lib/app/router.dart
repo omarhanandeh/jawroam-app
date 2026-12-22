@@ -15,27 +15,28 @@ import '../features/account/presentation/profile_page.dart';
 import '../features/auth/domain/otp.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
-import '../features/checkout/presentation/checkout_controller.dart';
-import '../features/checkout/presentation/checkout_page.dart';
-import '../features/checkout/domain/order.dart' show Order;
-import '../features/checkout/presentation/order_failed_page.dart';
-import '../features/checkout/presentation/payment_pending_page.dart';
-import '../features/checkout/presentation/payment_success_page.dart';
 import '../features/auth/presentation/otp_method_sheet.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_otp_page.dart';
+import '../features/checkout/domain/order.dart' show Order;
+import '../features/checkout/presentation/checkout_controller.dart';
+import '../features/checkout/presentation/checkout_page.dart';
+import '../features/checkout/presentation/order_failed_page.dart';
+import '../features/checkout/presentation/payment_pending_page.dart';
+import '../features/checkout/presentation/payment_success_page.dart';
 import '../features/device_check/presentation/device_check_page.dart';
-import '../features/help/presentation/help_page.dart';
-import '../features/legal/presentation/legal_page.dart';
-import '../features/packages/presentation/destination_packages_page.dart';
-import '../features/store/domain/destination.dart';
-import '../features/splash/presentation/splash_screen.dart';
-import '../features/splash/presentation/update_required_page.dart';
 import '../features/esims/domain/tutorial.dart';
 import '../features/esims/presentation/esim_details_page.dart';
-import '../features/esims/presentation/install_steps_page.dart';
 import '../features/esims/presentation/esims_page.dart';
+import '../features/esims/presentation/install_steps_page.dart';
+import '../features/help/presentation/help_page.dart';
+import '../features/legal/presentation/legal_page.dart';
+import '../features/notifications/presentation/notifications_page.dart';
+import '../features/packages/presentation/destination_packages_page.dart';
+import '../features/splash/presentation/splash_screen.dart';
+import '../features/splash/presentation/update_required_page.dart';
+import '../features/store/domain/destination.dart';
 import '../features/store/presentation/all_destinations_controller.dart';
 import '../features/store/presentation/all_destinations_page.dart';
 import '../features/store/presentation/store_page.dart';
@@ -49,6 +50,10 @@ abstract final class AppRoutes {
   static const String esims = '/esims';
   static const String account = '/account';
   static const String accountPaymentMethods = '/account/payment-methods';
+
+  /// The notifications inbox (11.7), in the tab whose bell opened it.
+  static const String storeNotifications = '/store/notifications';
+  static const String accountNotifications = '/account/notifications';
   static const String deviceCheck = '/device-check';
   static const String installSteps = '/install-steps';
 
@@ -182,7 +187,12 @@ abstract final class AppRoutes {
       _under(path, '/account/edit') ||
       _under(path, '/account/password') ||
       _under(path, accountPaymentMethods) ||
+      isNotifications(path) ||
       _under(path, checkout);
+
+  /// Whether [path] is the inbox (11.7), in either tab.
+  static bool isNotifications(String path) =>
+      _under(path, storeNotifications) || _under(path, accountNotifications);
 
   /// [from] if it's a safe in-app location to return to after sign-in or
   /// Splash: an absolute path that isn't an auth, splash or update screen.
@@ -215,7 +225,8 @@ abstract final class AppRoutes {
 /// 3. `/account/orders` → `/esims`.
 /// 4. Feature flags (PLAN §0.1): card routes → `/store` without
 ///    `card_payment`; payment-methods routes → `/account` without
-///    `saved_cards`.
+///    `saved_cards`; the inbox → its tab root without
+///    `notifications_inbox`.
 /// 5. `[auth]` routes send guests to login, with `from`.
 /// 6. Auth screens send a signed-in user on to `from` (or the Store): this is
 ///    how sign-in returns.
@@ -251,6 +262,11 @@ String? appRedirect({
   if (!features.savedCards &&
       AppRoutes._under(path, AppRoutes.accountPaymentMethods)) {
     return AppRoutes.account;
+  }
+  if (!features.notificationsInbox && AppRoutes.isNotifications(path)) {
+    return AppRoutes._under(path, AppRoutes.storeNotifications)
+        ? AppRoutes.store
+        : AppRoutes.account;
   }
 
   if (!session.isSignedIn && AppRoutes.needsAuth(path)) {
@@ -367,6 +383,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
             builder: (context, state) => const StorePage(),
             routes: [
               GoRoute(
+                path: 'notifications',
+                builder: (context, state) => const NotificationsPage(),
+              ),
+              GoRoute(
                 path: 'destinations',
                 builder: (context, state) => AllDestinationsPage(
                   args: AllDestinationsArgs.fromQuery(
@@ -430,6 +450,10 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                 builder: (context, state) => const ChangePasswordPage(),
               ),
               _page('payment-methods', '11.5'),
+              GoRoute(
+                path: 'notifications',
+                builder: (context, state) => const NotificationsPage(),
+              ),
               GoRoute(
                 path: 'help',
                 builder: (context, state) => const HelpPage(),

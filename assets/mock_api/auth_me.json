@@ -15,6 +15,9 @@
     "esims": {
       "total": 11,
       "awaiting_payment": 1
+    },
+    "notifications": {
+      "unread_count": 2
     }
   }
 }
