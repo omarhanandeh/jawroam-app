@@ -985,12 +985,89 @@ This group comes after the MVP. The contract is in API.md §3.1 (`features.push_
 
 ---
 
+## Group 10: Notifications inbox (v1, simplified) *(built 2026-12-22 on `mobile-v1`, not committed or deployed)*
+
+This group comes after Group 9. The contract is in API.md §3.1 (`features.notifications_inbox`), §4.7 (`notifications.unread_count`), §5.4 (removed on account deletion) and §5.7–5.9 (the three endpoints).
+
+**Scope (v1):** the app's inbox (Stitch 11.7) lists the **same seven events as the pushes** (`esim_ready`, `payment_reminder`, `order_rejected`, `order_cancelled`, `order_failed`, `data_low`, `topup_ready`), with the same texts. An entry is written for every event, **even when the user has no push token, turned notifications off on the phone, or the push switch is off**. **No marketing entries** (no promo cards, unlike the Stitch frame), and no "expiring" or "payment success" cards: only the push events exist. No deletion by the user, no categories, no settings.
+
+**What the base branch already has** (checked on `mobile-v1` at `c6f2128`, reading only):
+
+- **Nothing uses database notifications.** There's no `notifications` table in `database/migrations`, no `->notify()` / `Notification::send()` call, no `DatabaseNotification` and no `app/Notifications` folder. `User` has the skeleton's `Notifiable` trait only. Agents (`agents`) aren't notifiable. The Next.js frontend reads no notifications endpoint. So the table is new, and nothing on the website or admin side can see it.
+- **Every push event goes through `PushPlanner::plan()`** (B-9.7), from five callers: `PlanOrderPushJob` (B-9.8), `push:payment-reminders` (B-9.9), `UsagePushes::check()` (B-9.10) and `PlanTopUpPushJob` (B-9.14). The callers decide *when* an event happens (10-minute failed delay, 1-hour reminder, LPA stored, 80 %, top-up delivered); `plan()` applies the shared rules (P4 orders the app lists, P9 active customers) and the dedupe key. But each caller, and `plan()` itself, returns early while `features.push_notifications` is off, and `plan()` writes nothing for a user without push tokens.
+- **`data_low` picks its text in the send job** (B-9.13, `TopUpEligibility::forPush()`, a live eSIM Access call), so without a device there's no answer yet.
+
+### Inbox decisions (approved 2026-12-22)
+
+| ID | Decision | Tasks |
+|---|---|---|
+| **N1** | **Storage: Laravel's database notifications.** The standard `notifications` table (uuid `id`, `type`, `notifiable` morph, `data` json text, `read_at`, timestamps), written with `$user->notify()` through the built-in `database` channel only, and read with `DatabaseNotification`'s `read_at`, `markAsRead()` and `unread()`. No custom table and no channel package. The FCM sender of Group 9 is unchanged and stays the only push path. | B-10.1, B-10.3 |
+| **N2** | **Kept apart from anything else in the table.** Every inbox row has `type = mobile.inbox` (the notification's `databaseType()`), and every inbox read and write goes through `App\Models\MobileNotification` (extends `DatabaseNotification`, with a global scope on that type) and `User::inboxNotifications()`. The endpoints, the count and the prune never touch other types, so a future website or admin notification can't appear in the app, and the reverse. | B-10.1, B-10.4, B-10.5 |
+| **N3** | **Switch: its own flag, `features.notifications_inbox`** (env `MOBILE_FEATURE_NOTIFICATIONS_INBOX`, default `false`), not `features.push_notifications`. Push stays off until each event has reached a test phone, and iOS waits on the APNs key; the inbox has neither dependency and can go live first, or be turned off alone. Off: nothing is written and the app hides the bell and the menu row. The three endpoints and `unread_count` work either way (an empty list, 0). | B-10.1, B-10.2 |
+| **N4** | **One entry per event, from `PushPlanner::plan()`,** before the per-device loop, so it doesn't depend on push tokens, the phone's permission or the push switch. The callers run while either switch is on. Same rules as the pushes: only orders `GET /esims` lists (P4), only active, not deleted customers (P9), the same delays and conditions (P5–P8, P13). **Same once-only rule:** the entry's id is a UUID v5 of the user and the push dedupe key (`order:{id}:{event}[:{cycle}]`), so a second plan for the same event is a no-op, even from two paths at once (primary key). It's written when the event is planned and stays, even if the event stops holding later (a reminder followed by approval leaves the reminder, then `esim_ready`). | B-10.3 |
+| **N5** | **`data` holds the event and its values, not text:** `event`, `order_id`, `cliq` (for the `esim_ready` wording), `destination` (`{ar, en}` names at the time of the event, else the package name), and `params` (`remaining_bytes`, `topup`, `volume_bytes`, `days`, `unlimited`, `topup_id`). Title and body are rendered on every `GET /notifications` in the request language with the push texts (`mobile.push.*`, `OrderPushMessage`), so a language change shows at once. `data_low` `topup`: written without a provider call (Roamify's stored `with_top_up`, a daily plan, or the cached eSIM Access answer), else unknown (the neutral text); when `SendPushJob` learns the answer, it fills the entry too. | B-10.3, B-10.4 |
+| **N6** | **Unknown events still render.** Each item always has `title` and `body` strings: an event this server has no text for gets the generic `mobile.inbox.fallback` texts. The app shows any item without knowing its event, and only uses `order_id` to open Order details. | B-10.4 |
+| **N7** | **Retention:** 90 days (`MobileNotification::RETENTION_DAYS`), `model:prune` daily at 04:30, read or unread. **Account deletion** deletes the user's inbox rows inside `CustomerAccountDeletion`'s transaction. No marketing entries, ever. | B-10.1, B-10.6 |
+| **N8** | **Website unchanged.** No website route, controller, response or frontend file changes. The only shared files touched are `User` (one relation), `CustomerAccountDeletion` (one delete) and `Kernel` (one prune line). | all |
+
+### Tasks
+
+- [x] **B-10.1: Migration, model and config**
+  - **Files:** `database/migrations/<date>_create_notifications_table.php` (Laravel's standard `notifications` table, plus an index on `created_at` for the prune), `app/Models/MobileNotification.php` (extends `DatabaseNotification`; global scope `type = mobile.inbox`; `MassPrunable`, 90 days), `User::inboxNotifications()`, `config/mobile.php` (`features.notifications_inbox`), `AppConfigResource` (adds the key), `app/Console/Kernel.php` (prune daily at 04:30).
+  - **Migration:** one new table; rolls back. **Depends on:** B-9.1.
+  - **Done when:** the config test confirms `false` with no env set and a real boolean when set; `/app-config` has the key, `false` by default; the prune deletes inbox rows older than 90 days and nothing of another `type`.
+
+- [x] **B-10.2: The switches the callers check**
+  - **Files:** `PushEvents::inboxEnabled()` and `PushEvents::planning()` (push or inbox on); `OrderPushes::queue()`, `TopUpPushes::queue()`, `UsagePushes::check()`, `PlanOrderPushJob`, `push:payment-reminders` check `planning()` instead of `enabled()`. `SendPushJob` still checks `enabled()` only.
+  - **Depends on:** B-10.1.
+  - **Done when:** with both switches off, no job is queued (the existing `Queue::fake()` tests unchanged); with only the inbox on, entries are written and nothing reaches FCM.
+
+- [x] **B-10.3: Writing an entry**
+  - **Files:** `app/Notifications/Mobile/InboxNotification.php` (`via() = ['database']`, `databaseType() = 'mobile.inbox'`, `toDatabase()` the N5 data, id = UUID v5), `app/Support/Mobile/Inbox/Inbox.php` (`record(User, Order, event, dedupeKey, params)`), the call in `PushPlanner::plan()` (in `try/catch`, so a failed write never stops the push), `OrderPushMessage::destinationName()` (public, shared), `TopUpEligibility::known()` (no provider call), and the `data_low` fill in `SendPushJob::withTopUpAnswer()`.
+  - **Depends on:** B-10.2, B-9.7.
+  - **Done when:** tests cover each of the seven events written from its real caller with no push token and with push off; one entry with two devices; a second plan for the same key (nothing more); a new `data_low` cycle after a top-up (one more); a suspended user and an order the app doesn't list (nothing); the inbox off (nothing); push on and inbox off (pushes exactly as before); the `data_low` answer filled by the send job; and no rendered text stored.
+
+- [x] **B-10.4: `GET /notifications`**
+  - **Files:** `Mobile/NotificationController@index`, `Requests/Mobile/NotificationIndexRequest.php` (`page`, `per_page`, `unread`), `Resources/Mobile/NotificationResource.php` (renders title and body), routes behind `auth.mobile`, lang keys.
+  - **What it does:** the user's inbox rows, newest first (`created_at`, then `id`), paginated as §1.5 (`per_page` capped at 50), optionally only unread; `unread_count` next to `pagination`. Titles and bodies in `Accept-Language`.
+  - **Depends on:** B-10.3.
+  - **Done when:** tests cover the order and pagination; `unread=1`; a language change rendering the same row in both languages; each event's text, both `esim_ready` variants and the three `data_low` texts; an unknown event (the fallback texts); another user's rows and a non-inbox row (never listed); a guest (401); validation in ar and en.
+
+- [x] **B-10.5: `POST /notifications/{id}/read`, `POST /notifications/read-all` and `unread_count` in `/auth/me`**
+  - **Files:** `NotificationController@read`, `@readAll`; `SessionController@me` (adds `notifications.unread_count`); `errors.notification_not_found` in both lang files.
+  - **What it does:** `read` marks one of the user's inbox rows read (`markAsRead()`, keeps an earlier `read_at`), 404 `notification_not_found` for an unknown, malformed or someone else's id; returns the item and `unread_count`. `read-all` marks all the user's unread inbox rows read in one update; returns `unread_count` (0).
+  - **Depends on:** B-10.4.
+  - **Done when:** tests cover both endpoints, repeating them, another user's id (404, row unchanged), a non-inbox row (untouched), the count in `/auth/me`, and the sweep test lists all three routes as protected.
+
+- [x] **B-10.6: Removal on account deletion**
+  - **Files:** `CustomerAccountDeletion::delete()` deletes `inboxNotifications()` inside its transaction.
+  - **Depends on:** B-10.1, B-5.7.
+  - **Done when:** after `POST /account/delete` the user has no inbox rows, and another user's rows are kept; a refused deletion (open orders) keeps them.
+
+**Progress (2026-12-22):** all tasks built on `mobile-v1`, not committed. Tests in `tests/Feature/Mobile/Inbox/` (47 tests): `InboxWritingTest` (each event from its real caller, without a push token and with push off; once-only; the customer rules; both switches; a failed write never stopping the push; the `data_low` answer) and `NotificationEndpointsTest` (shape, order, paging, `unread`, both languages, every text, unknown events, other users and other types, read, read-all, `/auth/me`, account deletion, the prune). `AppConfigTest`, `MobileConfigTest` and `SessionTest` were updated for the new keys. Full suite in Docker on PHP 8.2.31: 3,320 tests, only the 9 known image tests fail. `phpunit.xml` and `phpunit.docker.xml` force `MOBILE_FEATURE_PUSH_NOTIFICATIONS` and `MOBILE_FEATURE_NOTIFICATIONS_INBOX` to `false`, so no test depends on the local `.env`; only tests that turn a switch on in `config()` see it on.
+
+**Deploy checklist, Group 10:**
+- **Back up the database first.** One migration (`notifications`).
+- **Migrations:** `php artisan migrate`.
+- **Env keys** (names only): `MOBILE_FEATURE_NOTIFICATIONS_INBOX` (`false` for the first deploy, then `true`).
+- **Caches:** `php artisan config:cache`, `php artisan route:cache`.
+- **Queue and scheduler:** `php artisan queue:restart`. `php artisan schedule:list` shows the `MobileNotification` prune daily at 04:30.
+- **Smoke test:**
+  ```bash
+  curl -s "${H[@]}" "$BASE/app-config" | jq .data.features      # notifications_inbox: false
+  curl -s "${H[@]}" "${AUTH[@]}" "$BASE/notifications" | jq .data  # items: [], unread_count: 0
+  curl -s "${H[@]}" "${AUTH[@]}" "$BASE/auth/me" | jq .data.notifications
+  ```
+  Then set `MOBILE_FEATURE_NOTIFICATIONS_INBOX=true`, `config:cache`, `queue:restart`, place a CliQ order with a test account and reject it in the admin panel: `GET /notifications` lists one `order_rejected`, in Arabic with `Accept-Language: ar` and in English with `en`, and `/auth/me` shows `unread_count: 1`; `POST /notifications/read-all` brings it to 0.
+
+---
+
 ## Post-MVP (not detailed)
 
 - Card payment (HyperPay mSDK): `card` in checkout options, `POST /orders` with `card`, and `POST /orders/{id}/verify`.
 - Saved cards: `/payment-methods`.
 - Top-up in the app: options and checkout for both providers. *(v1: WhatsApp and the agent portal, P11.)*
-- Notifications inbox (push notifications are planned in Group 9).
+- Notifications inbox beyond v1 (Group 10): deleting entries, settings per kind, non-order entries.
 - Cancel order by the customer.
 - Invoices (`InvoiceService`).
 - Device check API (`SupportedDeviceRepository` behind `/devices`).

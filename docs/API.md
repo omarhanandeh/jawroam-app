@@ -2,7 +2,7 @@
 
 **Status:** this is a target design; none of it exists yet. It will be built from scratch on the backend branch **`mobile-v1`**, created from the latest **`origin/getroamify-integration`**, under **`/api/v1/mobile`**.
 
-**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, the notifications inbox, invoices, and order cancellation by the customer. The native device check (§3.6, §3.7) was added on 2026-12-20. **Push notifications** (§3.1 `features.push_notifications`, §5.5, §5.6, §6.6) were added on 2026-12-21, as backend Group 9 after the MVP. **Usage is in the MVP** (§2.4).
+**Scope:** the MVP described in [PLAN.md](PLAN.md) §6: Phases 0–5, **CliQ only**, **with promo codes** (coupons, §6.1, §6.2). These are Post-MVP (§9): card payment, saved cards, top-up, invoices, and order cancellation by the customer. The native device check (§3.6, §3.7) was added on 2026-12-20. **Push notifications** (§3.1 `features.push_notifications`, §5.5, §5.6, §6.6) were added on 2026-12-21, as backend Group 9 after the MVP. The **notifications inbox, v1** (§3.1 `features.notifications_inbox`, §4.7 `notifications`, §5.7–5.9) was added on 2026-12-22, as backend Group 10. **Usage is in the MVP** (§2.4).
 
 **Sources:**
 - Field names and rules come from the backend branch **`getroamify-integration`**, which is the real main line: its models, migrations, enums and services.
@@ -108,7 +108,7 @@ Every price is an object:
 | Kind | Format |
 |---|---|
 | Timestamps | ISO 8601 in UTC with an offset, for example `2026-12-11T09:30:00+00:00`. `null` when unknown. |
-| IDs | Integers (database ids). |
+| IDs | Integers (database ids). One exception: notification ids (§5.7) are UUID strings, as Laravel's `notifications` table stores them. |
 | Phones | E.164, for example `+962791234567`. Requests may instead send local digits plus `country_code` (§4). |
 | Booleans | Real JSON booleans. |
 | Missing values | Keys are always present. A value that isn't known is `null`; keys are never left out. |
@@ -490,7 +490,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
   "min_app_version": { "ios": "1.0.0", "android": "1.0.0" },
   "latest_app_version": { "ios": "1.0.0", "android": "1.0.0" },
   "store_urls": { "ios": "https://apps.apple.com/…", "android": "https://play.google.com/…" },
-  "features": { "card_payment": false, "saved_cards": false, "push_notifications": false },
+  "features": { "card_payment": false, "saved_cards": false, "push_notifications": false, "notifications_inbox": false },
   "links": {
     "devices_url": "https://jawroam.com/ar/devices?embed=1"
   },
@@ -514,6 +514,7 @@ Splash (00) loads this. It never returns 426, so an outdated app can still find 
 | `features.card_payment` | `config('mobile.features.card_payment')`, default `false`. **Always `false` in the MVP.** |
 | `features.saved_cards` | `config('mobile.features.saved_cards')`, default `false`. **Always `false` in the MVP.** |
 | `features.push_notifications` | `config('mobile.features.push_notifications')`, env `MOBILE_FEATURE_PUSH_NOTIFICATIONS`, default `false`. While it's `false`, the app doesn't ask for notification permission and doesn't call §5.5, and the server sends no pushes (§6.6). |
+| `features.notifications_inbox` | `config('mobile.features.notifications_inbox')`, env `MOBILE_FEATURE_NOTIFICATIONS_INBOX`, default `false`. ✅ **Decided (2026-12-22):** its own flag, independent of `push_notifications`: the inbox can be on while pushes are off. While it's `false`, the app hides the inbox (the bell on 01a and the Notifications row on 11) and the server writes no entries (§5.7). The endpoints §5.7–5.9 work either way. |
 | `links.devices_url` | `https://jawroam.com/{lang}/devices?embed=1`, the website's device-compatibility page, in the request's language. The app opened it in a web view for Device check (09) before the native screen (§3.6, §3.7); it stays for older app builds. Always the live site, like the legal links below. |
 | `legal.terms_url`, `legal.privacy_url` | `https://jawroam.com/{lang}/terms?embed=1` and `https://jawroam.com/{lang}/privacy?embed=1`, in the request's language. |
 | *(all three links)* | Always the live site, never `FRONTEND_URL` or `APP_URL`. The language comes from `Accept-Language` (`ar` or `en`, else `ar`). The URLs are fixed in `config('mobile.site_urls')`, one per language, with no env override, so a staging or local backend still links to the real pages. The site only serves them with the language prefix. |
@@ -939,13 +940,15 @@ Used by Splash (when a token is stored) and Profile (11). Checkout (04) doesn't 
 ```json
 "data": {
   "user": { /* User */ },
-  "esims": { "total": 3, "awaiting_payment": 1 }
+  "esims": { "total": 3, "awaiting_payment": 1 },
+  "notifications": { "unread_count": 2 }
 }
 ```
 
 - `esims.total` counts the user's orders, the same orders that `GET /esims` returns.
 - `esims.awaiting_payment` counts those with `status = awaiting_payment`.
 - Both counts are used for badges and empty states.
+- `notifications.unread_count` counts the user's unread inbox entries (§5.7), for the bell and the menu badge. It's there whatever `features.notifications_inbox` says (0 when there are none).
 
 Sanctum updates the token's `last_used_at` on its own.
 
@@ -996,7 +999,7 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
 **Body:** `current_password` (required).
 
 **What it does** 🗄️ (needs `users.deleted_at`, §7):
-1. Deletes all of the user's mobile tokens and push tokens (§5.5), and clears `users.api_token`, so website sessions end too.
+1. Deletes all of the user's mobile tokens, push tokens (§5.5) and inbox entries (§5.7), and clears `users.api_token`, so website sessions end too.
 2. Anonymises the user row:
    - `name = 'Deleted user'`
    - `email`, `phone` and `phone_normalized` set to `null`
@@ -1046,6 +1049,64 @@ Registers this device for push notifications (§6.6), or updates its registratio
 Removes this device's push token. No body. The app calls it before `POST /auth/logout`, and when the user turns notifications off in the phone's settings. Logout removes it anyway, so a failed call needs no retry.
 
 **200:** `data: {}`, also when there was nothing to remove.
+
+### 5.7 `GET /notifications` 🔒
+
+Notifications inbox (11.7), v1. The user's entries, **newest first**, paginated (§1.5).
+
+**What's in it:** one entry for every push event of §6.6 (`esim_ready`, `payment_reminder`, `order_rejected`, `order_cancelled`, `order_failed`, `data_low`, `topup_ready`), with the same rules: only orders `GET /esims` lists, never for a suspended or deleted user, once per event per order (`data_low`: per top-up cycle; `topup_ready`: per top-up), the same delays and conditions. An entry is written **whether or not a push was sent**: without a push token, with notifications off on the phone, or with `features.push_notifications` off. Entries are written only while `features.notifications_inbox` is `true` (§3.1); one written stays, even if the event stops holding later. **No marketing entries.** Entries are kept for **90 days**, read or not, and deleted with the account (§5.4).
+
+**Query:** `page`, `per_page` (§1.5, capped at 50), `unread` (optional boolean: `1` / `true` lists only unread entries, for the Unread tab).
+
+**200:**
+
+```json
+"data": {
+  "items": [
+    {
+      "id": "6f1c9a0e-8b5d-5c1e-9a43-2d7f0b1e4c55",
+      "event": "esim_ready",
+      "title": "شريحتك جاهزة",
+      "body": "شريحة تركيا جاهزة للتثبيت. افتح التطبيق وثبّتها قبل ما تسافر.",
+      "order_id": 1201,
+      "read_at": null,
+      "created_at": "2026-12-21T12:00:00+00:00"
+    }
+  ],
+  "pagination": { "page": 1, "per_page": 20, "total": 1, "has_more": false },
+  "unread_count": 1
+}
+```
+
+| Field | Source |
+|---|---|
+| `id` | The `notifications.id` UUID (a string), for §5.8. |
+| `event` | One of the §6.6 events. **The app doesn't need to know it:** it may use it for an icon, with a generic icon for any other value. |
+| `title`, `body` | **Always non-empty strings**, rendered on every request in the request language (`Accept-Language`) with the push texts of §6.6, so a language change shows at once. The server stores the event and its values, not the text. An event the server has no text for (added later) gets a generic title and body ("عندك إشعار جديد" / "You have a new notification"), so the app can always show an item. |
+| `order_id` | The order (and eSIM) the entry is about, for `GET /esims/{id}` and Order details (11.1.1), like a tapped push. `null` for a future entry that isn't about an order. |
+| `read_at` | When the user read it (§5.8, §5.9), `null` while unread. |
+| `created_at` | When the event happened (was planned). |
+| `unread_count` | All the user's unread entries, not only this page; the same as `/auth/me` `notifications.unread_count`. |
+
+`:destination` is the destination name at the time of the event, in the request language; `:remaining`, `:volume` and `:days` are formatted as in §6.6. `data_low` uses the rechargeable, not rechargeable or neutral text, as the push did; when no push was sent and the server can't tell without asking the provider, the neutral one.
+
+**Errors:** 422 `validation_failed`.
+
+### 5.8 `POST /notifications/{id}/read` 🔒
+
+Marks one entry read, when the user opens it. Safe to repeat: an entry already read keeps its first `read_at`.
+
+**200:** `{ "notification": { /* item as in §5.7 */ }, "unread_count": 0 }`
+
+**Errors:** 404 `notification_not_found` (an unknown or malformed id, or another user's entry: the same answer, so ids can't be probed).
+- `message` (ar): "ما لقينا هالإشعار."
+- `message` (en): "We couldn’t find this notification."
+
+### 5.9 `POST /notifications/read-all` 🔒
+
+"Mark all read" on 11.7: marks every unread entry of the user read. No body. Safe to repeat.
+
+**200:** `{ "unread_count": 0 }`
 
 ---
 
@@ -1284,7 +1345,7 @@ Examples of `:days`: "وصالحة يوم واحد", "وصالحة يومين", 
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Five changes are needed** (M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
+Checked against `origin/getroamify-integration`. **Six changes are needed** (M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications, M6 on 2026-12-22 for the inbox). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1296,6 +1357,7 @@ Checked against `origin/getroamify-integration`. **Five changes are needed** (M3
 | M3 | **`device_check_misses`** (new table): `platform` string(10), `manufacturer` string(100) default `''`, `model` string(100), `count` unsigned int, `first_seen_at`, `last_seen_at`; unique on (`platform`, `manufacturer`, `model`). | The model codes `GET /devices/check` couldn't match, for a later admin report of codes to add. Not returned to the app. | 3.7 |
 | M4 | **`push_tokens`** (new table): `user_id` (FK, cascade), `personal_access_token_id` (FK, **unique**, cascade on delete), `user_device_id` (nullable FK to `user_devices`, null on delete: the latest login sighting, for display only), `token` text, `token_hash` char(64) **unique**, `platform`, `locale`, `app_version`, `last_registered_at`. | One push token per signed-in device. `user_devices` can't hold it: it's a log of logins, pruned after 180 days, not one row per device. The cascade removes the push token whenever its mobile token is deleted (§1.6). | 5.5, 5.6, 6.6 |
 | M5 | **`push_deliveries`** (new table): `user_id`, `order_id`, `push_token_id` (nullable FK, null on delete), `event`, `dedupe_key`, `params` (json, for example `remaining_bytes`), `status` (`queued` / `sent` / `invalid_token` / `failed` / `skipped`), `attempts`, `error_code`, `fcm_message_id`, `sent_at`; unique on (`dedupe_key`, `push_token_id`). Rows are deleted after 90 days. | The once-per-event guard and a send log (§6.6). Not returned to the app. | 6.6 |
+| M6 | **`notifications`** (new table): Laravel's standard database-notifications table (`id` uuid, `type`, `notifiable_type` / `notifiable_id`, `data` json text, `read_at`, timestamps), plus an index on `created_at`. Inbox rows have `type = mobile.inbox`; nothing on the base branch used the table or database notifications before, and every inbox query is limited to that type. `data` holds the event and its values (`event`, `order_id`, `cliq`, `destination` `{ar, en}`, `params`), never rendered text. The `id` is a UUID v5 of the user and the push dedupe key, so an event is written once. Rows are deleted after 90 days and with the account. | The inbox (§5.7–5.9). | 4.7, 5.4, 5.7–5.9 |
 
 **Columns the base branch already added that this contract uses:**
 
@@ -1312,11 +1374,11 @@ Checked against `origin/getroamify-integration`. **Five changes are needed** (M3
 **Deliberately not added,** because only Post-MVP features need them:
 - `users.currency_code`: the MVP uses JOD only.
 - A `registration_pending_at` column or any pending-registration table: the account is created only after the code is verified (§4.3), so the server keeps nothing between §4.1 and §4.3.
-- Notifications-inbox and saved-card tables.
+- Saved-card tables.
 
 **Supported-devices data (no migration):** the live JSON file (`config('devices.path')`, `storage/data/supported-devices.json`) is **not in git**, because admins edit it on each server; a fresh install copies the committed seed `database/data/supported-devices.seed.json` there once, when the file is missing, and an existing file is never overwritten. Model codes ship as `database/data/device-identifiers.seed.json` and are applied with `php artisan devices:merge-identifiers <file> [--dry-run]` (DEPLOY.md, step 10), which only fills devices that have no codes and backs up the file first. The file gains two optional keys per device: `popular` (boolean, default `false`) and `identifiers` (list of `{platform, value, esim, note_key}`, default `[]`), edited in Admin → Supported devices. Files without them still read and import. The website's `/api/v1/devices` payloads don't include them.
 
-**Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, `features.push_notifications`, `push.credentials` (env `MOBILE_FCM_CREDENTIALS`: the absolute path of the Firebase service account JSON, kept on the server outside git and the web root) and `push.project_id` (env `MOBILE_FCM_PROJECT_ID`). The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
+**Config (no migration):** a new `config/mobile.php` with `min_app_version.*`, `latest_app_version.*`, `store_urls.*`, `features.card_payment`, `features.saved_cards`, `features.push_notifications`, `features.notifications_inbox`, `push.credentials` (env `MOBILE_FCM_CREDENTIALS`: the absolute path of the Firebase service account JSON, kept on the server outside git and the web root) and `push.project_id` (env `MOBILE_FCM_PROJECT_ID`). The values come from env. **The env file isn't part of this contract**; whoever deploys sets it.
 
 ---
 
@@ -1375,7 +1437,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 - **Top-up in the app** (11.1.2): mobile top-up options and checkout, using `TopUpService`, `TopUpPricingService` and `order_topups`. Both providers support it (Roamify through `RoamifyTopUpService` when the eSIM's `with_top_up` is true). ✅ **Decided 2026-12-21 for v1:** no top-up in the app and no CliQ top-up. The customer asks on WhatsApp and the team tops up from the agent portal. The app only gets `esim.can_top_up` (§2.4), and the `data_low` and `topup_ready` pushes (§6.6).
 - **Expiry before activation**: showing how long an unused eSIM stays valid (the backend's 6 months vs `unused_valid_time`).
 - **CliQ payment window**: an expiry and countdown, if it's ever wanted.
-- **Notifications inbox** (11.7). Push notifications are in §6.6.
+- **Notifications inbox beyond v1** (§5.7–5.9 is v1): deleting entries, per-kind settings, entries that aren't about an order, promotions (never in v1).
 - **Other items:**
   - Order cancellation by the customer.
   - Invoices (`InvoiceService`).
@@ -1407,7 +1469,8 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` |
 | 10.3 New password | `POST /auth/reset-password` |
 | 10.4 Legal | URLs from `GET /app-config` |
-| 11 Profile | `GET /auth/me`, `DELETE /push-tokens` then `POST /auth/logout`, `POST /account/delete` |
+| 11 Profile | `GET /auth/me` (with `notifications.unread_count` for the badge), `DELETE /push-tokens` then `POST /auth/logout`, `POST /account/delete` |
+| 11.7 Notifications (with `features.notifications_inbox`) | `GET /notifications` (All; `unread=1` for Unread), `POST /notifications/{id}/read` on opening an entry, `POST /notifications/read-all`; an entry with `order_id` opens Order details via `GET /esims/{order_id}` |
 | 10 Login, 10.1.2 Verify, 10.3 New password, 11.3 Language | `POST /push-tokens` after the call succeeds, when `features.push_notifications` is `true` |
 | A tapped push | `GET /esims/{order_id}` (§6.6), then Order details (11.1.1) |
 | 11.1 / 11.1a Orders | `GET /esims` |
@@ -1618,3 +1681,9 @@ Two migrations (`push_tokens`, `push_deliveries`, §7 M4–M5) and `google/auth`
 Added 2026-12-21 (B-9.12 to B-9.15): the eSIM Access top-up flag fix in the package sync, `esim.can_top_up`, the three `data_low` texts (rechargeable on WhatsApp, not rechargeable, neutral), and `topup_ready` on every top-up path.
 
 **What it enables in the app:** push notifications on Android, and on iOS once the APNs key is in Firebase.
+
+### Group 10: Notifications inbox (v1)
+
+One migration (`notifications`, §7 M6, Laravel's standard table) and no new package. The switch `features.notifications_inbox` in `/app-config`, one entry per push event written by the push planner even without a push token or with push off, `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`, `notifications.unread_count` in `/auth/me`, the 90-day prune and removal on account deletion. Details and tests are in BACKEND_TASKS.md Group 10.
+
+**What it enables in the app:** the inbox (11.7), the bell on 01a and the badge on 11.
