@@ -1913,6 +1913,10 @@
   "profileMenuOrders": "طلباتي",
   "profileMenuLanguage": "اللغة",
   "profileMenuChangePassword": "تغيير كلمة السر",
+  "profileMenuNotifications": "الإشعارات",
+  "@profileMenuNotifications": {
+    "description": "حسابي (11) menu row, from Stitch `84d0db7f`; shown while `features.push_notifications` is on (decided 2026-12-22)."
+  },
   "profileMenuHelp": "المساعدة",
   "profileMenuPaymentMethods": "طرق الدفع المحفوظة",
   "languageNameArabic": "العربية",
@@ -1943,17 +1947,25 @@
   "@pushAskNotNow": {
     "description": "Push explanation sheet: asks again at the next order, at most twice in total."
   },
-  "pushOffTitle": "الإشعارات مطفية",
-  "@pushOffTitle": {
-    "description": "حسابي (11) hint when notifications aren't allowed and the app won't ask again (T-6.8)."
+  "pushStateOn": "شغّالة",
+  "@pushStateOn": {
+    "description": "حسابي Notifications row: notifications are allowed (feminine, agrees with الإشعارات). Tapping opens the phone's notification settings."
   },
-  "pushOffBody": "شغّلها عشان نخبرك لما تجهز شريحتك.",
-  "@pushOffBody": {
-    "description": "حسابي hint body."
+  "pushStateOff": "مطفية",
+  "@pushStateOff": {
+    "description": "حسابي Notifications row: notifications are off. Tapping shows the system prompt, or the phone's settings once it was shown."
   },
-  "pushOffAction": "افتح الإعدادات",
-  "@pushOffAction": {
-    "description": "حسابي hint: opens the system notification settings for the app."
+  "pushBannerMessage": "فعّل الإشعارات عشان نخبرك أول ما تجهز شريحتك",
+  "@pushBannerMessage": {
+    "description": "Order details (11.1.1a/b) banner while the order waits for its CliQ transfer or is being prepared and notifications are off."
+  },
+  "pushBannerAction": "فعّلها",
+  "@pushBannerAction": {
+    "description": "Order banner button: same as the حسابي Notifications row (system prompt, or the phone's settings)."
+  },
+  "pushBannerDismiss": "سكّر",
+  "@pushBannerDismiss": {
+    "description": "Order banner close button (screen readers and tooltip); the banner never comes back for that order."
   },
   "pushChannelOrders": "الطلبات",
   "@pushChannelOrders": {

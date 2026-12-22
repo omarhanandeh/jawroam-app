@@ -521,7 +521,7 @@ Each step ends with the screen working in **ar (RTL) and en (LTR)**, with loadin
 
 **Phase 5: Account**
 
-28. **11 Profile**: `MenuList`, logout, delete account (handle 409 `account_has_open_orders`). Guests see the in-tab login prompt. Notifications is hidden (Post-MVP). Payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
+28. **11 Profile**: `MenuList`, logout, delete account (handle 409 `account_has_open_orders`). Guests see the in-tab login prompt. Notifications shows with `push_notifications` (on or off, T-6.10). Payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
 29. **11.3 Language sheet**: switches the locale immediately and calls `PATCH /settings`.
 30. **11.2 Edit account**.
 31. **11.4 Change password**.

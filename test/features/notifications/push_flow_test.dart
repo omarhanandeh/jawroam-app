@@ -1,6 +1,7 @@
 // Phase 6 in the running app, with the mock push service: the explanation
-// sheet on 06 (T-6.5), the حسابي hint (T-6.8), the channels (T-6.4), and
-// the tapped push opening its order (T-6.7, generic on any order_id).
+// sheet on 06 (T-6.5), the حسابي Notifications row and the order banner
+// (2026-12-22, replacing the T-6.8 hint), the channels (T-6.4), and the
+// tapped push opening its order (T-6.7, generic on any order_id).
 
 import 'dart:async';
 
@@ -14,12 +15,13 @@ import 'package:jawroam_app/core/push/push_message.dart';
 import 'package:jawroam_app/core/push/push_permission.dart';
 import 'package:jawroam_app/core/push/push_service.dart';
 import 'package:jawroam_app/core/push/push_service_provider.dart';
+import 'package:jawroam_app/core/storage/prefs.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/notifications/data/push_tokens_repository.dart';
-import 'package:jawroam_app/features/notifications/presentation/push_off_hint.dart';
 import 'package:jawroam_app/features/notifications/presentation/push_permission_sheet.dart';
+import 'package:jawroam_app/features/notifications/presentation/push_settings_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/golden.dart';
@@ -60,6 +62,10 @@ void main() {
       await body(tester);
       final app = opened;
       if (app != null) {
+        // `/esims` first: the tab keeps its stack, so an Order details page
+        // left under it would keep polling.
+        app.router.go('/esims');
+        await tester.pump();
         app.router.go('/store');
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
@@ -110,6 +116,28 @@ void main() {
 
   Finder sheet() => find.byType(PushPermissionSheet);
 
+  Finder row() => find.byType(PushSettingsTile);
+
+  /// The row's on/off value.
+  Finder rowValue(String value) =>
+      find.descendant(of: row(), matching: find.text(value));
+
+  Finder banner() => find.byKey(const ValueKey('pushOrderBanner'));
+
+  /// Opens Order details for [orderId].
+  Future<void> openDetails(TestApp app, int orderId) async {
+    app.router.go('/store');
+    await frames(app.tester, 2);
+    app.router.go('/esims/$orderId');
+    await frames(app.tester);
+  }
+
+  /// Back in the app, as after the phone's settings.
+  void resume(WidgetTester tester) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
+
   group('the explanation sheet on 06', () {
     flow('"آه، خبّروني": the system prompt, then registers', (tester) async {
       final app = await start(tester);
@@ -133,7 +161,7 @@ void main() {
       expect(service.prompts, 1);
     });
 
-    flow('denied at the system prompt: never again, the hint shows', (
+    flow('denied at the system prompt: never again, the row says off', (
       tester,
     ) async {
       service.grantOnRequest = false;
@@ -147,7 +175,7 @@ void main() {
       expect(sheet(), findsNothing);
       app.router.go('/account');
       await frames(tester);
-      expect(find.byKey(const ValueKey('pushOffHint')), findsOneWidget);
+      expect(rowValue('مطفية'), findsOneWidget);
     });
 
     flow('"مش هلّق" asks again at the next order, on two orders at most', (
@@ -169,14 +197,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('pushAskNotNow')));
       await frames(tester);
 
-      // Never a third time; the hint shows instead.
+      // Never a third time; the row can still prompt.
       await openPending(app, 1203);
       expect(sheet(), findsNothing);
       expect(service.prompts, 0);
       expect(app.container.read(pushPermissionProvider).notNowCount, 2);
       app.router.go('/account');
       await frames(tester);
-      expect(find.byKey(const ValueKey('pushOffHint')), findsOneWidget);
+      await tester.tap(row());
+      await frames(tester);
+      expect(service.prompts, 1);
+      expect(rowValue('شغّالة'), findsOneWidget);
     });
 
     flow('already allowed: no sheet, registers', (tester) async {
@@ -207,50 +238,242 @@ void main() {
     });
   });
 
-  group('the حسابي hint', () {
-    final doneAsking = {PushPermissionNotifier.promptShownKey: true};
+  group('the حسابي Notifications row', () {
+    final promptShown = {PushPermissionNotifier.promptShownKey: true};
 
-    flow('shown when off and done asking; opens the settings; hides on', (
-      tester,
-    ) async {
-      final app = await start(tester, prefs: doneAsking);
+    Future<TestApp> account(
+      WidgetTester tester, {
+      RemoteAppConfig config = _pushOn,
+      bool signedIn = true,
+      Map<String, Object> prefs = const {},
+      String locale = 'ar',
+    }) async {
+      final app = await start(
+        tester,
+        config: config,
+        signedIn: signedIn,
+        prefs: prefs,
+        locale: locale,
+      );
       app.router.go('/account');
       await frames(tester);
-      expect(find.byType(PushOffHint), findsOneWidget);
-      expect(find.text('الإشعارات مطفية'), findsOneWidget);
+      return app;
+    }
 
-      await tester.tap(find.byKey(const ValueKey('pushOffAction')));
+    flow('off, never prompted: the system prompt, then on and registered', (
+      tester,
+    ) async {
+      final app = await account(tester);
+      expect(row(), findsOneWidget);
+      expect(find.text('الإشعارات'), findsOneWidget);
+      expect(rowValue('مطفية'), findsOneWidget);
+
+      await tester.tap(row());
+      await frames(tester);
+      expect(service.prompts, 1);
+      expect(service.settingsOpened, 0);
+      expect(rowValue('شغّالة'), findsOneWidget);
+      expect(tokens(app).registrations, hasLength(1));
+
+      // On: opens the phone's settings to manage them.
+      await tester.tap(row());
       await tester.pump();
       expect(service.settingsOpened, 1);
+      expect(service.prompts, 1);
+    });
+
+    flow('denied at the prompt: the next tap opens the settings', (
+      tester,
+    ) async {
+      service.grantOnRequest = false;
+      await account(tester);
+      await tester.tap(row());
+      await frames(tester);
+      expect(service.prompts, 1);
+      expect(rowValue('مطفية'), findsOneWidget);
+
+      await tester.tap(row());
+      await tester.pump();
+      expect(service.prompts, 1);
+      expect(service.settingsOpened, 1);
+    });
+
+    flow('prompt already shown: opens the settings; on after resume', (
+      tester,
+    ) async {
+      final app = await account(tester, prefs: promptShown);
+      await tester.tap(row());
+      await tester.pump();
+      expect(service.settingsOpened, 1);
+      expect(service.prompts, 0);
 
       // Turned on in the settings, back in the app.
       service.setAllowed(true);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      resume(tester);
       await frames(tester);
-      expect(find.byType(PushOffHint), findsNothing);
+      expect(rowValue('شغّالة'), findsOneWidget);
       expect(tokens(app).registrations, hasLength(1));
+
+      // And off again.
+      service.setAllowed(false);
+      resume(tester);
+      await frames(tester);
+      expect(rowValue('مطفية'), findsOneWidget);
     });
 
-    flow('hidden while the app may still ask', (tester) async {
-      final app = await start(tester);
-      app.router.go('/account');
-      await frames(tester);
-      expect(find.byType(PushOffHint), findsNothing);
+    flow('allowed: on', (tester) async {
+      service.setAllowed(true);
+      await account(tester);
+      expect(rowValue('شغّالة'), findsOneWidget);
     });
 
     flow('hidden with the flag off', (tester) async {
-      final app = await start(tester, config: _pushOff, prefs: doneAsking);
-      app.router.go('/account');
-      await frames(tester);
-      expect(find.byType(PushOffHint), findsNothing);
+      await account(tester, config: _pushOff);
+      expect(row(), findsNothing);
     });
 
     flow('hidden for a guest', (tester) async {
-      final app = await start(tester, signedIn: false, prefs: doneAsking);
-      app.router.go('/account');
+      await account(tester, signedIn: false);
+      expect(row(), findsNothing);
+    });
+
+    flow('English', (tester) async {
+      await account(tester, locale: 'en');
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(rowValue('Off'), findsOneWidget);
+    });
+  });
+
+  group('the order banner', () {
+    Future<TestApp> details(
+      WidgetTester tester,
+      int orderId, {
+      RemoteAppConfig config = _pushOn,
+      Map<String, Object> prefs = const {},
+      String locale = 'ar',
+    }) async {
+      final app = await start(
+        tester,
+        config: config,
+        prefs: prefs,
+        locale: locale,
+      );
+      await openDetails(app, orderId);
+      return app;
+    }
+
+    for (final (orderId, what) in [
+      (1201, 'awaiting the CliQ transfer'),
+      (1202, 'processing'),
+      (1204, 'ready, being prepared'),
+    ]) {
+      flow('shown while $what', (tester) async {
+        await details(tester, orderId);
+        expect(banner(), findsOneWidget);
+        expect(
+          find.text('فعّل الإشعارات عشان نخبرك أول ما تجهز شريحتك'),
+          findsOneWidget,
+        );
+      });
+    }
+
+    for (final (orderId, what) in [
+      (1203, 'ready to install'),
+      (1205, 'active'),
+      (1212, 'placed by an agent'),
+    ]) {
+      flow('hidden when $what', (tester) async {
+        await details(tester, orderId);
+        expect(find.byType(EsimDetailsPage), findsOneWidget);
+        expect(banner(), findsNothing);
+      });
+    }
+
+    flow('hidden while allowed; back once turned off in the settings', (
+      tester,
+    ) async {
+      service.setAllowed(true);
+      await details(tester, 1201);
+      expect(banner(), findsNothing);
+      service.setAllowed(false);
+      resume(tester);
       await frames(tester);
-      expect(find.byType(PushOffHint), findsNothing);
+      expect(banner(), findsOneWidget);
+    });
+
+    flow('hidden with the flag off', (tester) async {
+      await details(tester, 1201, config: _pushOff);
+      expect(banner(), findsNothing);
+    });
+
+    flow('the button prompts, and the banner goes once on', (tester) async {
+      final app = await details(tester, 1202);
+      await tester.tap(find.byKey(const ValueKey('pushOrderBannerAction')));
+      await frames(tester);
+      expect(service.prompts, 1);
+      expect(banner(), findsNothing);
+      expect(tokens(app).registrations, hasLength(1));
+    });
+
+    flow('after the prompt was shown, the button opens the settings', (
+      tester,
+    ) async {
+      await details(
+        tester,
+        1202,
+        prefs: {PushPermissionNotifier.promptShownKey: true},
+      );
+      await tester.tap(banner());
+      await tester.pump();
+      expect(service.settingsOpened, 1);
+      expect(service.prompts, 0);
+
+      service.setAllowed(true);
+      resume(tester);
+      await frames(tester);
+      expect(banner(), findsNothing);
+    });
+
+    flow('dismissed: never again for that order, still for others', (
+      tester,
+    ) async {
+      final app = await details(tester, 1202);
+      await tester.tap(find.byKey(const ValueKey('pushOrderBannerDismiss')));
+      await frames(tester);
+      expect(banner(), findsNothing);
+      expect(service.prompts, 0);
+      expect(
+        app.container
+            .read(sharedPreferencesProvider)
+            .getStringList(PushBannerDismissals.key),
+        ['1202'],
+      );
+
+      await openDetails(app, 1201);
+      expect(banner(), findsOneWidget);
+      await openDetails(app, 1202);
+      expect(banner(), findsNothing);
+    });
+
+    flow('dismissed before (stored): stays hidden', (tester) async {
+      await details(
+        tester,
+        1202,
+        prefs: {
+          PushBannerDismissals.key: ['1202'],
+        },
+      );
+      expect(banner(), findsNothing);
+    });
+
+    flow('English', (tester) async {
+      await details(tester, 1201, locale: 'en');
+      expect(
+        find.text('Get notified the moment your eSIM is ready'),
+        findsOneWidget,
+      );
+      expect(find.text('Turn on'), findsOneWidget);
+      expect(find.byTooltip('Dismiss'), findsOneWidget);
     });
   });
 
@@ -364,18 +587,52 @@ void main() {
         );
       });
 
-      flow('11 with the notifications-off hint, $code', (tester) async {
-        final app = await start(
-          tester,
-          locale: code,
-          prefs: {PushPermissionNotifier.promptShownKey: true},
-        );
+      flow('11 with notifications off, $code', (tester) async {
+        final app = await start(tester, locale: code);
         app.router.go('/account');
         await frames(tester);
         await pumpUntilPainted(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('../../goldens/11_profile_push_off_$code.png'),
+        );
+      });
+
+      flow('11 with notifications on, $code', (tester) async {
+        service.setAllowed(true);
+        final app = await start(tester, locale: code);
+        app.router.go('/account');
+        await frames(tester);
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('../../goldens/11_profile_push_on_$code.png'),
+        );
+      });
+
+      flow('11.1.1a with the notifications banner, $code', (tester) async {
+        final app = await start(tester, locale: code);
+        await openDetails(app, 1201);
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            '../../goldens/11.1.1a_order_pending_push_banner_$code.png',
+          ),
+        );
+      });
+
+      flow('11.1.1b preparing with the notifications banner, $code', (
+        tester,
+      ) async {
+        final app = await start(tester, locale: code);
+        await openDetails(app, 1204);
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            '../../goldens/11.1.1b_order_preparing_push_banner_$code.png',
+          ),
         );
       });
     }

@@ -750,8 +750,7 @@ Rules:
   - **Files:** `lib/core/widgets/menu_list.dart`, `menu_tile.dart`; `lib/features/account/presentation/profile_page.dart`.
   - **What it shows:**
     - The avatar with `initials` and a verified badge, the name, the phone (LTR), and "Edit account" (`AppButton.accentOutline`: the 40px teal outline, as in Stitch 11).
-    - The menu: My orders, Language, Change password, Help.
-      - Notifications is hidden (Post-MVP).
+    - The menu: My orders, Language, Change password, Notifications (with `push_notifications`, T-6.10), Help.
       - Saved payment methods appear only when `saved_cards` is `true`, so they're hidden in the MVP.
     - Logout (with a `ConfirmDialog`), Delete account, and the app version.
     - **Guests:** the tab shows `GuestLoginPrompt` (T-0.19), the same as شرائحي, with no redirect. Language and Help stay reachable below it.
@@ -952,7 +951,7 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
     - "آه، خبّروني" shows the system prompt (`POST_NOTIFICATIONS` on Android 13+, the notification authorization on iOS). The app records that the system prompt was shown **before** showing it, and after that never shows the sheet or the prompt again, whatever the answer.
     - "مش هلّق" asks again at the next order, **at most twice in total** (the sheet appears on at most two orders).
     - Already allowed (Android 12 and below, or turned on in settings): no sheet; the app registers.
-  - **Granted:** register at once (T-6.6). **Denied, or "مش هلّق" twice:** never ask again; حسابي shows the hint (T-6.8).
+  - **Granted:** register at once (T-6.6). **Denied, or "مش هلّق" twice:** the sheet never shows again; the حسابي Notifications row and the order banner can still turn them on (T-6.10).
   - **Screens:** 06. **API:** none directly. **Depends on:** T-6.3, T-3.9.
   - **Done when:** widget tests with the fake service cover: flag off (no sheet), already allowed (no sheet, registers), "آه، خبّروني" then granted (registers) or denied (no register, hint shown, never asked again), "مش هلّق" once (asked again at the next order) and twice (never again).
 
@@ -985,6 +984,14 @@ Planned 2026-12-21; decisions approved the same day. The contract is API.md §3.
   - **What it shows:** only when the flag is `true`, the user is signed in, notifications aren't allowed, and the app won't ask again (the system prompt was shown, or "مش هلّق" twice): a short line saying notifications are off, so we can't tell them when their eSIM is ready, with "Open settings", which opens the system notification settings for the app (`app_settings`, decided 2026-12-21). It disappears when permission is on again (checked on resume). No Stitch frame: built from the existing card and text-button styles.
   - **Screens:** 11. **API:** none. **Depends on:** T-6.5, T-5.2.
   - **Done when:** goldens in both directions, and tests cover shown, hidden and "Open settings".
+  - **Replaced by T-6.10** (2026-12-22).
+
+- [x] **T-6.10: Notifications row in حسابي and the order banner** (decided 2026-12-22)
+  - **Files:** `lib/core/push/push_permission.dart` (`turnOn`, `PushBannerDismissals`), `lib/features/notifications/presentation/push_settings_tile.dart`, `push_order_banner.dart`; `profile_page.dart`, `esim_details_page.dart`; ARB strings.
+  - **حسابي row:** always there while the flag is `true` and the user is signed in: "الإشعارات" (Stitch `84d0db7f`, between Change password and Help; the frame's count badge is for an inbox, which isn't built) with "مطفية" or "شغّالة". Off: the system prompt while it was never shown, otherwise the phone's notification settings. On: the phone's settings. Replaces the T-6.8 hint.
+  - **Order banner:** on Order details while the order waits for its CliQ transfer (`awaiting_payment`, CliQ), is `processing`, or is `ready` without install data yet, and notifications are off: "فعّل الإشعارات عشان نخبرك أول ما تجهز شريحتك" with "فعّلها" (same as the row) and a close button. Closing it hides it for that order for good (kept on the phone, the latest 50 orders). No Stitch frame: `CompatBanner`'s cyan strip.
+  - The sheet on 06 (T-6.5) is unchanged. Both follow the phone's setting: the state is read again on resume.
+  - **Done when:** goldens in both directions (11 off and on, 11.1.1a and 11.1.1b with the banner), and tests cover the prompt, the settings, resume, the flag, guests, the statuses and dismissal.
 
 - [ ] **T-6.9: QA, Codemagic and docs**
   - **Files:** `docs/QA.md` (a push checklist), `codemagic.yaml` (with T-R.8), `README.md`.

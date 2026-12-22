@@ -4,8 +4,14 @@
 // - The explanation sheet appears on 06, at most on two orders, and never
 //   once the system prompt has been shown.
 // - "مش هلّق" counts one; the system prompt is recorded before it's shown.
-// - حسابي shows the "notifications are off" hint once the app won't ask
-//   again and notifications still aren't allowed.
+// - حسابي always has a Notifications row (with the flag on), and an order
+//   that's waiting for its CliQ transfer or being prepared shows a banner
+//   while they're off (decided 2026-12-22, replacing the T-6.8 hint). Both
+//   call [PushPermissionNotifier.turnOn]: the system prompt while it hasn't
+//   been shown, otherwise the phone's notification settings. The state is
+//   read again on resume (`PushController`).
+// - A banner dismissed for an order never shows again for it
+//   ([PushBannerDismissals]).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,8 +51,10 @@ class PushPermissionState {
   bool shouldAsk(int orderId) =>
       allowed == false && !doneAsking && lastAskedOrderId != orderId;
 
-  /// Whether حسابي shows the hint (with the flag on and signed in).
-  bool get showHint => allowed == false && doneAsking;
+  /// Whether "turn on" can still show the system prompt. Once it was shown
+  /// (on 06 or by "turn on"), it opens the phone's settings instead: iOS
+  /// never shows it twice, and Android stops after a denial or two.
+  bool get canPrompt => !promptShown;
 
   PushPermissionState copyWith({
     bool? allowed,
@@ -116,13 +124,56 @@ class PushPermissionNotifier extends Notifier<PushPermissionState> {
   /// (before showing it), shows it, and returns whether notifications are
   /// allowed afterwards.
   Future<bool> requestSystemPermission(int orderId) async {
-    state = state.copyWith(promptShown: true, lastAskedOrderId: orderId);
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setBool(promptShownKey, true);
-    await prefs.setInt(lastAskedKey, orderId);
+    state = state.copyWith(lastAskedOrderId: orderId);
+    await ref.read(sharedPreferencesProvider).setInt(lastAskedKey, orderId);
+    return _prompt();
+  }
+
+  /// The Notifications row in حسابي and the order banner, while
+  /// notifications are off: the system prompt if it was never shown
+  /// ([PushPermissionState.canPrompt]), otherwise the phone's notification
+  /// settings, read again when the app resumes.
+  Future<void> turnOn() async {
+    if (state.canPrompt) {
+      await _prompt();
+    } else {
+      await ref.read(pushServiceProvider).openSettings();
+    }
+  }
+
+  /// Records that the system prompt is shown (before showing it), shows it,
+  /// and returns whether notifications are allowed afterwards.
+  Future<bool> _prompt() async {
+    state = state.copyWith(promptShown: true);
+    await ref.read(sharedPreferencesProvider).setBool(promptShownKey, true);
     final allowed = await ref.read(pushServiceProvider).requestPermission();
     if (ref.mounted) state = state.copyWith(allowed: allowed);
     return allowed;
+  }
+}
+
+/// The orders whose "turn on notifications" banner was dismissed, kept on
+/// the phone so it never comes back for them.
+class PushBannerDismissals extends Notifier<Set<int>> {
+  static const String key = 'push.banner_dismissed_orders';
+
+  /// The most orders remembered; the oldest go first.
+  static const int keep = 50;
+
+  @override
+  Set<int> build() {
+    final saved = ref.read(sharedPreferencesProvider).getStringList(key);
+    return {...?saved?.map(int.tryParse).nonNulls};
+  }
+
+  Future<void> dismiss(int orderId) async {
+    if (state.contains(orderId)) return;
+    final ids = [...state, orderId];
+    final kept = ids.length > keep ? ids.sublist(ids.length - keep) : ids;
+    state = {...kept};
+    await ref.read(sharedPreferencesProvider).setStringList(key, [
+      for (final id in kept) '$id',
+    ]);
   }
 }
 
@@ -130,3 +181,6 @@ final pushPermissionProvider =
     NotifierProvider<PushPermissionNotifier, PushPermissionState>(
       PushPermissionNotifier.new,
     );
+
+final pushBannerDismissalsProvider =
+    NotifierProvider<PushBannerDismissals, Set<int>>(PushBannerDismissals.new);

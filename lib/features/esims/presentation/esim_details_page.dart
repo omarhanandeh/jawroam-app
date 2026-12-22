@@ -8,6 +8,9 @@
 // - `active` / `expired`: [ActiveSection] (11.1.1c), with the usage;
 //   expired greyed out and without install actions.
 //
+// Above it, while notifications are off and the order waits for its CliQ
+// transfer or is being prepared: [PushOrderBanner].
+//
 // Pull to refresh reads the order again (and so the usage). A missing or unknown order (404
 // `order_not_found`) shows the error view with the server's message.
 
@@ -23,6 +26,7 @@ import '../../../core/widgets/install_card.dart'
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../checkout/domain/order.dart';
+import '../../notifications/presentation/push_order_banner.dart';
 import 'esim_details_controller.dart';
 import 'widgets/active_section.dart';
 import 'widgets/pending_section.dart';
@@ -79,7 +83,13 @@ class EsimDetailsPage extends ConsumerWidget {
             AppSpacing.screenMargin,
             AppSpacing.xl + AppSpacing.sm,
           ),
-          children: [_section(order)],
+          children: [
+            if (watchPushOrderBanner(ref, order)) ...[
+              PushOrderBanner(order: order),
+              const SizedBox(height: AppSpacing.gutter),
+            ],
+            _section(order),
+          ],
         ),
       );
     } else if (result.hasError && !result.isLoading) {

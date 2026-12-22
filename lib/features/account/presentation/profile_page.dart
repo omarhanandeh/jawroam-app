@@ -3,8 +3,9 @@
 // "تعديل الحساب"), the menu, then logout, delete account and the version.
 //
 // - Menu: My orders (with the `esims.awaiting_payment` count from
-//   `/auth/me`), Language, Change password, Help. Notifications is hidden
-//   (Post-MVP); Saved payment methods only shows with `saved_cards`.
+//   `/auth/me`), Language, Change password, Notifications (with
+//   `push_notifications`; on or off, `PushSettingsTile`), Help. Saved
+//   payment methods only shows with `saved_cards`.
 // - Guests see the in-tab login prompt, then Language and Help, and the
 //   version.
 // - Logout asks first, then clears the session and goes to the Store.
@@ -37,7 +38,7 @@ import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../notifications/presentation/push_off_hint.dart';
+import '../../notifications/presentation/push_settings_tile.dart';
 import 'delete_account_dialog.dart';
 import 'language_sheet.dart';
 import 'profile_controller.dart';
@@ -97,7 +98,6 @@ class ProfilePage extends ConsumerWidget {
           ?.awaitingPayment;
       children = [
         _ProfileCard(user: user),
-        if (watchPushOffHint(ref)) const PushOffHint(),
         MenuList(
           children: [
             MenuTile(
@@ -112,6 +112,7 @@ class ProfilePage extends ConsumerWidget {
               label: t.profileMenuChangePassword,
               onTap: () => context.push('${AppRoutes.account}/password'),
             ),
+            if (watchPushSettingsTile(ref)) const PushSettingsTile(),
             if (savedCards)
               MenuTile(
                 icon: Symbols.credit_card,

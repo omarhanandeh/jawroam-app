@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// **'ما قدرنا نفتح واتساب'**
   String get whatsappOpenFailed;
 
-  /// Tagline under the wordmark on Splash (00).
+  /// Tagline under the logo on Splash (00).
   ///
   /// In ar, this message translates to:
   /// **'إنترنت معك وين ما تسافر'**
@@ -2474,6 +2474,12 @@ abstract class AppLocalizations {
   /// **'تغيير كلمة السر'**
   String get profileMenuChangePassword;
 
+  /// حسابي (11) menu row, from Stitch `84d0db7f`; shown while `features.push_notifications` is on (decided 2026-12-22).
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get profileMenuNotifications;
+
   /// No description provided for @profileMenuHelp.
   ///
   /// In ar, this message translates to:
@@ -2546,23 +2552,35 @@ abstract class AppLocalizations {
   /// **'مش هلّق'**
   String get pushAskNotNow;
 
-  /// حسابي (11) hint when notifications aren't allowed and the app won't ask again (T-6.8).
+  /// حسابي Notifications row: notifications are allowed (feminine, agrees with الإشعارات). Tapping opens the phone's notification settings.
   ///
   /// In ar, this message translates to:
-  /// **'الإشعارات مطفية'**
-  String get pushOffTitle;
+  /// **'شغّالة'**
+  String get pushStateOn;
 
-  /// حسابي hint body.
+  /// حسابي Notifications row: notifications are off. Tapping shows the system prompt, or the phone's settings once it was shown.
   ///
   /// In ar, this message translates to:
-  /// **'شغّلها عشان نخبرك لما تجهز شريحتك.'**
-  String get pushOffBody;
+  /// **'مطفية'**
+  String get pushStateOff;
 
-  /// حسابي hint: opens the system notification settings for the app.
+  /// Order details (11.1.1a/b) banner while the order waits for its CliQ transfer or is being prepared and notifications are off.
   ///
   /// In ar, this message translates to:
-  /// **'افتح الإعدادات'**
-  String get pushOffAction;
+  /// **'فعّل الإشعارات عشان نخبرك أول ما تجهز شريحتك'**
+  String get pushBannerMessage;
+
+  /// Order banner button: same as the حسابي Notifications row (system prompt, or the phone's settings).
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّلها'**
+  String get pushBannerAction;
+
+  /// Order banner close button (screen readers and tooltip); the banner never comes back for that order.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكّر'**
+  String get pushBannerDismiss;
 
   /// Android notification channel `orders` (API.md §6.6).
   ///

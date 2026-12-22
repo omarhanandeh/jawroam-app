@@ -1492,6 +1492,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileMenuChangePassword => 'تغيير كلمة السر';
 
   @override
+  String get profileMenuNotifications => 'الإشعارات';
+
+  @override
   String get profileMenuHelp => 'المساعدة';
 
   @override
@@ -1530,13 +1533,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pushAskNotNow => 'مش هلّق';
 
   @override
-  String get pushOffTitle => 'الإشعارات مطفية';
+  String get pushStateOn => 'شغّالة';
 
   @override
-  String get pushOffBody => 'شغّلها عشان نخبرك لما تجهز شريحتك.';
+  String get pushStateOff => 'مطفية';
 
   @override
-  String get pushOffAction => 'افتح الإعدادات';
+  String get pushBannerMessage =>
+      'فعّل الإشعارات عشان نخبرك أول ما تجهز شريحتك';
+
+  @override
+  String get pushBannerAction => 'فعّلها';
+
+  @override
+  String get pushBannerDismiss => 'سكّر';
 
   @override
   String get pushChannelOrders => 'الطلبات';

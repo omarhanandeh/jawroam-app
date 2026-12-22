@@ -1483,6 +1483,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuChangePassword => 'Change password';
 
   @override
+  String get profileMenuNotifications => 'Notifications';
+
+  @override
   String get profileMenuHelp => 'Help';
 
   @override
@@ -1521,14 +1524,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushAskNotNow => 'Not now';
 
   @override
-  String get pushOffTitle => 'Notifications are off';
+  String get pushStateOn => 'On';
 
   @override
-  String get pushOffBody =>
-      'Turn them on so we can tell you when your eSIM is ready.';
+  String get pushStateOff => 'Off';
 
   @override
-  String get pushOffAction => 'Open settings';
+  String get pushBannerMessage => 'Get notified the moment your eSIM is ready';
+
+  @override
+  String get pushBannerAction => 'Turn on';
+
+  @override
+  String get pushBannerDismiss => 'Dismiss';
 
   @override
   String get pushChannelOrders => 'Orders';
