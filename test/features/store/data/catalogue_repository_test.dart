@@ -44,7 +44,7 @@ void main() {
       expect(global.items.single.slug, 'global');
     });
 
-    test('search filters locally by name, code and slug', () async {
+    test('search filters the fixtures like the server (§3.3)', () async {
       Future<List<String>> slugs(String search) async => [
         for (final d in (await repo.fetchDestinations(
           DestinationType.country,
@@ -54,9 +54,18 @@ void main() {
       ];
 
       expect(await slugs('تركيا'), ['turkey']);
-      expect(await slugs('tr'), contains('turkey'), reason: 'code TR');
+      expect(await slugs('tr'), ['turkey'], reason: 'code TR equals');
       expect(await slugs('TURK'), ['turkey'], reason: 'case-insensitive');
       expect(await slugs('arab emirates'), ['united-arab-emirates']);
+      expect(await slugs('الامارات'), [
+        'united-arab-emirates',
+      ], reason: 'hamza');
+      expect(await slugs('امارات'), ['united-arab-emirates'], reason: 'ال');
+      expect(await slugs('السعوديه'), ['saudi-arabia'], reason: 'ة → ه');
+      expect(await slugs('المتحده'), [
+        'united-arab-emirates',
+        'united-kingdom',
+      ], reason: 'a word in the middle; ties keep the fixture order');
       expect(await slugs('  '), hasLength(6), reason: 'blank is no filter');
 
       final none = await repo.fetchDestinations(
@@ -111,6 +120,81 @@ void main() {
         repo.fetchDestination('atlantis'),
         _apiError('destination_not_found', status: 404),
       );
+    });
+  });
+
+  group('searchDestinations', () {
+    var id = 0;
+    Destination d(String code, String name, [String? nameAlt]) =>
+        Destination.fromJson({
+          'id': ++id,
+          'slug': code.toLowerCase(),
+          'code': code,
+          'name': name,
+          'name_alt': ?nameAlt,
+        });
+
+    final sa = d('SA', 'المملكة العربية السعودية', 'Saudi Arabia');
+    final ae = d('AE', 'الإمارات العربية المتحدة', 'United Arab Emirates');
+    final ro = d('RO', 'رومانيا', 'Romania');
+    final om = d('OM', 'عُمان', 'Oman');
+    final xk = d('XK', 'كوسوفو', 'Kosovo');
+    final eu = d('EU-3', 'أوروبا', 'Europe');
+    final all = [sa, ae, ro, om, xk, eu];
+
+    List<String> codes(String query) => [
+      for (final x in searchDestinations(all, query)) x.code,
+    ];
+
+    test('folds Arabic on both sides', () {
+      expect(codes('الامارات'), ['AE']);
+      expect(codes('الإمارات'), ['AE']);
+      expect(codes('السعودية'), ['SA']);
+      expect(codes('السعوديه'), ['SA']);
+      expect(codes('السُّعُودِيّة'), ['SA'], reason: 'tashkeel');
+      expect(codes('الامـارات'), ['AE'], reason: 'tatweel');
+      expect(codes('عمان'), ['OM'], reason: 'damma in the name');
+      expect(codes('EU-٣'), ['EU-3'], reason: 'Arabic-Indic digits');
+      expect(codes('eu-۳'), ['EU-3'], reason: 'Persian digits');
+      expect(codes('OMAN'), ['OM', 'RO'], reason: 'case; rOMANia');
+    });
+
+    test('matches anywhere, including a word after ال', () {
+      expect(codes('سعوديه'), ['SA']);
+      expect(codes('امارات'), ['AE']);
+      expect(codes('العربيه'), ['SA', 'AE']);
+      expect(codes('arab'), ['SA', 'AE']);
+    });
+
+    test('ranks: equal, prefix, word prefix, anywhere', () {
+      // Romania comes first in the list but only contains "om".
+      expect(codes('om'), ['OM', 'RO']);
+      // Europe starts with "e" (1); Emirates is a word in AE's name (2).
+      expect(codes('e'), ['EU-3', 'AE']);
+      // Words in SA and AE (2) before Romania and Oman, which only contain it.
+      expect(codes('a'), ['SA', 'AE', 'RO', 'OM']);
+      expect(codes('oman'), ['OM', 'RO'], reason: 'equal before inside');
+    });
+
+    test('a tie keeps the order of the list', () {
+      expect(codes('ال'), ['SA', 'AE']);
+      final reversed = all.reversed.toList();
+      expect(
+        [for (final x in searchDestinations(reversed, 'ال')) x.code],
+        ['AE', 'SA'],
+      );
+    });
+
+    test('a code matches only when it equals the query', () {
+      expect(codes('x'), isEmpty);
+      expect(codes('xk'), ['XK']);
+      expect(codes('AE'), ['AE']);
+    });
+
+    test('a query that folds to nothing keeps the whole list', () {
+      expect(identical(searchDestinations(all, '   '), all), isTrue);
+      expect(identical(searchDestinations(all, 'ـــ'), all), isTrue);
+      expect(identical(searchDestinations(all, 'َُ'), all), isTrue);
     });
   });
 

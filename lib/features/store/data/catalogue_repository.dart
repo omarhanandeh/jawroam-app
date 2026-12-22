@@ -8,6 +8,7 @@ import '../../../core/config/api_mode_provider.dart';
 import '../../../core/mock/mock_fixtures.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/utils/search_text.dart';
 import '../../packages/domain/destination_details.dart';
 import '../domain/destination.dart';
 import '../domain/home_data.dart';
@@ -19,8 +20,9 @@ abstract class CatalogueRepository {
   Future<HomeData> fetchHome();
 
   /// The destinations of one [type], optionally filtered by [search]
-  /// (matched on the server against the name in both languages and the
-  /// code). A blank [search] isn't sent.
+  /// (API.md §3.3: on the server, Arabic folded, matched anywhere in the
+  /// names or an alias, or equal to the code, and ranked). A blank [search]
+  /// isn't sent.
   Future<DestinationList> fetchDestinations(
     DestinationType type, {
     String? search,
@@ -71,21 +73,10 @@ class MockCatalogueRepository implements CatalogueRepository {
       _listFixture(type),
       DestinationList.fromJson,
     );
-    if (query.isEmpty) return list;
-
-    final items = [
-      for (final d in list.items)
-        if (_matches(d, query.toLowerCase())) d,
-    ];
+    final items = searchDestinations(list.items, query);
+    if (identical(items, list.items)) return list;
     return DestinationList(items: items, total: items.length);
   }
-
-  /// The server matches `name`, `name_ar` and `code`: in the fixtures that's
-  /// the Arabic `name`, the English `name_alt` and `code`.
-  static bool _matches(Destination d, String query) =>
-      d.name.toLowerCase().contains(query) ||
-      (d.nameAlt?.toLowerCase().contains(query) ?? false) ||
-      d.code.toLowerCase().contains(query);
 
   @override
   Future<DestinationDetails> fetchDestination(String slug) async {
@@ -172,3 +163,47 @@ final catalogueRepositoryProvider = Provider<CatalogueRepository>((ref) {
     ApiMode.real => DioCatalogueRepository(ref.watch(dioProvider)),
   };
 });
+
+/// The server's destination search (API.md §3.3), without its aliases, for
+/// the mock: [query] and the names are folded with [foldSearchText]; a
+/// destination matches when the query is anywhere in its Arabic `name` or
+/// English `name_alt`, or equals its `code`. Matches are ranked by their best
+/// value: equal to it (or the code), then it starts with the query, then a
+/// word does (also counting from after ال), then anywhere. Ties keep the
+/// order of [items]. A query that folds to nothing returns [items] itself.
+List<Destination> searchDestinations(List<Destination> items, String query) {
+  final q = foldSearchText(query);
+  if (q.isEmpty) return items;
+
+  final ranked = <({int rank, int index, Destination d})>[];
+  for (final (index, d) in items.indexed) {
+    final rank = _destinationRank(d, q);
+    if (rank != null) ranked.add((rank: rank, index: index, d: d));
+  }
+  ranked.sort((a, b) => a.rank != b.rank ? a.rank - b.rank : a.index - b.index);
+  return [for (final r in ranked) r.d];
+}
+
+int? _destinationRank(Destination d, String q) {
+  int? best = foldSearchText(d.code) == q ? 0 : null;
+  for (final value in [d.name, ?d.nameAlt]) {
+    final rank = _valueRank(foldSearchText(value), q);
+    if (rank != null && (best == null || rank < best)) best = rank;
+  }
+  return best;
+}
+
+final _wordBreak = RegExp(r'[\s\-]+');
+
+int? _valueRank(String value, String q) {
+  if (value.isEmpty || !value.contains(q)) return null;
+  if (value == q) return 0;
+  if (value.startsWith(q)) return 1;
+  for (final word in value.split(_wordBreak)) {
+    if (word.startsWith(q) ||
+        (word.startsWith('ال') && word.substring(2).startsWith(q))) {
+      return 2;
+    }
+  }
+  return 3;
+}
