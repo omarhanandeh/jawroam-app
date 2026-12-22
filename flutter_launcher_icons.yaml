@@ -17,6 +17,8 @@ flutter_launcher_icons:
   # Android 8+ adaptive icon: the transparent symbol on navy.
   adaptive_icon_background: "#0B325E"
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  # Android 13+ themed icons: the symbol's silhouette, tinted by the system.
+  adaptive_icon_monochrome: assets/icon/app_icon_monochrome.png
   # The foreground already keeps the symbol inside the safe zone; the
   # tool's default 16% inset would shrink it further.
   adaptive_icon_foreground_inset: 0

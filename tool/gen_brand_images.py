@@ -10,6 +10,9 @@ Pillow. Writes:
   opaque navy with the symbol centred.
 - assets/icon/app_icon_foreground.png: the Android adaptive foreground, the
   symbol on transparent inside the 66 dp safe circle (of 108 dp).
+- assets/icon/app_icon_monochrome.png: the Android 13+ themed icon layer,
+  the symbol's white silhouette at the same size and place as the
+  foreground (Android only reads its alpha).
 - assets/icon/splash_symbol.png: the native splash image for iOS and Android
   before 12: the symbol's 400-unit box at 120 dp (480 px, read as 4x).
 - assets/icon/splash_android12.png: the Android 12+ splash icon, 288 dp
@@ -103,8 +106,10 @@ def main() -> None:
     # Adaptive foreground: 108 dp canvas, safe circle 66 dp. Keep the
     # farthest point at 92 % of the safe radius.
     safe = 1024 * 33 / 108
-    save(on_canvas(symbol, round(safe * 0.92 / r), 1024),
-         ICON / "app_icon_foreground.png")
+    adaptive = round(safe * 0.92 / r)
+    save(on_canvas(symbol, adaptive, 1024), ICON / "app_icon_foreground.png")
+    save(on_canvas(silhouette, adaptive, 1024),
+         ICON / "app_icon_monochrome.png")
 
     # Native splash, iOS and Android before 12.
     box = SPLASH_SYMBOL_DP * 4

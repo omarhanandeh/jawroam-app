@@ -41,6 +41,7 @@ void main() {
     final files = [
       'assets/icon/app_icon.png',
       'assets/icon/app_icon_foreground.png',
+      'assets/icon/app_icon_monochrome.png',
       'assets/icon/splash_symbol.png',
       'assets/icon/splash_android12.png',
       for (final density in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'])

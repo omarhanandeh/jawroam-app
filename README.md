@@ -71,7 +71,7 @@ Tests always run against the mock (no defines are passed).
 
 The brand logos are the SVGs in `assets/brand/` (see `lib/core/brand/brand_assets.dart`): `logo.svg` on light backgrounds, `mobile-splash-02.svg` (the same in white) on navy, and `mobile-splash-01.svg` (the symbol alone) where only the symbol fits. They give their colours as `fill` attributes, because flutter_svg ignores `<style>` and would draw class-styled shapes black. If a designer exports them again with CSS classes, inline the fills (`test/core/brand/brand_assets_test.dart` fails until you do).
 
-The PNGs in `assets/icon/` and the notification icon (`android/app/src/main/res/drawable-*/ic_stat_notification.png`) are drawn from the symbol by a script. It needs ImageMagick 7 (`magick`; its built-in SVG renderer is enough) and Pillow:
+The PNGs in `assets/icon/` (including the Android 13+ themed icon layer, `app_icon_monochrome.png`) and the notification icon (`android/app/src/main/res/drawable-*/ic_stat_notification.png`) are drawn from the symbol by a script. It needs ImageMagick 7 (`magick`; its built-in SVG renderer is enough) and Pillow:
 
 ```sh
 python3 tool/gen_brand_images.py
