@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'push_message.dart';
@@ -28,9 +29,14 @@ class DevicePushService implements PushService {
   final _localTaps = StreamController<PushMessage>.broadcast();
   Future<void>? _initialized;
 
-  /// The small icon. TODO(T-6.1): `@drawable/ic_stat_notification` once the
-  /// monochrome icon is in `android/app/src/main/res`.
-  static const String androidIcon = '@mipmap/ic_launcher';
+  /// The status bar icon: a white silhouette of the brand symbol at every
+  /// density (tool/gen_brand_images.py). The manifest makes it FCM's
+  /// default too.
+  static const String androidIcon = '@drawable/ic_stat_notification';
+
+  /// The icon's accent colour, navy `#0B325E` like the manifest's
+  /// `default_notification_color`.
+  static const Color androidColor = Color(0xFF0B325E);
 
   bool get _android => defaultTargetPlatform == TargetPlatform.android;
   bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
@@ -202,6 +208,7 @@ class DevicePushService implements PushService {
             priority: orders ? Priority.high : Priority.defaultPriority,
             tag: message.tag,
             icon: androidIcon,
+            color: androidColor,
           ),
         ),
       );

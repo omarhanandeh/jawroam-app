@@ -188,17 +188,9 @@
   "@whatsappOpenFailed": {
     "description": "Toast when WhatsApp could not be opened."
   },
-  "brandWordmarkArabic": "جـوروم",
-  "@brandWordmarkArabic": {
-    "description": "Arabic half of the splash wordmark (brand lockup, the same in both languages)."
-  },
-  "brandWordmarkLatin": "JAWROAM",
-  "@brandWordmarkLatin": {
-    "description": "Latin half of the splash wordmark (brand lockup, the same in both languages)."
-  },
   "splashTagline": "إنترنت معك وين ما تسافر",
   "@splashTagline": {
-    "description": "Tagline under the wordmark on Splash (00)."
+    "description": "Tagline under the logo on Splash (00)."
   },
   "updateRequiredTitle": "يلزم تحديث التطبيق",
   "@updateRequiredTitle": {

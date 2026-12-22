@@ -15,6 +15,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/brand/brand_assets.dart';
 import '../../../../core/session/session_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -73,48 +74,24 @@ class StoreHeader extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
-/// The logo (the app icon: the emblem on navy) and the wordmark.
+/// The full logo for light backgrounds ([BrandAssets.logo]), 36 px tall.
 class _Brand extends StatelessWidget {
   const _Brand();
 
-  static const String emblemAsset = 'assets/images/splash_emblem.svg';
-  static const double logoSize = 36;
+  static const double logoHeight = 36;
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
     final t = AppLocalizations.of(context)!;
     final brand = Semantics(
       header: true,
       label: t.appTitle,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: logoSize,
-            height: logoSize,
-            padding: const EdgeInsets.all(3),
-            decoration: const BoxDecoration(
-              gradient: AppPalette.navyGradient,
-              borderRadius: AppRadius.rMd,
-            ),
-            child: SvgPicture.asset(emblemAsset, excludeFromSemantics: true),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              t.appTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.headlineLg.copyWith(
-                fontSize: 20,
-                height: 1,
-                color: colors.primary,
-              ),
-            ),
-          ),
-        ],
+      child: SvgPicture.asset(
+        BrandAssets.logo,
+        height: logoHeight,
+        width: logoHeight * BrandAssets.logoAspectRatio,
+        excludeFromSemantics: true,
       ),
     );
     // Debug builds only: a way into the widget gallery (T-0.21). The route

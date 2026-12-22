@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/brand/brand_assets.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/user.dart';
@@ -141,7 +143,17 @@ void main() {
       expect(app.location, '/store');
       expect(find.byType(StorePage), findsOneWidget);
 
-      expect(find.text('جوروم'), findsOneWidget);
+      // The brand: logo.svg, read out as the app's name.
+      expect(find.bySemanticsLabel('جوروم'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SvgPicture &&
+              w.bytesLoader is SvgAssetLoader &&
+              (w.bytesLoader as SvgAssetLoader).assetName == BrandAssets.logo,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('تسجيل الدخول'), findsOneWidget);
       expect(find.bySemanticsLabel('وين بدك شريحة eSIM؟'), findsOneWidget);
       // The test phone (Pixel 8) matches no device in the mock: "unknown".
@@ -273,7 +285,7 @@ void main() {
       expect(find.byType(StorePage), findsOneWidget);
       expect(find.text('تسجيل الدخول'), findsNothing);
       // 01a: the brand stays; the bell waits for Notifications (Post-MVP).
-      expect(find.text('جوروم'), findsOneWidget);
+      expect(find.bySemanticsLabel('جوروم'), findsOneWidget);
       expect(find.byIcon(Symbols.notifications), findsNothing);
       expect(
         tester.getSize(find.byType(StoreHeader)).height,
@@ -403,7 +415,7 @@ void main() {
       await start(tester);
       final context = tester.element(find.byType(StorePage));
       expect(Directionality.of(context), TextDirection.ltr);
-      expect(find.text('Jawroam'), findsOneWidget);
+      expect(find.bySemanticsLabel('Jawroam'), findsOneWidget);
       expect(find.text('Log in'), findsOneWidget);
       expect(find.text('Countries'), findsOneWidget);
       expect(find.text('Most popular'), findsOneWidget);

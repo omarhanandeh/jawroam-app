@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/brand/brand_assets.dart';
 import 'core/config/api_mode_provider.dart';
 import 'core/network/dio_provider.dart';
 import 'core/push/firebase_setup.dart';
@@ -11,9 +12,12 @@ import 'core/utils/device_info.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final (clientInfo, prefs) = await (
+  // The splash SVGs are decoded before the first frame, so Splash starts
+  // with the native splash's symbol in place (no blank frame between them).
+  final (clientInfo, prefs, _) = await (
     loadClientInfo(),
     SharedPreferences.getInstance(),
+    BrandPictures.preload(),
   ).wait;
   final overrides = [
     clientInfoProvider.overrideWithValue(clientInfo),

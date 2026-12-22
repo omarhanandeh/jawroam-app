@@ -338,18 +338,6 @@ abstract class AppLocalizations {
   /// **'ما قدرنا نفتح واتساب'**
   String get whatsappOpenFailed;
 
-  /// Arabic half of the splash wordmark (brand lockup, the same in both languages).
-  ///
-  /// In ar, this message translates to:
-  /// **'جـوروم'**
-  String get brandWordmarkArabic;
-
-  /// Latin half of the splash wordmark (brand lockup, the same in both languages).
-  ///
-  /// In ar, this message translates to:
-  /// **'JAWROAM'**
-  String get brandWordmarkLatin;
-
   /// Tagline under the wordmark on Splash (00).
   ///
   /// In ar, this message translates to:

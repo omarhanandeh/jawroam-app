@@ -1,20 +1,22 @@
-# Launcher icons (T-R.5), generated into android/ and ios/ by
-# flutter_launcher_icons. The tool isn't a dependency of the app: its
-# current version can't resolve next to flutter_svg (cli_util). To
-# regenerate after changing assets/icon/, see the README ("App icons and
+# Launcher icons, generated into android/ and ios/ by flutter_launcher_icons
+# from the PNGs that tool/gen_brand_images.py draws from
+# assets/brand/mobile-splash-01.svg (the symbol). The tool isn't a
+# dependency of the app: its current version can't resolve next to
+# flutter_svg (cli_util). To regenerate, see the README ("App icons and
 # native splash"). The tool also changes
 # ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS to "AppIcon"
 # in ios/Runner.xcodeproj (a tool bug): undo that, it must stay YES.
 flutter_launcher_icons:
+  # The symbol centred on opaque navy: the iOS icon and Android before 8.
   image_path: assets/icon/app_icon.png
   android: true
   ios: true
   # The store icon has no alpha (App Store rule).
   remove_alpha_ios: true
   min_sdk_android: 21
-  # Android 8+ adaptive icon: the transparent mark on white.
-  adaptive_icon_background: "#FFFFFF"
+  # Android 8+ adaptive icon: the transparent symbol on navy.
+  adaptive_icon_background: "#0B325E"
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
-  # The foreground already keeps the mark inside the safe zone; the tool's
-  # default 16% inset would shrink it to about 40% of the icon.
+  # The foreground already keeps the symbol inside the safe zone; the
+  # tool's default 16% inset would shrink it further.
   adaptive_icon_foreground_inset: 0

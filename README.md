@@ -69,7 +69,15 @@ Tests always run against the mock (no defines are passed).
 
 ## App icons and native splash
 
-The launcher icons and the native splash are generated from `assets/icon/` into `android/` and `ios/`, and the generated files are committed. The settings are in `flutter_launcher_icons.yaml` and `flutter_native_splash.yaml`.
+The brand logos are the SVGs in `assets/brand/` (see `lib/core/brand/brand_assets.dart`): `logo.svg` on light backgrounds, `mobile-splash-02.svg` (the same in white) on navy, and `mobile-splash-01.svg` (the symbol alone) where only the symbol fits. They give their colours as `fill` attributes, because flutter_svg ignores `<style>` and would draw class-styled shapes black. If a designer exports them again with CSS classes, inline the fills (`test/core/brand/brand_assets_test.dart` fails until you do).
+
+The PNGs in `assets/icon/` and the notification icon (`android/app/src/main/res/drawable-*/ic_stat_notification.png`) are drawn from the symbol by a script. It needs ImageMagick 7 (`magick`; its built-in SVG renderer is enough) and Pillow:
+
+```sh
+python3 tool/gen_brand_images.py
+```
+
+The launcher icons and the native splash are then generated from `assets/icon/` into `android/` and `ios/`, and the generated files are committed. The settings are in `flutter_launcher_icons.yaml` and `flutter_native_splash.yaml`. The native splash shows the symbol at 120 dp in the middle of the screen, and Splash (00) starts from the same place: keep `SPLASH_SYMBOL_DP` in the script and `_Splash.nativeSymbolSize` in `splash_screen.dart` equal.
 
 The two generators aren't dependencies of the app: the current `flutter_launcher_icons` can't resolve next to `flutter_svg` (they need different versions of `cli_util`). To regenerate, run them from a separate package:
 
@@ -97,7 +105,7 @@ After regenerating, check `git diff`:
 
 - In `ios/Runner.xcodeproj/project.pbxproj`, `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` must stay `YES` (the icon tool sets it to `AppIcon`, a bug).
 - `ios/Runner/Info.plist` only gets reformatted and given `UIStatusBarHidden = false` (the default), so you can restore it.
-- `ios/Runner/Assets.xcassets/LaunchImage.imageset/` must hold transparent 1×1 images. The splash tool writes opaque black pixels, which show as a dot in the middle of the splash.
+- `ios/Runner/Base.lproj/LaunchScreen.storyboard` declares the image as 480×480 (the source's pixels). That's expected: the image view centres the image at its own point size, 120 pt.
 
 ## Notes
 

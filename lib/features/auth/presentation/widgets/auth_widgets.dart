@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../../../core/brand/brand_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -80,7 +81,7 @@ class AuthGlows extends StatelessWidget {
   }
 }
 
-/// The app's emblem on a navy tile, like the Store header's logo but 80px.
+/// The brand symbol ([BrandAssets.symbolOnNavy]) on an 80px navy tile.
 class AuthLogo extends StatelessWidget {
   const AuthLogo({super.key});
 
@@ -95,14 +96,14 @@ class AuthLogo extends StatelessWidget {
         child: Container(
           width: 80,
           height: 80,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             gradient: AppPalette.navyGradient,
             borderRadius: BorderRadius.circular(20),
             boxShadow: AppShadows.of(context).l2,
           ),
           child: SvgPicture.asset(
-            'assets/images/splash_emblem.svg',
+            BrandAssets.symbolOnNavy,
             excludeFromSemantics: true,
           ),
         ),

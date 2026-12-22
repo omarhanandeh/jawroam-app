@@ -1,17 +1,22 @@
-# Native splash (T-R.5), generated into android/ and ios/ by
-# flutter_native_splash. Plain navy with no logo: the colour of the 00
-# Splash gradient (AppPalette.splashGradient, #0B325E), so the system splash
-# runs straight into 00 with no white flash. 00 then shows the light emblem.
-# assets/icon/splash_logo.png isn't used: its dark navy parts don't read on
-# navy. To regenerate, see the README ("App icons and native splash").
+# Native splash, generated into android/ and ios/ by flutter_native_splash
+# from the PNGs that tool/gen_brand_images.py draws from
+# assets/brand/mobile-splash-01.svg. Navy #0B325E with the symbol's 400-unit
+# box at 120 dp in the middle of the screen. Splash (00) starts with the
+# same symbol at the same size and place on the same navy, so there is no
+# flash or jump, then moves it into the full logo. To regenerate, see the
+# README ("App icons and native splash").
 flutter_native_splash:
   color: "#0B325E"
+  image: assets/icon/splash_symbol.png
   color_dark: "#0B325E"
+  image_dark: assets/icon/splash_symbol.png
   android: true
   ios: true
   web: false
-  # Android 12+ always shows an icon on its splash: the launcher icon, on
-  # the same navy.
+  # Android 12+ draws its own splash: the symbol with no icon background,
+  # inside the 192 dp safe circle of the 288 dp icon.
   android_12:
+    image: assets/icon/splash_android12.png
     color: "#0B325E"
+    image_dark: assets/icon/splash_android12.png
     color_dark: "#0B325E"

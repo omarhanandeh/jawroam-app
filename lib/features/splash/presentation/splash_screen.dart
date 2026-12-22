@@ -1,7 +1,9 @@
 // Splash (00), from the Stitch frame "شاشة البداية (داكن)": a navy radial
-// gradient with a faint globe pattern and a teal glow, the emblem, the
-// bilingual wordmark, a divider, the tagline, then a dot loader, a thin
-// progress bar and the app version at the bottom.
+// gradient with a faint globe pattern and a teal glow, the full logo on navy
+// (assets/brand/mobile-splash-02.svg, in place of the frame's emblem and
+// wordmark), a divider, the tagline, then a dot loader, a thin progress bar
+// and the app version at the bottom. It starts from the native splash's
+// symbol (see [SplashView]).
 //
 // It loads `/app-config` and the stored session (checked with `GET /auth/me`
 // when there's a token, see SessionNotifier.restore), then goes to `from` or
@@ -19,6 +21,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../core/brand/brand_assets.dart';
 import '../../../core/config/app_config_provider.dart';
 import '../../../core/config/update_required_provider.dart';
 import '../../../core/network/dio_provider.dart';
@@ -81,7 +84,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 }
 
 /// Splash's look, without any loading. [animate] is `false` in golden
-/// tests, which freezes the loader at a fixed frame.
+/// tests, which shows the end of the intro and freezes the loader at a
+/// fixed frame.
+///
+/// The first frame matches the native splash (flutter_native_splash.yaml):
+/// flat navy with [BrandAssets.symbolOnNavy] at 120 dp in the middle of the
+/// screen, so the switch from it doesn't flash or jump. The symbol then
+/// moves onto the symbol of the full logo, which fades in over it, and the
+/// gradient, glow, tagline and loader fade in. With reduced motion the
+/// symbol stays put and crossfades into the logo.
 class SplashView extends StatefulWidget {
   const SplashView({super.key, required this.version, this.animate = true});
 
@@ -89,13 +100,20 @@ class SplashView extends StatefulWidget {
   final String version;
   final bool animate;
 
+  /// The moving symbol, for tests.
+  @visibleForTesting
+  static const Key symbolKey = ValueKey('splash-symbol');
+
+  /// The full logo, for tests.
+  @visibleForTesting
+  static const Key logoKey = ValueKey('splash-logo');
+
   @override
   State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView>
-    with SingleTickerProviderStateMixin {
-  /// One 4 s cycle drives everything: the glow pulses once, the dots bounce
+class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
+  /// One 4 s cycle drives the loop: the glow pulses once, the dots bounce
   /// (1.4 s in CSS, here 4 s / 3 ≈ 1.33 s) and the bar runs twice (2 s).
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -104,63 +122,123 @@ class _SplashViewState extends State<SplashView>
     value: 0.3,
   );
 
+  /// The intro from the native splash to the full layout, once.
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+    value: widget.animate ? 0 : 1,
+  );
+
+  /// The symbol's move onto the logo.
+  late final Animation<double> _move = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0.1, 0.6, curve: Curves.easeInOutCubic),
+  );
+
+  /// The full logo fading in over the symbol.
+  late final Animation<double> _logo = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0.45, 0.7, curve: Curves.easeOut),
+  );
+
+  /// Everything else: gradient, pattern, glow, tagline and footer.
+  late final Animation<double> _rest = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0.35, 1, curve: Curves.easeOut),
+  );
+
   @override
   void initState() {
     super.initState();
-    if (widget.animate) _controller.repeat();
+    if (widget.animate) {
+      _controller.repeat();
+      _intro.forward();
+    }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _intro.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      backgroundColor: _Splash.navyDeep,
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: colors.splashGradient),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const _Pattern(),
-            _Glow(animation: _controller),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 48,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(height: 32),
-                    // `-mt-6` in the frame; its Cairo line boxes are taller
-                    // than IBM Plex's, so -12 lands the hero where it is
-                    // drawn there.
-                    Transform.translate(
-                      offset: const Offset(0, -12),
-                      child: const _Hero(),
-                    ),
-                    _Footer(animation: _controller, version: widget.version),
-                  ],
+      backgroundColor: _Splash.nativeNavy,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final layout = _Layout(constraints.biggest);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              FadeTransition(
+                opacity: _rest,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: colors.splashGradient),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const _Pattern(),
+                      _Glow(animation: _controller),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+              _Brand(
+                layout: layout,
+                move: _move,
+                logo: _logo,
+                reduceMotion: reduceMotion,
+              ),
+              Positioned(
+                top: layout.logo.bottom + 24,
+                left: 24,
+                right: 24,
+                child: FadeTransition(opacity: _rest, child: const _Tagline()),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 48,
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FadeTransition(
+                      opacity: _rest,
+                      child: _Footer(
+                        animation: _controller,
+                        version: widget.version,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-/// Colours that only Splash uses (Tailwind teal and slate in the frame).
+/// Colours and sizes that only Splash uses (Tailwind teal and slate in the
+/// frame).
 abstract final class _Splash {
-  /// The page behind the gradient (`#07192F`).
-  static const Color navyDeep = Color(0xFF07192F);
+  /// The native splash's colour (`color` in flutter_native_splash.yaml).
+  static const Color nativeNavy = Color(0xFF0B325E);
+
+  /// The native splash's symbol: the 400-unit box of
+  /// [BrandAssets.symbolOnNavy] at 120 dp, centred on the screen
+  /// (`SPLASH_SYMBOL_DP` in tool/gen_brand_images.py).
+  static const double nativeSymbolSize = 120;
+
+  /// The full logo's width, at most.
+  static const double logoWidth = 264;
 
   /// `#14B8A6`: glow and the outer loader dots.
   static const Color teal = Color(0xFF14B8A6);
@@ -168,11 +246,142 @@ abstract final class _Splash {
   /// Tailwind teal-300: the middle loader dot and the pattern.
   static const Color teal300 = Color(0xFF5EEAD4);
 
-  /// Tailwind teal-400 (`#2DD4BF`): the wordmark dot and the divider.
+  /// Tailwind teal-400 (`#2DD4BF`): the divider.
   static const Color teal400 = Color(0xFF2DD4BF);
 
   /// Tailwind slate-400 at 70 %: the version.
   static const Color version = Color(0xB394A3B8);
+}
+
+/// Where the symbol starts (the native splash's) and where the logo ends.
+class _Layout {
+  _Layout(Size screen)
+    : symbolStart = Rect.fromCenter(
+        center: screen.center(Offset.zero),
+        width: _Splash.nativeSymbolSize,
+        height: _Splash.nativeSymbolSize,
+      ),
+      logo = _logoRect(screen) {
+    final unit = logo.width / BrandAssets.logoViewBoxWidth;
+    final box = BrandAssets.symbolBoxInLogo;
+    symbolEnd = Rect.fromLTWH(
+      logo.left + box.left * unit,
+      logo.top + box.top * unit,
+      box.width * unit,
+      box.height * unit,
+    );
+  }
+
+  final Rect symbolStart;
+  final Rect logo;
+  late final Rect symbolEnd;
+
+  /// Centred across, with the logo, divider and tagline together a little
+  /// above the middle.
+  static Rect _logoRect(Size screen) {
+    final width = math.min(_Splash.logoWidth, screen.width - 48);
+    final height = width / BrandAssets.logoAspectRatio;
+    return Rect.fromLTWH(
+      (screen.width - width) / 2,
+      screen.height * 0.45 - (height + 120) / 2,
+      width,
+      height,
+    );
+  }
+}
+
+/// The symbol moving from the native splash's place onto the logo, and the
+/// logo fading in over it.
+class _Brand extends StatelessWidget {
+  const _Brand({
+    required this.layout,
+    required this.move,
+    required this.logo,
+    required this.reduceMotion,
+  });
+
+  final _Layout layout;
+  final Animation<double> move;
+  final Animation<double> logo;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return Semantics(
+      label: t.appTitle,
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([move, logo]),
+        builder: (context, _) {
+          final symbol = reduceMotion
+              ? layout.symbolStart
+              : Rect.lerp(layout.symbolStart, layout.symbolEnd, move.value)!;
+          // Without motion the symbol fades out in place; with it, the
+          // logo's own symbol lands exactly on it, so it can stay until the
+          // logo is opaque.
+          final symbolOpacity = reduceMotion ? 1 - logo.value : 1.0;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (logo.value < 1 && symbolOpacity > 0)
+                Positioned.fromRect(
+                  rect: symbol,
+                  child: Opacity(
+                    opacity: symbolOpacity,
+                    child: BrandPicture(
+                      BrandAssets.symbolOnNavy,
+                      key: SplashView.symbolKey,
+                      width: symbol.width,
+                      height: symbol.height,
+                    ),
+                  ),
+                ),
+              if (logo.value > 0)
+                Positioned.fromRect(
+                  rect: layout.logo,
+                  child: Opacity(
+                    opacity: logo.value,
+                    child: BrandPicture(
+                      BrandAssets.logoOnNavy,
+                      key: SplashView.logoKey,
+                      width: layout.logo.width,
+                      height: layout.logo.height,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The divider and the tagline under the logo.
+class _Tagline extends StatelessWidget {
+  const _Tagline();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final tagline = AppTextStyles.headlineMd.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w700,
+      height: 1.375,
+      shadows: const [
+        Shadow(color: Color(0x0D000000), offset: Offset(0, 1), blurRadius: 1),
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const _Divider(),
+        const SizedBox(height: 20),
+        Text(t.splashTagline, textAlign: TextAlign.center, style: tagline),
+      ],
+    );
+  }
 }
 
 /// The globe lines and dots, 520 px square at 6 % opacity, centred.
@@ -249,135 +458,6 @@ class _Glow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The emblem, wordmark, divider and tagline.
-class _Hero extends StatelessWidget {
-  const _Hero();
-
-  static const String emblemAsset = 'assets/images/splash_emblem.svg';
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final tagline = AppTextStyles.headlineMd.copyWith(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      height: 1.375,
-      shadows: const [
-        Shadow(color: Color(0x0D000000), offset: Offset(0, 1), blurRadius: 1),
-      ],
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const _Emblem(),
-        const SizedBox(height: 20),
-        // The brand lockup reads the same in both languages, so it keeps the
-        // design's right-to-left order.
-        Semantics(
-          label: t.appTitle,
-          excludeSemantics: true,
-          // Scales down rather than overflow on narrow phones or with large
-          // text settings.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    t.brandWordmarkArabic,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.arabic,
-                      fontSize: 36,
-                      height: 40 / 36,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    // The "•" of the design: a 30 px black-weight bullet.
-                    width: 8,
-                    height: 8,
-                    margin: const EdgeInsets.only(bottom: 2),
-                    decoration: BoxDecoration(
-                      color: _Splash.teal400,
-                      borderRadius: BorderRadius.circular(1.5),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    t.brandWordmarkLatin,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.latin,
-                      fontSize: 24,
-                      height: 32 / 24,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const _Divider(),
-        const SizedBox(height: 20),
-        Text(t.splashTagline, textAlign: TextAlign.center, style: tagline),
-      ],
-    );
-  }
-}
-
-/// The 112 px emblem with its teal drop shadow (`0 12px 24px` at 30 %).
-class _Emblem extends StatelessWidget {
-  const _Emblem();
-
-  static const double size = 112;
-
-  @override
-  Widget build(BuildContext context) {
-    final emblem = SvgPicture.asset(
-      _Hero.emblemAsset,
-      width: size,
-      height: size,
-    );
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // CSS drop-shadow follows the drawing's outline: a blurred,
-          // tinted copy underneath does the same.
-          Positioned.fill(
-            top: 12,
-            bottom: -12,
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(
-                sigmaX: 12,
-                sigmaY: 12,
-                tileMode: TileMode.decal,
-              ),
-              child: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  _Splash.teal.withValues(alpha: 0.3),
-                  BlendMode.srcIn,
-                ),
-                child: emblem,
-              ),
-            ),
-          ),
-          emblem,
-        ],
       ),
     );
   }

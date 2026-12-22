@@ -1,8 +1,10 @@
 // Golden images of Splash (00) and update-required, in Arabic and English,
-// at 390×844. Compared with the Stitch frame "شاشة البداية (داكن)".
+// at 390×844. Compared with the Stitch frame "شاشة البداية (داكن)", with the
+// new brand logo in place of the frame's emblem and wordmark.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/brand/brand_assets.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/features/splash/data/app_config_repository.dart';
@@ -14,7 +16,11 @@ import '../../../helpers/golden.dart';
 import '../../../helpers/test_app.dart';
 
 void main() {
-  setUpAll(loadGoldenFonts);
+  setUpAll(() async {
+    await loadGoldenFonts();
+    // As in main(): Splash paints the preloaded logo pictures.
+    await BrandPictures.preload();
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final locale in goldenLocales) {

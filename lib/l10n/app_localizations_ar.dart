@@ -159,12 +159,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsappOpenFailed => 'ما قدرنا نفتح واتساب';
 
   @override
-  String get brandWordmarkArabic => 'جـوروم';
-
-  @override
-  String get brandWordmarkLatin => 'JAWROAM';
-
-  @override
   String get splashTagline => 'إنترنت معك وين ما تسافر';
 
   @override

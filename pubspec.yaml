@@ -83,6 +83,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/brand/
     - assets/images/
     - assets/icons/
     - assets/mock_api/

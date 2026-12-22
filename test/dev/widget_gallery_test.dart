@@ -67,7 +67,7 @@ void main() {
     ) async {
       final app = await pumpTestApp(tester, config: _config);
       expect(app.location, AppRoutes.store);
-      await tester.longPress(find.text('جوروم'));
+      await tester.longPress(find.bySemanticsLabel('جوروم'));
       await _settle(tester);
       expect(find.byType(WidgetGalleryPage), findsOneWidget);
     });
