@@ -563,13 +563,13 @@ Used by All destinations (01.1) and the lists on the Store tab.
 | Param | Rule |
 |---|---|
 | `type` | Required. `in:country,region,global`. |
-| `search` | Optional, string, max 50. Matches `name`, `name_ar` and `code`, case-insensitive. |
+| `search` | Optional, string, max 50. The query and every compared value go through `App\Support\ArabicText::normalize` (lower-case; أ إ آ ٱ → ا; ى ی ئ → ي; ؤ → و; ة → ه; ک → ك; Arabic-Indic digits → 0–9; no diacritics or tatweel; spaces collapsed). Matches anywhere in `name`, `name_ar` or a server-side alias (`config/destination_aliases.php`: UAE, دبي, KSA, USA, امريكا, UK, بريطانيا, …), or equals `code` (a code no longer matches on a part). A query that folds to nothing counts as no search. Aliases are never returned. ✅ **Changed 2026-12-22.** |
 
 ```json
 "data": { "items": [ /* Destination */ ], "total": 190 }
 ```
 
-This list isn't paginated, because the full list has fewer than 250 rows. Every `type` uses the same order: featured first (`is_featured = true`), then by `sort` ascending, then by the localised name, then by `id`. A `null` `sort` counts as `0`. A `search` keeps that order. ✅ **Changed 2026-12-20:** `country` used to ignore `is_featured`, so a non-featured country with the default `sort` 0 came before a featured one with a higher `sort`. Only the order changed; the website's endpoints keep theirs.
+This list isn't paginated, because the full list has fewer than 250 rows. Every `type` uses the same order: featured first (`is_featured = true`), then by `sort` ascending, then by the localised name, then by `id`. A `null` `sort` counts as `0`. With a `search`, results are ranked by their best match: equal to the whole value (or the code), then the value starts with the query, then a word starts with it (a word starting with ال also counts from right after it, so امارات finds الإمارات), then anywhere. Ties keep the order above. ✅ **Changed 2026-12-20:** `country` used to ignore `is_featured`, so a non-featured country with the default `sort` 0 came before a featured one with a higher `sort`. Only the order changed; the website's endpoints keep theirs.
 
 ### 3.4 `GET /destinations/{slug}` 🔓
 
