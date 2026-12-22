@@ -317,10 +317,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       );
     } else if (!_sameSession(previous, next)) {
-      // Redirects read only the kind of session. A new user object for the
-      // same token (`updateUser` after an edit) mustn't refresh: that would
-      // bring back a page that was just popped.
-      refresh.value++;
+      // A pushed auth screen (Login from the Store header, Register from a
+      // pushed Login) sits on top of the base location, and a refresh only
+      // re-runs the redirect on the base: leave it explicitly, for its
+      // `from`, like the redirect does for an auth base location.
+      final leave = previous is! SessionSignedIn && next is SessionSignedIn
+          ? _afterSignIn(router)
+          : null;
+      if (leave != null) {
+        router.go(leave);
+      } else {
+        // Redirects read only the kind of session. A new user object for
+        // the same token (`updateUser` after an edit) mustn't refresh: that
+        // would bring back a page that was just popped.
+        refresh.value++;
+      }
     }
   });
   ref.listen(
@@ -347,6 +358,23 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Where to go once a guest has signed in, when the route on top is an auth
+/// screen pushed over another page: its `from`, or the Store. `null` when
+/// the top isn't a pushed auth screen (the redirect handles an auth base
+/// location) or it's the password reset.
+String? _afterSignIn(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  if (config.isEmpty) return null;
+  final last = config.last;
+  if (last is! ImperativeRouteMatch) return null;
+  final top = last.matches.uri;
+  if (!AppRoutes._under(top.path, AppRoutes.auth) ||
+      AppRoutes.isPasswordReset(top)) {
+    return null;
+  }
+  return AppRoutes.safeFrom(top.queryParameters['from']) ?? AppRoutes.store;
+}
 
 /// Sends an order route with an id that isn't a number to the Store.
 String? _orderIdRedirect(BuildContext context, GoRouterState state) =>
