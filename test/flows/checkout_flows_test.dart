@@ -25,6 +25,7 @@ import 'package:jawroam_app/features/checkout/presentation/order_failed_page.dar
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/payment_success_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/features/esims/presentation/install_polling.dart';
 import 'package:jawroam_app/l10n/app_localizations.dart';
@@ -59,6 +60,9 @@ AppButton _cta(WidgetTester tester) => tester.widget<AppButton>(
 String _total(WidgetTester tester) =>
     tester.widget<StickyCtaBar>(find.byType(StickyCtaBar)).total!.toString();
 
+EsimConfirmCheckbox _esimBox(WidgetTester tester) =>
+    tester.widget<EsimConfirmCheckbox>(find.byType(EsimConfirmCheckbox));
+
 PromoCodeRow _promo(WidgetTester tester) =>
     tester.widget<PromoCodeRow>(find.byType(PromoCodeRow));
 
@@ -90,6 +94,13 @@ void main() {
     await tapAndSettle(tester, find.textContaining('متابعة •'));
     expect(find.byType(CheckoutPage), findsOneWidget);
     expect(top(app), '/checkout?package_id=302&days=15&slug=turkey');
+
+    // The test phone isn't in the device list: "جهازي بيدعم eSIM" starts
+    // unticked and "ادفع الآن" waits for it.
+    expect(_esimBox(tester).value, isFalse);
+    expect(_cta(tester).onPressed, isNull);
+    await tapAndSettle(tester, find.text('جهازي بيدعم eSIM *'));
+    expect(_esimBox(tester).value, isTrue);
   }
 
   Future<void> poll(WidgetTester tester) async {
@@ -109,6 +120,7 @@ void main() {
       );
       expect(cliq.enabled, isTrue);
       expect(_cta(tester).label, 'ادفع الآن');
+      expect(_cta(tester).onPressed, isNotNull, reason: 'box ticked');
 
       // Pay now: the order is created and the card shows what to transfer.
       await tapAndSettle(tester, button('ادفع الآن'));

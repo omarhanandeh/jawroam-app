@@ -132,6 +132,8 @@ write("destination_country.json", ok({
     "covered_countries": [],
     "packages": [PKG_500MB, PKG_1GB, PKG_3GB, PKG_5GB, *TURKEY_UNL],
     "covering_regions": [EUROPE, GLOBAL],
+    # eSIM Access country: chips by data amount (API.md §3.4).
+    "filter_by": "volume",
 }))
 
 EU_OPS = ("Vodafone", "Orange", "Telekom")
@@ -180,6 +182,8 @@ write("destination_region.json", ok({
         EU_UNL[30],
     ],
     "covering_regions": [],
+    # The region's own supplier row: chips by duration.
+    "filter_by": "days",
 }))
 
 # ---------------------------------------------------------------- home, config, tutorials

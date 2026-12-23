@@ -10,6 +10,7 @@ import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
+import 'package:jawroam_app/core/widgets/app_top_bar.dart';
 import 'package:jawroam_app/core/widgets/copy_row.dart';
 import 'package:jawroam_app/core/widgets/device_compat_row.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
@@ -23,11 +24,13 @@ import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
+import 'package:jawroam_app/features/checkout/presentation/esim_confirmation.dart';
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_details.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
+import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -186,6 +189,7 @@ void main() {
     String location, {
     CompatState compat = const CompatState(status: CompatStatus.supported),
     void Function(_Checkout)? setup,
+    bool pushed = true,
   }) async {
     final store = MemorySessionStore()
       ..write(StoredSession(token: '7|abc', user: user));
@@ -221,10 +225,23 @@ void main() {
         }),
       ],
     );
-    await app.go('/store');
-    unawaited(app.router.push(location));
+    if (pushed) {
+      await app.go('/store');
+      unawaited(app.router.push(location));
+    } else {
+      // Opened after login or from a link: nothing under checkout.
+      await app.go(location);
+    }
     await tester.pumpAndSettle();
     return (app, checkout);
+  }
+
+  EsimConfirmCheckbox esimBox(WidgetTester tester) =>
+      tester.widget<EsimConfirmCheckbox>(find.byType(EsimConfirmCheckbox));
+
+  Future<void> tapEsimBox(WidgetTester tester) async {
+    await tester.tap(find.text('جهازي بيدعم eSIM *'));
+    await tester.pumpAndSettle();
   }
 
   AppButton cta(WidgetTester tester) =>
@@ -309,7 +326,133 @@ void main() {
     );
     final row = tester.widget<DeviceCompatRow>(find.byType(DeviceCompatRow));
     expect(row.variant, CompatBannerVariant.unsupported);
+    // A warning, never a block: the customer ticks the box (maybe buying
+    // for another phone) and pays.
+    expect(esimBox(tester).value, isFalse);
+    expect(cta(tester).onPressed, isNull);
+    await tapEsimBox(tester);
+    expect(esimBox(tester).value, isTrue);
     expect(cta(tester).onPressed, isNotNull);
+  });
+
+  group('جهازي بيدعم eSIM', () {
+    const location = '/checkout?package_id=303&days=30&slug=turkey';
+
+    testWidgets('a supported phone starts ticked; unticking disables Pay', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(tester, location);
+      expect(esimBox(tester).value, isTrue);
+      expect(cta(tester).onPressed, isNotNull);
+
+      await tapEsimBox(tester);
+      expect(esimBox(tester).value, isFalse);
+      expect(cta(tester).onPressed, isNull);
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orders, 0);
+    });
+
+    testWidgets('an unknown phone starts unticked; ticking enables Pay', (
+      tester,
+    ) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        compat: CompatState.unknown,
+      );
+      expect(esimBox(tester).value, isFalse);
+      expect(cta(tester).onPressed, isNull);
+
+      await tapEsimBox(tester);
+      expect(cta(tester).onPressed, isNotNull);
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.orders, 1);
+      // Once the order exists the box can't change.
+      expect(esimBox(tester).onChanged, isNull);
+    });
+
+    testWidgets('is one checkbox for screen readers', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, location, compat: CompatState.unknown);
+      final box = find.bySemanticsLabel('جهازي بيدعم eSIM');
+      expect(box, findsOneWidget);
+      expect(
+        tester.getSemantics(box),
+        matchesSemantics(
+          label: 'جهازي بيدعم eSIM',
+          hasCheckedState: true,
+          isChecked: false,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('شو يعني؟ opens the device check', (tester) async {
+      await open(tester, location, compat: CompatState.unknown);
+      await tester.tap(find.text('شو يعني؟'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DeviceCheckPage), findsOneWidget);
+    });
+
+    test('the customer’s answer wins over the check', () {
+      const supported = CompatState(status: CompatStatus.supported);
+      const unsupported = CompatState(status: CompatStatus.unsupported);
+      expect(esimConfirmed(null, supported), isTrue);
+      expect(esimConfirmed(null, CompatState.unknown), isFalse);
+      expect(esimConfirmed(null, unsupported), isFalse);
+      expect(esimConfirmed(false, supported), isFalse);
+      expect(esimConfirmed(true, unsupported), isTrue);
+    });
+  });
+
+  group('back button', () {
+    const location = '/checkout?package_id=303&days=30&slug=turkey';
+    Finder back() => find.byType(AppBackButton);
+
+    testWidgets('goes back to the page under checkout', (tester) async {
+      final (app, _) = await open(tester, location);
+      expect(back(), findsOneWidget);
+      await tester.tap(back());
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutPage), findsNothing);
+      expect(app.location, AppRoutes.store);
+    });
+
+    testWidgets('with nothing under it, opens the package page', (
+      tester,
+    ) async {
+      final (app, _) = await open(tester, location, pushed: false);
+      expect(back(), findsOneWidget);
+      await tester.tap(back());
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutPage), findsNothing);
+      expect(app.location, '/store/country/turkey?package_id=303');
+    });
+
+    testWidgets('without a slug, opens the store', (tester) async {
+      final (app, _) = await open(
+        tester,
+        '/checkout?package_id=303&days=30',
+        pushed: false,
+      );
+      await tester.tap(back());
+      await tester.pumpAndSettle();
+      expect(app.location, AppRoutes.store);
+    });
+
+    testWidgets('its arrow points to the start side', (tester) async {
+      await open(tester, location);
+      // RTL: the button sits on the right.
+      expect(
+        tester.getCenter(back()).dx,
+        greaterThan(tester.view.physicalSize.width / 2),
+      );
+    });
   });
 
   testWidgets('an unavailable CliQ is disabled with its reason', (

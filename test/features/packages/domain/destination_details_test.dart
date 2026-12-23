@@ -47,28 +47,34 @@ void main() {
       );
     });
 
-    test('counts duration chips per tab', () {
-      expect(details.offers.durations(PackageType.data), const [
-        DurationChip(days: 3, count: 1),
-        DurationChip(days: 7, count: 1),
-        DurationChip(days: 15, count: 1),
-        DurationChip(days: 30, count: 1),
+    test('filter_by volume: Data chips by amount, Unlimited by days', () {
+      expect(details.offers.filterBy, PackageFilterBy.volume);
+      expect(details.offers.chips(PackageType.data), const [
+        PackageChip.volume(512, count: 1),
+        PackageChip.volume(1024, count: 1),
+        PackageChip.volume(3072, count: 1),
+        PackageChip.volume(5120, count: 1),
       ]);
-      expect(details.offers.durations(PackageType.unlimited), const [
-        DurationChip(days: 3, count: 1),
-        DurationChip(days: 7, count: 1),
-        DurationChip(days: 14, count: 1),
-        DurationChip(days: 30, count: 1),
+      expect(details.offers.chips(PackageType.unlimited), const [
+        PackageChip.days(3, count: 1),
+        PackageChip.days(7, count: 1),
+        PackageChip.days(14, count: 1),
+        PackageChip.days(30, count: 1),
       ]);
     });
 
-    test('filters by duration and finds a banner package', () {
+    test('filters by chip and finds a banner package', () {
       expect(
-        details.offers.filter(PackageType.unlimited, days: 14).single.offerId,
+        details.offers.filter(PackageType.unlimited, value: 14).single.offerId,
         '318:14',
       );
       expect(details.offers.filter(PackageType.data), hasLength(4));
-      expect(details.offers.filter(PackageType.data, days: 14), isEmpty);
+      expect(
+        details.offers.filter(PackageType.data, value: 3072).single.offerId,
+        '302',
+      );
+      // A Data chip is MB, not days.
+      expect(details.offers.filter(PackageType.data, value: 15), isEmpty);
       expect(details.offers.firstOfPackage(303)!.offerId, '303');
       expect(details.offers.firstOfPackage(318)!.offerId, '318:3');
       expect(details.offers.firstOfPackage(999), isNull);
@@ -85,18 +91,19 @@ void main() {
     expect(details.coveredCountries.first.flagUrl, isNotNull);
     expect(details.coveringRegions, isEmpty);
 
-    expect(details.offers.durations(PackageType.data), const [
-      DurationChip(days: 15, count: 1),
-      DurationChip(days: 30, count: 1),
+    expect(details.offers.filterBy, PackageFilterBy.days);
+    expect(details.offers.chips(PackageType.data), const [
+      PackageChip.days(15, count: 1),
+      PackageChip.days(30, count: 1),
     ]);
     // eSIM Access: one offer per period; Roamify: one offer for its own
     // duration. Both are capped per day (B-8.1).
-    expect(details.offers.durations(PackageType.unlimited), const [
-      DurationChip(days: 3, count: 1),
-      DurationChip(days: 7, count: 1),
-      DurationChip(days: 10, count: 1),
-      DurationChip(days: 14, count: 1),
-      DurationChip(days: 30, count: 1),
+    expect(details.offers.chips(PackageType.unlimited), const [
+      PackageChip.days(3, count: 1),
+      PackageChip.days(7, count: 1),
+      PackageChip.days(10, count: 1),
+      PackageChip.days(14, count: 1),
+      PackageChip.days(30, count: 1),
     ]);
     final unlimited = details.offers.ofType(PackageType.unlimited);
     expect(unlimited.where((p) => p.packageId == 460).map((p) => p.days), [
@@ -124,13 +131,82 @@ void main() {
           'price': {'amount': id, 'currency': 'JOD'},
         }),
     ]);
-    expect(offers.durations(PackageType.data), const [
-      DurationChip(days: 1, count: 1),
-      DurationChip(days: 7, count: 2),
-      DurationChip(days: 30, count: 1),
+    expect(offers.chips(PackageType.data), const [
+      PackageChip.days(1, count: 1),
+      PackageChip.days(7, count: 2),
+      PackageChip.days(30, count: 1),
     ]);
-    expect(offers.durations(PackageType.unlimited), isEmpty);
+    expect(offers.chips(PackageType.unlimited), isEmpty);
     expect(offers.tabs, [PackageType.data]);
+  });
+
+  group('filter_by', () {
+    Map<String, dynamic> offer(int id, {int days = 7, num? gb, int? mb}) => {
+      'package_id': id,
+      'type': 'data',
+      'days': days,
+      'data_gb': gb,
+      'data_mb': mb,
+      'price': {'amount': id, 'currency': 'JOD'},
+    };
+
+    DestinationDetails details(Object? filterBy, List<Object> packages) =>
+        DestinationDetails.fromJson({
+          'destination': {'id': 1, 'type': 'country', 'slug': 'x', 'name': 'X'},
+          'packages': packages,
+          'filter_by': ?filterBy,
+        });
+
+    test('missing or unknown is days', () {
+      for (final value in [null, 'supplier', 3]) {
+        expect(
+          details(value, [offer(1)]).offers.filterBy,
+          PackageFilterBy.days,
+          reason: '$value',
+        );
+      }
+      expect(details('days', [offer(1)]).offers.filterBy, PackageFilterBy.days);
+    });
+
+    test('volume groups by data_mb, else data_gb, smallest first', () {
+      final offers = details('volume', [
+        offer(1, days: 7, gb: 5, mb: 5120),
+        offer(2, days: 30, gb: 5, mb: 5120),
+        offer(3, days: 7, gb: 1),
+        offer(4, days: 15, gb: 3, mb: 3072),
+        offer(5, days: 3, gb: 0.5, mb: 500),
+        // No amount: only under "All".
+        offer(6, days: 7),
+      ]).offers;
+      expect(offers.chips(PackageType.data), const [
+        PackageChip.volume(500, count: 1),
+        PackageChip.volume(1024, count: 1),
+        PackageChip.volume(3072, count: 1),
+        PackageChip.volume(5120, count: 2),
+      ]);
+      expect(
+        offers.filter(PackageType.data, value: 5120).map((p) => p.packageId),
+        [1, 2],
+      );
+      expect(offers.filter(PackageType.data), hasLength(6));
+    });
+
+    test('Unlimited keeps its duration chips', () {
+      final offers = details('volume', [
+        offer(1, gb: 1, mb: 1024),
+        {
+          'package_id': 9,
+          'type': 'unlimited',
+          'days': 10,
+          'price': {'amount': 9, 'currency': 'JOD'},
+        },
+      ]).offers;
+      expect(offers.groupingOf(PackageType.data), PackageFilterBy.volume);
+      expect(offers.groupingOf(PackageType.unlimited), PackageFilterBy.days);
+      expect(offers.chips(PackageType.unlimited), const [
+        PackageChip.days(10, count: 1),
+      ]);
+    });
   });
 
   test('skips offers with an unknown type; opens Unlimited when no Data', () {

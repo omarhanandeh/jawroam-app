@@ -1,5 +1,6 @@
 // Golden images of checkout, in Arabic and English, at 390×844: 04 with a
-// supported phone and 04a with a phone without eSIM. Compared with the
+// supported phone ("جهازي بيدعم eSIM" ticked), 04a with a phone without
+// eSIM and an unknown phone (both unticked, "ادفع الآن" disabled). Compared with the
 // Stitch frames "04 - Checkout" `bdeb977e` and "04a - Checkout (Not
 // Supported)" `16346156`, without the card, Apple Pay and email field; the
 // promo row applied and refused, scrolled to the bottom; and 04b (Stitch
@@ -77,6 +78,8 @@ void main() {
       status: CompatStatus.unsupported,
       deviceName: 'Galaxy A14',
     ),
+    // No frame: "جهازي بيدعم eSIM" unticked and "ادفع الآن" disabled.
+    '04_checkout_esim_unknown': CompatState.unknown,
   };
 
   /// Opens 3 GB for 15 days (no package discount), applies [code] and

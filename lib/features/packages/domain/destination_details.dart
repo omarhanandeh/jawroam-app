@@ -40,7 +40,8 @@ class DestinationDetails {
     required this.coveredCountries,
     required List<Package> packages,
     required this.coveringRegions,
-  }) : offers = PackageOffers(packages);
+    PackageFilterBy filterBy = PackageFilterBy.days,
+  }) : offers = PackageOffers(packages, filterBy: filterBy);
 
   /// Throws [FormatException] when `destination` is missing or invalid.
   /// Offers, countries and regions that can't be parsed (for example a
@@ -58,6 +59,7 @@ class DestinationDetails {
       ),
       packages: readList(json['packages'], Package.fromJson),
       coveringRegions: readList(json['covering_regions'], Destination.fromJson),
+      filterBy: PackageFilterBy.parse(json['filter_by']),
     );
   }
 
@@ -66,7 +68,7 @@ class DestinationDetails {
   /// Regions and global only; empty for a country.
   final List<CoveredCountry> coveredCountries;
 
-  /// The offers, grouped into tabs and duration chips.
+  /// The offers, grouped into tabs and the chips of `filter_by`.
   final PackageOffers offers;
 
   /// Countries only: the regional plans that also cover this country (02).

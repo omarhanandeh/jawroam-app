@@ -289,7 +289,7 @@ void main() {
         tester,
         locale: locale,
         child: DurationChips(
-          durations: offers.durations(PackageType.data),
+          chips: offers.chips(PackageType.data),
           total: offers.ofType(PackageType.data).length,
           selected: selected,
           onChanged: changes.add,
@@ -380,7 +380,7 @@ void main() {
                 children: [
                   DurationChips(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    durations: offers.durations(PackageType.data),
+                    chips: offers.chips(PackageType.data),
                     total: 3,
                     selected: null,
                     onChanged: (_) {},
@@ -400,11 +400,11 @@ void main() {
                   ),
                   DurationChips(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    durations: const [
-                      DurationChip(days: 3, count: 1),
-                      DurationChip(days: 7, count: 1),
-                      DurationChip(days: 14, count: 1),
-                      DurationChip(days: 30, count: 1),
+                    chips: const [
+                      PackageChip.days(3, count: 1),
+                      PackageChip.days(7, count: 1),
+                      PackageChip.days(14, count: 1),
+                      PackageChip.days(30, count: 1),
                     ],
                     total: 4,
                     selected: 7,

@@ -94,6 +94,7 @@ class MockCatalogueRepository implements CatalogueRepository {
       coveredCountries: details.coveredCountries,
       packages: details.packages,
       coveringRegions: details.coveringRegions,
+      filterBy: details.offers.filterBy,
     );
   }
 

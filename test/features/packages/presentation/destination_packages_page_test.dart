@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:jawroam_app/app/router.dart';
+import 'package:jawroam_app/core/utils/bidi.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
@@ -164,10 +165,15 @@ void main() {
     expect(selected(tester), '302');
     expect(find.text('متابعة • \u20669.00\u2069 د.أ'), findsOneWidget);
 
-    // "30 يوم (1)": only that offer, now selected.
-    await tester.ensureVisible(find.text('30 يوم'));
+    // Turkey's `filter_by` is volume: the Data chips are amounts. "5 GB
+    // (1)": only that offer, now selected.
+    final chip = find.descendant(
+      of: find.byType(DurationChips),
+      matching: find.text(ltrIsolate('5 GB')),
+    );
+    await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('30 يوم'));
+    await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(cards(tester), ['303', '*303']);
     expect(find.text('متابعة • \u206613.50\u2069 د.أ'), findsOneWidget);
@@ -181,6 +187,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected(tester), '303');
     expect(find.byType(PackageCard), findsNWidgets(4), reason: 'All again');
+  });
+
+  testWidgets('filter_by volume: Data chips by amount, Unlimited by days', (
+    tester,
+  ) async {
+    await open(tester, '/store/country/turkey');
+    String labels() => [
+      for (final t in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(DurationChips),
+          matching: find.byType(Text),
+        ),
+      ))
+        stripBidiMarks(t.data ?? ''),
+    ].where((l) => !l.startsWith('(')).join(' | ');
+    expect(labels(), 'الكل | 512 MB | 1 GB | 3 GB | 5 GB');
+
+    await tester.tap(find.text('غير محدودة'));
+    await tester.pumpAndSettle();
+    expect(labels(), 'الكل | 3 أيام | 7 أيام | 14 يوم | 30 يوم');
   });
 
   testWidgets('?package_id= preselects that package on its tab', (
@@ -304,7 +330,7 @@ void main() {
       await tester.tap(find.text('غير محدودة'));
       await tester.pumpAndSettle();
       final chips = tester.widget<DurationChips>(find.byType(DurationChips));
-      expect([for (final d in chips.durations) d.days], [3, 7, 10, 14, 30]);
+      expect([for (final c in chips.chips) c.value], [3, 7, 10, 14, 30]);
       expect(chips.total, 5);
       expect(cards(tester), [
         '460:3',

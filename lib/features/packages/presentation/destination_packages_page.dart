@@ -6,7 +6,9 @@
 // states are 02 / 02a / 02b and 03 / 03a / 03b; the CTA stays enabled when
 // the phone isn't supported, PLAN §0 #10), for regions the "الدول المشمولة
 // (34)" button that opens the covered-countries sheet, the Data / Unlimited
-// tabs with the duration chips and the package cards, for countries
+// tabs with the filter chips (by duration, or by data amount when
+// `filter_by` is `volume`; Unlimited always by duration) and the package
+// cards, for countries
 // "regional plans that cover this country", and the three feature icons.
 // The duration chips show on both tabs: eSIM Access regional unlimited
 // packages come as one offer per period (API.md §2.3). The sticky bar says "متابعة • 6.50 د.أ" and
@@ -196,10 +198,10 @@ class _DestinationPackagesPageState
           // tap area.
           const SizedBox(height: 12 - _chipInset),
           DurationChips(
-            durations: offers.durations(tab),
+            chips: offers.chips(tab),
             total: offers.ofType(tab).length,
-            selected: selection.days,
-            onChanged: (days) => _update(selection.selectDays(offers, days)),
+            selected: selection.chip,
+            onChanged: (value) => _update(selection.selectChip(offers, value)),
             padding: margin,
           ),
           Padding(

@@ -1,6 +1,6 @@
 // State of a destination page (02, 03): `GET /destinations/{slug}`
 // (API.md §3.4) and what the customer picked: the Data / Unlimited tab, the
-// duration chip and the package.
+// filter chip (a duration or a data amount, by `filter_by`) and the package.
 //
 // The selection is a plain value ([PackagesSelection]) that the page keeps;
 // every change goes through it, so the rules below are tested without a
@@ -11,8 +11,8 @@
 //   tab are.
 // - Changing tab shows "All" and selects the offer picked on that tab
 //   before, or its first one.
-// - Picking a duration keeps the selected offer when it has that duration,
-//   otherwise selects the first offer that has it.
+// - Picking a chip keeps the selected offer when it's under that chip,
+//   otherwise selects the first offer that is.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +37,7 @@ class PackagesSelection {
   const PackagesSelection._(
     this._picked, {
     required this.tab,
-    required this.days,
+    required this.chip,
     required this.offerId,
   });
 
@@ -52,7 +52,7 @@ class PackagesSelection {
     return PackagesSelection._(
       {if (offer != null) offer.type: offer.offerId},
       tab: tab,
-      days: null,
+      chip: null,
       offerId: offer?.offerId,
     );
   }
@@ -60,8 +60,9 @@ class PackagesSelection {
   /// The active tab, or `null` when there are no offers.
   final PackageType? tab;
 
-  /// The selected duration chip; `null` is "All".
-  final int? days;
+  /// The selected chip's value (days or MB, PackageOffers.groupingOf);
+  /// `null` is "All".
+  final int? chip;
 
   /// The selected offer's `offer_id`, or `null` when there are no offers.
   final String? offerId;
@@ -71,7 +72,7 @@ class PackagesSelection {
 
   /// The offers shown under the chips.
   List<Package> visible(PackageOffers offers) =>
-      tab == null ? const [] : offers.filter(tab!, days: days);
+      tab == null ? const [] : offers.filter(tab!, value: chip);
 
   /// The selected offer, or `null`.
   Package? selected(PackageOffers offers) {
@@ -91,15 +92,15 @@ class PackagesSelection {
     return PackagesSelection._(
       {..._picked, next: offer},
       tab: next,
-      days: null,
+      chip: null,
       offerId: offer,
     );
   }
 
-  PackagesSelection selectDays(PackageOffers offers, int? next) {
+  PackagesSelection selectChip(PackageOffers offers, int? next) {
     final tab = this.tab;
-    if (tab == null || next == days) return this;
-    final list = offers.filter(tab, days: next);
+    if (tab == null || next == chip) return this;
+    final list = offers.filter(tab, value: next);
     if (list.isEmpty) return this;
     final offer = list.any((p) => p.offerId == offerId)
         ? offerId!
@@ -107,7 +108,7 @@ class PackagesSelection {
     return PackagesSelection._(
       {..._picked, tab: offer},
       tab: tab,
-      days: next,
+      chip: next,
       offerId: offer,
     );
   }
@@ -117,7 +118,7 @@ class PackagesSelection {
     return PackagesSelection._(
       {..._picked, offer.type: offer.offerId},
       tab: tab,
-      days: days,
+      chip: chip,
       offerId: offer.offerId,
     );
   }

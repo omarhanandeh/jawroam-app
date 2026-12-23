@@ -1514,6 +1514,18 @@ abstract class AppLocalizations {
   /// **'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM'**
   String get checkoutDeviceUnknownHint;
 
+  /// Required checkbox on checkout (04) before Pay now. Ticked only when the device check says supported.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازي بيدعم eSIM'**
+  String get checkoutEsimConfirm;
+
+  /// Link after the eSIM checkbox on checkout; opens the device check (09).
+  ///
+  /// In ar, this message translates to:
+  /// **'شو يعني؟'**
+  String get checkoutEsimConfirmWhat;
+
   /// Checkout (04) top bar.
   ///
   /// In ar, this message translates to:

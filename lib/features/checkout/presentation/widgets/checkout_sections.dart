@@ -1,6 +1,6 @@
 // The blocks of checkout (04, 04a; Stitch `bdeb977e`, `16346156`): the
-// order summary, the device row, the read-only WhatsApp number, the CliQ
-// card and the price summary.
+// order summary, the device row with "جهازي بيدعم eSIM", the read-only
+// WhatsApp number, the CliQ card and the price summary.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,6 +193,114 @@ class CheckoutDeviceRow extends ConsumerWidget {
       },
       deviceName: state.deviceName,
       onCheck: () => context.push(AppRoutes.deviceCheck),
+    );
+  }
+}
+
+/// "جهازي بيدعم eSIM *" with a "شو يعني؟" link to the device check (09).
+///
+/// No frame has it; it follows the terms checkbox of 10.1 and the "save
+/// card" box of 04: a 20px checkbox, a 14/500 label with the red required
+/// star of the WhatsApp field, and a 14/600 `secondary` link like "تغيير".
+/// The box and its label are one 48px toggle (one checkbox for screen
+/// readers); the link is a 48px target of its own, and wraps under the
+/// box when the text is large. [onChanged] `null`
+/// disables the box, for example once the order exists.
+class EsimConfirmCheckbox extends StatelessWidget {
+  const EsimConfirmCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final onChanged = this.onChanged;
+    final toggle = onChanged == null ? null : () => onChanged(!value);
+    const minHeight = BoxConstraints(minHeight: AppSpacing.minTouchTarget);
+    // The link moves under the box when both don't fit (large text).
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Semantics(
+          checked: value,
+          enabled: toggle != null,
+          label: t.checkoutEsimConfirm,
+          onTap: toggle,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: toggle,
+            excludeFromSemantics: true,
+            borderRadius: AppRadius.rMd,
+            child: ConstrainedBox(
+              constraints: minHeight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 20,
+                    child: Checkbox(
+                      value: value,
+                      onChanged: toggle == null ? null : (_) => toggle(),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        text: t.checkoutEsimConfirm,
+                        children: [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: colors.error),
+                          ),
+                        ],
+                      ),
+                      style: AppTextStyles.bodyMd.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Semantics(
+          link: true,
+          child: InkWell(
+            onTap: () => context.push(AppRoutes.deviceCheck),
+            borderRadius: AppRadius.rMd,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: AppSpacing.minTouchTarget,
+                minHeight: AppSpacing.minTouchTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    t.checkoutEsimConfirmWhat,
+                    style: AppTextStyles.labelLg.copyWith(
+                      color: colors.secondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

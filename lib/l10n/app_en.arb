@@ -236,6 +236,8 @@
   "copyValueSemantics": "{label}: {value}, tap to copy",
   "checkoutDeviceUnsupportedHint": "Make sure you’re buying for another phone that supports eSIM",
   "checkoutDeviceUnknownHint": "Make sure the phone you’ll install it on supports eSIM",
+  "checkoutEsimConfirm": "My phone supports eSIM",
+  "checkoutEsimConfirmWhat": "What’s this?",
   "checkoutTitle": "Checkout",
   "checkoutChange": "Change",
   "checkoutDataOnly": "Data only, no phone number or calls",

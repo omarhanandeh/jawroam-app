@@ -439,6 +439,7 @@
         "covered_countries_count": 42
       }
     ],
-    "covering_regions": []
+    "covering_regions": [],
+    "filter_by": "days"
   }
 }

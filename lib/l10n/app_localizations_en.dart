@@ -913,6 +913,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Make sure the phone you’ll install it on supports eSIM';
 
   @override
+  String get checkoutEsimConfirm => 'My phone supports eSIM';
+
+  @override
+  String get checkoutEsimConfirmWhat => 'What’s this?';
+
+  @override
   String get checkoutTitle => 'Checkout';
 
   @override

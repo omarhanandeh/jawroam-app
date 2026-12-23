@@ -940,13 +940,13 @@ class _PackageCardsSampleState extends State<_PackageCardsSample> {
       children.add(_Label(type.wire));
       children.add(
         DurationChips(
-          durations: _galleryOffers.durations(type),
+          chips: _galleryOffers.chips(type),
           total: _galleryOffers.ofType(type).length,
           selected: _days,
           onChanged: (days) => setState(() => _days = days),
         ),
       );
-      for (final p in _galleryOffers.filter(type, days: _days)) {
+      for (final p in _galleryOffers.filter(type, value: _days)) {
         children.add(
           PackageCard(
             package: p,

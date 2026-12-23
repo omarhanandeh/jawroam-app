@@ -8,8 +8,8 @@
 //      ▼  │        └────────────┘ (the order failed: back to options with
 //   loadError (retry)              the error)
 //
-// "Pay now" works only on `options` with CliQ available and no promo-code
-// request in flight. The per-code order errors (T-3.7) build on this.
+// "Pay now" works only on `options` with CliQ available, no promo-code
+// request in flight and "جهازي بيدعم eSIM" ticked (esim_confirmation.dart). The per-code order errors (T-3.7) build on this.
 //
 // Promo code (T-3.6): "Apply" and "Remove" reload the options with or
 // without `coupon_code` while the page stays on `options` ([couponBusy]).
@@ -25,8 +25,10 @@ import '../../../core/network/api_exception.dart';
 import '../../esims/data/orders_repository.dart';
 import '../data/checkout_repository.dart';
 import '../domain/checkout_options.dart';
+import '../../device_check/domain/compat_state.dart';
 import '../domain/order.dart';
 import 'checkout_errors.dart';
+import 'esim_confirmation.dart';
 
 /// What `/checkout?package_id=&days=&slug=` asks for.
 @immutable
@@ -217,6 +219,9 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   @override
   CheckoutState build() {
+    // Keeps the customer's answer to "جهازي بيدعم eSIM" for [pay], without
+    // loading the options again when it changes.
+    ref.listen(esimConfirmationProvider(request), (_, _) {});
     _fetch();
     return const CheckoutState.loading();
   }
@@ -293,6 +298,11 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
   }
 
+  bool get _esimConfirmed => esimConfirmed(
+    ref.read(esimConfirmationProvider(request)),
+    ref.read(compatStateProvider),
+  );
+
   /// How recent an awaiting-payment order must be to count as the one a
   /// lost `POST /orders` response created.
   static const Duration recoveryWindow = Duration(minutes: 10);
@@ -302,7 +312,8 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   /// `POST /orders` with CliQ, and the applied code if any. Returns the
   /// order, or `null` when it failed (the state then has the error) or "Pay
-  /// now" can't be tapped, for example while a request is in flight.
+  /// now" can't be tapped, for example while a request is in flight or
+  /// before "جهازي بيدعم eSIM" is ticked.
   ///
   /// - A coupon error drops the code: the options reload without it and the
   ///   reason shows under the promo field.
@@ -310,7 +321,7 @@ class CheckoutController extends Notifier<CheckoutState> {
   ///   it looks for it with `GET /esims?status=awaiting_payment` and opens
   ///   it instead of creating another (API.md §6.2).
   Future<Order?> pay() async {
-    if (!state.canPay) return null;
+    if (!state.canPay || !_esimConfirmed) return null;
     final options = state.options!;
     final coupon = state.appliedCoupon;
     state = CheckoutState.submitting(options);

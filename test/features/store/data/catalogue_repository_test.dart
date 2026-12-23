@@ -6,6 +6,7 @@ import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/features/packages/domain/package.dart';
+import 'package:jawroam_app/features/packages/domain/package_offers.dart';
 import 'package:jawroam_app/features/store/data/catalogue_repository.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
 
@@ -265,12 +266,14 @@ void main() {
       expect(lastUrl(), 'https://api.test/api/v1/mobile/destinations/turkey');
       expect(turkey.destination.slug, 'turkey');
       expect(turkey.packages, hasLength(8));
-      expect(turkey.offers.durations(PackageType.unlimited), hasLength(4));
+      expect(turkey.offers.chips(PackageType.unlimited), hasLength(4));
+      expect(turkey.offers.filterBy, PackageFilterBy.volume);
 
       adapter.reply(200, await fixtures.load('destination_region.json'));
       final europe = await repo.fetchDestination('europe');
       expect(europe.coveredCountries, hasLength(42));
-      expect(europe.offers.durations(PackageType.unlimited), hasLength(5));
+      expect(europe.offers.chips(PackageType.unlimited), hasLength(5));
+      expect(europe.offers.filterBy, PackageFilterBy.days);
     });
 
     test('maps errors to ApiException', () async {

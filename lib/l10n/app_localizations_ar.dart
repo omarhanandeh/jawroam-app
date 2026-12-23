@@ -929,6 +929,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'تأكد إن الجهاز اللي رح تركّب عليه الشريحة بيدعم eSIM';
 
   @override
+  String get checkoutEsimConfirm => 'جهازي بيدعم eSIM';
+
+  @override
+  String get checkoutEsimConfirmWhat => 'شو يعني؟';
+
+  @override
   String get checkoutTitle => 'الدفع';
 
   @override

@@ -75,9 +75,8 @@ void main() {
 
   Finder input(int index) => find.byType(EditableText).at(index);
 
-  AppButton saveButton(WidgetTester tester) => tester.widget<AppButton>(
-    find.widgetWithText(AppButton, 'حفظ كلمة السر'),
-  );
+  AppButton saveButton(WidgetTester tester) =>
+      tester.widget<AppButton>(find.widgetWithText(AppButton, 'حفظ كلمة السر'));
 
   Future<void> fill(
     WidgetTester tester, {

@@ -1,8 +1,14 @@
 // Checkout (04, 04a, 04b; Stitch `bdeb977e`, `16346156`, `17667204`).
 //
+// The top bar always has the back button, as on the other pushed pages:
+// checkout opened after login or from a link has nothing to pop, and then
+// it goes to the package page.
+//
 // Top to bottom, 20px apart: the order summary with "تغيير", the device
 // row (04a when the phone doesn't support eSIM: a warning, never a block,
-// PLAN §0 #10), "وين نبعتلك الشريحة؟" with the read-only WhatsApp number,
+// PLAN §0 #10) with the required "جهازي بيدعم eSIM" box under it (ticked
+// only when the check says supported; "ادفع الآن" waits for it,
+// esim_confirmation.dart), "وين نبعتلك الشريحة؟" with the read-only WhatsApp number,
 // the payment methods, the promo code and the price summary. The sticky
 // bar shows the total and "ادفع الآن".
 //
@@ -40,6 +46,7 @@ import '../domain/checkout_options.dart';
 import '../domain/order.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
+import 'esim_confirmation.dart';
 import 'widgets/checkout_sections.dart';
 import 'widgets/promo_code_row.dart';
 
@@ -70,11 +77,18 @@ class CheckoutPage extends ConsumerWidget {
         );
       } else {
         body = _Loaded(
+          request: request,
           options: options,
           method: method,
           destination: _destination(ref, options),
           phone: options.contactPhone ?? ref.watch(sessionProvider).user?.phone,
           promo: _promo(ref, state),
+          esim: EsimConfirmCheckbox(
+            value: ref.watch(esimConfirmedProvider(request)),
+            onChanged: state.step == CheckoutStep.options
+                ? ref.read(esimConfirmationProvider(request).notifier).set
+                : null,
+          ),
           details: state.order?.cliq,
           blockedReason: failure?.kind == PayFailureKind.blocked
               ? failure!.reason
@@ -82,6 +96,7 @@ class CheckoutPage extends ConsumerWidget {
           failure: failure == null || failure.kind == PayFailureKind.blocked
               ? null
               : _PayFailureCard(
+                  request: request,
                   failure: failure,
                   onRetry: ref.read(provider.notifier).pay,
                 ),
@@ -90,6 +105,7 @@ class CheckoutPage extends ConsumerWidget {
       }
     } else if (state.step == CheckoutStep.loadError) {
       body = _LoadError(
+        request: request,
         error: state.loadError,
         onRetry: ref.read(provider.notifier).retry,
       );
@@ -98,7 +114,11 @@ class CheckoutPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppTopBar(title: t.checkoutTitle),
+      appBar: AppTopBar(
+        title: t.checkoutTitle,
+        showBack: true,
+        onBack: () => _backToPackage(context, request),
+      ),
       bottomNavigationBar: bar,
       body: body,
     );
@@ -138,28 +158,37 @@ class CheckoutPage extends ConsumerWidget {
   }
 }
 
-/// Back to the package: the page under checkout, or the store when
-/// checkout was opened from a link.
-void _backToPackage(BuildContext context) {
+/// Back to the package: the page under checkout. When there's none (opened
+/// after login or from a link), the destination page of `?slug=` with the
+/// package selected, or the store without a slug.
+void _backToPackage(BuildContext context, CheckoutRequest request) {
   if (context.canPop()) {
     context.pop();
-  } else {
-    context.go(AppRoutes.store);
+    return;
   }
+  final slug = request.slug;
+  context.go(
+    slug == null
+        ? AppRoutes.store
+        : AppRoutes.destinationLinkLocation(slug, packageId: request.packageId),
+  );
 }
 
 class _Loaded extends StatefulWidget {
   const _Loaded({
+    required this.request,
     required this.options,
     required this.method,
     required this.destination,
     required this.phone,
     required this.promo,
+    required this.esim,
     this.details,
     this.blockedReason,
     this.failure,
   });
 
+  final CheckoutRequest request;
   final CheckoutOptions options;
   final PaymentMethodOption method;
   final CheckoutDestination? destination;
@@ -167,6 +196,9 @@ class _Loaded extends StatefulWidget {
 
   /// The [PromoCodeRow].
   final Widget promo;
+
+  /// The [EsimConfirmCheckbox].
+  final Widget esim;
 
   /// The order's CliQ details, once it exists (04b).
   final CliqDetails? details;
@@ -214,6 +246,7 @@ class _LoadedState extends State<_Loaded> {
     final destination = widget.destination;
     final phone = widget.phone;
     final failure = widget.failure;
+    final request = widget.request;
     final locale = Localizations.localeOf(context);
     const gap = SizedBox(height: CheckoutPage.blockGap);
     final blocked = !options.hasAvailableMethod || widget.blockedReason != null;
@@ -229,10 +262,12 @@ class _LoadedState extends State<_Loaded> {
         OrderSummaryCard(
           package: options.package,
           destination: destination,
-          onChange: () => _backToPackage(context),
+          onChange: () => _backToPackage(context, request),
         ),
         gap,
         const CheckoutDeviceRow(),
+        const SizedBox(height: AppSpacing.xs),
+        widget.esim,
         if (phone != null) ...[gap, DeliverySection(phone: phone)],
         gap,
         CheckoutHeading(t.checkoutPaymentTitle),
@@ -268,8 +303,13 @@ class _LoadedState extends State<_Loaded> {
 /// What a failed "Pay now" says, with what the customer can do next: try
 /// again, go back to the store or the package, or message support.
 class _PayFailureCard extends StatelessWidget {
-  const _PayFailureCard({required this.failure, required this.onRetry});
+  const _PayFailureCard({
+    required this.request,
+    required this.failure,
+    required this.onRetry,
+  });
 
+  final CheckoutRequest request;
   final PayFailure failure;
   final VoidCallback onRetry;
 
@@ -295,7 +335,7 @@ class _PayFailureCard extends StatelessWidget {
       PayFailureKind.badRequest => AppButton.primary(
         label: t.checkoutBackToPackage,
         expand: true,
-        onPressed: () => _backToPackage(context),
+        onPressed: () => _backToPackage(context, request),
       ),
       PayFailureKind.blocked => null,
     };
@@ -391,8 +431,13 @@ class _NoMethod extends StatelessWidget {
 }
 
 class _LoadError extends StatelessWidget {
-  const _LoadError({required this.error, required this.onRetry});
+  const _LoadError({
+    required this.request,
+    required this.error,
+    required this.onRetry,
+  });
 
+  final CheckoutRequest request;
   final Object? error;
   final VoidCallback onRetry;
 
@@ -415,7 +460,7 @@ class _LoadError extends StatelessWidget {
         subtitle: t.checkoutBadRequestSubtitle,
         action: AppButton.primary(
           label: t.checkoutBackToPackage,
-          onPressed: () => _backToPackage(context),
+          onPressed: () => _backToPackage(context, request),
         ),
       ),
       CheckoutLoadFailure.retryable => ErrorView(
@@ -461,7 +506,7 @@ class _PayBar extends ConsumerWidget {
         expand: true,
         loading: state.step == CheckoutStep.submitting,
         loadingLabel: t.checkoutPaying,
-        onPressed: state.canPay
+        onPressed: state.canPay && ref.watch(esimConfirmedProvider(request))
             ? () => ref.read(checkoutControllerProvider(request).notifier).pay()
             : null,
       );

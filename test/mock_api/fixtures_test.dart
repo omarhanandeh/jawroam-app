@@ -505,9 +505,12 @@ void main() {
         'covered_countries',
         'packages',
         'covering_regions',
+        'filter_by',
       });
       checkDestination(data['destination'], 'destination');
       expect((data['destination'] as Json)['type'], 'country');
+      // eSIM Access: chips by data amount.
+      expect(data['filter_by'], 'volume');
       expect(data['covered_countries'], isEmpty);
 
       final packages = (data['packages'] as List).cast<Json>();
@@ -532,6 +535,7 @@ void main() {
 
     test('destination_region.json', () {
       final data = dataOf('destination_region.json');
+      expect(data['filter_by'], isIn(['volume', 'days']));
       checkDestination(data['destination'], 'destination');
       expect((data['destination'] as Json)['type'], isNot('country'));
       expect(data['covering_regions'], isEmpty);

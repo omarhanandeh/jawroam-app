@@ -1189,6 +1189,14 @@
   "@checkoutDeviceUnknownHint": {
     "description": "Second line of the unknown device row on checkout."
   },
+  "checkoutEsimConfirm": "جهازي بيدعم eSIM",
+  "@checkoutEsimConfirm": {
+    "description": "Required checkbox on checkout (04) before Pay now. Ticked only when the device check says supported."
+  },
+  "checkoutEsimConfirmWhat": "شو يعني؟",
+  "@checkoutEsimConfirmWhat": {
+    "description": "Link after the eSIM checkbox on checkout; opens the device check (09)."
+  },
   "checkoutTitle": "الدفع",
   "@checkoutTitle": {
     "description": "Checkout (04) top bar."

@@ -43,7 +43,7 @@ void main() {
     test('selects the first offer of the first tab', () {
       final s = PackagesSelection.initial(offers);
       expect(s.tab, data);
-      expect(s.days, isNull);
+      expect(s.chip, isNull);
       expect(s.offerId, '1');
     });
 
@@ -78,33 +78,33 @@ void main() {
 
   group('changes', () {
     test('a tab shows All, its first offer, then the one picked there', () {
-      var s = PackagesSelection.initial(offers).selectDays(offers, 30);
+      var s = PackagesSelection.initial(offers).selectChip(offers, 30);
       expect(s.offerId, '3');
 
       s = s.selectTab(offers, unlimited);
       expect(s.tab, unlimited);
-      expect(s.days, isNull);
+      expect(s.chip, isNull);
       expect(s.offerId, '9:3');
 
       s = s.selectOffer(offers.ofType(unlimited)[1]);
       s = s.selectTab(offers, data);
       expect(s.offerId, '3');
-      expect(s.days, isNull);
+      expect(s.chip, isNull);
       expect(s.selectTab(offers, unlimited).offerId, '9:7');
     });
 
     test('a duration keeps the selected offer when it has it', () {
       var s = PackagesSelection.initial(offers)
           .selectOffer(offers.ofType(data)[1]);
-      s = s.selectDays(offers, 7);
+      s = s.selectChip(offers, 7);
       expect(s.offerId, '2');
       expect(s.visible(offers).map((p) => p.offerId), ['1', '2']);
 
-      s = s.selectDays(offers, 30);
+      s = s.selectChip(offers, 30);
       expect(s.offerId, '3');
       expect(s.visible(offers).map((p) => p.offerId), ['3']);
 
-      s = s.selectDays(offers, null);
+      s = s.selectChip(offers, null);
       expect(s.offerId, '3');
       expect(s.visible(offers), hasLength(3));
     });

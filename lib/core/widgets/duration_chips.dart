@@ -1,31 +1,35 @@
-// The duration filter under the Data / Unlimited tabs of 02 and 03 (PLAN §3
-// `DurationChips`): "الكل (5)", "7 أيام (2)", "15 يوم (1)"…
+// The filter under the Data / Unlimited tabs of 02 and 03 (PLAN §3
+// `DurationChips`): "الكل (5)", then a chip per duration ("7 أيام (2)",
+// "15 يوم (1)"…) or, when `filter_by` is `volume` (API.md §3.4), per data
+// amount ("1 GB (2)", "3 GB (1)"…).
 
 import 'package:flutter/material.dart';
 
 import '../../features/packages/domain/package_offers.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_tokens.dart';
+import '../utils/bidi.dart';
 import '../utils/package_title.dart';
 import 'pill_chip.dart';
 
 /// A row of pills that scrolls sideways: "All" with [total], then one per
-/// entry of [durations] with its count.
+/// entry of [chips] with its count.
 ///
 /// Stitch 02: [PillChip]s 8px apart.
 ///
-/// [selected] is the selected number of days, or `null` for "All".
+/// [selected] is the selected chip's value (days or MB), or `null` for
+/// "All".
 class DurationChips extends StatelessWidget {
   const DurationChips({
     super.key,
-    required this.durations,
+    required this.chips,
     required this.total,
     required this.selected,
     required this.onChanged,
     this.padding = EdgeInsets.zero,
   });
 
-  final List<DurationChip> durations;
+  final List<PackageChip> chips;
 
   /// The number of packages in the tab, for the "All" chip.
   final int total;
@@ -49,32 +53,39 @@ class DurationChips extends StatelessWidget {
       child: Row(
         children: [
           _chip(t, t.durationChipAll, total, selected == null, null),
-          for (final d in durations) ...[
+          for (final c in chips) ...[
             const SizedBox(width: AppSpacing.sm),
-            _chip(
-              t,
-              PackageTitle.daysLabel(d.days, locale),
-              d.count,
-              selected == d.days,
-              d.days,
-            ),
+            _chip(t, _label(c, locale), c.count, selected == c.value, c.value),
           ],
         ],
       ),
     );
   }
 
+  /// "7 أيام", or "5 GB" / "500 MB", kept left-to-right in Arabic.
+  static String _label(PackageChip chip, Locale locale) => switch (chip.by) {
+    PackageFilterBy.days => PackageTitle.daysLabel(chip.value, locale),
+    PackageFilterBy.volume => ltrIsolate(
+      PackageTitle.dataLabel(
+        type: 'data',
+        dataGb: null,
+        dataMb: chip.value,
+        locale: locale,
+      )!,
+    ),
+  };
+
   Widget _chip(
     AppLocalizations t,
     String label,
     int count,
     bool isSelected,
-    int? days,
+    int? value,
   ) => PillChip(
     label: label,
     count: count,
     selected: isSelected,
     semanticsLabel: t.durationChipLabel(label, t.packageOffersCount(count)),
-    onTap: () => onChanged(days),
+    onTap: () => onChanged(value),
   );
 }
