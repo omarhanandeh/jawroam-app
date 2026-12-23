@@ -59,7 +59,7 @@ void main() {
     );
   });
 
-  test('the logos on navy are white where the others are navy', () {
+  test('the logos on navy are white but for the teal plane', () {
     for (final (light, navy) in [
       (BrandAssets.logo, BrandAssets.logoOnNavy),
       (BrandAssets.logoAr, BrandAssets.logoOnNavyAr),
@@ -71,6 +71,12 @@ void main() {
         reason: navy,
       );
       expect(File(light).readAsStringSync(), contains('fill="#0b325e"'));
+      // On navy only the plane stays teal; "eSIM" is white too.
+      expect(
+        RegExp('fill="#15a3a7"').allMatches(File(navy).readAsStringSync()),
+        hasLength(1),
+        reason: navy,
+      );
     }
   });
 
@@ -92,7 +98,7 @@ void main() {
       expect(ar.left, closeTo(box.left, 0.01));
       expect(ar.top, closeTo(box.top, 0.01));
       expect(ar.width, closeTo(box.width, 0.001));
-    expect(ar.height, closeTo(box.height, 0.001));
+      expect(ar.height, closeTo(box.height, 0.001));
       for (final (light, navy) in [
         (BrandAssets.logo, BrandAssets.logoOnNavy),
         (BrandAssets.logoAr, BrandAssets.logoOnNavyAr),
