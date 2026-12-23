@@ -575,6 +575,8 @@ This list isn't paginated, because the full list has fewer than 250 rows. Every 
 
 Returns everything for the country page (02) and the region or global page (03) in one call.
 
+`{slug}` is matched ignoring case against `countries.slug`, then against `countries.slug_ar`, the slug of Arabic website links (`/ar/esim/{slug_ar}`), so a deep link from an Arabic page opens the same destination. A `slug` match wins over another row's `slug_ar`. The response always carries the English `slug` (§2.2), which the app routes by. ✅ **Added 2026-12-23.**
+
 ```json
 "data": {
   "destination": { /* Destination */ },
