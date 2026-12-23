@@ -584,15 +584,17 @@ Returns everything for the country page (02) and the region or global page (03) 
     { "code": "DE", "name": "ألمانيا", "flag_url": "https://…" }
   ],
   "packages": [ /* Package */ ],
-  "covering_regions": [ /* Destination, type region or global */ ]
+  "covering_regions": [ /* Destination, type region or global */ ],
+  "filter_by": "volume"
 }
 ```
 
 | Field | Rule |
 |---|---|
 | `covered_countries` | Regions and global only; empty for a country. It has one entry for each ISO code in `sub_locations`, with the name from `countries`. It feeds the country sheet on 03. |
-| `packages` | The purchasable offers for this destination (`Country::matchesPackage()`), ordered by `type`, then `days`, then `price`. The app splits them into the Data and Unlimited tabs and builds the duration chips from `days`. |
+| `packages` | The purchasable offers for this destination (`Country::matchesPackage()`), ordered by `type`, then `days`, then `price`. The app splits them into the Data and Unlimited tabs and builds the filter chips as `filter_by` says. |
 | `covering_regions` | Countries only; empty for regions. Lists the regions whose `sub_locations` include this country's code and that have a purchasable package. They're ordered like the region list (§3.3): featured first, then `sort`, then the localised name, then `id`. It feeds the "regional plans that cover this country" block on 02. |
+| `filter_by` | How the app groups the package filter chips: `"volume"` (one chip per data amount, from `data_mb`) or `"days"` (one chip per duration, from `days`). It follows the supplier chosen on this destination's own `countries` row (`supplier`), so it changes when an admin switches the supplier: eSIM Access gives `"volume"`, Roamify gives `"days"`. A region follows its own row, not the rows of the countries it covers. The map is `config/mobile.php` `package_filter_by`; a supplier not listed there, or any other value, gives `"days"`. The provider itself stays hidden. ✅ **Added 2026-12-23.** |
 
 **Errors:** 404 `destination_not_found`.
 
