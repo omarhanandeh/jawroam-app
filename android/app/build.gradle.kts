@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // Firebase (T-6.1): reads android/app/google-services.json.
@@ -8,6 +10,22 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing: the upload keystore, from android/key.properties (never
+// committed; see README "Release signing"). Without the file, release builds
+// are signed with the debug key so `flutter run --release` still works, and
+// the build says so: such a bundle can't be uploaded to Play.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+
+fun keystoreProperty(name: String): String =
+    keystoreProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("android/key.properties has no $name")
 
 android {
     namespace = "com.jawroam.app"
@@ -38,11 +56,36 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperty("keyAlias")
+                keyPassword = keystoreProperty("keyPassword")
+                storeFile = file(keystoreProperty("storeFile"))
+                storePassword = keystoreProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                // `quiet`: Flutter runs Gradle with -q, which hides `warn`.
+                // Only when a release task runs, so debug builds stay quiet.
+                val buildsRelease = gradle.startParameter.taskNames.any {
+                    it.contains("release", ignoreCase = true)
+                }
+                if (buildsRelease) {
+                    logger.quiet(
+                        "WARNING: android/key.properties not found: this release " +
+                            "build is signed with the DEBUG key and can't be " +
+                            "uploaded to Google Play. See README, \"Release signing\".",
+                    )
+                }
+                signingConfigs.getByName("debug")
+            }
             // Flutter minifies release builds with R8; send its mapping.txt
             // to Crashlytics (the uploadCrashlyticsMappingFileRelease task
             // runs as part of the build, and needs network).

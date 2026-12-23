@@ -33,6 +33,7 @@ import '../features/esims/presentation/install_steps_page.dart';
 import '../features/help/presentation/help_page.dart';
 import '../features/legal/presentation/legal_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
+import '../features/packages/presentation/destination_link_page.dart';
 import '../features/packages/presentation/destination_packages_page.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/splash/presentation/update_required_page.dart';
@@ -41,6 +42,7 @@ import '../features/store/presentation/all_destinations_controller.dart';
 import '../features/store/presentation/all_destinations_page.dart';
 import '../features/store/presentation/store_page.dart';
 import 'app_shell.dart';
+import 'deep_links.dart';
 import 'placeholder_pages.dart';
 
 /// Route paths, and helpers that build locations.
@@ -97,6 +99,17 @@ abstract final class AppRoutes {
   }) {
     final base = type == DestinationType.country ? storeCountry : storeRegion;
     final path = '$base/${Uri.encodeComponent(slug)}';
+    return packageId == null ? path : '$path?$packageIdParam=$packageId';
+  }
+
+  /// A website destination link (`/{locale}/esim/{slug}`, deep_links.dart)
+  /// on its way to 02 or 03: the page asks `GET /destinations/{slug}`
+  /// whether it's a country or a region, then opens that page.
+  static const String destinationLink = '/link/destination';
+
+  /// [destinationLink] for [slug], with `?package_id=` to pass on.
+  static String destinationLinkLocation(String slug, {int? packageId}) {
+    final path = '$destinationLink/${Uri.encodeComponent(slug)}';
     return packageId == null ? path : '$path?$packageIdParam=$packageId';
   }
 
@@ -220,6 +233,8 @@ abstract final class AppRoutes {
 /// The guards, in order. Returns where to go instead of [uri], or `null` to
 /// stay.
 ///
+/// 0. Website links (App Links, Universal Links) become app locations
+///    ([webLinkRedirect]); the guards below then run on that location.
 /// 1. Update required: everything goes to `/update-required`.
 /// 2. Session not read yet: Splash first, then back to [uri].
 /// 3. `/account/orders` → `/esims`.
@@ -236,6 +251,9 @@ String? appRedirect({
   required FeatureFlags features,
   required bool updateRequired,
 }) {
+  final web = webLinkRedirect(uri);
+  if (web != null) return web;
+
   final path = uri.path;
   final here = uri.toString();
 
@@ -491,6 +509,15 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
         ],
       ),
     ],
+  ),
+  GoRoute(
+    path: '${AppRoutes.destinationLink}/:slug',
+    builder: (context, state) => DestinationLinkPage(
+      slug: state.pathParameters['slug']!,
+      packageId: int.tryParse(
+        state.uri.queryParameters[AppRoutes.packageIdParam] ?? '',
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoutes.deviceCheck,

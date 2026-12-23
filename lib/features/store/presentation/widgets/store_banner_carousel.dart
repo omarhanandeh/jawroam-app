@@ -5,12 +5,15 @@
 //   02 or 03 chosen by `link.destination.type`.
 // - `package`: the package's destination page, the same way, with
 //   `?package_id=` so the page preselects it (when it's in the list).
-// - `url`: the browser; a toast when it can't be opened.
+// - `url`: a jawroam.com page the app has a screen for opens that screen
+//   (the same mapping as App Links, app/deep_links.dart); any other URL
+//   opens in the browser, with a toast when it can't be opened.
 // - `none`, and any link missing what it needs: nothing.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/deep_links.dart';
 import '../../../../app/router.dart';
 import '../../../../core/utils/launchers.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -38,13 +41,34 @@ String? bannerLinkLocation(BannerLink link) {
   }
 }
 
-/// Follows [link] from [context]: pushes the destination page, or opens a
-/// `url` link with [launcher] (the system's by default).
+/// The in-app location of a `url` banner that points at a website page the
+/// app has a screen for, or `null` (the browser opens it).
+String? bannerUrlLocation(BannerLink link) {
+  if (link.type != BannerLinkType.url) return null;
+  final uri = Uri.tryParse(link.value?.trim() ?? '');
+  if (uri == null || !isWebsiteUrl(uri)) return null;
+  return webLinkLocation(uri);
+}
+
+/// Follows [link] from [context]: pushes the destination page (or the
+/// website page's screen), or opens a `url` link with [launcher] (the
+/// system's by default).
 Future<void> openBannerLink(
   BuildContext context,
   BannerLink link, {
   UriLauncher? launcher,
 }) async {
+  final inApp = bannerUrlLocation(link);
+  if (inApp != null) {
+    // The eSIMs tab is another branch of the shell: switch to it rather
+    // than push it over the Store.
+    if (inApp == AppRoutes.esims || inApp.startsWith('${AppRoutes.esims}/')) {
+      context.go(inApp);
+    } else {
+      context.push(inApp);
+    }
+    return;
+  }
   if (link.type == BannerLinkType.url) {
     final opened = launcher == null
         ? await openUrl(link.value)

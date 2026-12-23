@@ -36,7 +36,7 @@ Run checks 2–4 in each of these three states:
 | 4 | Pay with CliQ and complete the order. | 06 opens (order received). No card processing screen (04d) appears. |
 | 5 | Turn airplane mode off and switch the language in حسابي. | The app reloads `/app-config` in the new language. With state A nothing changes. If the reload fails, the flags already loaded stay as they were. |
 
-**Opening the card routes directly** (`/checkout/card/…`, `/checkout/processing/…`, `/account/payment-methods`, `/account/payment-methods/add`) can't be done on a phone. The app has no deep links in the MVP, and no screen links to these routes while the flags are off. The router redirects them anyway: card routes to the Store, payment-methods routes to حسابي. The automated tests below check this for each state.
+**Opening the card routes directly** (`/checkout/card/…`, `/checkout/processing/…`, `/account/payment-methods`, `/account/payment-methods/add`) can't be done on a phone. Website links (App Links, Universal Links; README "Deep links") only map to the Store, destination, order and CliQ-pending screens, and no screen links to these routes while the flags are off. The router redirects them anyway: card routes to the Store, payment-methods routes to حسابي. The automated tests below check this for each state.
 
 ### Flags on (sanity check, staging only)
 

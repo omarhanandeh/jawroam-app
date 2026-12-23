@@ -44,7 +44,14 @@ GoRouter _router(Widget home) => GoRouter(
         body: Padding(padding: const EdgeInsets.all(16), child: home),
       ),
     ),
-    for (final path in ['/store/country/:slug', '/store/region/:slug'])
+    for (final path in [
+      '/store/country/:slug',
+      '/store/region/:slug',
+      '/link/destination/:slug',
+      '/esims',
+      '/esims/:id',
+      '/checkout/pending/:orderId',
+    ])
       GoRoute(
         path: path,
         builder: (_, state) => Scaffold(body: Text('page ${state.uri}')),
@@ -172,6 +179,84 @@ void main() {
         bannerLinkLocation(link),
         '/store/country/c%C3%B4te%20d%E2%80%99ivoire',
       );
+    });
+  });
+
+  group('bannerUrlLocation', () {
+    String? of(String? url, {String type = 'url'}) => bannerUrlLocation(
+      BannerLink.fromJson({'type': type, 'value': url, 'destination': null}),
+    );
+
+    test('a jawroam.com page with a screen maps like an App Link', () {
+      expect(
+        of('https://jawroam.com/en/esim/turkey?package=303'),
+        '/link/destination/turkey?package_id=303',
+      );
+      expect(of(' https://www.jawroam.com/ar/account/orders/12 '), '/esims/12');
+      expect(
+        of('https://jawroam.com/ar/checkout/cliq/9'),
+        '/checkout/pending/9',
+      );
+    });
+
+    test('anything else is left to the browser', () {
+      expect(of('https://jawroam.com/ar/how-it-works'), isNull);
+      expect(of('https://example.com/en/esim/turkey'), isNull);
+      expect(of('/en/esim/turkey'), isNull);
+      expect(of(null), isNull);
+      // Only `url` banners.
+      expect(of('https://jawroam.com/en/esim/turkey', type: 'none'), isNull);
+    });
+  });
+
+  group('tapping a website url banner', () {
+    HomeBanner url(String value) =>
+        _banner(9, {'type': 'url', 'value': value, 'destination': null});
+
+    Future<bool Function()> pump(
+      WidgetTester tester,
+      HomeBanner banner,
+      void Function(GoRouter) check,
+    ) async {
+      var launched = false;
+      final router = await _pumpBanners(tester, [
+        banner,
+      ], launcher: (_, _) async => launched = true);
+      await _tapSlide(tester);
+      check(router);
+      return () => launched;
+    }
+
+    testWidgets('a destination page opens in the app, pushed', (tester) async {
+      final launched = await pump(
+        tester,
+        url('https://jawroam.com/en/esim/turkey?package=303'),
+        (router) {
+          expect(_location(router), '/link/destination/turkey?package_id=303');
+          expect(router.canPop(), isTrue);
+        },
+      );
+      expect(launched(), isFalse);
+    });
+
+    testWidgets('an order switches to the eSIMs tab', (tester) async {
+      final launched = await pump(
+        tester,
+        url('https://jawroam.com/ar/account/orders/12'),
+        (router) => expect(_location(router), '/esims/12'),
+      );
+      expect(launched(), isFalse);
+    });
+
+    testWidgets('a website page without a screen opens the browser', (
+      tester,
+    ) async {
+      final launched = await pump(
+        tester,
+        url('https://jawroam.com/ar/about'),
+        (router) => expect(_location(router), '/'),
+      );
+      expect(launched(), isTrue);
     });
   });
 

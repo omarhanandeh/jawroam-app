@@ -68,6 +68,32 @@ Firebase Crashlytics, same project (`lib/core/diagnostics/`). What is sent, and 
 - **Readable stack traces.** Android: the Crashlytics Gradle plugin uploads R8's `mapping.txt` while `flutter build appbundle --release` runs, so the build needs network access. iOS: the *Upload Crashlytics dSYMs* build phase runs Crashlytics' `run` script for non-Debug builds. If it can't find the script, it prints a warning and the build still passes. Dart frames are readable as long as you don't build with `--obfuscate`. If you ever do, add `--split-debug-info=build/symbols` and upload the symbols with `firebase crashlytics:symbols:upload --app=<app id> build/symbols`.
 - **Test crash (debug builds, real API):** in حسابي, long-press the version line at the bottom. Pick *Native crash*, *Dart exception* or *Non-fatal*, then fully close the app and open it again (the same debug build, real API). That launch sends the test report. Reports show up in Firebase console → `jawroam-5a426` → Crashlytics, usually within a few minutes. The first report from a new app can take longer.
 
+## Release signing (Android)
+
+Release builds are signed with the upload keystore named in `android/key.properties`. That file and the keystore are never committed (`.gitignore` covers `key.properties`, `*.jks` and `*.keystore`). Without the file, `flutter build appbundle --release` still works but signs with the **debug** key and prints a warning; Play refuses such a bundle.
+
+`android/key.properties`:
+
+```properties
+storeFile=/absolute/path/outside/the/repo/jawroam-upload.jks
+storePassword=…
+keyAlias=upload
+keyPassword=…
+```
+
+`storeFile` should be an absolute path; a relative one is read from `android/app/`. A missing key fails the build with the key's name.
+
+## Deep links (App Links, Universal Links)
+
+`https://jawroam.com` and `https://www.jawroam.com` links to these paths open the app: `/{ar,en}/esim/…`, `/esim/…`, `/{ar,en}/countries/…`, `/{ar,en}/account/orders…` and `/{ar,en}/checkout/cliq/…`. `lib/app/deep_links.dart` maps them to screens (a country or region page through `GET /destinations/{slug}`, `?package=` preselected; an order to `/esims/{id}`; a CliQ checkout to `/checkout/pending/{id}`; sign-in first for order pages; anything else to the Store). The app keeps its own language, whatever the link's locale. `url` banners to a jawroam.com page the app has a screen for open that screen; other URLs open in the browser.
+
+Verification needs the website to serve:
+
+- `/.well-known/assetlinks.json`, for `com.jawroam.app`, with the SHA-256 fingerprints of the upload key and of Play's app signing key (Play Console → App integrity).
+- `/.well-known/apple-app-site-association`, for `<TEAM_ID>.com.jawroam.app` (the Team ID is still a TODO in `ios/Runner/Runner.entitlements`).
+
+Try a link on a device: `adb shell am start -a android.intent.action.VIEW -d "https://jawroam.com/en/esim/turkey?package=303"`; `adb shell pm get-app-links com.jawroam.app` shows whether the domains verified.
+
 ## Tests and checks
 
 ```sh

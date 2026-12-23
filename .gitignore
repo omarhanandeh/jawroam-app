@@ -50,3 +50,9 @@ app.*.map.json
 
 # Golden test diff images (flutter test --update-goldens)
 **/failures/
+
+# Release signing (Android upload keystore): never commit. android/.gitignore
+# ignores them too; these cover the whole repo.
+key.properties
+*.jks
+*.keystore

@@ -23,9 +23,41 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- App Links reach the router as its location (the default since
+                 Flutter 3.27; set so it doesn't depend on that). -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="true"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- App Links (deep links from the website): https links to these
+                 paths open the app, which maps them to its screens
+                 (lib/app/deep_links.dart). autoVerify needs
+                 https://jawroam.com/.well-known/assetlinks.json (and the
+                 same on www) to list com.jawroam.app with the SHA-256 of the
+                 upload key and of Play's app signing key; until then Android
+                 asks the user, or opens the browser.
+                 Every <data> in a filter combines with the others: each
+                 host gets each path. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="jawroam.com"/>
+                <data android:host="www.jawroam.com"/>
+                <data android:pathPrefix="/ar/esim/"/>
+                <data android:pathPrefix="/en/esim/"/>
+                <data android:pathPrefix="/esim/"/>
+                <data android:pathPrefix="/ar/countries/"/>
+                <data android:pathPrefix="/en/countries/"/>
+                <data android:pathPrefix="/ar/account/orders"/>
+                <data android:pathPrefix="/en/account/orders"/>
+                <data android:pathPrefix="/ar/checkout/cliq/"/>
+                <data android:pathPrefix="/en/checkout/cliq/"/>
             </intent-filter>
         </activity>
         <!-- Push (Phase 6): no FCM token until the app enables messaging

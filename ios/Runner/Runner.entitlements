@@ -4,5 +4,17 @@
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- Universal Links (deep links from the website), mapped to screens by
+	     lib/app/deep_links.dart.
+	     TODO(team-id): set DEVELOPMENT_TEAM for the Runner target, turn on
+	     Associated Domains for the com.jawroam.app App ID, and serve
+	     https://jawroam.com/.well-known/apple-app-site-association (and the
+	     same on www) with appID "<TEAM_ID>.com.jawroam.app" and the paths of
+	     the Android intent filter. Without them iOS opens the browser. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:jawroam.com</string>
+		<string>applinks:www.jawroam.com</string>
+	</array>
 </dict>
 </plist>
