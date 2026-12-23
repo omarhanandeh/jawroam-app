@@ -1,7 +1,7 @@
 // The filter under the Data / Unlimited tabs of 02 and 03 (PLAN §3
 // `DurationChips`): "الكل (5)", then a chip per duration ("7 أيام (2)",
 // "15 يوم (1)"…) or, when `filter_by` is `volume` (API.md §3.4), per data
-// amount ("1 GB (2)", "3 GB (1)"…).
+// amount ("1 GB", "3 GB"…, without a count).
 
 import 'package:flutter/material.dart';
 
@@ -13,7 +13,8 @@ import '../utils/package_title.dart';
 import 'pill_chip.dart';
 
 /// A row of pills that scrolls sideways: "All" with [total], then one per
-/// entry of [chips] with its count.
+/// entry of [chips]: a duration with its count, or a data amount alone
+/// ("1 GB", no count).
 ///
 /// Stitch 02: [PillChip]s 8px apart.
 ///
@@ -55,7 +56,14 @@ class DurationChips extends StatelessWidget {
           _chip(t, t.durationChipAll, total, selected == null, null),
           for (final c in chips) ...[
             const SizedBox(width: AppSpacing.sm),
-            _chip(t, _label(c, locale), c.count, selected == c.value, c.value),
+            _chip(
+              t,
+              _label(c, locale),
+              // A data amount shows alone: "1 GB", not "1 GB (3)".
+              c.by == PackageFilterBy.volume ? null : c.count,
+              selected == c.value,
+              c.value,
+            ),
           ],
         ],
       ),
@@ -78,14 +86,16 @@ class DurationChips extends StatelessWidget {
   Widget _chip(
     AppLocalizations t,
     String label,
-    int count,
+    int? count,
     bool isSelected,
     int? value,
   ) => PillChip(
     label: label,
     count: count,
     selected: isSelected,
-    semanticsLabel: t.durationChipLabel(label, t.packageOffersCount(count)),
+    semanticsLabel: count == null
+        ? label
+        : t.durationChipLabel(label, t.packageOffersCount(count)),
     onTap: () => onChanged(value),
   );
 }

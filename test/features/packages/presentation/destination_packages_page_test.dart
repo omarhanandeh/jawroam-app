@@ -201,12 +201,20 @@ void main() {
         ),
       ))
         stripBidiMarks(t.data ?? ''),
-    ].where((l) => !l.startsWith('(')).join(' | ');
-    expect(labels(), 'الكل | 512 MB | 1 GB | 3 GB | 5 GB');
+    ].join(' | ');
+    // "الكل" keeps its count; a data amount shows alone, with no count.
+    expect(labels(), 'الكل | (4) | 512 MB | 1 GB | 3 GB | 5 GB');
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel(ltrIsolate('1 GB')), findsOneWidget);
+    handle.dispose();
 
+    // Duration chips keep their counts.
     await tester.tap(find.text('غير محدودة'));
     await tester.pumpAndSettle();
-    expect(labels(), 'الكل | 3 أيام | 7 أيام | 14 يوم | 30 يوم');
+    expect(
+      labels(),
+      'الكل | (4) | 3 أيام | (1) | 7 أيام | (1) | 14 يوم | (1) | 30 يوم | (1)',
+    );
   });
 
   testWidgets('?package_id= preselects that package on its tab', (
