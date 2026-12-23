@@ -21,50 +21,64 @@ void main() {
     height: 120,
   );
 
-  testWidgets('the first frame is the native splash', (tester) async {
-    useGoldenPhone(tester);
-    await tester.pumpWidget(
-      goldenApp(const SplashView(version: '1.0.0'), locale: const Locale('en')),
-    );
+  for (final (locale, asset, box) in [
+    (const Locale('en'), BrandAssets.logoOnNavy, BrandAssets.symbolBoxInLogo),
+    // The Arabic logo has its symbol on the right: the symbol lands there.
+    (
+      const Locale('ar'),
+      BrandAssets.logoOnNavyAr,
+      BrandAssets.symbolBoxInLogoAr,
+    ),
+  ]) {
+    testWidgets('the first frame is the native splash, '
+        '${locale.languageCode}', (tester) async {
+      useGoldenPhone(tester);
+      await tester.pumpWidget(
+        goldenApp(const SplashView(version: '1.0.0'), locale: locale),
+      );
 
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, const Color(0xFF0B325E));
-    expect(
-      tester.getRect(find.byKey(SplashView.symbolKey)),
-      nativeSymbol(tester),
-    );
-    expect(find.byKey(SplashView.logoKey), findsNothing);
-    // Painted at once from the preloaded picture, not decoded later.
-    expect(
-      find.descendant(
-        of: find.byKey(SplashView.symbolKey),
-        matching: find.byType(CustomPaint),
-      ),
-      findsOneWidget,
-    );
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor, const Color(0xFF0B325E));
+      expect(
+        tester.getRect(find.byKey(SplashView.symbolKey)),
+        nativeSymbol(tester),
+      );
+      expect(find.byKey(SplashView.logoKey), findsNothing);
+      // Painted at once from the preloaded picture, not decoded later.
+      expect(
+        find.descendant(
+          of: find.byKey(SplashView.symbolKey),
+          matching: find.byType(CustomPaint),
+        ),
+        findsOneWidget,
+      );
 
-    // At 650 ms the symbol has landed and the logo is still fading in.
-    await tester.pump(const Duration(milliseconds: 650));
-    final logo = tester.getRect(find.byKey(SplashView.logoKey));
-    final symbol = tester.getRect(find.byKey(SplashView.symbolKey));
-    final unit = logo.width / BrandAssets.logoViewBoxWidth;
-    final box = BrandAssets.symbolBoxInLogo;
-    final end = Rect.fromLTWH(
-      logo.left + box.left * unit,
-      logo.top + box.top * unit,
-      box.width * unit,
-      box.height * unit,
-    );
-    expect(symbol.left, closeTo(end.left, 0.01));
-    expect(symbol.top, closeTo(end.top, 0.01));
-    expect(symbol.width, closeTo(end.width, 0.01));
+      // At 650 ms the symbol has landed and the logo is still fading in.
+      await tester.pump(const Duration(milliseconds: 650));
+      final logo = tester.getRect(find.byKey(SplashView.logoKey));
+      expect(
+        tester.widget<BrandPicture>(find.byKey(SplashView.logoKey)).asset,
+        asset,
+      );
+      final symbol = tester.getRect(find.byKey(SplashView.symbolKey));
+      final unit = logo.width / BrandAssets.logoViewBoxWidth;
+      final end = Rect.fromLTWH(
+        logo.left + box.left * unit,
+        logo.top + box.top * unit,
+        box.width * unit,
+        box.height * unit,
+      );
+      expect(symbol.left, closeTo(end.left, 0.01));
+      expect(symbol.top, closeTo(end.top, 0.01));
+      expect(symbol.width, closeTo(end.width, 0.01));
 
-    // The end: only the full logo.
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(SplashView.symbolKey), findsNothing);
-    expect(find.byKey(SplashView.logoKey), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
+      // The end: only the full logo.
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(SplashView.symbolKey), findsNothing);
+      expect(find.byKey(SplashView.logoKey), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('with reduced motion the symbol stays put', (tester) async {
     useGoldenPhone(tester);

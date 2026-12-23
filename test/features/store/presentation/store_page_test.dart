@@ -143,14 +143,14 @@ void main() {
       expect(app.location, '/store');
       expect(find.byType(StorePage), findsOneWidget);
 
-      // The brand: logo.svg, read out as the app's name.
+      // The brand: logo-ar.svg in Arabic, read out as the app's name.
       expect(find.bySemanticsLabel('جوروم'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (w) =>
               w is SvgPicture &&
               w.bytesLoader is SvgAssetLoader &&
-              (w.bytesLoader as SvgAssetLoader).assetName == BrandAssets.logo,
+              (w.bytesLoader as SvgAssetLoader).assetName == BrandAssets.logoAr,
         ),
         findsOneWidget,
       );
@@ -416,6 +416,15 @@ void main() {
       final context = tester.element(find.byType(StorePage));
       expect(Directionality.of(context), TextDirection.ltr);
       expect(find.bySemanticsLabel('Jawroam'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SvgPicture &&
+              w.bytesLoader is SvgAssetLoader &&
+              (w.bytesLoader as SvgAssetLoader).assetName == BrandAssets.logo,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Log in'), findsOneWidget);
       expect(find.text('Countries'), findsOneWidget);
       expect(find.text('Most popular'), findsOneWidget);

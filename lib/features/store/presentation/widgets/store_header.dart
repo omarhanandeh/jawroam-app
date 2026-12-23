@@ -78,7 +78,8 @@ class StoreHeader extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
-/// The full logo for light backgrounds ([BrandAssets.logo]), 36 px tall.
+/// The full logo for light backgrounds ([BrandAssets.logo], or
+/// [BrandAssets.logoAr] in Arabic), 36 px tall.
 class _Brand extends StatelessWidget {
   const _Brand();
 
@@ -92,7 +93,7 @@ class _Brand extends StatelessWidget {
       label: t.appTitle,
       excludeSemantics: true,
       child: SvgPicture.asset(
-        BrandAssets.logo,
+        BrandAssets.logoFor(Localizations.localeOf(context)),
         height: logoHeight,
         width: logoHeight * BrandAssets.logoAspectRatio,
         excludeFromSemantics: true,

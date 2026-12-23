@@ -3,15 +3,29 @@
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/brand/brand_assets.dart';
 
 void main() {
-  const svgs = [
-    BrandAssets.logo,
-    BrandAssets.logoOnNavy,
-    BrandAssets.symbolOnNavy,
-  ];
+  // Every SVG in assets/brand/, so a file added later is checked too.
+  final svgs = [
+    for (final file in Directory('assets/brand').listSync())
+      if (file.path.endsWith('.svg')) file.path,
+  ]..sort();
+
+  test('the brand SVGs include the ones the app uses', () {
+    expect(
+      svgs,
+      containsAll([
+        BrandAssets.logo,
+        BrandAssets.logoAr,
+        BrandAssets.logoOnNavy,
+        BrandAssets.logoOnNavyAr,
+        BrandAssets.symbolOnNavy,
+      ]),
+    );
+  });
 
   for (final path in svgs) {
     test('$path gives its colours as fill attributes', () {
@@ -24,16 +38,83 @@ void main() {
     });
   }
 
+  const fullLogos = [
+    BrandAssets.logo,
+    BrandAssets.logoAr,
+    BrandAssets.logoOnNavy,
+    BrandAssets.logoOnNavyAr,
+  ];
+
   test('the full logos share one viewBox', () {
-    for (final path in [BrandAssets.logo, BrandAssets.logoOnNavy]) {
+    for (final path in fullLogos) {
       expect(
         File(path).readAsStringSync(),
         contains('viewBox="0 0 1920 537.362"'),
+        reason: path,
       );
     }
     expect(
       File(BrandAssets.symbolOnNavy).readAsStringSync(),
       contains('viewBox="0 0 400 400"'),
+    );
+  });
+
+  test('the logos on navy are white where the others are navy', () {
+    for (final (light, navy) in [
+      (BrandAssets.logo, BrandAssets.logoOnNavy),
+      (BrandAssets.logoAr, BrandAssets.logoOnNavyAr),
+    ]) {
+      expect(File(navy).readAsStringSync(), isNot(contains('#0b325e')));
+      expect(
+        File(navy).readAsStringSync().contains('fill="#ffffff"'),
+        isTrue,
+        reason: navy,
+      );
+      expect(File(light).readAsStringSync(), contains('fill="#0b325e"'));
+    }
+  });
+
+  // The symbol's first point, as "M x y" in each full logo.
+  Offset symbolStart(String path) {
+    final svg = File(path).readAsStringSync();
+    final match = RegExp(r'<g id="symbol">\s*<path d="M(-?[\d.]+) (-?[\d.]+)')
+        .firstMatch(svg)!;
+    return Offset(double.parse(match[1]!), double.parse(match[2]!));
+  }
+
+  test(
+    'symbolBoxInLogoAr is symbolBoxInLogo moved as the Arabic symbol is',
+    () {
+      final shift =
+          symbolStart(BrandAssets.logoAr) - symbolStart(BrandAssets.logo);
+      final box = BrandAssets.symbolBoxInLogo.shift(shift);
+      const ar = BrandAssets.symbolBoxInLogoAr;
+      expect(ar.left, closeTo(box.left, 0.01));
+      expect(ar.top, closeTo(box.top, 0.01));
+      expect(ar.width, closeTo(box.width, 0.001));
+    expect(ar.height, closeTo(box.height, 0.001));
+      for (final (light, navy) in [
+        (BrandAssets.logo, BrandAssets.logoOnNavy),
+        (BrandAssets.logoAr, BrandAssets.logoOnNavyAr),
+      ]) {
+        expect(symbolStart(navy), symbolStart(light), reason: navy);
+      }
+    },
+  );
+
+  test('symbolBoxInLogoFor picks the box by language', () {
+    expect(
+      BrandAssets.symbolBoxInLogoFor(const Locale('ar')),
+      BrandAssets.symbolBoxInLogoAr,
+    );
+    expect(
+      BrandAssets.symbolBoxInLogoFor(const Locale('en')),
+      BrandAssets.symbolBoxInLogo,
+    );
+    expect(BrandAssets.logoFor(const Locale('ar')), BrandAssets.logoAr);
+    expect(
+      BrandAssets.logoOnNavyFor(const Locale('en')),
+      BrandAssets.logoOnNavy,
     );
   });
 

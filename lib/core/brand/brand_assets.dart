@@ -1,7 +1,8 @@
 // The brand logos in assets/brand/: [BrandAssets.logo] on light
-// backgrounds, [BrandAssets.logoOnNavy] (the same in white) on navy, and
-// [BrandAssets.symbolOnNavy] (the J with the paper plane) where only the
-// symbol fits. The launcher icons, native splash and notification icon are
+// backgrounds, [BrandAssets.logoOnNavy] (the same in white) on navy, each
+// with an Arabic version ([BrandAssets.logoAr], [BrandAssets.logoOnNavyAr])
+// for an Arabic app, and [BrandAssets.symbolOnNavy] (the J with the paper
+// plane) where only the symbol fits, in both languages. The launcher icons, native splash and notification icon are
 // PNGs drawn from the symbol by tool/gen_brand_images.py.
 //
 // The SVGs give their colours as fill attributes: flutter_svg ignores
@@ -21,10 +22,29 @@ abstract final class BrandAssets {
   /// The full logo in white with a teal plane, for navy backgrounds.
   static const String logoOnNavy = 'assets/brand/mobile-splash-02.svg';
 
+  /// [logo] with the Arabic wordmark, the symbol on its right.
+  static const String logoAr = 'assets/brand/logo-ar.svg';
+
+  /// [logoAr] in white with a teal plane and "eSIM", for navy backgrounds.
+  static const String logoOnNavyAr = 'assets/brand/mobile-splash-02-ar.svg';
+
   /// The symbol alone in white with a teal plane, for navy backgrounds.
   static const String symbolOnNavy = 'assets/brand/mobile-splash-01.svg';
 
-  /// Width over height of [logo] and [logoOnNavy] (viewBox 1920×537.362).
+  /// [logo], or [logoAr] when [locale] is Arabic.
+  static String logoFor(Locale locale) => _isArabic(locale) ? logoAr : logo;
+
+  /// [logoOnNavy], or [logoOnNavyAr] when [locale] is Arabic.
+  static String logoOnNavyFor(Locale locale) =>
+      _isArabic(locale) ? logoOnNavyAr : logoOnNavy;
+
+  /// [symbolBoxInLogo], or [symbolBoxInLogoAr] when [locale] is Arabic.
+  static Rect symbolBoxInLogoFor(Locale locale) =>
+      _isArabic(locale) ? symbolBoxInLogoAr : symbolBoxInLogo;
+
+  static bool _isArabic(Locale locale) => locale.languageCode == 'ar';
+
+  /// Width over height of all four full logos (viewBox 1920×537.362).
   static const double logoAspectRatio = 1920 / 537.362;
 
   /// Where [symbolOnNavy]'s 400-unit viewBox sits inside the full logo, in
@@ -38,7 +58,16 @@ abstract final class BrandAssets {
     564.835,
   );
 
-  /// The full logo's viewBox width, the unit of [symbolBoxInLogo].
+  /// [symbolBoxInLogo] for [logoAr] and [logoOnNavyAr]: their symbol is the
+  /// same, moved by (1341.812, 0.947) to the right end.
+  static const Rect symbolBoxInLogoAr = Rect.fromLTWH(
+    1311.165,
+    -13.735,
+    564.835,
+    564.835,
+  );
+
+  /// The full logos' viewBox width, the unit of [symbolBoxInLogo].
   static const double logoViewBoxWidth = 1920;
 }
 
@@ -49,12 +78,13 @@ abstract final class BrandAssets {
 abstract final class BrandPictures {
   static final Map<String, PictureInfo> _pictures = {};
 
-  /// Decodes [assets] (by default the two that Splash shows) once. `main`
-  /// awaits it before `runApp`.
+  /// Decodes [assets] (by default the ones that Splash shows, in either
+  /// language) once. `main` awaits it before `runApp`.
   static Future<void> preload([
     List<String> assets = const [
       BrandAssets.symbolOnNavy,
       BrandAssets.logoOnNavy,
+      BrandAssets.logoOnNavyAr,
     ],
   ]) async {
     await Future.wait([

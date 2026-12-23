@@ -171,7 +171,10 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       backgroundColor: _Splash.nativeNavy,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final layout = _Layout(constraints.biggest);
+          final layout = _Layout(
+            constraints.biggest,
+            Localizations.localeOf(context),
+          );
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -253,17 +256,20 @@ abstract final class _Splash {
   static const Color version = Color(0xB394A3B8);
 }
 
-/// Where the symbol starts (the native splash's) and where the logo ends.
+/// Where the symbol starts (the native splash's) and where the logo ends,
+/// for the logo in [locale]'s language: the Arabic logo has its symbol on
+/// the right.
 class _Layout {
-  _Layout(Size screen)
-    : symbolStart = Rect.fromCenter(
+  _Layout(Size screen, Locale locale)
+    : logoAsset = BrandAssets.logoOnNavyFor(locale),
+      symbolStart = Rect.fromCenter(
         center: screen.center(Offset.zero),
         width: _Splash.nativeSymbolSize,
         height: _Splash.nativeSymbolSize,
       ),
       logo = _logoRect(screen) {
     final unit = logo.width / BrandAssets.logoViewBoxWidth;
-    final box = BrandAssets.symbolBoxInLogo;
+    final box = BrandAssets.symbolBoxInLogoFor(locale);
     symbolEnd = Rect.fromLTWH(
       logo.left + box.left * unit,
       logo.top + box.top * unit,
@@ -272,6 +278,7 @@ class _Layout {
     );
   }
 
+  final String logoAsset;
   final Rect symbolStart;
   final Rect logo;
   late final Rect symbolEnd;
@@ -343,7 +350,7 @@ class _Brand extends StatelessWidget {
                   child: Opacity(
                     opacity: logo.value,
                     child: BrandPicture(
-                      BrandAssets.logoOnNavy,
+                      layout.logoAsset,
                       key: SplashView.logoKey,
                       width: layout.logo.width,
                       height: layout.logo.height,
