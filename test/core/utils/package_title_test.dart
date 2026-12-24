@@ -1,7 +1,10 @@
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/utils/bidi.dart';
 import 'package:jawroam_app/core/utils/package_title.dart';
+
+import '../../helpers/titles.dart';
 
 void main() {
   const ar = Locale('ar');
@@ -29,25 +32,28 @@ void main() {
 
   group('the "Package titles" table', () {
     test('data, 1 GB or more', () {
-      expect(title(), 'تركيا • 5 GB • 7 أيام');
+      expect(title(), isolatedTitle('تركيا • 5 GB • 7 أيام'));
       expect(
         title(destination: 'Turkey', locale: en),
-        'Turkey • 5 GB • 7 days',
+        isolatedTitle('Turkey • 5 GB • 7 days'),
       );
     });
 
     test('data, under 1 GB', () {
-      expect(title(dataGb: 0.49, dataMb: 500), 'تركيا • 500 MB • 7 أيام');
+      expect(
+        title(dataGb: 0.49, dataMb: 500),
+        isolatedTitle('تركيا • 500 MB • 7 أيام'),
+      );
       expect(
         title(destination: 'Turkey', dataGb: 0.49, dataMb: 500, locale: en),
-        'Turkey • 500 MB • 7 days',
+        isolatedTitle('Turkey • 500 MB • 7 days'),
       );
     });
 
     test('unlimited', () {
       expect(
         title(type: 'unlimited', dataGb: null, dataMb: null),
-        'تركيا • غير محدودة • 7 أيام',
+        isolatedTitle('تركيا • غير محدودة • 7 أيام'),
       );
       expect(
         title(
@@ -57,7 +63,7 @@ void main() {
           dataMb: null,
           locale: en,
         ),
-        'Turkey • Unlimited • 7 days',
+        isolatedTitle('Turkey • Unlimited • 7 days'),
       );
     });
   });
@@ -77,7 +83,7 @@ void main() {
     for (final MapEntry(key: days, value: text) in expected.entries) {
       test('$days days → $text', () {
         expect(PackageTitle.daysLabel(days, ar), text);
-        expect(title(days: days), 'تركيا • 5 GB • $text');
+        expect(title(days: days), isolatedTitle('تركيا • 5 GB • $text'));
       });
     }
 
@@ -110,7 +116,10 @@ void main() {
 
     test('a data package with no amount has no data part', () {
       expect(data(null, null), isNull);
-      expect(title(dataGb: null, dataMb: null), 'تركيا • 7 أيام');
+      expect(
+        title(dataGb: null, dataMb: null),
+        isolatedTitle('تركيا • 7 أيام'),
+      );
     });
 
     test('unlimited ignores any data fields', () {
@@ -126,7 +135,7 @@ void main() {
     });
 
     test('no days → the days part is left out', () {
-      expect(title(days: null), 'تركيا • 5 GB');
+      expect(title(days: null), isolatedTitle('تركيا • 5 GB'));
     });
   });
 
@@ -135,5 +144,33 @@ void main() {
     for (final days in [3, 11, 30]) {
       expect(title(days: days), isNot(contains(arabicIndic)));
     }
+  });
+
+  group('directional isolates', () {
+    test('each part is isolated, so Arabic keeps "3 GB" and "15 يوم"', () {
+      expect(
+        title(dataGb: 3, dataMb: 3072, days: 15),
+        '$kFsiتركيا$kPdi • ${kLri}3 GB$kPdi • ${kFsi}15 يوم$kPdi',
+      );
+    });
+
+    test('"Unlimited" takes its own direction', () {
+      expect(
+        title(type: 'unlimited', dataGb: null, dataMb: null),
+        '$kFsiتركيا$kPdi • $kFsiغير محدودة$kPdi • ${kFsi}7 أيام$kPdi',
+      );
+    });
+
+    test('without the marks the title is the plain text', () {
+      expect(stripBidiMarks(title()), 'تركيا • 5 GB • 7 أيام');
+    });
+
+    test('joinParts isolates a plan without a destination', () {
+      expect(
+        PackageTitle.joinParts(data: '5 GB', days: '30 يوم'),
+        '${kLri}5 GB$kPdi • ${kFsi}30 يوم$kPdi',
+      );
+      expect(PackageTitle.joinParts(), '');
+    });
   });
 }

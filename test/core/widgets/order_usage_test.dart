@@ -14,6 +14,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../helpers/golden.dart';
 import '../../helpers/widget_test_app.dart';
+import '../../helpers/titles.dart';
 
 const _turkeySvg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">'
@@ -107,7 +108,7 @@ void main() {
           child: OrderCard(order: _order()),
         ),
       );
-      expect(find.text('تركيا • 5 GB • 15 يوم'), findsOneWidget);
+      expect(find.text(isolatedTitle('تركيا • 5 GB • 15 يوم')), findsOneWidget);
       expect(find.text('#JW-20261203-0042'), findsOneWidget);
       expect(find.text('3 ديسمبر 2026'), findsOneWidget);
       expect(find.text('CliQ'), findsOneWidget);
@@ -127,7 +128,10 @@ void main() {
           order: _order(paymentMethod: 'card', destinationName: 'Turkey'),
         ),
       );
-      expect(find.text('Turkey • 5 GB • 15 days'), findsOneWidget);
+      expect(
+        find.text(isolatedTitle('Turkey • 5 GB • 15 days')),
+        findsOneWidget,
+      );
       expect(find.text('3 December 2026'), findsOneWidget);
       expect(find.text('Card'), findsOneWidget);
       expect(find.byIcon(Symbols.credit_card), findsOneWidget);

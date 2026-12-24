@@ -13,6 +13,8 @@ import 'package:jawroam_app/core/utils/package_title.dart';
 import 'package:jawroam_app/features/packages/domain/package.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
 
+import '../../helpers/titles.dart';
+
 const _en = Locale('en');
 const _ar = Locale('ar');
 
@@ -88,7 +90,7 @@ void main() {
           name: package.name,
           locale: _en,
         ),
-        'Turkey • 5 GB • 7 days',
+        isolatedTitle('Turkey • 5 GB • 7 days'),
       );
     });
 

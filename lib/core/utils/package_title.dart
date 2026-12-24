@@ -11,6 +11,7 @@ import 'dart:ui' show Locale;
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'bidi.dart';
 
 /// Builds package titles and their parts.
 ///
@@ -32,6 +33,12 @@ abstract final class PackageTitle {
   ///
   /// A part that can't be built (no data amount on a data package, or no
   /// [days]) is left out rather than shown empty.
+  ///
+  /// Each part sits in its own directional isolate ([joinParts]), so in
+  /// Arabic "3 GB" and "15 يوم" keep their own order: without them the bidi
+  /// algorithm joins "GB • 15" into one left-to-right run and the title
+  /// reads "تركيا • 3 15 • GB يوم". The marks are invisible, and apps that
+  /// receive the text (WhatsApp) lay it out the same way.
   static String build({
     required String? destinationName,
     required String type,
@@ -54,10 +61,30 @@ abstract final class PackageTitle {
     final daysText = days == null ? null : l10n.packageDays(days);
 
     if (data != null && daysText != null) {
-      return l10n.packageTitle(destination, data, daysText);
+      return l10n.packageTitle(
+        autoIsolate(destination),
+        isolateData(data),
+        autoIsolate(daysText),
+      );
     }
-    return [destination, ?data, ?daysText].join(' • ');
+    return joinParts(destination: destination, data: data, days: daysText);
   }
+
+  /// The parts that are there, joined with " • ", each in its own isolate
+  /// (see [build]): [destination] and [days] by their first letter, [data]
+  /// with [isolateData].
+  static String joinParts({String? destination, String? data, String? days}) {
+    return [
+      if (destination != null) autoIsolate(destination),
+      if (data != null) isolateData(data),
+      if (days != null) autoIsolate(days),
+    ].join(' • ');
+  }
+
+  /// A [dataLabel] value in an isolate: left-to-right for an amount
+  /// ("3 GB", "500 MB"), by its first letter for "غير محدودة" / "Unlimited".
+  static String isolateData(String data) =>
+      RegExp(r'^\s*\d').hasMatch(data) ? ltrIsolate(data) : autoIsolate(data);
 
   /// The data part: "5 GB", "1.5 GB", "500 MB", or "غير محدودة" /
   /// "Unlimited". `null` for a data package with no amount.

@@ -213,7 +213,7 @@ String topUpMessage(Order order, AppLocalizations t, Locale locale) {
   final days = package.days == null
       ? null
       : PackageTitle.daysLabel(package.days!, locale);
-  final plan = [?data, ?days].join(' • ');
+  final plan = PackageTitle.joinParts(data: data, days: days);
   return t.orderTopUpMessage(
     package.destination?.name ?? package.name,
     plan.isEmpty ? package.name : plan,

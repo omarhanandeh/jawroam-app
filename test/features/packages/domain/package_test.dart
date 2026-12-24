@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/models/money.dart';
 import 'package:jawroam_app/features/packages/domain/package.dart';
 
+import '../../../helpers/titles.dart';
+
 Map<String, dynamic> _data() => {
   'offer_id': '303',
   'package_id': 303,
@@ -133,12 +135,15 @@ void main() {
 
   test('builds the localised title', () {
     final data = Package.fromJson(_data());
-    expect(data.title('تركيا', _ar), 'تركيا • 5 GB • 30 يوم');
-    expect(data.title('Turkey', _en), 'Turkey • 5 GB • 30 days');
+    expect(data.title('تركيا', _ar), isolatedTitle('تركيا • 5 GB • 30 يوم'));
+    expect(data.title('Turkey', _en), isolatedTitle('Turkey • 5 GB • 30 days'));
     expect(data.title(null, _en), 'Turkey 5GB 30 Days');
 
     final unlimited = Package.fromJson(_unlimited());
-    expect(unlimited.title('Turkey', _en), 'Turkey • Unlimited • 7 days');
+    expect(
+      unlimited.title('Turkey', _en),
+      isolatedTitle('Turkey • Unlimited • 7 days'),
+    );
     expect(unlimited.dataLabel(_en), 'Unlimited');
 
     final small = Package.fromJson({

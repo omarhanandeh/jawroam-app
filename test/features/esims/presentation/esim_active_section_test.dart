@@ -241,6 +241,11 @@ void main() {
       'مرحبا، بدي أشحن شريحة تركيا، باقة 5 GB • 30 يوم، '
       'رقم الطلب JW-20261210-0033.',
     );
+    // The plan's parts are isolated, so WhatsApp shows them in order too.
+    expect(
+      uri.queryParameters['text'],
+      contains('${kLri}5 GB$kPdi • ${kFsi}30 يوم$kPdi'),
+    );
   });
 
   clocked('no top up: "buy a new plan" opens the destination', (tester) async {

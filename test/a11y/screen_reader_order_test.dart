@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../flows/flow_helpers.dart';
 import 'accessibility_test.dart' show openScreen;
+import '../helpers/titles.dart';
 
 /// The labels read on [location], in traversal order (empty ones left out).
 Future<List<String>> readOut(
@@ -94,10 +95,10 @@ void main() {
     final labels = await readOut(tester, '/esims', signedIn: true);
     expectInOrder(labels, [
       'طلباتي',
-      'تركيا • 3 GB • 15 يوم', // 1201
+      isolatedTitle('تركيا • 3 GB • 15 يوم'), // 1201
       'كمّل الدفع', // its action
-      'تركيا • 1 GB • 7 أيام', // 1202, no action
-      'تركيا • 3 GB • 15 يوم', // 1203
+      isolatedTitle('تركيا • 1 GB • 7 أيام'), // 1202, no action
+      isolatedTitle('تركيا • 3 GB • 15 يوم'), // 1203
       'تفاصيل الشريحة',
     ]);
     final first = labels.indexWhere((l) => l.contains('JW-20261214-0050'));
@@ -114,7 +115,7 @@ void main() {
     );
     expectInOrder(labels, [
       'الدفع',
-      'تركيا • 3 GB • 15 يوم',
+      isolatedTitle('تركيا • 3 GB • 15 يوم'),
       'طريقة الدفع',
       'CliQ',
       'عندك كود خصم؟',
