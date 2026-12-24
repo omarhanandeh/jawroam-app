@@ -141,8 +141,18 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
     _back();
   }
 
+  /// Set by a tap on "تأكيد" with digits missing; typing clears it.
+  bool _incomplete = false;
+
+  /// "تأكيد" is disabled only while a request is in flight, or when the
+  /// code can't be used any more. A tap with digits missing says so under
+  /// the boxes.
   Future<void> _verify() async {
-    if (_code.text.length != OtpInput.defaultLength) return;
+    if (_code.text.length != OtpInput.defaultLength) {
+      setState(() => _incomplete = true);
+      _codeFocus.requestFocus();
+      return;
+    }
     final outcome = await _controller.verify(_code.text);
     if (!mounted) return;
     switch (outcome) {
@@ -176,7 +186,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
   void _codeChanged(String code) {
     // Clearing the boxes after a wrong code keeps its message.
     if (code.isNotEmpty) _controller.codeEdited();
-    setState(() {});
+    setState(() => _incomplete = false);
   }
 
   /// Ticks once a second while a resend is limited, for its countdown.
@@ -223,11 +233,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       }
     });
 
-    final canConfirm =
-        challenge != null &&
-        _code.text.length == OtpInput.defaultLength &&
-        !state.busy &&
-        !state.needsNewCode;
+    final canConfirm = challenge != null && !state.busy && !state.needsNewCode;
     final now = ref.watch(otpClockProvider)();
 
     // No way back while the code is being checked: for sign-up that call
@@ -290,7 +296,9 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                             focusNode: _codeFocus,
                             autofocus: true,
                             enabled: !state.verifying,
-                            errorText: _codeErrorText(t, state),
+                            errorText:
+                                _codeErrorText(t, state) ??
+                                (_incomplete ? t.verifyCodeIncomplete : null),
                             onChanged: _codeChanged,
                             onCompleted: (_) => setState(() {}),
                           ),

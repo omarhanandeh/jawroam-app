@@ -6,6 +6,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
+import 'package:jawroam_app/core/widgets/match_hint.dart';
 import 'package:jawroam_app/core/widgets/password_strength_meter.dart';
 import 'package:jawroam_app/core/widgets/rule_chip.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
@@ -116,7 +117,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the frame content; Save starts disabled', (tester) async {
+  testWidgets('shows the frame content; Save is never disabled', (
+    tester,
+  ) async {
     await open(tester);
     expect(find.text('كلمة سر جديدة'), findsOneWidget);
     expect(find.text('اختار كلمة سر قوية ما استخدمتها قبل'), findsOneWidget);
@@ -132,7 +135,31 @@ void main() {
           .raised,
       isTrue,
     );
-    expect(_button(tester).onPressed, isNull);
+    expect(_button(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('Save with fields missing or wrong says what each one needs', (
+    tester,
+  ) async {
+    final fake = _ResetFake([]);
+    await open(tester, repository: fake);
+    await save(tester);
+    expect(find.text('اكتب كلمة السر الجديدة'), findsOneWidget);
+    expect(find.text('اكتب كلمة السر مرة ثانية للتأكيد'), findsOneWidget);
+
+    await fill(tester, 'abcdefghij', 'abcdefghi');
+    expect(
+      find.text('كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم'),
+      findsOneWidget,
+    );
+    // Once, under the field: the live match line steps aside.
+    expect(find.text('كلمتين السر مش متطابقات'), findsOneWidget);
+    expect(find.byType(MatchHint), findsNothing);
+
+    await fill(tester, 'Secret123!');
+    expect(find.textContaining('لازم تكون 8 أحرف'), findsNothing);
+    expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
+    expect(fake.calls, isEmpty);
   });
 
   testWidgets('the meter, the rules chip and the match line follow typing', (
@@ -148,24 +175,27 @@ void main() {
     await tester.pump();
     expect(find.text('قوية'), findsOneWidget);
     expect(tester.widget<RuleChip>(find.byType(RuleChip)).met, isTrue);
-    expect(_button(tester).onPressed, isNull);
 
     await tester.enterText(_confirmation, 'Secret12');
     await tester.pump();
     expect(find.text('كلمتين السر مش متطابقات'), findsOneWidget);
-    expect(_button(tester).onPressed, isNull);
 
     await tester.enterText(_confirmation, 'Secret123!');
     await tester.pump();
     expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
-    expect(_button(tester).onPressed, isNotNull);
   });
 
-  testWidgets('a password without a number can\'t be saved', (tester) async {
-    await open(tester);
+  testWidgets('a password without a number isn\'t sent', (tester) async {
+    final fake = _ResetFake([]);
+    await open(tester, repository: fake);
     await fill(tester, 'abcdefghij');
     expect(find.text('كلمتين السر متطابقات'), findsOneWidget);
-    expect(_button(tester).onPressed, isNull);
+    await save(tester);
+    expect(
+      find.text('كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم'),
+      findsOneWidget,
+    );
+    expect(fake.calls, isEmpty);
   });
 
   testWidgets('mock: saving signs in and goes to `from`, with a toast', (

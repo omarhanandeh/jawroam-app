@@ -211,14 +211,30 @@ void main() {
       expect(find.text('تعديل'), findsOneWidget);
       expect(find.byType(OtpInput), findsOneWidget);
       expect(find.textContaining('إعادة الإرسال بعد'), findsOneWidget);
-      expect(_button(tester).onPressed, isNull, reason: 'no code yet');
+      expect(_button(tester).onPressed, isNotNull, reason: 'never disabled');
+    });
 
+    testWidgets('Confirm with digits missing says so and sends nothing', (
+      tester,
+    ) async {
+      final fake = _VerifyFake();
+      await openWith(tester, fake);
+      await tester.tap(_confirm);
+      await tester.pump();
+      expect(find.text('دخّل الرمز كامل، 6 أرقام'), findsOneWidget);
+
+      // Typing clears the line; a tap one digit short brings it back.
       await tester.enterText(_code, '12345');
       await tester.pump();
-      expect(_button(tester).onPressed, isNull, reason: '5 digits');
+      expect(find.text('دخّل الرمز كامل، 6 أرقام'), findsNothing);
+      await tester.tap(_confirm);
+      await tester.pump();
+      expect(find.text('دخّل الرمز كامل، 6 أرقام'), findsOneWidget);
+      expect(fake.verifies, isEmpty);
+
       await tester.enterText(_code, '123456');
       await tester.pump();
-      expect(_button(tester).onPressed, isNotNull);
+      expect(find.text('دخّل الرمز كامل، 6 أرقام'), findsNothing);
     });
 
     testWidgets('an SMS code says so, and offers no SMS switch', (

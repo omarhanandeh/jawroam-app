@@ -944,6 +944,78 @@ abstract class AppLocalizations {
   /// **'دخّل رقم موبايل أردني صحيح، مثل 79 123 4567'**
   String get phoneInvalid;
 
+  /// Phone field error after a tap on the form's button with the field empty (10, 10.1, 10.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايلك'**
+  String get phoneRequired;
+
+  /// Password field error after a tap on the form's button with the field empty (10, 10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر'**
+  String get passwordRequired;
+
+  /// New password field error after a tap on Save with the field empty (10.3, 11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر الجديدة'**
+  String get passwordNewRequired;
+
+  /// Current password field error after a tap on Save with the field empty (11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر الحالية'**
+  String get passwordCurrentRequired;
+
+  /// Password field error after a tap on the form's button with a password that breaks the rules (10.1, 10.3, 11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم'**
+  String get passwordTooWeak;
+
+  /// Confirm field error after a tap on the form's button with the field empty (10.1, 10.3, 11.4).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر مرة ثانية للتأكيد'**
+  String get passwordConfirmRequired;
+
+  /// Name field error after a tap on "إنشاء حساب" with the field empty (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك الكامل'**
+  String get registerNameRequired;
+
+  /// Name field error after a tap on "إنشاء حساب" with a one-character name (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم لازم يكون حرفين على الأقل'**
+  String get registerNameTooShort;
+
+  /// Name field error after a tap on "إنشاء حساب" with a name over 100 characters (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم طويل، خلّيه 100 حرف أو أقل'**
+  String get registerNameTooLong;
+
+  /// Email field error after a tap on "إنشاء حساب" with the field empty (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب إيميلك'**
+  String get registerEmailRequired;
+
+  /// Under the terms checkbox, in red, after a tap on "إنشاء حساب" with the box unticked (10.1).
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم توافق على الشروط والأحكام عشان تكمّل'**
+  String get registerTermsRequired;
+
+  /// Under the code boxes after a tap on Confirm with fewer than 6 digits (10.1.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'دخّل الرمز كامل، 6 أرقام'**
+  String get verifyCodeIncomplete;
+
   /// Password field hint (10.1, 10.3, Stitch: "8 أحرف على الأقل").
   ///
   /// In ar, this message translates to:

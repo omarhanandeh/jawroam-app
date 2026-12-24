@@ -1,5 +1,6 @@
 // Golden images of Sign up (10.1) in Arabic and English at 390×844: the
-// empty form, and a filled form after `phone_taken`. Compared with the
+// empty form, the form after a tap on the button with nothing filled in,
+// and a filled form after `phone_taken`. Compared with the
 // Stitch frame `ccdebacb` "أنشئ حسابك".
 
 import 'package:flutter/material.dart';
@@ -33,6 +34,23 @@ void main() {
       await expectLater(
         find.byType(RegisterPage),
         matchesGoldenFile(goldenFile('10.1_register', locale)),
+      );
+    });
+
+    testWidgets('10.1 sign up, tapped with nothing filled in, $lang', (
+      tester,
+    ) async {
+      await open(tester, locale);
+      await tester.ensureVisible(find.byType(AppButton));
+      await tester.tap(find.byType(AppButton));
+      await tester.pumpAndSettle();
+      // The bottom of the form: the last fields, the red terms box and the
+      // button, still enabled.
+      await tester.ensureVisible(find.byType(AppButton));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(RegisterPage),
+        matchesGoldenFile(goldenFile('10.1_register_missing', locale)),
       );
     });
 

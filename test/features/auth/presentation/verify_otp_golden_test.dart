@@ -106,6 +106,8 @@ void main() {
       await tester.tap(find.byType(AppButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      // The button's ripple fades out.
+      await tester.pump(const Duration(milliseconds: 500));
       await expectLater(
         find.byType(VerifyOtpPage),
         matchesGoldenFile(goldenFile('10.1.2_verify_otp_invalid', locale)),

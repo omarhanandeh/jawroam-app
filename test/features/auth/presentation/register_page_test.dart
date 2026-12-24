@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/storage/prefs.dart';
+import 'package:jawroam_app/core/theme/app_colors.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/features/auth/data/auth_repository.dart';
 import 'package:jawroam_app/features/auth/domain/otp.dart';
@@ -127,35 +128,105 @@ void main() {
     expect(find.text('EN'), findsOneWidget);
   });
 
-  testWidgets('the button waits for a valid form, including the terms', (
+  const termsError = 'لازم توافق على الشروط والأحكام عشان تكمّل';
+
+  testWidgets('an empty form: a tap says what every field needs and scrolls '
+      'to the first', (tester) async {
+    final fake = _RegisterFake([]);
+    await openAlone(tester, fake);
+    expect(_button(tester).onPressed, isNotNull, reason: 'never disabled');
+    expect(find.text(termsError), findsNothing);
+
+    // A short screen, as with the keyboard up: at the button, the name is
+    // off the top.
+    tester.view.physicalSize = const Size(390, 480) * goldenPixelRatio;
+    await tester.pump();
+    final scroll = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    await tester.ensureVisible(_submitButton);
+    await tester.pump();
+    final atButton = scroll.pixels;
+    expect(atButton, greaterThan(0));
+    await submit(tester);
+    for (final message in [
+      'اكتب اسمك الكامل',
+      'اكتب إيميلك',
+      'اكتب رقم موبايلك',
+      'اكتب كلمة السر',
+      'اكتب كلمة السر مرة ثانية للتأكيد',
+      termsError,
+    ]) {
+      expect(find.text(message), findsOneWidget, reason: message);
+    }
+    // The box is red.
+    final box = tester.widget<Checkbox>(find.byType(Checkbox));
+    expect(box.isError, isTrue);
+    expect(box.side?.color, AppPalette.error);
+    // The page scrolled back up to the name, the first problem.
+    final view = tester.getRect(find.byType(SingleChildScrollView));
+    expect(view.contains(tester.getCenter(_name)), isTrue);
+    expect(scroll.pixels, lessThan(atButton));
+    expect(_button(tester).onPressed, isNotNull);
+    expect(fake.drafts, isEmpty);
+  });
+
+  testWidgets('a tap with only the terms unticked marks the box', (
     tester,
   ) async {
-    await open(tester);
-    expect(_button(tester).onPressed, isNull);
-
+    final fake = _RegisterFake([]);
+    await openAlone(tester, fake);
     await fill(tester, terms: false);
-    expect(_button(tester).onPressed, isNull, reason: 'terms not accepted');
+    await submit(tester);
+    expect(find.text(termsError), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).isError, isTrue);
+    expect(find.text('اكتب اسمك الكامل'), findsNothing);
+    expect(fake.drafts, isEmpty);
 
-    await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
-    expect(_button(tester).onPressed, isNotNull);
+    expect(find.text(termsError), findsNothing);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).isError, isFalse);
+  });
 
-    for (final (finder, bad, reason) in [
-      (_name, 'O', 'name too short'),
-      (_email, 'omar@example', 'email invalid'),
-      (_phone, '79123', 'phone incomplete'),
-      (_password, 'secretabc', 'no number'),
-      (_confirm, 'secret124', "passwords don't match"),
+  testWidgets('each wrong field says why after a tap, until it is fixed', (
+    tester,
+  ) async {
+    final fake = _RegisterFake([]);
+    await openAlone(tester, fake);
+    await fill(tester);
+
+    for (final (finder, bad, message) in [
+      (_name, 'O', 'الاسم لازم يكون حرفين على الأقل'),
+      (_name, 'ع' * 101, 'الاسم طويل، خلّيه 100 حرف أو أقل'),
+      (_email, 'omar@example', 'الإيميل مش صحيح'),
+      (_phone, '79123', 'دخّل رقم موبايل أردني صحيح، مثل 79 123 4567'),
+      (
+        _password,
+        'secretabc',
+        'كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم',
+      ),
+      (_confirm, 'secret124', 'كلمتين السر مش متطابقات'),
     ]) {
       final good = tester.widget<TextField>(finder).controller!.text;
       await tester.enterText(finder, bad);
-      await tester.pump();
-      expect(_button(tester).onPressed, isNull, reason: reason);
+      // Putting the password back below makes the confirmation match again.
+      if (finder == _password) await tester.enterText(_confirm, bad);
+      await submit(tester);
+      expect(find.text(message), findsOneWidget, reason: message);
       await tester.enterText(finder, good);
+      if (finder == _password) await tester.enterText(_confirm, good);
       await tester.pump();
-      expect(_button(tester).onPressed, isNotNull, reason: 'fixed: $reason');
+      expect(find.text(message), findsNothing, reason: 'fixed: $message');
     }
+    expect(fake.drafts, isEmpty);
   });
 
   testWidgets('tapping the label toggles the terms box', (tester) async {

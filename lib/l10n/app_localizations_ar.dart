@@ -585,6 +585,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneInvalid => 'دخّل رقم موبايل أردني صحيح، مثل 79 123 4567';
 
   @override
+  String get phoneRequired => 'اكتب رقم موبايلك';
+
+  @override
+  String get passwordRequired => 'اكتب كلمة السر';
+
+  @override
+  String get passwordNewRequired => 'اكتب كلمة السر الجديدة';
+
+  @override
+  String get passwordCurrentRequired => 'اكتب كلمة السر الحالية';
+
+  @override
+  String get passwordTooWeak =>
+      'كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم';
+
+  @override
+  String get passwordConfirmRequired => 'اكتب كلمة السر مرة ثانية للتأكيد';
+
+  @override
+  String get registerNameRequired => 'اكتب اسمك الكامل';
+
+  @override
+  String get registerNameTooShort => 'الاسم لازم يكون حرفين على الأقل';
+
+  @override
+  String get registerNameTooLong => 'الاسم طويل، خلّيه 100 حرف أو أقل';
+
+  @override
+  String get registerEmailRequired => 'اكتب إيميلك';
+
+  @override
+  String get registerTermsRequired =>
+      'لازم توافق على الشروط والأحكام عشان تكمّل';
+
+  @override
+  String get verifyCodeIncomplete => 'دخّل الرمز كامل، 6 أرقام';
+
+  @override
   String get passwordHint => '8 أحرف على الأقل';
 
   @override

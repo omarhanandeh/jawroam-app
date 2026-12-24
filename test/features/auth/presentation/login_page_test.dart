@@ -78,18 +78,45 @@ void main() {
     expect(find.byType(Checkbox), findsNothing);
   });
 
-  testWidgets('the button waits for a valid phone and a password', (
+  testWidgets('a tap with fields missing says what each one needs', (
     tester,
   ) async {
     await open(tester);
-    expect(_button(tester).onPressed, isNull);
+    final button = find.widgetWithText(AppButton, 'تسجيل الدخول');
+    expect(_button(tester).onPressed, isNotNull, reason: 'never disabled');
+    expect(find.text('اكتب رقم موبايلك'), findsNothing);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب رقم موبايلك'), findsOneWidget);
+    expect(find.text('اكتب كلمة السر'), findsOneWidget);
+    expect(_button(tester).onPressed, isNotNull);
+    expect(find.byType(LoginPage), findsOneWidget, reason: 'nothing sent');
+
+    // Each line follows its field once the button was tapped.
     await tester.enterText(_phone, '79123');
     await tester.enterText(_password, 'x');
     await tester.pump();
-    expect(_button(tester).onPressed, isNull, reason: 'phone incomplete');
+    expect(
+      find.text('دخّل رقم موبايل أردني صحيح، مثل 79 123 4567'),
+      findsOneWidget,
+    );
+    expect(find.text('اكتب كلمة السر'), findsNothing);
     await tester.enterText(_phone, '+962791234567');
     await tester.pump();
-    expect(_button(tester).onPressed, isNotNull);
+    expect(find.textContaining('دخّل رقم موبايل'), findsNothing);
+  });
+
+  testWidgets('"done" on the keyboard with a field missing says so too', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(_phone, '0791234567');
+    await tester.showKeyboard(_password);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب كلمة السر'), findsOneWidget);
+    expect(find.text('اكتب رقم موبايلك'), findsNothing);
   });
 
   testWidgets('success signs in and returns to from', (tester) async {

@@ -21,6 +21,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/phone.dart';
+import '../../../core/utils/reveal.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/language_pill.dart';
@@ -79,7 +80,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   String? _lastPhone;
   String? _lastPassword;
 
-  /// Rebuilds for the button and clears the last error once a field changes.
+  /// Rebuilds for the field errors and clears the last error once a field
+  /// changes.
   void _changed() {
     if (_phone.text == _lastPhone && _password.text == _lastPassword) return;
     _lastPhone = _phone.text;
@@ -88,12 +90,33 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() {});
   }
 
-  bool get _canSubmit =>
-      JordanPhone.isValid(_phone.text) && _password.text.isNotEmpty;
+  final _phoneKey = GlobalKey();
+  final _passwordKey = GlobalKey();
 
+  /// Set by a tap on the button with a field missing or wrong. From then
+  /// on each field shows what's wrong with it, until it's right.
+  bool _showProblems = false;
+
+  String? _phoneProblem(AppLocalizations t) => _phone.text.trim().isEmpty
+      ? t.phoneRequired
+      : (JordanPhone.isValid(_phone.text) ? null : t.phoneInvalid);
+
+  String? _passwordProblem(AppLocalizations t) =>
+      _password.text.isEmpty ? t.passwordRequired : null;
+
+  /// "تسجيل الدخول" is disabled only while its request is in flight. A tap
+  /// with a field missing or wrong shows what's wrong under it and scrolls
+  /// to the first.
   Future<void> _submit() async {
+    if (ref.read(loginControllerProvider).submitting) return;
+    final t = AppLocalizations.of(context)!;
     final phone = JordanPhone.toE164(_phone.text);
-    if (phone == null || _password.text.isEmpty) return;
+    final phoneWrong = phone == null || _phoneProblem(t) != null;
+    if (phoneWrong || _passwordProblem(t) != null) {
+      setState(() => _showProblems = true);
+      revealProblem(phoneWrong ? _phoneKey : _passwordKey);
+      return;
+    }
     FocusScope.of(context).unfocus();
     await ref
         .read(loginControllerProvider.notifier)
@@ -179,13 +202,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         children: [
                           ..._notices(context, error),
                           PhoneField(
+                            key: _phoneKey,
                             controller: _phone,
                             label: t.phoneLabel,
+                            errorText: _showProblems ? _phoneProblem(t) : null,
                             apiError: apiError,
                             textInputAction: TextInputAction.next,
                             onSubmitted: (_) => _passwordFocus.requestFocus(),
                           ),
                           PasswordField(
+                            key: _passwordKey,
                             controller: _password,
                             focusNode: _passwordFocus,
                             label: t.passwordLabel,
@@ -193,11 +219,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             apiError: apiError,
                             errorText: error is LoginInvalidCredentials
                                 ? t.loginInvalidCredentials
-                                : null,
+                                : (_showProblems ? _passwordProblem(t) : null),
                             textInputAction: TextInputAction.done,
-                            onSubmitted: (_) {
-                              if (_canSubmit) _submit();
-                            },
+                            onSubmitted: (_) => _submit(),
                           ),
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
@@ -213,7 +237,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             mirrorIconsInRtl: true,
                             expand: true,
                             loading: state.submitting,
-                            onPressed: _canSubmit ? _submit : null,
+                            onPressed: _submit,
                           ),
                           _SignUpLine(
                             onTap: () =>

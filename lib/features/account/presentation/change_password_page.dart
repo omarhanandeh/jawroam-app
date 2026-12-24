@@ -20,6 +20,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/utils/reveal.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_top_bar.dart';
@@ -62,13 +63,44 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
     setState(() {});
   }
 
-  bool get _canSubmit =>
-      _current.text.isNotEmpty &&
-      PasswordRules.isValid(_password.text) &&
-      MatchHint.matches(_password.text, _confirmation.text);
+  final _currentKey = GlobalKey();
+  final _passwordKey = GlobalKey();
+  final _confirmationKey = GlobalKey();
 
+  /// Set by a tap on the button with a field missing or wrong. From then
+  /// on each field shows what's wrong with it, until it's right.
+  bool _showProblems = false;
+
+  String? _currentProblem(AppLocalizations t) =>
+      _current.text.isEmpty ? t.passwordCurrentRequired : null;
+
+  String? _passwordProblem(AppLocalizations t) => _password.text.isEmpty
+      ? t.passwordNewRequired
+      : (PasswordRules.isValid(_password.text) ? null : t.passwordTooWeak);
+
+  String? _confirmationProblem(AppLocalizations t) => _confirmation.text.isEmpty
+      ? t.passwordConfirmRequired
+      : (MatchHint.matches(_password.text, _confirmation.text)
+            ? null
+            : t.passwordsDontMatch);
+
+  /// "حفظ كلمة السر" is disabled while its request is in flight, once
+  /// saved, and while the account is locked. A tap with a field missing or
+  /// wrong shows what's wrong under it and scrolls to the first.
   void _submit() {
-    if (!_canSubmit) return;
+    final state = ref.read(changePasswordControllerProvider);
+    if (state.saving || state.done || state.error is ChangeLocked) return;
+    final t = AppLocalizations.of(context)!;
+    final firstProblem = [
+      if (_currentProblem(t) != null) _currentKey,
+      if (_passwordProblem(t) != null) _passwordKey,
+      if (_confirmationProblem(t) != null) _confirmationKey,
+    ].firstOrNull;
+    if (firstProblem != null) {
+      setState(() => _showProblems = true);
+      revealProblem(firstProblem);
+      return;
+    }
     FocusScope.of(context).unfocus();
     ref
         .read(changePasswordControllerProvider.notifier)
@@ -107,6 +139,9 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
     });
     final error = state.error;
     final fields = error is ChangeFieldErrors ? error : null;
+    final confirmationError =
+        fields?.confirmation ??
+        (_showProblems ? _confirmationProblem(t) : null);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -117,9 +152,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
           loading: state.saving,
           loadingLabel: t.editAccountSaving,
           expand: true,
-          onPressed: _canSubmit && !state.done && error is! ChangeLocked
-              ? _submit
-              : null,
+          onPressed: !state.done && error is! ChangeLocked ? _submit : null,
         ),
       ),
       body: SafeArea(
@@ -143,6 +176,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                       const SizedBox(height: AppSpacing.lg),
                     ],
                     PasswordField(
+                      key: _currentKey,
                       controller: _current,
                       label: t.changePasswordCurrentLabel,
                       labelTrailing: AuthLink(
@@ -152,13 +186,14 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                       enabled: !state.saving,
                       errorText: error is ChangeWrongPassword
                           ? (error.message ?? t.changePasswordWrongCurrent)
-                          : null,
+                          : (_showProblems ? _currentProblem(t) : null),
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => _changed(),
                       onSubmitted: (_) => _passwordFocus.requestFocus(),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     PasswordField(
+                      key: _passwordKey,
                       controller: _password,
                       focusNode: _passwordFocus,
                       label: t.resetPasswordLabel,
@@ -166,7 +201,8 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                       enabled: !state.saving,
                       errorText: error is ChangeUnchanged
                           ? t.changePasswordUnchanged
-                          : fields?.password,
+                          : (fields?.password ??
+                                (_showProblems ? _passwordProblem(t) : null)),
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => _changed(),
                       onSubmitted: (_) => _confirmationFocus.requestFocus(),
@@ -177,21 +213,24 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                     PasswordRulesBox(password: _password.text),
                     const SizedBox(height: AppSpacing.lg),
                     PasswordField(
+                      key: _confirmationKey,
                       controller: _confirmation,
                       focusNode: _confirmationFocus,
                       label: t.registerConfirmLabel,
                       hint: t.registerConfirmHint,
                       newPassword: true,
                       enabled: !state.saving,
-                      errorText: fields?.confirmation,
+                      errorText: confirmationError,
                       textInputAction: TextInputAction.done,
                       onChanged: (_) => _changed(),
                       onSubmitted: (_) => _submit(),
                     ),
-                    MatchHint(
-                      password: _password.text,
-                      confirmation: _confirmation.text,
-                    ),
+                    // An error under the field says it already.
+                    if (confirmationError == null)
+                      MatchHint(
+                        password: _password.text,
+                        confirmation: _confirmation.text,
+                      ),
                   ],
                 ),
               ),

@@ -95,24 +95,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('save waits for all three fields to be valid', (tester) async {
-    await open(tester, FakeAccountRepository());
-    expect(saveButton(tester).onPressed, isNull);
+  testWidgets('save with fields missing or wrong says what each one needs', (
+    tester,
+  ) async {
+    final account = FakeAccountRepository();
+    await open(tester, account);
+    expect(saveButton(tester).onPressed, isNotNull, reason: 'never disabled');
+    const weak = 'كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم';
 
-    await fill(tester, current: '');
-    expect(saveButton(tester).onPressed, isNull, reason: 'no current');
+    await save(tester);
+    expect(find.text('اكتب كلمة السر الحالية'), findsOneWidget);
+    expect(find.text('اكتب كلمة السر الجديدة'), findsOneWidget);
+    expect(find.text('اكتب كلمة السر مرة ثانية للتأكيد'), findsOneWidget);
 
     await fill(tester, password: 'short1');
-    expect(saveButton(tester).onPressed, isNull, reason: 'too short');
+    expect(find.text('اكتب كلمة السر الحالية'), findsNothing);
+    expect(find.text(weak), findsOneWidget, reason: 'too short');
 
     await fill(tester, password: 'longenough');
-    expect(saveButton(tester).onPressed, isNull, reason: 'no number');
+    expect(find.text(weak), findsOneWidget, reason: 'no number');
 
     await fill(tester, confirmation: 'newpass124');
-    expect(saveButton(tester).onPressed, isNull, reason: 'no match');
+    expect(find.text(weak), findsNothing);
+    expect(find.text('كلمتين السر مش متطابقات'), findsOneWidget);
+    await save(tester);
+    expect(account.passwordCalls, isEmpty);
 
     await fill(tester);
-    expect(saveButton(tester).onPressed, isNotNull);
+    expect(find.text('كلمتين السر مش متطابقات'), findsNothing);
+    await save(tester);
+    expect(account.passwordCalls, hasLength(1));
   });
 
   testWidgets('success shows the dialog, then back to the account, still '

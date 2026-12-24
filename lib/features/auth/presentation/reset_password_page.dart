@@ -24,6 +24,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/utils/reveal.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/app_top_bar.dart';
@@ -83,8 +84,8 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     super.dispose();
   }
 
-  /// Rebuilds for the meter, the match line and the button, and clears the
-  /// last error once a field changes.
+  /// Rebuilds for the meter, the match line and the field errors, and
+  /// clears the last error once a field changes.
   void _changed() {
     if (_password.text == _lastPassword &&
         _confirmation.text == _lastConfirmation) {
@@ -96,14 +97,36 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     setState(() {});
   }
 
-  bool get _canSubmit =>
-      PasswordRules.isValid(_password.text) &&
-      MatchHint.matches(_password.text, _confirmation.text);
+  final _passwordKey = GlobalKey();
+  final _confirmationKey = GlobalKey();
 
+  /// Set by a tap on the button with a field missing or wrong. From then
+  /// on each field shows what's wrong with it, until it's right.
+  bool _showProblems = false;
+
+  String? _passwordProblem(AppLocalizations t) => _password.text.isEmpty
+      ? t.passwordNewRequired
+      : (PasswordRules.isValid(_password.text) ? null : t.passwordTooWeak);
+
+  String? _confirmationProblem(AppLocalizations t) => _confirmation.text.isEmpty
+      ? t.passwordConfirmRequired
+      : (MatchHint.matches(_password.text, _confirmation.text)
+            ? null
+            : t.passwordsDontMatch);
+
+  /// "حفظ كلمة السر" is disabled only while its request is in flight. A
+  /// tap with a field missing or wrong shows what's wrong under it and
+  /// scrolls to the first.
   Future<void> _submit() async {
-    if (!_canSubmit) return;
-    FocusScope.of(context).unfocus();
+    if (ref.read(resetPasswordControllerProvider).submitting) return;
     final t = AppLocalizations.of(context)!;
+    final passwordWrong = _passwordProblem(t) != null;
+    if (passwordWrong || _confirmationProblem(t) != null) {
+      setState(() => _showProblems = true);
+      revealProblem(passwordWrong ? _passwordKey : _confirmationKey);
+      return;
+    }
+    FocusScope.of(context).unfocus();
     final outcome = await ref
         .read(resetPasswordControllerProvider.notifier)
         .submit(
@@ -166,6 +189,9 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     final passwordFieldError =
         fieldError?.fieldError('password') ??
         fieldError?.fieldError('password_confirmation');
+    final confirmationError =
+        fieldError?.fieldError('password_confirmation') ??
+        (_showProblems ? _confirmationProblem(t) : null);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -224,11 +250,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             PasswordField(
+                              key: _passwordKey,
                               controller: _password,
                               label: t.resetPasswordLabel,
                               newPassword: true,
                               autofocus: true,
-                              errorText: fieldError?.fieldError('password'),
+                              errorText:
+                                  fieldError?.fieldError('password') ??
+                                  (_showProblems ? _passwordProblem(t) : null),
                               textInputAction: TextInputAction.next,
                               onSubmitted: (_) =>
                                   _confirmationFocus.requestFocus(),
@@ -240,6 +269,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xs),
                           child: Column(
+                            key: _confirmationKey,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               PasswordField(
@@ -248,18 +278,16 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                                 label: t.registerConfirmLabel,
                                 hint: t.registerConfirmHint,
                                 newPassword: true,
-                                errorText: fieldError?.fieldError(
-                                  'password_confirmation',
-                                ),
+                                errorText: confirmationError,
                                 textInputAction: TextInputAction.done,
-                                onSubmitted: (_) {
-                                  if (_canSubmit) _submit();
-                                },
+                                onSubmitted: (_) => _submit(),
                               ),
-                              MatchHint(
-                                password: _password.text,
-                                confirmation: _confirmation.text,
-                              ),
+                              // An error under the field says it already.
+                              if (confirmationError == null)
+                                MatchHint(
+                                  password: _password.text,
+                                  confirmation: _confirmation.text,
+                                ),
                             ],
                           ),
                         ),
@@ -275,7 +303,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                             mirrorIconsInRtl: true,
                             expand: true,
                             loading: state.submitting,
-                            onPressed: _canSubmit ? _submit : null,
+                            onPressed: _submit,
                           ),
                         ),
                       ],

@@ -771,6 +771,54 @@
   "@phoneInvalid": {
     "description": "Phone field error when the number isn't a complete Jordanian mobile."
   },
+  "phoneRequired": "اكتب رقم موبايلك",
+  "@phoneRequired": {
+    "description": "Phone field error after a tap on the form's button with the field empty (10, 10.1, 10.2)."
+  },
+  "passwordRequired": "اكتب كلمة السر",
+  "@passwordRequired": {
+    "description": "Password field error after a tap on the form's button with the field empty (10, 10.1)."
+  },
+  "passwordNewRequired": "اكتب كلمة السر الجديدة",
+  "@passwordNewRequired": {
+    "description": "New password field error after a tap on Save with the field empty (10.3, 11.4)."
+  },
+  "passwordCurrentRequired": "اكتب كلمة السر الحالية",
+  "@passwordCurrentRequired": {
+    "description": "Current password field error after a tap on Save with the field empty (11.4)."
+  },
+  "passwordTooWeak": "كلمة السر لازم تكون 8 أحرف على الأقل وفيها رقم",
+  "@passwordTooWeak": {
+    "description": "Password field error after a tap on the form's button with a password that breaks the rules (10.1, 10.3, 11.4)."
+  },
+  "passwordConfirmRequired": "اكتب كلمة السر مرة ثانية للتأكيد",
+  "@passwordConfirmRequired": {
+    "description": "Confirm field error after a tap on the form's button with the field empty (10.1, 10.3, 11.4)."
+  },
+  "registerNameRequired": "اكتب اسمك الكامل",
+  "@registerNameRequired": {
+    "description": "Name field error after a tap on \"إنشاء حساب\" with the field empty (10.1)."
+  },
+  "registerNameTooShort": "الاسم لازم يكون حرفين على الأقل",
+  "@registerNameTooShort": {
+    "description": "Name field error after a tap on \"إنشاء حساب\" with a one-character name (10.1)."
+  },
+  "registerNameTooLong": "الاسم طويل، خلّيه 100 حرف أو أقل",
+  "@registerNameTooLong": {
+    "description": "Name field error after a tap on \"إنشاء حساب\" with a name over 100 characters (10.1)."
+  },
+  "registerEmailRequired": "اكتب إيميلك",
+  "@registerEmailRequired": {
+    "description": "Email field error after a tap on \"إنشاء حساب\" with the field empty (10.1)."
+  },
+  "registerTermsRequired": "لازم توافق على الشروط والأحكام عشان تكمّل",
+  "@registerTermsRequired": {
+    "description": "Under the terms checkbox, in red, after a tap on \"إنشاء حساب\" with the box unticked (10.1)."
+  },
+  "verifyCodeIncomplete": "دخّل الرمز كامل، 6 أرقام",
+  "@verifyCodeIncomplete": {
+    "description": "Under the code boxes after a tap on Confirm with fewer than 6 digits (10.1.2)."
+  },
   "passwordHint": "8 أحرف على الأقل",
   "@passwordHint": {
     "description": "Password field hint (10.1, 10.3, Stitch: \"8 أحرف على الأقل\")."

@@ -229,7 +229,7 @@ final registerControllerProvider =
       RegisterController.new,
     );
 
-/// The checks the form makes before the CTA is enabled. They match the
+/// The checks the form makes before it's sent. They match the
 /// server's rules (API.md §4.1), so a valid form is only refused for a
 /// taken phone or email.
 abstract final class RegisterRules {

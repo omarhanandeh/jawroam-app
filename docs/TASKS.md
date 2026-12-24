@@ -455,7 +455,7 @@ Rules:
   - **Files:** `lib/features/auth/presentation/register_page.dart`, `register_controller.dart`.
   - **Screens:** 10.1. **API:** `POST /auth/register` (§4.1). **Depends on:** T-2.4, T-2.2.
   - **Done when:**
-    - The CTA stays disabled until the form is valid, including the terms checkbox (sent as `accept_terms`).
+    - The CTA is never disabled for an incomplete form, only while the request is in flight (with its spinner). A tap with a field missing or wrong shows each field's error under it, turns the unticked terms box red with "لازم توافق على الشروط والأحكام عشان تكمّل", and scrolls to the first problem. The same holds for login, 10.1.2, 10.2, 10.3 and 11.4. The terms checkbox is sent as `accept_terms`.
     - 422 errors show on their fields.
     - `phone_taken` and `email_taken` show on their fields.
     - Success (200, no account yet) keeps the form as a `RegistrationDraft` in a provider **in memory only** (never written to storage, since it holds the password), together with the returned `phone` and `whatsapp_available`, and calls an `onChecked` callback. (T-2.8 wires that callback to open the OTP sheet.)

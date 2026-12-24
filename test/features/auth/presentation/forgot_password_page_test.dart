@@ -84,15 +84,33 @@ void main() {
     expect(find.text('تواصل معنا'), findsOneWidget);
   });
 
-  testWidgets('Continue waits for a valid Jordanian number', (tester) async {
+  testWidgets('Continue without a valid Jordanian number says so', (
+    tester,
+  ) async {
     await open(tester);
-    expect(_button(tester).onPressed, isNull);
+    expect(_button(tester).onPressed, isNotNull, reason: 'never disabled');
+
+    await tester.tap(_continue);
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب رقم موبايلك'), findsOneWidget);
+    expect(find.byType(OtpMethodSheet), findsNothing);
+
     await tester.enterText(_phone, '07912');
     await tester.pump();
-    expect(_button(tester).onPressed, isNull);
+    expect(
+      find.text('دخّل رقم موبايل أردني صحيح، مثل 79 123 4567'),
+      findsOneWidget,
+    );
+    await tester.tap(_continue);
+    await tester.pumpAndSettle();
+    expect(find.byType(OtpMethodSheet), findsNothing);
+
     await tester.enterText(_phone, '0791234567');
     await tester.pump();
-    expect(_button(tester).onPressed, isNotNull);
+    expect(find.textContaining('دخّل رقم موبايل'), findsNothing);
+    await tester.tap(_continue);
+    await tester.pumpAndSettle();
+    expect(find.byType(OtpMethodSheet), findsOneWidget);
   });
 
   testWidgets('the help row is hidden without a support URL', (tester) async {

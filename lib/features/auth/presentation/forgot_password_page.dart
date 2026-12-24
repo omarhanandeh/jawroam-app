@@ -22,6 +22,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/phone.dart';
+import '../../../core/utils/reveal.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/language_pill.dart';
@@ -67,11 +68,27 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     super.dispose();
   }
 
-  bool get _canSubmit => JordanPhone.isValid(_phone.text) && !_opening;
+  final _phoneKey = GlobalKey();
 
+  /// Set by a tap on the button with the number missing or wrong. From
+  /// then on the field shows what's wrong with it, until it's right.
+  bool _showProblems = false;
+
+  String? _phoneProblem(AppLocalizations t) => _phone.text.trim().isEmpty
+      ? t.phoneRequired
+      : (JordanPhone.isValid(_phone.text) ? null : t.phoneInvalid);
+
+  /// "متابعة" is never disabled: it only opens the sheet, which sends the
+  /// code and shows the progress. A tap with the number missing or wrong
+  /// says so under the field.
   Future<void> _submit() async {
+    if (_opening) return;
     final phone = JordanPhone.toE164(_phone.text);
-    if (phone == null || _opening) return;
+    if (phone == null || _phoneProblem(AppLocalizations.of(context)!) != null) {
+      setState(() => _showProblems = true);
+      revealProblem(_phoneKey);
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() => _opening = true);
     try {
@@ -169,20 +186,20 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   AuthCard(
                     children: [
                       PhoneField(
+                        key: _phoneKey,
                         controller: _phone,
                         focusNode: _phoneFocus,
                         label: t.phoneLabel,
+                        errorText: _showProblems ? _phoneProblem(t) : null,
                         textInputAction: TextInputAction.done,
-                        onSubmitted: (_) {
-                          if (_canSubmit) _submit();
-                        },
+                        onSubmitted: (_) => _submit(),
                       ),
                       AppButton.primary(
                         label: t.forgotContinue,
                         trailingIcon: Symbols.arrow_forward,
                         mirrorIconsInRtl: true,
                         expand: true,
-                        onPressed: _canSubmit ? _submit : null,
+                        onPressed: _submit,
                       ),
                       Center(
                         child: _BackToLoginLink(

@@ -3,9 +3,12 @@
 // a white card with name, email, phone (with the WhatsApp helper), password,
 // confirm, the terms checkbox, the "إنشاء حساب" button and the login link.
 //
-// The frame's country chevron on the phone is left out (PLAN §0 #13). The
-// button uses the app's disabled style (PLAN §3) rather than the frame's
-// `#C3C6D0`. A live match hint sits under the confirm field (as on 10.3).
+// The frame's country chevron on the phone is left out (PLAN §0 #13). A
+// live match hint sits under the confirm field (as on 10.3).
+//
+// "إنشاء حساب" is disabled only while its request is in flight. A tap with
+// a field missing or wrong, or the terms unticked, shows what's wrong under
+// each one and scrolls to the first.
 //
 // Nothing is created here: `POST /auth/register` only checks the form
 // (API.md §4.1). On success the form is kept in memory as a [SignUpDraft]
@@ -25,6 +28,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/phone.dart';
+import '../../../core/utils/reveal.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_top_bar.dart';
@@ -78,8 +82,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   late final Map<RegisterField, FocusNode> _focus = {
     for (final field in _textFields) field: FocusNode(),
   };
+  final Map<RegisterField, GlobalKey> _keys = {
+    for (final field in RegisterField.values) field: GlobalKey(),
+  };
   final Map<RegisterField, String> _last = {};
   bool _acceptTerms = false;
+
+  /// Set by a tap on the button with the form not ready. From then on each
+  /// field shows what's wrong with it, and loses the line once it's right.
+  bool _showProblems = false;
 
   static const _textFields = [
     RegisterField.name,
@@ -123,7 +134,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     super.dispose();
   }
 
-  /// Rebuilds for the button and clears the field's error once it changes.
+  /// Rebuilds for the hints and clears the field's error once it changes.
   void _changed(RegisterField field) {
     final text = _c(field).text;
     if (_last[field] == text) return;
@@ -151,17 +162,49 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   String get _password => _c(RegisterField.password).text;
   String get _confirmation => _c(RegisterField.confirmation).text;
 
-  bool get _canSubmit =>
-      RegisterRules.isValidName(_c(RegisterField.name).text) &&
-      RegisterRules.isValidEmail(_c(RegisterField.email).text) &&
-      JordanPhone.isValid(_c(RegisterField.phone).text) &&
-      PasswordRules.isValid(_password) &&
-      MatchHint.matches(_password, _confirmation) &&
-      _acceptTerms;
+  /// What stops [field] from being sent, in words for the user; `null`
+  /// when it's fine. The checks match the server's rules (API.md §4.1).
+  String? _problem(AppLocalizations t, RegisterField field) {
+    switch (field) {
+      case RegisterField.name:
+        final length = _c(field).text.trim().characters.length;
+        if (length == 0) return t.registerNameRequired;
+        if (length < RegisterRules.nameMin) return t.registerNameTooShort;
+        if (length > RegisterRules.nameMax) return t.registerNameTooLong;
+      case RegisterField.email:
+        if (_c(field).text.trim().isEmpty) return t.registerEmailRequired;
+        if (!RegisterRules.isValidEmail(_c(field).text)) {
+          return t.registerEmailInvalid;
+        }
+      case RegisterField.phone:
+        if (_c(field).text.trim().isEmpty) return t.phoneRequired;
+        if (!JordanPhone.isValid(_c(field).text)) return t.phoneInvalid;
+      case RegisterField.password:
+        if (_password.isEmpty) return t.passwordRequired;
+        if (!PasswordRules.isValid(_password)) return t.passwordTooWeak;
+      case RegisterField.confirmation:
+        if (_confirmation.isEmpty) return t.passwordConfirmRequired;
+        if (!MatchHint.matches(_password, _confirmation)) {
+          return t.passwordsDontMatch;
+        }
+      case RegisterField.acceptTerms:
+        if (!_acceptTerms) return t.registerTermsRequired;
+    }
+    return null;
+  }
 
   Future<void> _submit() async {
+    if (ref.read(registerControllerProvider).submitting) return;
+    final t = AppLocalizations.of(context)!;
     final phone = JordanPhone.toE164(_c(RegisterField.phone).text);
-    if (!_canSubmit || phone == null) return;
+    final firstProblem = RegisterField.values
+        .where((field) => _problem(t, field) != null)
+        .firstOrNull;
+    if (firstProblem != null || phone == null) {
+      setState(() => _showProblems = true);
+      revealProblem(_keys[firstProblem ?? RegisterField.phone]!);
+      return;
+    }
     FocusScope.of(context).unfocus();
     final draft = RegistrationDraft(
       name: _c(RegisterField.name).text.trim(),
@@ -212,12 +255,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     // Keeps the draft alive while the page is open (it's auto-disposed).
     ref.watch(registrationDraftProvider);
 
+    // The server's error for the field, or else what a refused tap found.
     String? errorOf(RegisterField field, {String? taken}) {
       final error = state.errorFor(field);
-      if (error == null) return null;
+      if (error == null) return _showProblems ? _problem(t, field) : null;
       return error.taken ? taken : error.message;
     }
 
+    final confirmationError = errorOf(RegisterField.confirmation);
     final emailFormatError =
         _emailTouched &&
             _c(RegisterField.email).text.trim().isNotEmpty &&
@@ -277,6 +322,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         if (state.failure case final failure?)
                           AuthNotice.error(_failureText(t, failure)),
                         AppTextField(
+                          key: _keys[RegisterField.name],
                           controller: _c(RegisterField.name),
                           focusNode: _focus[RegisterField.name],
                           label: t.registerNameLabel,
@@ -289,6 +335,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               _focus[RegisterField.email]!.requestFocus(),
                         ),
                         AppTextField(
+                          key: _keys[RegisterField.email],
                           controller: _c(RegisterField.email),
                           focusNode: _focus[RegisterField.email],
                           label: t.registerEmailLabel,
@@ -307,6 +354,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               _focus[RegisterField.phone]!.requestFocus(),
                         ),
                         PhoneField(
+                          key: _keys[RegisterField.phone],
                           controller: _c(RegisterField.phone),
                           focusNode: _focus[RegisterField.phone],
                           label: t.phoneLabel,
@@ -327,6 +375,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               _focus[RegisterField.password]!.requestFocus(),
                         ),
                         PasswordField(
+                          key: _keys[RegisterField.password],
                           controller: _c(RegisterField.password),
                           focusNode: _focus[RegisterField.password],
                           label: t.passwordLabel,
@@ -339,6 +388,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                   .requestFocus(),
                         ),
                         Column(
+                          key: _keys[RegisterField.confirmation],
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             PasswordField(
@@ -347,14 +397,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               label: t.registerConfirmLabel,
                               hint: t.registerConfirmHint,
                               newPassword: true,
-                              errorText: errorOf(RegisterField.confirmation),
+                              errorText: confirmationError,
                               textInputAction: TextInputAction.done,
-                              onSubmitted: (_) {
-                                if (_canSubmit) _submit();
-                              },
+                              onSubmitted: (_) => _submit(),
                             ),
-                            if (state.errorFor(RegisterField.confirmation) ==
-                                null)
+                            // An error under the field says it already.
+                            if (confirmationError == null)
                               MatchHint(
                                 password: _password,
                                 confirmation: _confirmation,
@@ -362,6 +410,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           ],
                         ),
                         _TermsCheckbox(
+                          key: _keys[RegisterField.acceptTerms],
                           value: _acceptTerms,
                           onToggle: _toggleTerms,
                           error: errorOf(RegisterField.acceptTerms),
@@ -374,7 +423,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             mirrorIconsInRtl: true,
                             expand: true,
                             loading: state.submitting,
-                            onPressed: _canSubmit ? _submit : null,
+                            onPressed: _submit,
                           ),
                         ),
                         _LoginLine(onTap: _toLogin),
@@ -401,6 +450,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 /// label (outside the links) toggles the box.
 class _TermsCheckbox extends StatefulWidget {
   const _TermsCheckbox({
+    super.key,
     required this.value,
     required this.onToggle,
     this.error,
@@ -463,6 +513,10 @@ class _TermsCheckboxState extends State<_TermsCheckbox> {
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                       isError: widget.error != null,
+                      // The theme's own side would win over `isError`.
+                      side: widget.error != null
+                          ? BorderSide(color: colors.error, width: 1.5)
+                          : null,
                     ),
                   ),
                 ),

@@ -571,6 +571,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a valid Jordanian mobile number, like 79 123 4567';
 
   @override
+  String get phoneRequired => 'Enter your mobile number';
+
+  @override
+  String get passwordRequired => 'Enter your password';
+
+  @override
+  String get passwordNewRequired => 'Enter a new password';
+
+  @override
+  String get passwordCurrentRequired => 'Enter your current password';
+
+  @override
+  String get passwordTooWeak =>
+      'Your password needs at least 8 characters and a number';
+
+  @override
+  String get passwordConfirmRequired =>
+      'Type your password again to confirm it';
+
+  @override
+  String get registerNameRequired => 'Enter your full name';
+
+  @override
+  String get registerNameTooShort => 'Your name needs at least 2 characters';
+
+  @override
+  String get registerNameTooLong =>
+      'That name is too long. Keep it to 100 characters or fewer.';
+
+  @override
+  String get registerEmailRequired => 'Enter your email';
+
+  @override
+  String get registerTermsRequired =>
+      'You need to agree to the Terms and Conditions to continue';
+
+  @override
+  String get verifyCodeIncomplete => 'Enter all 6 digits of the code';
+
+  @override
   String get passwordHint => 'At least 8 characters';
 
   @override
