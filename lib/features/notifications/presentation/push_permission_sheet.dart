@@ -1,8 +1,9 @@
 // Asking for notifications after an order (TASKS T-6.5; decided
 // 2026-12-21). No Stitch frame: built from the app sheet and buttons.
 //
-// On 06, right after `POST /orders` succeeded, while
-// `features.push_notifications` is `true`:
+// On 06, right after `POST /orders` succeeded (not when 06 opens for an
+// order from a link or a push), while `features.push_notifications` is
+// `true`:
 // - already allowed (Android 12 and below, or on in settings): no sheet;
 // - otherwise the sheet "بدك نخبرك لما تجهز شريحتك؟":
 //   - "آه، خبّروني" shows the system prompt, recorded first, after which
@@ -25,7 +26,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Shows the sheet for [orderId] when the rules above say so. Safe to call
-/// every time 06 opens.
+/// every time 06 opens: an order this run of the app didn't create (06
+/// opened from a link or a push) never asks.
 Future<void> askForPushAfterOrder(
   BuildContext context,
   WidgetRef ref,
@@ -33,6 +35,7 @@ Future<void> askForPushAfterOrder(
 ) async {
   final enabled = ref.read(remoteAppConfigProvider).features.pushNotifications;
   if (!enabled || ref.read(sessionProvider) is! SessionSignedIn) return;
+  if (!ref.read(ownNewOrdersProvider).contains(orderId)) return;
   final permission = ref.read(pushPermissionProvider.notifier);
   await permission.refresh();
   if (!context.mounted ||

@@ -26,6 +26,7 @@ import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
 import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
+import 'package:jawroam_app/core/push/push_permission.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_controller.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
@@ -699,6 +700,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, startsWith('/checkout/pending/'));
     expect(find.byType(PaymentPendingPage), findsOneWidget);
+    // The order is the customer's own new one: 06 may ask for notifications.
+    expect(app.container.read(ownNewOrdersProvider), {
+      int.parse(app.router.state.uri.pathSegments.last),
+    });
     // Leave 06, which cancels its poll timer.
     app.router.go('/store');
     await tester.pumpAndSettle();

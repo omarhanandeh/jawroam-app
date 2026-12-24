@@ -29,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/json_read.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/push/push_permission.dart';
 import '../../../core/network/server_clock.dart';
 import '../../esims/data/orders_repository.dart';
 import '../../esims/presentation/esims_controller.dart';
@@ -441,6 +442,8 @@ class CheckoutController extends Notifier<CheckoutState> {
     state = CheckoutState.ordered(options, order);
     // شرائحي shows the new order without a pull to refresh.
     reloadEsims(ref);
+    // 06 may ask for notifications for it.
+    ref.read(ownNewOrdersProvider.notifier).add(order.id);
     return order;
   }
 

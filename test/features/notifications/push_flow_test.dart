@@ -106,10 +106,12 @@ void main() {
     }
   }
 
-  /// Opens 06 for [orderId], as checkout does after `POST /orders`.
-  Future<void> openPending(TestApp app, int orderId) async {
+  /// Opens 06 for [orderId], as checkout does after `POST /orders`; with
+  /// [own] `false`, as a link to that order does.
+  Future<void> openPending(TestApp app, int orderId, {bool own = true}) async {
     app.router.go('/store');
     await frames(app.tester, 2);
+    if (own) app.container.read(ownNewOrdersProvider.notifier).add(orderId);
     unawaited(app.router.push('/checkout/pending/$orderId'));
     await frames(app.tester);
   }
@@ -208,6 +210,27 @@ void main() {
       await frames(tester);
       expect(service.prompts, 1);
       expect(rowValue('شغّالة'), findsOneWidget);
+    });
+
+    flow('06 opened from a link asks nothing and uses up no ask', (
+      tester,
+    ) async {
+      final app = await start(tester);
+      await openPending(app, 1201, own: false);
+      expect(find.byType(PaymentPendingPage), findsOneWidget);
+      expect(sheet(), findsNothing);
+      await openPending(app, 1202, own: false);
+      expect(sheet(), findsNothing);
+      final state = app.container.read(pushPermissionProvider);
+      expect(state.notNowCount, 0);
+      expect(state.lastAskedOrderId, isNull);
+      expect(service.prompts, 0);
+
+      // The customer's own order still asks.
+      await openPending(app, 1202);
+      expect(sheet(), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('pushAskNotNow')));
+      await frames(tester);
     });
 
     flow('already allowed: no sheet, registers', (tester) async {

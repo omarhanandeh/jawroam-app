@@ -1,8 +1,9 @@
 // Whether notifications are allowed, and what the app has asked so far
 // (TASKS T-6.5, T-6.8; decided 2026-12-21).
 //
-// - The explanation sheet appears on 06, at most on two orders, and never
-//   once the system prompt has been shown.
+// - The explanation sheet appears on 06 for an order the customer has just
+//   created ([OwnNewOrders]), at most on two orders, and never once the
+//   system prompt has been shown.
 // - "مش هلّق" counts one; the system prompt is recorded before it's shown.
 // - حسابي always has a Notifications row (with the flag on), and an order
 //   that's waiting for its CliQ transfer or being prepared shows a banner
@@ -151,6 +152,21 @@ class PushPermissionNotifier extends Notifier<PushPermissionState> {
     return allowed;
   }
 }
+
+/// The orders this run of the app created at checkout. 06 asks for
+/// notifications only for these: it also opens from a link or a push for
+/// any order id, which must not use up one of the two asks.
+class OwnNewOrders extends Notifier<Set<int>> {
+  @override
+  Set<int> build() => const {};
+
+  /// Checkout got [orderId] from `POST /orders`.
+  void add(int orderId) => state = {...state, orderId};
+}
+
+final ownNewOrdersProvider = NotifierProvider<OwnNewOrders, Set<int>>(
+  OwnNewOrders.new,
+);
 
 /// The orders whose "turn on notifications" banner was dismissed, kept on
 /// the phone so it never comes back for them.
