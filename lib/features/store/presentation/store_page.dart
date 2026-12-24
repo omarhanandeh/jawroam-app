@@ -34,6 +34,7 @@ import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/underline_tabs.dart';
 import '../../../core/widgets/whatsapp_fab.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../device_check/presentation/widgets/device_compat_banner.dart';
 import '../domain/destination.dart';
@@ -82,7 +83,7 @@ class StorePage extends ConsumerWidget {
       appBar: const StoreHeader(),
       floatingActionButton: const WhatsAppFab(),
       body: RefreshIndicator(
-        onRefresh: () => refreshStore(ref, tab),
+        onRefresh: () => refreshOrToast(context, () => refreshStore(ref, tab)),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(

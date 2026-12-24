@@ -46,8 +46,10 @@ class DeviceCatalogNotifier extends AsyncNotifier<DeviceCatalog> {
     return fetched ?? const DeviceCatalog();
   }
 
-  /// Checks the copy again (pull to refresh). Never throws while a list is
-  /// showing; without one it reloads.
+  /// Checks the copy again (pull to refresh). While a list is showing, a
+  /// failure keeps it and is thrown, so the page can say the refresh
+  /// failed; without one it reloads, and the failure is the page's error
+  /// view.
   Future<void> refresh() async {
     final language = ref.read(apiLanguageCodeProvider);
     final cached = ref.read(devicesCacheProvider).readCatalog(language);
@@ -56,15 +58,20 @@ class DeviceCatalogNotifier extends AsyncNotifier<DeviceCatalog> {
       await future.catchError((Object _) => const DeviceCatalog());
       return;
     }
-    await _revalidate(language, cached.etag);
+    await _revalidate(language, cached.etag, rethrowFailure: true);
   }
 
-  Future<void> _revalidate(String language, String? etag) async {
+  Future<void> _revalidate(
+    String language,
+    String? etag, {
+    bool rethrowFailure = false,
+  }) async {
     try {
       final fresh = await _fetch(language, etag);
       if (fresh != null && ref.mounted) state = AsyncData(fresh);
     } catch (_) {
       // Offline or failing: the copy stays.
+      if (rethrowFailure) rethrow;
     }
   }
 

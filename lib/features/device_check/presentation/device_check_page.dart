@@ -47,6 +47,7 @@ import '../../../core/widgets/pill_chip.dart';
 import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/whatsapp_fab.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/device_check_providers.dart';
 import '../domain/device.dart';
@@ -286,7 +287,10 @@ class _DeviceCheckPageState extends ConsumerState<DeviceCheckPage> {
         launcher: widget.launcher,
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(deviceCatalogProvider.notifier).refresh(),
+        onRefresh: () => refreshOrToast(
+          context,
+          ref.read(deviceCatalogProvider.notifier).refresh,
+        ),
         child: ListView(
           key: const ValueKey('device-check-list'),
           physics: const AlwaysScrollableScrollPhysics(),

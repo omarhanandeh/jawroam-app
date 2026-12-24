@@ -112,7 +112,9 @@ class CheckoutPage extends ConsumerWidget {
               : _PayFailureCard(
                   request: request,
                   failure: failure,
-                  onRetry: ref.read(provider.notifier).pay,
+                  // As "ادفع الآن": asks about the eSIM box when it was
+                  // unticked after the failure.
+                  onRetry: () => _pay(context, ref, request),
                 ),
         );
         bar = _PayBar(request: request, state: state, method: method);
@@ -502,10 +504,15 @@ class _LoadError extends StatelessWidget {
   }
 }
 
+/// The checkouts whose sheet of [_pay] is on screen, by their controller
+/// (one checkout, one sheet).
+final _esimSheetOpen = Expando<bool>();
+
 /// "ادفع الآن": pays when "جهازي بيدعم eSIM" is ticked; otherwise asks in
 /// the sheet first. "جوالي بيدعم، كمّل الدفع" ticks the box and pays, "افحص
 /// جوالي" opens the device check (a check that comes back supported ticks
-/// the box, as the customer hasn't answered).
+/// the box, as the customer hasn't answered). The failure card's retry runs
+/// it too.
 Future<void> _pay(
   BuildContext context,
   WidgetRef ref,
@@ -516,10 +523,18 @@ Future<void> _pay(
     await controller.pay();
     return;
   }
-  final choice = await showEsimConfirmSheet(
-    context,
-    compat: ref.read(compatStateProvider),
-  );
+  // A second tap while the sheet is opening must not stack another one.
+  if (_esimSheetOpen[controller] ?? false) return;
+  _esimSheetOpen[controller] = true;
+  final EsimConfirmChoice? choice;
+  try {
+    choice = await showEsimConfirmSheet(
+      context,
+      compat: ref.read(compatStateProvider),
+    );
+  } finally {
+    _esimSheetOpen[controller] = false;
+  }
   if (!context.mounted) return;
   switch (choice) {
     case EsimConfirmChoice.confirm:

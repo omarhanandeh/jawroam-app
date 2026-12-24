@@ -463,6 +463,30 @@ void main() {
       expect(checkout.orders, 1);
     });
 
+    testWidgets('a double tap on Pay opens one sheet', (tester) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        compat: CompatState.unknown,
+      );
+      // The navigator swallows a second touch until the sheet's first
+      // frame, so the button is pressed twice directly.
+      final pay = cta(tester).onPressed!;
+      pay();
+      pay();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsOneWidget);
+
+      // One close leaves no sheet behind, and Pay asks again.
+      await tester.tapAt(const Offset(195, 40));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsNothing);
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsOneWidget);
+      expect(checkout.orders, 0);
+    });
+
     testWidgets('closing the sheet neither ticks nor pays', (tester) async {
       final (_, checkout) = await open(
         tester,
@@ -1115,6 +1139,25 @@ void main() {
       expect(cta(tester).onPressed, isNotNull);
       checkout.failOrder = null;
       await tester.tap(retry());
+      await tester.pumpAndSettle();
+      expect(checkout.orders, 2);
+      expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    testWidgets('retry after the box was unticked asks in the sheet, then '
+        'pays', (tester) async {
+      final checkout = await fail(tester, orderErrors['currency_unavailable']!);
+      checkout.failOrder = null;
+      await tapEsimBox(tester);
+      expect(esimBox(tester).value, isFalse);
+
+      await tester.ensureVisible(retry());
+      await tester.tap(retry());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsOneWidget);
+      expect(checkout.orders, 1);
+
+      await tester.tap(find.text('جوالي بيدعم، كمّل الدفع'));
       await tester.pumpAndSettle();
       expect(checkout.orders, 2);
       expect(cta(tester).label, 'إتمام الطلب');

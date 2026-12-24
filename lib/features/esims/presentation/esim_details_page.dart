@@ -24,6 +24,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/install_card.dart'
     show ShareLauncher, defaultShareLauncher;
 import '../../../core/widgets/skeleton.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../checkout/domain/order.dart';
 import '../../notifications/presentation/push_order_banner.dart';
@@ -73,13 +74,9 @@ class EsimDetailsPage extends ConsumerWidget {
     final Widget body;
     if (order != null) {
       body = RefreshIndicator(
-        onRefresh: () async {
-          try {
-            final _ = await ref.refresh(provider.future);
-          } catch (_) {
-            // The error view replaces the order; nothing else to do here.
-          }
-        },
+        // A failed refresh keeps the order on screen and says so.
+        onRefresh: () =>
+            refreshOrToast(context, () => ref.refresh(provider.future)),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(

@@ -1929,4 +1929,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notFoundMessage =>
       'The link is wrong or out of date. Taking you to the store.';
+
+  @override
+  String get refreshFailed =>
+      'We couldn’t refresh this page. Try again in a bit';
 }

@@ -326,6 +326,28 @@ void main() {
       );
     });
 
+    testWidgets('a failed pull to refresh keeps the order and says so', (
+      tester,
+    ) async {
+      final orders = [await order(tester, 'esim_awaiting_payment')];
+      await open(tester, orders, orders.single.id);
+      // The order is gone from the repository: reading it again fails.
+      final number = '#${orders.single.orderNumber}';
+      orders.clear();
+      await tester.fling(
+        find.byType(OrderPaymentCard),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.byType(OrderPaymentCard), findsOneWidget);
+      expect(shows(tester, number), isTrue);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+
     testWidgets('an unknown order shows the error view', (tester) async {
       await open(tester, const [], 999);
       expect(find.byType(ErrorView), findsOneWidget);

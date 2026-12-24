@@ -66,6 +66,25 @@ void main() {
       expect(launched.single.$2, LaunchMode.externalApplication);
     });
 
+    test('spaces are %20, never +, and a real + survives', () {
+      final uri = whatsappUri(
+        'https://wa.me/962790000000',
+        message: 'Order #JR-1042 • تركيا 3+1 GB',
+      )!;
+      expect(uri.query, startsWith('text=Order%20%23JR-1042%20'));
+      expect(uri.query, isNot(contains('+')));
+      expect(uri.query, contains('3%2B1%20GB'));
+      expect(uri.queryParameters['text'], 'Order #JR-1042 • تركيا 3+1 GB');
+    });
+
+    test('keeps the parameters the URL already has', () {
+      final uri = whatsappUri(
+        'https://api.whatsapp.com/send?phone=962790000000',
+        message: 'hi there',
+      )!;
+      expect(uri.query, 'phone=962790000000&text=hi%20there');
+    });
+
     test('no text parameter without a message', () {
       expect(
         whatsappUri('https://wa.me/962790000000', message: '  ').toString(),

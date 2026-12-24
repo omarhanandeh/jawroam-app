@@ -185,6 +185,45 @@ void main() {
     expect(_row('samsung-galaxy-s23'), findsOneWidget);
   });
 
+  testWidgets('after "check another device", the same search filters again', (
+    tester,
+  ) async {
+    await open(tester);
+    final search = find.byKey(const ValueKey('device-search'));
+    Future<void> type(String query) async {
+      await tester.enterText(search, query);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+    }
+
+    await type('galaxy a14');
+    expect(_row('apple-iphone-15-pro'), findsNothing);
+    await tester.tap(_row('samsung-galaxy-a14'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sheet-check-another')));
+    await tester.pumpAndSettle();
+    // The search is empty and focused, and the whole list is back.
+    final field = find.descendant(
+      of: search,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(field).controller.text, isEmpty);
+    expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+    expect(_row('apple-iphone-15-pro'), findsOneWidget);
+
+    // The same words again filter the list again.
+    await type('galaxy a14');
+    expect(_row('samsung-galaxy-a14'), findsOneWidget);
+    expect(_row('apple-iphone-15-pro'), findsNothing);
+
+    // And after "show all devices" on an empty search.
+    await type('nokia 3310');
+    await tester.tap(find.byKey(const ValueKey('show-all-devices')));
+    await tester.pumpAndSettle();
+    await type('nokia 3310');
+    expect(find.text('ما لقينا هالموديل'), findsOneWidget);
+  });
+
   testWidgets('each status opens its sheet, with the note', (tester) async {
     final app = await open(tester);
 
@@ -251,6 +290,31 @@ void main() {
     );
     expect(_row('samsung-galaxy-s23'), findsOneWidget);
     expect(find.byType(ErrorView), findsNothing);
+  });
+
+  testWidgets('a failed pull to refresh keeps the list and says so', (
+    tester,
+  ) async {
+    await open(tester);
+    // Next start, offline: the copy shows, and pulling says it's not fresh.
+    await open(
+      tester,
+      overrides: [
+        devicesRepositoryProvider.overrideWithValue(_OfflineRepository()),
+      ],
+    );
+    // Far enough for this tall screen: a quarter of it arms the refresh.
+    await tester.fling(
+      find.byKey(const ValueKey('current-device-card')),
+      const Offset(0, 900),
+      1000,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+    expect(_row('samsung-galaxy-s23'), findsOneWidget);
+    expect(find.byType(ErrorView), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
   });
 
   testWidgets('offline with nothing on the phone: the error and retry', (

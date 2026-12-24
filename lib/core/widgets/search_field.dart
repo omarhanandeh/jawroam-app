@@ -101,8 +101,16 @@ class _SearchFieldState extends State<SearchField> {
     super.dispose();
   }
 
-  // Rebuilds for the clear button.
-  void _onTextChanged() => setState(() {});
+  // Rebuilds for the clear button. Text emptied from outside (the owner
+  // cleared its controller) is reported like the clear button's, at once:
+  // otherwise typing the same query again would look unchanged and never
+  // be reported.
+  void _onTextChanged() {
+    if (_controller.text.trim().isEmpty && _lastReported.isNotEmpty) {
+      _report('');
+    }
+    setState(() {});
+  }
 
   void _scheduleReport(String value) {
     _timer?.cancel();

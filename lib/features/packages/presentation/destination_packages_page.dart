@@ -39,6 +39,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sticky_cta_bar.dart';
 import '../../../core/widgets/underline_tabs.dart';
 import '../../../core/widgets/whatsapp_fab.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../device_check/presentation/widgets/device_compat_banner.dart';
 import '../../store/domain/destination.dart';
@@ -112,8 +113,11 @@ class _DestinationPackagesPageState
     final Widget body;
     if (details != null) {
       body = RefreshIndicator(
-        onRefresh: () =>
-            ref.refresh(destinationDetailsProvider(widget.slug).future),
+        // A failed refresh keeps the packages on screen and says so.
+        onRefresh: () => refreshOrToast(
+          context,
+          () => ref.refresh(destinationDetailsProvider(widget.slug).future),
+        ),
         child: _loaded(context, details, selection!),
       );
     } else if (result.hasError && !result.isLoading) {

@@ -2261,5 +2261,9 @@
   "notFoundMessage": "الرابط غلط أو قديم. رح نرجّعك للمتجر.",
   "@notFoundMessage": {
     "description": "Under notFoundTitle."
+  },
+  "refreshFailed": "ما قدرنا نحدّث الصفحة، جرّب كمان شوي",
+  "@refreshFailed": {
+    "description": "Toast when pull to refresh fails on a page without its own message; what was on screen stays."
   }
 }

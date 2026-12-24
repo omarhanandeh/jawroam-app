@@ -1942,4 +1942,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notFoundMessage => 'الرابط غلط أو قديم. رح نرجّعك للمتجر.';
+
+  @override
+  String get refreshFailed => 'ما قدرنا نحدّث الصفحة، جرّب كمان شوي';
 }

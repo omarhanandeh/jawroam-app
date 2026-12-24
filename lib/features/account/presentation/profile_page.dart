@@ -48,6 +48,7 @@ import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../../core/widgets/progress_dialog.dart';
+import '../../../core/widgets/refresh_feedback.dart';
 import '../../../dev/crash_test_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../notifications/presentation/notification_bell.dart';
@@ -182,11 +183,11 @@ class ProfilePage extends ConsumerWidget {
           if (user == null) return;
           ref.invalidate(profileEsimCountsProvider);
           unawaited(ref.read(unreadNotificationsProvider.notifier).refresh());
-          try {
-            await ref.read(profileEsimCountsProvider.future);
-          } catch (_) {
-            // The cached user stays; the badge only hides.
-          }
+          // The cached user stays on a failure; the toast says it's old.
+          await refreshOrToast(
+            context,
+            () => ref.read(profileEsimCountsProvider.future),
+          );
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -522,5 +522,6 @@
   "orderCliqMissingSupportMessage": "Hi, my order {orderNumber} doesn’t show the CliQ transfer details.",
   "profileLoggingOut": "Logging you out…",
   "notFoundTitle": "We couldn’t find this page",
-  "notFoundMessage": "The link is wrong or out of date. Taking you to the store."
+  "notFoundMessage": "The link is wrong or out of date. Taking you to the store.",
+  "refreshFailed": "We couldn’t refresh this page. Try again in a bit"
 }

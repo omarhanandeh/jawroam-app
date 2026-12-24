@@ -45,12 +45,20 @@ final storeTabProvider = NotifierProvider<StoreTabController, DestinationType>(
 
 /// Loads the Store again: the home data and the list of the [tab] shown
 /// (the Countries tab has no list of its own). Completes when both are done,
-/// for pull to refresh.
+/// and throws when either failed (after both ended), for pull to refresh:
+/// the page keeps what it shows and says the refresh failed.
 Future<void> refreshStore(WidgetRef ref, DestinationType tab) async {
   final home = ref.refresh(storeHomeProvider.future);
   final list = tab == DestinationType.country
       ? null
       : ref.refresh(storeDestinationsProvider(tab).future);
-  // A failure shows in the page; the refresh indicator only needs to stop.
-  await Future.wait<Object?>([home, ?list]).catchError((_) => const []);
+  Object? failure;
+  for (final load in [home, ?list]) {
+    try {
+      await load;
+    } catch (e) {
+      failure ??= e;
+    }
+  }
+  if (failure != null) throw failure;
 }

@@ -290,6 +290,26 @@ void main() {
     expect(find.byType(PackageCard), findsNWidgets(4));
   });
 
+  testWidgets('a failed pull to refresh keeps the packages and says so', (
+    tester,
+  ) async {
+    final (_, catalogue) = await open(tester, '/store/country/turkey');
+    final before = cards(tester);
+    catalogue.failures = 1;
+    await tester.fling(
+      find.byType(PackageCard).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(catalogue.calls, 2);
+    expect(tester.takeException(), isNull);
+    expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+    expect(find.byType(ErrorView), findsNothing);
+    expect(cards(tester), before);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
   testWidgets('an unknown slug shows the error', (tester) async {
     await open(tester, '/store/country/nowhere');
     expect(find.byType(ErrorView), findsOneWidget);

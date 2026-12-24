@@ -208,6 +208,44 @@ void main() {
       expect(find.byType(DestinationRow), findsNWidgets(6));
     });
 
+    testWidgets('a failed pull to refresh keeps the Store and says so', (
+      tester,
+    ) async {
+      final catalogue = _Catalogue();
+      await start(tester, catalogue: catalogue);
+      catalogue.homeFailures = 1;
+      await tester.fling(
+        find.byType(DestinationRow).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(catalogue.homeCalls, 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.byType(DestinationRow), findsNWidgets(6));
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+
+    testWidgets('a failed refresh of the tab’s list says so too', (
+      tester,
+    ) async {
+      final catalogue = _Catalogue();
+      await start(tester, catalogue: catalogue);
+      await tapAndSettle(tester, find.text('مناطق'));
+      catalogue.listFailures = 1;
+      await tester.fling(
+        find.byType(DestinationRow).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+
     testWidgets('popular rows open the country page', (tester) async {
       final (app, _) = await start(tester);
       await tapAndSettle(tester, find.text('تركيا'));

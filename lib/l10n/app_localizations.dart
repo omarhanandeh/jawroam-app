@@ -3235,6 +3235,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرابط غلط أو قديم. رح نرجّعك للمتجر.'**
   String get notFoundMessage;
+
+  /// Toast when pull to refresh fails on a page without its own message; what was on screen stays.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نحدّث الصفحة، جرّب كمان شوي'**
+  String get refreshFailed;
 }
 
 class _AppLocalizationsDelegate

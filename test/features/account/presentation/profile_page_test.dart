@@ -161,6 +161,28 @@ void main() {
     expect(tester.widget<MenuTile>(tile('طلباتي')).badgeCount, isNull);
   });
 
+  testWidgets('a failed pull to refresh keeps the page and says so', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository(
+      meAnswers: [
+        for (var i = 0; i < 2; i++)
+          Me(
+            user: user,
+            esims: const EsimCounts(total: 11, awaitingPayment: 1),
+          ),
+        const ApiException(errorCode: ApiErrorCode.networkError),
+      ],
+    );
+    await open(tester, repo: repo);
+    await tester.fling(find.text('Omar Ali'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.text('ما قدرنا نحدّث الصفحة، جرّب كمان شوي'), findsOneWidget);
+    expect(find.text('Omar Ali'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
   testWidgets('/auth/me refreshes the cached user', (tester) async {
     final app = await open(
       tester,

@@ -255,6 +255,32 @@ void main() {
       expect(queries, ['uae', '']);
     });
 
+    testWidgets('cleared from outside, the same query is reported again', (
+      tester,
+    ) async {
+      final queries = <String>[];
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await pumpWidgetInApp(
+        tester,
+        child: _wrap(
+          SearchField(onChanged: queries.add, controller: controller),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'iphone');
+      await tester.pump(SearchField.defaultDebounce);
+      expect(queries, ['iphone']);
+
+      // The owner clears its controller: reported at once, like the button.
+      controller.clear();
+      await tester.pump();
+      expect(queries, ['iphone', '']);
+
+      await tester.enterText(find.byType(TextField), 'iphone');
+      await tester.pump(SearchField.defaultDebounce);
+      expect(queries, ['iphone', '', 'iphone']);
+    });
+
     testWidgets('submit reports without waiting', (tester) async {
       final queries = <String>[];
       final submitted = <String>[];

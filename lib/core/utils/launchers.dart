@@ -40,12 +40,20 @@ Future<bool> openWhatsApp(
 
 /// [whatsappUrl] with `?text=` set to [message], or `null` when the URL is
 /// missing or invalid. A blank [message] adds nothing.
+///
+/// Spaces are written `%20`, never `+`: WhatsApp on iOS can show a `+` as
+/// it is.
 Uri? whatsappUri(String? whatsappUrl, {String? message}) {
   final uri = _parse(whatsappUrl);
   if (uri == null) return null;
   final text = message?.trim();
   if (text == null || text.isEmpty) return uri;
-  return uri.replace(queryParameters: {...uri.queryParameters, 'text': text});
+  final query = {...uri.queryParameters, 'text': text}.entries
+      .map(
+        (e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+      )
+      .join('&');
+  return uri.replace(query: query);
 }
 
 /// [url] as an absolute URI (with a host for `http`/`https`), or `null`.
