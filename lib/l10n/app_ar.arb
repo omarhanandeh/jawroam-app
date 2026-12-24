@@ -192,15 +192,15 @@
   "@splashTagline": {
     "description": "Tagline under the logo on Splash (00)."
   },
-  "updateRequiredTitle": "يلزم تحديث التطبيق",
+  "updateRequiredTitle": "لازم تحدّث التطبيق",
   "@updateRequiredTitle": {
     "description": "Title of the update-required screen."
   },
-  "updateRequiredSubtitle": "هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.",
+  "updateRequiredSubtitle": "هالنسخة ما عادت شغّالة. حدّث جوروم من المتجر عشان تكمّل.",
   "@updateRequiredSubtitle": {
     "description": "Subtitle of the update-required screen."
   },
-  "updateRequiredAction": "تحديث التطبيق",
+  "updateRequiredAction": "حدّث التطبيق",
   "@updateRequiredAction": {
     "description": "Button that opens the app's store page."
   },
@@ -1197,7 +1197,7 @@
   "@checkoutEsimConfirmWhat": {
     "description": "Link after the eSIM checkbox on checkout; opens the device check (09)."
   },
-  "checkoutEsimSheetTitle": "تأكد إنه جوالك بيدعم eSIM",
+  "checkoutEsimSheetTitle": "تأكد إنه موبايلك بيدعم eSIM",
   "@checkoutEsimSheetTitle": {
     "description": "Sheet on checkout when Pay now is tapped with the eSIM box unticked: title."
   },
@@ -1205,11 +1205,11 @@
   "@checkoutEsimSheetBody": {
     "description": "Sheet on checkout when Pay now is tapped with the eSIM box unticked: the one line under the title."
   },
-  "checkoutEsimSheetConfirm": "جوالي بيدعم، كمّل الدفع",
+  "checkoutEsimSheetConfirm": "موبايلي بيدعم، كمّل الدفع",
   "@checkoutEsimSheetConfirm": {
     "description": "Primary button of that sheet: ticks the eSIM box and pays."
   },
-  "checkoutEsimSheetCheck": "افحص جوالي",
+  "checkoutEsimSheetCheck": "افحص موبايلي",
   "@checkoutEsimSheetCheck": {
     "description": "Secondary button of that sheet: opens the device check (09)."
   },

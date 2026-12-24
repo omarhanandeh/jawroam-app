@@ -162,14 +162,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashTagline => 'إنترنت معك وين ما تسافر';
 
   @override
-  String get updateRequiredTitle => 'يلزم تحديث التطبيق';
+  String get updateRequiredTitle => 'لازم تحدّث التطبيق';
 
   @override
   String get updateRequiredSubtitle =>
-      'هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.';
+      'هالنسخة ما عادت شغّالة. حدّث جوروم من المتجر عشان تكمّل.';
 
   @override
-  String get updateRequiredAction => 'تحديث التطبيق';
+  String get updateRequiredAction => 'حدّث التطبيق';
 
   @override
   String get updateRequiredStoreFailed =>
@@ -935,17 +935,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutEsimConfirmWhat => 'شو يعني؟';
 
   @override
-  String get checkoutEsimSheetTitle => 'تأكد إنه جوالك بيدعم eSIM';
+  String get checkoutEsimSheetTitle => 'تأكد إنه موبايلك بيدعم eSIM';
 
   @override
   String get checkoutEsimSheetBody =>
       'الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.';
 
   @override
-  String get checkoutEsimSheetConfirm => 'جوالي بيدعم، كمّل الدفع';
+  String get checkoutEsimSheetConfirm => 'موبايلي بيدعم، كمّل الدفع';
 
   @override
-  String get checkoutEsimSheetCheck => 'افحص جوالي';
+  String get checkoutEsimSheetCheck => 'افحص موبايلي';
 
   @override
   String get checkoutTitle => 'الدفع';

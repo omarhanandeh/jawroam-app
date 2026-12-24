@@ -509,8 +509,8 @@ class _LoadError extends StatelessWidget {
 final _esimSheetOpen = Expando<bool>();
 
 /// "ادفع الآن": pays when "جهازي بيدعم eSIM" is ticked; otherwise asks in
-/// the sheet first. "جوالي بيدعم، كمّل الدفع" ticks the box and pays, "افحص
-/// جوالي" opens the device check (a check that comes back supported ticks
+/// the sheet first. "موبايلي بيدعم، كمّل الدفع" ticks the box and pays, "افحص
+/// موبايلي" opens the device check (a check that comes back supported ticks
 /// the box, as the customer hasn't answered). The failure card's retry runs
 /// it too.
 Future<void> _pay(

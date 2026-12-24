@@ -194,8 +194,8 @@ void main() {
 
       expect(app.location, '/update-required');
       expect(find.byType(UpdateRequiredPage), findsOneWidget);
-      expect(find.text('يلزم تحديث التطبيق'), findsOneWidget);
-      expect(find.text('تحديث التطبيق'), findsOneWidget);
+      expect(find.text('لازم تحدّث التطبيق'), findsOneWidget);
+      expect(find.text('حدّث التطبيق'), findsOneWidget);
 
       // Nothing else opens any more.
       await app.go('/store');
@@ -224,7 +224,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(app.location, '/update-required');
-      expect(find.text('تحديث التطبيق'), findsOneWidget);
+      expect(find.text('حدّث التطبيق'), findsOneWidget);
     });
   });
 
@@ -439,9 +439,9 @@ void main() {
         locale: const Locale('ar'),
         launcher: (uri, mode) async => true,
       );
-      expect(find.text('يلزم تحديث التطبيق'), findsOneWidget);
+      expect(find.text('لازم تحدّث التطبيق'), findsOneWidget);
       expect(
-        Directionality.of(tester.element(find.text('يلزم تحديث التطبيق'))),
+        Directionality.of(tester.element(find.text('لازم تحدّث التطبيق'))),
         TextDirection.rtl,
       );
     });

@@ -347,19 +347,19 @@ abstract class AppLocalizations {
   /// Title of the update-required screen.
   ///
   /// In ar, this message translates to:
-  /// **'يلزم تحديث التطبيق'**
+  /// **'لازم تحدّث التطبيق'**
   String get updateRequiredTitle;
 
   /// Subtitle of the update-required screen.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الإصدار لم يعد مدعوماً. حدّث جوروم من المتجر لتكمل استخدامه.'**
+  /// **'هالنسخة ما عادت شغّالة. حدّث جوروم من المتجر عشان تكمّل.'**
   String get updateRequiredSubtitle;
 
   /// Button that opens the app's store page.
   ///
   /// In ar, this message translates to:
-  /// **'تحديث التطبيق'**
+  /// **'حدّث التطبيق'**
   String get updateRequiredAction;
 
   /// Toast when the store page could not be opened.
@@ -1529,7 +1529,7 @@ abstract class AppLocalizations {
   /// Sheet on checkout when Pay now is tapped with the eSIM box unticked: title.
   ///
   /// In ar, this message translates to:
-  /// **'تأكد إنه جوالك بيدعم eSIM'**
+  /// **'تأكد إنه موبايلك بيدعم eSIM'**
   String get checkoutEsimSheetTitle;
 
   /// Sheet on checkout when Pay now is tapped with the eSIM box unticked: the one line under the title.
@@ -1541,13 +1541,13 @@ abstract class AppLocalizations {
   /// Primary button of that sheet: ticks the eSIM box and pays.
   ///
   /// In ar, this message translates to:
-  /// **'جوالي بيدعم، كمّل الدفع'**
+  /// **'موبايلي بيدعم، كمّل الدفع'**
   String get checkoutEsimSheetConfirm;
 
   /// Secondary button of that sheet: opens the device check (09).
   ///
   /// In ar, this message translates to:
-  /// **'افحص جوالي'**
+  /// **'افحص موبايلي'**
   String get checkoutEsimSheetCheck;
 
   /// Checkout (04) top bar.

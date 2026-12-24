@@ -2,9 +2,9 @@
 // (decided 2026-12-24). No Stitch frame: built from the app sheet and
 // buttons, like the push sheet of 06.
 //
-// The title "تأكد إنه جوالك بيدعم eSIM", one line, the 04a warning when this
-// phone's check says unsupported, then "جوالي بيدعم، كمّل الدفع" (ticks the
-// box and pays) and the outlined "افحص جوالي" (opens the device check).
+// The title "تأكد إنه موبايلك بيدعم eSIM", one line, the 04a warning when this
+// phone's check says unsupported, then "موبايلي بيدعم، كمّل الدفع" (ticks the
+// box and pays) and the outlined "افحص موبايلي" (opens the device check).
 // Closing the sheet does neither.
 
 import 'package:flutter/material.dart';
@@ -20,10 +20,10 @@ import '../../../device_check/domain/compat_state.dart';
 
 /// What the customer chose in the sheet.
 enum EsimConfirmChoice {
-  /// "جوالي بيدعم، كمّل الدفع".
+  /// "موبايلي بيدعم، كمّل الدفع".
   confirm,
 
-  /// "افحص جوالي".
+  /// "افحص موبايلي".
   checkPhone,
 }
 

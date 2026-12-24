@@ -443,7 +443,7 @@ void main() {
       );
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
-      expect(find.text('تأكد إنه جوالك بيدعم eSIM'), findsOneWidget);
+      expect(find.text('تأكد إنه موبايلك بيدعم eSIM'), findsOneWidget);
       expect(
         find.text('الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.'),
         findsOneWidget,
@@ -458,7 +458,7 @@ void main() {
       );
       expect(checkout.orders, 0);
 
-      await tester.tap(find.text('جوالي بيدعم، كمّل الدفع'));
+      await tester.tap(find.text('موبايلي بيدعم، كمّل الدفع'));
       await tester.pumpAndSettle();
       expect(esimBox(tester).value, isTrue);
       expect(checkout.orders, 1);
@@ -538,7 +538,7 @@ void main() {
       );
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('افحص جوالي'));
+      await tester.tap(find.text('افحص موبايلي'));
       await tester.pumpAndSettle();
       expect(find.byType(DeviceCheckPage), findsOneWidget);
       expect(checkout.orders, 0);
@@ -1162,7 +1162,7 @@ void main() {
       expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsOneWidget);
       expect(checkout.orders, 1);
 
-      await tester.tap(find.text('جوالي بيدعم، كمّل الدفع'));
+      await tester.tap(find.text('موبايلي بيدعم، كمّل الدفع'));
       await tester.pumpAndSettle();
       expect(checkout.orders, 2);
       expect(cta(tester).label, 'إتمام الطلب');
