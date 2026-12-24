@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -28,6 +29,7 @@ class SearchField extends StatefulWidget {
     this.debounce = defaultDebounce,
     this.height = AppSpacing.minTouchTarget,
     this.autofocus = false,
+    this.maxLength,
   }) : onTap = null;
 
   /// A field that only opens the search: no keyboard, no text, announced as
@@ -42,7 +44,8 @@ class SearchField extends StatefulWidget {
        focusNode = null,
        onSubmitted = null,
        debounce = defaultDebounce,
-       autofocus = false;
+       autofocus = false,
+       maxLength = null;
 
   /// The pause after the last keystroke before [onChanged] runs.
   static const Duration defaultDebounce = Duration(milliseconds: 300);
@@ -64,6 +67,10 @@ class SearchField extends StatefulWidget {
   /// 48 by default; 56 for the Store header (01).
   final double height;
   final bool autofocus;
+
+  /// The most characters the field takes; typing and pasting stop there.
+  /// No limit when `null`.
+  final int? maxLength;
 
   @override
   State<SearchField> createState() => _SearchFieldState();
@@ -155,6 +162,10 @@ class _SearchFieldState extends State<SearchField> {
         canRequestFocus: onTap == null,
         enableInteractiveSelection: onTap == null,
         textInputAction: TextInputAction.search,
+        inputFormatters: [
+          if (widget.maxLength != null)
+            LengthLimitingTextInputFormatter(widget.maxLength),
+        ],
         onChanged: _scheduleReport,
         onSubmitted: (value) {
           _report(value);

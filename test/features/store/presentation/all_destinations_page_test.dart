@@ -121,6 +121,15 @@ void main() {
     });
   });
 
+  test('capDestinationSearch cuts at 50 code points', () {
+    expect(capDestinationSearch('turkey'), 'turkey');
+    expect(capDestinationSearch('a' * 50), 'a' * 50);
+    expect(capDestinationSearch('ت' * 80), 'ت' * 50);
+    // Counted as the server does, not in UTF-16 units; no half emoji.
+    expect(capDestinationSearch('😀' * 60), '😀' * 50);
+    expect(capDestinationSearch('${'a' * 49} bcd'), 'a' * 49);
+  });
+
   group('All destinations (01.1)', () {
     testWidgets('opens on Countries with every country and a count line', (
       tester,
@@ -195,6 +204,19 @@ void main() {
 
       await search(tester, '');
       expect(find.byType(DestinationRow), findsNWidgets(6));
+    });
+
+    testWidgets('a long paste is cut to the API’s 50 characters', (
+      tester,
+    ) async {
+      final (_, repo) = await open(tester, '/store/destinations');
+      await search(tester, 'تركيا ' * 40);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text.characters.length, 50);
+      final sent = repo.calls.last.$2!;
+      expect(sent.runes.length, lessThanOrEqualTo(50));
+      expect(sent, startsWith('تركيا تركيا'));
+      expect(find.byType(ErrorView), findsNothing);
     });
 
     testWidgets('no results links to the other tabs and keeps the search', (

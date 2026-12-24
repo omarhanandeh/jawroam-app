@@ -15,6 +15,17 @@ import '../domain/destination.dart';
 /// One request of 01.1: the tab's type and the trimmed search ('' for none).
 typedef DestinationQuery = ({DestinationType type, String search});
 
+/// The longest `search` the API takes (API.md §3.3); a longer one is a 422.
+const int destinationSearchMaxLength = 50;
+
+/// [search] cut to [destinationSearchMaxLength] characters, as the server
+/// counts them (code points).
+String capDestinationSearch(String search) {
+  final runes = search.runes;
+  if (runes.length <= destinationSearchMaxLength) return search;
+  return String.fromCharCodes(runes.take(destinationSearchMaxLength)).trim();
+}
+
 /// `GET /destinations?type=&search=`. Disposed when no longer shown, so old
 /// searches don't pile up.
 final allDestinationsProvider = FutureProvider.autoDispose

@@ -111,7 +111,9 @@ class _AllDestinationsPageState extends ConsumerState<AllDestinationsPage> {
               hint: t.allDestinationsSearchHint,
               focusNode: _searchFocus,
               autofocus: widget.args.focusSearch,
-              onChanged: (query) => setState(() => _search = query),
+              maxLength: destinationSearchMaxLength,
+              onChanged: (query) =>
+                  setState(() => _search = capDestinationSearch(query)),
             ),
           ),
           UnderlineTabs(

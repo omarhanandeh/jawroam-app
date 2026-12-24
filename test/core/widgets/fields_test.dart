@@ -281,6 +281,18 @@ void main() {
       expect(queries, ['iphone', '', 'iphone']);
     });
 
+    testWidgets('maxLength stops typing and pasting there', (tester) async {
+      final queries = <String>[];
+      await pumpWidgetInApp(
+        tester,
+        child: _wrap(SearchField(onChanged: queries.add, maxLength: 5)),
+      );
+      await tester.enterText(find.byType(TextField), 'istanbul');
+      await tester.pump(SearchField.defaultDebounce);
+      expect(queries, ['istan']);
+      expect(find.text('istan'), findsOneWidget);
+    });
+
     testWidgets('submit reports without waiting', (tester) async {
       final queries = <String>[];
       final submitted = <String>[];
