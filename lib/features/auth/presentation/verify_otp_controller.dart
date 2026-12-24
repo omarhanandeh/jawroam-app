@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_provider.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../data/auth_repository.dart';
 import '../domain/auth_result.dart';
 import '../domain/otp.dart';
@@ -145,7 +146,13 @@ class VerifyOtpController extends Notifier<VerifyOtpState> {
   /// `POST /auth/otp/verify` with [code]. For sign-up the kept draft is sent
   /// with it; without a challenge (or, for sign-up, a draft) it returns
   /// [VerifyCodeGone] without calling the API.
-  Future<VerifyOutcome> verify(String code) async {
+  ///
+  /// The controller stays alive until the answer is in, so an account the
+  /// server created is always signed in, even if the page is gone.
+  Future<VerifyOutcome> verify(String code) =>
+      ref.keepAliveDuring(() => _verify(code));
+
+  Future<VerifyOutcome> _verify(String code) async {
     if (state.busy || state.needsNewCode) return const VerifyNotDone();
     final challenge = ref.read(otpChallengeProvider);
     final signUp = ref.read(registrationDraftProvider);
@@ -232,7 +239,10 @@ class VerifyOtpController extends Notifier<VerifyOtpState> {
   /// Sends a new code, by [channel] or by the channel the user picked last.
   /// Returns the new challenge, or `null` when the send failed (the state
   /// says why).
-  Future<OtpChallenge?> resend({OtpChannel? channel}) async {
+  Future<OtpChallenge?> resend({OtpChannel? channel}) =>
+      ref.keepAliveDuring(() => _resend(channel));
+
+  Future<OtpChallenge?> _resend(OtpChannel? channel) async {
     final challenge = ref.read(otpChallengeProvider);
     if (state.busy || challenge == null) return null;
     final use = channel ?? challenge.requestedChannel;

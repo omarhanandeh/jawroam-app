@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../data/auth_repository.dart';
 import '../domain/otp.dart';
 import 'register_controller.dart';
@@ -155,9 +156,13 @@ sealed class OtpSendOutcome {
 
 /// The code was sent; [challenge] is kept in [otpChallengeProvider].
 class OtpSent extends OtpSendOutcome {
-  const OtpSent(this.challenge);
+  const OtpSent(this.challenge, {this.reused = false});
 
   final OtpChallenge challenge;
+
+  /// No new code was sent: [challenge] is the one sent earlier, which can
+  /// still be typed ([reusableChallenge]).
+  final bool reused;
 }
 
 /// Sign-up only: someone registered the phone since 10.1 checked it
@@ -207,7 +212,14 @@ class OtpSendController extends Notifier<OtpSendState> {
 
   /// `POST /auth/otp/send` with the chosen channel. Does nothing while a
   /// send is in flight or sending is limited.
-  Future<OtpSendOutcome> send() async {
+  ///
+  /// The controller stays alive until the answer is in: a code sent while
+  /// the sheet was being closed is still kept in [otpChallengeProvider], so
+  /// the form's next submit opens 10.1.2 for it instead of asking for
+  /// another ([reusableChallenge]).
+  Future<OtpSendOutcome> send() => ref.keepAliveDuring(_send);
+
+  Future<OtpSendOutcome> _send() async {
     if (!state.canSend) return const OtpNotSent();
     final channel = state.channel;
     state = OtpSendState(channel: channel, sending: true);
@@ -267,6 +279,30 @@ class OtpSendController extends Notifier<OtpSendState> {
     }
   }
 }
+
+/// The code already sent for [request], if it can still be typed at [now]:
+/// same purpose and phone, and not expired (with [reuseMargin] to spare).
+/// The form then opens 10.1.2 for it instead of sending another: a code
+/// stays usable after going back to the form (API.md §4.3), and each new
+/// one counts towards the 60 s cooldown and the four sends an hour.
+OtpChallenge? reusableChallenge(
+  OtpChallenge? challenge,
+  OtpSendRequest request,
+  DateTime now,
+) {
+  if (challenge == null ||
+      challenge.purpose != request.purpose ||
+      challenge.phone != request.phone) {
+    return null;
+  }
+  final expires = challenge.sentAt.add(
+    Duration(seconds: challenge.result.expiresIn),
+  );
+  return now.isBefore(expires.subtract(reuseMargin)) ? challenge : null;
+}
+
+/// How long a code must still be valid to be offered again: time to type it.
+const Duration reuseMargin = Duration(seconds: 30);
 
 /// One sheet's controller, disposed with the sheet.
 final otpSendControllerProvider = NotifierProvider.autoDispose

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../data/auth_repository.dart';
 import '../domain/otp.dart';
 import '../domain/registration.dart';
@@ -154,7 +155,10 @@ class RegisterController extends Notifier<RegisterState> {
   /// Checks [draft] with the server. On success keeps it (with the server's
   /// phone) in [registrationDraftProvider] and returns it; on failure shows
   /// the errors and returns `null`. Does nothing while a check is in flight.
-  Future<SignUpDraft?> submit(RegistrationDraft draft) async {
+  Future<SignUpDraft?> submit(RegistrationDraft draft) =>
+      ref.keepAliveDuring(() => _submit(draft));
+
+  Future<SignUpDraft?> _submit(RegistrationDraft draft) async {
     if (state.submitting) return null;
     state = const RegisterState(submitting: true);
     // Keep the draft provider alive across the call, even if the page

@@ -46,6 +46,24 @@ Future<OtpSendOutcome?> showOtpMethodSheet(
   child: OtpMethodSheet(request: request),
 );
 
+/// [OtpSent] for the code already sent for [request] when it can still be
+/// typed ([reusableChallenge]): the user went back from 10.1.2 to the form
+/// and submitted it again, and the same code still works (API.md §4.3).
+/// Otherwise opens the sheet ([showOtpMethodSheet]) to send one.
+Future<OtpSendOutcome?> sendOrReuseOtp(
+  BuildContext context,
+  OtpSendRequest request,
+) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final kept = reusableChallenge(
+    container.read(otpChallengeProvider),
+    request,
+    container.read(otpClockProvider)(),
+  );
+  if (kept != null) return OtpSent(kept, reused: true);
+  return showOtpMethodSheet(context, request);
+}
+
 /// Sign-up's `onChecked` (T-2.6): opens the sheet for [draft], then 10.1.2
 /// once the code is sent. A phone taken meanwhile goes back to the form
 /// with the error on the phone field. Returns [SignUpReturn.editPhone] when
@@ -56,14 +74,16 @@ Future<SignUpReturn?> openSignUpOtpSheet(
   SignUpDraft draft, {
   String? from,
 }) async {
-  final outcome = await showOtpMethodSheet(
-    context,
-    OtpSendRequest.signUp(draft),
-  );
+  final outcome = await sendOrReuseOtp(context, OtpSendRequest.signUp(draft));
   if (!context.mounted) return null;
   switch (outcome) {
-    case OtpSent(:final challenge):
-      final back = await openVerifyOtp(context, challenge, from: from);
+    case OtpSent(:final challenge, :final reused):
+      final back = await openVerifyOtp(
+        context,
+        challenge,
+        from: from,
+        reused: reused,
+      );
       if (back == VerifyReturn.editPhone) return SignUpReturn.editPhone;
     case OtpPhoneTaken(:final error):
       ProviderScope.containerOf(
@@ -79,14 +99,16 @@ Future<SignUpReturn?> openSignUpOtpSheet(
 }
 
 /// Opens 10.1.2 for [challenge], first telling the user when the server
-/// sent SMS instead of the WhatsApp they picked. Completes with what 10.1.2
+/// sent SMS instead of the WhatsApp they picked (not for a [reused] code). Completes with what 10.1.2
 /// pops ([VerifyReturn.editPhone] after "تعديل").
 Future<VerifyReturn?> openVerifyOtp(
   BuildContext context,
   OtpChallenge challenge, {
   String? from,
+  bool reused = false,
 }) {
-  if (challenge.fellBackToSms) {
+  // A reused code was announced when it was sent.
+  if (challenge.fellBackToSms && !reused) {
     AppToast.show(
       context,
       AppLocalizations.of(context)!.otpSentBySms,
@@ -166,40 +188,45 @@ class _OtpMethodSheetState extends ConsumerState<OtpMethodSheet> {
       _ => null,
     };
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _PhoneLine(
-          phone: widget.request.phone,
-          onEdit: () => Navigator.of(context).pop(const OtpEditPhone()),
-        ),
-        // The row is 48px for the "Edit" tap target, 12px taller than the
-        // chip: 8px more makes the frame's 20px gap under the chip.
-        const SizedBox(height: AppSpacing.sm),
-        for (final (i, channel) in widget.request.channels.indexed) ...[
-          if (i > 0) const SizedBox(height: 12),
-          _ChannelCard(
-            channel: channel,
-            selected: state.channel == channel,
-            onTap: state.sending ? null : () => _controller.select(channel),
+    // Back and the scrim wait for a send in flight: its code would arrive
+    // with no screen to type it on.
+    return PopScope(
+      canPop: !state.sending,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PhoneLine(
+            phone: widget.request.phone,
+            onEdit: () => Navigator.of(context).pop(const OtpEditPhone()),
+          ),
+          // The row is 48px for the "Edit" tap target, 12px taller than the
+          // chip: 8px more makes the frame's 20px gap under the chip.
+          const SizedBox(height: AppSpacing.sm),
+          for (final (i, channel) in widget.request.channels.indexed) ...[
+            if (i > 0) const SizedBox(height: 12),
+            _ChannelCard(
+              channel: channel,
+              selected: state.channel == channel,
+              onTap: state.sending ? null : () => _controller.select(channel),
+            ),
+          ],
+          if (notice != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            notice,
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: AppSpacing.xl),
+          AppButton.primary(
+            label: t.otpSendCode,
+            trailingIcon: Symbols.arrow_forward,
+            mirrorIconsInRtl: true,
+            expand: true,
+            loading: state.sending,
+            onPressed: state.canSend ? _send : null,
           ),
         ],
-        if (notice != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          notice,
-          const SizedBox(height: 12),
-        ] else
-          const SizedBox(height: AppSpacing.xl),
-        AppButton.primary(
-          label: t.otpSendCode,
-          trailingIcon: Symbols.arrow_forward,
-          mirrorIconsInRtl: true,
-          expand: true,
-          loading: state.sending,
-          onPressed: state.canSend ? _send : null,
-        ),
-      ],
+      ),
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_provider.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../../auth/domain/otp.dart' show AuthErrorCode;
 import '../../auth/presentation/login_controller.dart' show LoginLocked;
 import '../data/account_repository.dart';
@@ -77,7 +78,13 @@ class DeleteAccountController extends Notifier<DeleteAccountState> {
   /// Deletes the account with [password]. On success the session is
   /// cleared on this device (the server already deleted every token, so
   /// there's no logout call). Does nothing while a request is in flight.
-  Future<void> submit(String password) async {
+  ///
+  /// The controller stays alive until the answer is in, so a deleted
+  /// account is always signed out here.
+  Future<void> submit(String password) =>
+      ref.keepAliveDuring(() => _submit(password));
+
+  Future<void> _submit(String password) async {
     if (state.submitting || state.deleted) return;
     state = const DeleteAccountState(submitting: true);
     try {

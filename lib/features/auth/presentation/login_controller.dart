@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_provider.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../data/auth_repository.dart';
 import '../domain/otp.dart';
 
@@ -112,7 +113,16 @@ class LoginController extends Notifier<LoginState> {
 
   /// Logs in with [phone] (E.164) and [password]. Returns whether it
   /// signed in. Does nothing while a login is in flight.
-  Future<bool> submit({required String phone, required String password}) async {
+  ///
+  /// The controller stays alive until the answer is in, so a token the
+  /// server issued is always kept, even if the page is gone.
+  Future<bool> submit({required String phone, required String password}) =>
+      ref.keepAliveDuring(() => _submit(phone: phone, password: password));
+
+  Future<bool> _submit({
+    required String phone,
+    required String password,
+  }) async {
     if (state.submitting) return false;
     state = const LoginState(submitting: true);
     try {

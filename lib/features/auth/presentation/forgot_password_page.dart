@@ -75,17 +75,18 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     FocusScope.of(context).unfocus();
     setState(() => _opening = true);
     try {
-      final outcome = await showOtpMethodSheet(
+      final outcome = await sendOrReuseOtp(
         context,
         OtpSendRequest.reset(phone),
       );
       if (!mounted) return;
       switch (outcome) {
-        case OtpSent(:final challenge):
+        case OtpSent(:final challenge, :final reused):
           final back = await openVerifyOtp(
             context,
             challenge,
             from: widget.from,
+            reused: reused,
           );
           if (back == VerifyReturn.editPhone && mounted) _focusPhone();
         case OtpEditPhone():

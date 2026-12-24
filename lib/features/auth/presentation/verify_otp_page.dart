@@ -230,89 +230,96 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
         !state.needsNewCode;
     final now = ref.watch(otpClockProvider)();
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      extendBodyBehindAppBar: true,
-      appBar: AppTopBar(
-        frosted: true,
-        showBack: true,
-        actions: const [LanguagePill()],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenMargin,
-            AppSpacing.sm,
-            AppSpacing.screenMargin,
-            32,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: challenge == null
-                  ? const SizedBox.shrink()
-                  : _VerifyCard(
-                      children: [
-                        if (state.failure case final failure?) ...[
-                          AuthNotice.error(_failureText(t, failure)),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        const _LockTile(),
-                        const SizedBox(height: AppSpacing.lg),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            t.verifyTitle,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.headlineLg.copyWith(
-                              color: colors.textPrimary,
+    // No way back while the code is being checked: for sign-up that call
+    // creates the account, and leaving would drop the user on the form
+    // with the account already made.
+    return PopScope(
+      canPop: !state.verifying,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        extendBodyBehindAppBar: true,
+        appBar: AppTopBar(
+          frosted: true,
+          showBack: true,
+          onBack: state.verifying ? () {} : _back,
+          actions: const [LanguagePill()],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenMargin,
+              AppSpacing.sm,
+              AppSpacing.screenMargin,
+              32,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: challenge == null
+                    ? const SizedBox.shrink()
+                    : _VerifyCard(
+                        children: [
+                          if (state.failure case final failure?) ...[
+                            AuthNotice.error(_failureText(t, failure)),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                          const _LockTile(),
+                          const SizedBox(height: AppSpacing.lg),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              t.verifyTitle,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.headlineLg.copyWith(
+                                color: colors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        _SentLine(channel: challenge.channel),
-                        const SizedBox(height: AppSpacing.md),
-                        _PhonePill(
-                          phone: challenge.phone,
-                          onEdit: state.busy
-                              ? null
-                              : () => _back(VerifyReturn.editPhone),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        OtpInput(
-                          controller: _code,
-                          focusNode: _codeFocus,
-                          autofocus: true,
-                          enabled: !state.verifying,
-                          errorText: _codeErrorText(t, state),
-                          onChanged: _codeChanged,
-                          onCompleted: (_) => setState(() {}),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        ResendTimer(
-                          seconds: challenge.result.resendCooldown,
-                          sentAt: challenge.sentAt,
-                          busy: state.busy || state.resendLimit != null,
-                          onResend: () => _resend(),
-                          onSendSms: challenge.channel == OtpChannel.whatsapp
-                              ? () => _resend(channel: OtpChannel.sms)
-                              : null,
-                        ),
-                        if (state.resendLimit case final limit?) ...[
-                          const SizedBox(height: 12),
-                          AuthNotice.warning(_limitText(t, limit, now)),
+                          const SizedBox(height: AppSpacing.sm),
+                          _SentLine(channel: challenge.channel),
+                          const SizedBox(height: AppSpacing.md),
+                          _PhonePill(
+                            phone: challenge.phone,
+                            onEdit: state.busy
+                                ? null
+                                : () => _back(VerifyReturn.editPhone),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          OtpInput(
+                            controller: _code,
+                            focusNode: _codeFocus,
+                            autofocus: true,
+                            enabled: !state.verifying,
+                            errorText: _codeErrorText(t, state),
+                            onChanged: _codeChanged,
+                            onCompleted: (_) => setState(() {}),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ResendTimer(
+                            seconds: challenge.result.resendCooldown,
+                            sentAt: challenge.sentAt,
+                            busy: state.busy || state.resendLimit != null,
+                            onResend: () => _resend(),
+                            onSendSms: challenge.channel == OtpChannel.whatsapp
+                                ? () => _resend(channel: OtpChannel.sms)
+                                : null,
+                          ),
+                          if (state.resendLimit case final limit?) ...[
+                            const SizedBox(height: 12),
+                            AuthNotice.warning(_limitText(t, limit, now)),
+                          ],
+                          const SizedBox(height: AppSpacing.xl),
+                          AppButton.primary(
+                            label: t.verifyConfirm,
+                            trailingIcon: Symbols.arrow_forward,
+                            mirrorIconsInRtl: true,
+                            expand: true,
+                            loading: state.verifying,
+                            onPressed: canConfirm ? _verify : null,
+                          ),
                         ],
-                        const SizedBox(height: AppSpacing.xl),
-                        AppButton.primary(
-                          label: t.verifyConfirm,
-                          trailingIcon: Symbols.arrow_forward,
-                          mirrorIconsInRtl: true,
-                          expand: true,
-                          loading: state.verifying,
-                          onPressed: canConfirm ? _verify : null,
-                        ),
-                      ],
-                    ),
+                      ),
+              ),
             ),
           ),
         ),

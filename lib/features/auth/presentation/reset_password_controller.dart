@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_provider.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../data/auth_repository.dart';
 import '../domain/otp.dart';
 import 'verify_otp_controller.dart';
@@ -61,7 +62,14 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
   /// Saves [password] with the [PasswordReset] kept by 10.1.2, then signs
   /// in. [onSaved] runs once the server accepted it, just before signing in
   /// (which leaves this page), for the page's "saved" toast.
-  Future<ResetOutcome> submit(String password, {VoidCallback? onSaved}) async {
+  ///
+  /// The controller stays alive until the answer is in: once the server
+  /// changed the password (and ended every other session), the user is
+  /// signed in here even if the page is gone.
+  Future<ResetOutcome> submit(String password, {VoidCallback? onSaved}) =>
+      ref.keepAliveDuring(() => _submit(password, onSaved));
+
+  Future<ResetOutcome> _submit(String password, VoidCallback? onSaved) async {
     final reset = ref.read(passwordResetProvider);
     if (reset == null) return const ResetTokenGone();
     if (state.submitting) return const ResetNotDone();

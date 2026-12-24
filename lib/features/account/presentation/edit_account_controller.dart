@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_provider.dart';
+import '../../../core/utils/keep_alive.dart';
 import '../../auth/domain/otp.dart' show AuthErrorCode;
 import '../../auth/presentation/login_controller.dart' show LoginLocked;
 import '../data/account_repository.dart';
@@ -79,7 +80,15 @@ class EditAccountController extends Notifier<EditAccountState> {
   /// they didn't. [currentPassword] is required by the server when [email]
   /// is sent. On success the session user and its cached copy are
   /// replaced. Does nothing while a save is in flight.
-  Future<void> save({
+  ///
+  /// The controller stays alive until the answer is in, so a saved change
+  /// always reaches the session user, even if the page is gone.
+  Future<void> save({String? name, String? email, String? currentPassword}) =>
+      ref.keepAliveDuring(
+        () => _save(name: name, email: email, currentPassword: currentPassword),
+      );
+
+  Future<void> _save({
     String? name,
     String? email,
     String? currentPassword,
