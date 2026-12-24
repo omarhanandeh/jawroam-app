@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jawroam_app/core/config/remote_app_config.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
@@ -21,6 +22,7 @@ import 'package:jawroam_app/core/widgets/order_card.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/features/esims/presentation/esims_page.dart';
+import 'package:jawroam_app/features/notifications/presentation/unread_count.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fake_orders_repository.dart';
@@ -266,6 +268,152 @@ void main() {
       );
       await settle(tester, const Duration(seconds: 2));
       expect(orders.requestedPages, [1, 1]);
+    });
+
+    group('reads the list again', () {
+      void background(WidgetTester tester) {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      }
+
+      void resume(WidgetTester tester) {
+        for (final state in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      }
+
+      testWidgets('when the tab is opened again, keeping the cards on screen', (
+        tester,
+      ) async {
+        final orders = await fake(tester);
+        final app = await open(tester, orders: orders);
+        app.router.go('/store');
+        await tester.pumpAndSettle();
+        expect(orders.requestedPages, [1]);
+
+        app.router.go('/esims');
+        await tester.pump();
+        // No skeleton: the cards stay while the list is read.
+        expect(find.byType(OrderCard), findsWidgets);
+        await settle(tester);
+        expect(orders.requestedPages, [1, 1]);
+      });
+
+      testWidgets('when its tab is tapped again', (tester) async {
+        final orders = await fake(tester);
+        await open(tester, orders: orders);
+        await tester.tap(find.text('شرائحي').last);
+        await settle(tester);
+        expect(orders.requestedPages, [1, 1]);
+      });
+
+      testWidgets('a new order shows up without a pull to refresh', (
+        tester,
+      ) async {
+        final all = await fixtureOrders(tester);
+        final orders = FakeOrdersRepository([...all.skip(1)], 20);
+        final app = await open(tester, orders: orders);
+        expect(find.textContaining('JW-20261214-0050'), findsNothing);
+        app.router.go('/store');
+        await tester.pumpAndSettle();
+
+        orders.orders.insert(0, all.first);
+        app.router.go('/esims');
+        await settle(tester);
+        expect(find.textContaining('JW-20261214-0050'), findsOneWidget);
+      });
+
+      testWidgets('when the app comes back to the foreground', (tester) async {
+        final orders = await fake(tester);
+        await open(tester, orders: orders);
+        background(tester);
+        // Not right away: a system dialog "resumes" the app too.
+        resume(tester);
+        await settle(tester);
+        expect(orders.requestedPages, [1]);
+
+        background(tester);
+        await tester.pump(const Duration(minutes: 1));
+        resume(tester);
+        await settle(tester);
+        expect(orders.requestedPages, [1, 1]);
+      });
+
+      testWidgets('when the inbox gets a new entry', (tester) async {
+        final orders = await fake(tester);
+        final app = await pumpTestApp(
+          tester,
+          store: signedIn(),
+          config: const RemoteAppConfig(
+            features: FeatureFlags(notificationsInbox: true),
+          ),
+          overrides: [ordersRepositoryProvider.overrideWithValue(orders)],
+        );
+        app.router.go('/esims');
+        await settle(tester);
+        final unread = app.container.read(unreadNotificationsProvider.notifier);
+        unread.set(2);
+        await settle(tester);
+        final before = orders.requestedPages.length;
+        // Reading entries lowers the count: nothing new to show.
+        unread.set(1);
+        await settle(tester);
+        expect(orders.requestedPages, hasLength(before));
+        unread.set(3);
+        await settle(tester);
+        expect(orders.requestedPages, hasLength(before + 1));
+      });
+
+      testWidgets('a failed read keeps the list, without a toast', (
+        tester,
+      ) async {
+        final orders = await fake(tester);
+        final app = await open(tester, orders: orders);
+        app.router.go('/store');
+        await tester.pumpAndSettle();
+        orders.nextListError = const ApiException(errorCode: 'network_error');
+        app.router.go('/esims');
+        await settle(tester);
+        expect(find.byType(OrderCard), findsWidgets);
+        expect(find.byType(ErrorView), findsNothing);
+        expect(
+          find.text('ما قدرنا نحدّث الطلبات، جرّب كمان شوي'),
+          findsNothing,
+        );
+      });
+
+      testWidgets('when an order’s details show another status than its '
+          'card', (tester) async {
+        final all = await fixtureOrders(tester);
+        final orders = FakeOrdersRepository([...all], 20);
+        final app = await open(tester, orders: orders);
+        expect(all.first.status, OrderStatus.awaitingPayment);
+        // An admin approved 1201 meanwhile: it's order 1202's state now.
+        final approved = (await tester.runAsync(
+          () => MockFixtures().data(
+            'esim_processing.json',
+            (d) => Order.fromOrderData({
+              'order': {...d['order'] as Map<String, dynamic>, 'id': 1201},
+            }),
+          ),
+        ))!;
+        orders.orders[0] = approved;
+        await tester.tap(find.text('كمّل الدفع'));
+        await settle(tester);
+        expect(orders.requestedPages, [1, 1]);
+        app.router.pop();
+        await settle(tester);
+        expect(find.text('كمّل الدفع'), findsNothing);
+      });
     });
 
     testWidgets('a failed refresh keeps the list and shows a toast', (

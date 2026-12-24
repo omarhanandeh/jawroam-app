@@ -37,6 +37,7 @@ import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_ro
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
+import 'package:jawroam_app/features/esims/presentation/esims_controller.dart';
 import 'package:jawroam_app/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -670,6 +671,25 @@ void main() {
     // Leave 06, which cancels its poll timer.
     app.router.go('/store');
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a created order makes an opened شرائحي read its list again', (
+    tester,
+  ) async {
+    final (app, checkout) = await open(
+      tester,
+      '/checkout?package_id=302&days=15&slug=turkey',
+    );
+    // The tab was opened before the purchase: its list is alive.
+    final sub = app.container.listen(esimsControllerProvider, (_, _) {});
+    addTearDown(sub.close);
+    await tester.pumpAndSettle();
+    final before = checkout.lookups.statuses.length;
+    await tester.tap(find.text('ادفع الآن'));
+    await tester.pumpAndSettle();
+    expect(cta(tester).label, 'إتمام الطلب');
+    // The whole list (no status filter), not the recovery lookup.
+    expect(checkout.lookups.statuses.sublist(before), [null]);
   });
 
   testWidgets('a load error retries', (tester) async {

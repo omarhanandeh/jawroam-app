@@ -13,6 +13,7 @@ import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 class FakeOrdersRepository implements OrdersRepository {
   FakeOrdersRepository([this.orders = const [], this.pageSize = 20]);
 
+  /// A growable list can be changed between calls.
   final List<Order> orders;
   final int pageSize;
 

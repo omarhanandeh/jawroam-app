@@ -31,6 +31,7 @@ import '../../../core/models/json_read.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/server_clock.dart';
 import '../../esims/data/orders_repository.dart';
+import '../../esims/presentation/esims_controller.dart';
 import '../data/checkout_repository.dart';
 import '../domain/checkout_options.dart';
 import '../../device_check/domain/compat_state.dart';
@@ -438,6 +439,8 @@ class CheckoutController extends Notifier<CheckoutState> {
   Order _ordered(CheckoutOptions options, Order order) {
     _maybeCreated = false;
     state = CheckoutState.ordered(options, order);
+    // شرائحي shows the new order without a pull to refresh.
+    reloadEsims(ref);
     return order;
   }
 
