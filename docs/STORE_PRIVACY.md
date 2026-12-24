@@ -10,7 +10,7 @@ Only real-API builds send anything. Mock builds and tests never start Crashlytic
 
 | Sent | Detail |
 |---|---|
-| Stack traces | Fatal Flutter errors, uncaught async errors and native crashes; non-fatals for API answers with status 5xx and for API responses the app can't read. 4xx answers (validation, not found) are not sent. |
+| Stack traces | Fatal Flutter errors, uncaught async errors and native crashes; non-fatals for API answers with status 5xx and for API responses the app can't read. 4xx answers (validation, not found) and 503 `maintenance` are not sent. |
 | App state | Custom keys `app_version`, `platform` (`android`/`ios`), `locale` (`ar`/`en`) and `route`, which is the route template such as `/esims/:id`, never the real path. Breadcrumb logs `screen <route template>`. |
 | Device metadata | What Crashlytics collects itself: device model, OS version, free memory and disk, orientation. |
 | Identifiers | The Crashlytics installation UUID, a random per-install id from Crashlytics. **The user identifier is the internal user id** (`users.id`, a number), cleared on sign-out. |

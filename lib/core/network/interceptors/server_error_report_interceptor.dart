@@ -1,7 +1,9 @@
-// Reports backend failures (HTTP 5xx) to crash reporting as non-fatals.
+// Reports backend failures (HTTP 5xx) to crash reporting as non-fatals,
+// except planned maintenance (503 `maintenance`).
 
 import 'package:dio/dio.dart';
 
+import '../api_exception.dart';
 import 'api_error_interceptor.dart';
 
 /// A failed API call with a 5xx status, as reported. Holds no request or
@@ -31,6 +33,12 @@ class ApiServerFailure implements Exception {
 /// Calls [report] for each response with a 5xx status. 4xx answers
 /// (validation, not found, rate limits…) and calls without a response
 /// (offline, timeouts) aren't reported: they aren't backend failures.
+/// Neither is 503 `maintenance` (API.md §1.2; a JSON 503 without an
+/// `error_code`, as Laravel's maintenance mode answers, counts as one):
+/// during a maintenance window every call of every phone gets it, which
+/// would bury the real issues. Any other 503 is reported:
+/// `currency_unavailable`, or a proxy's HTML page (the backend is down
+/// unplanned).
 ///
 /// Runs after [ApiErrorInterceptor]. The stack trace is the one where the
 /// request was made, so each endpoint's repository method gets its own
@@ -44,7 +52,9 @@ class ServerErrorReportInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final e = err.apiException;
     final status = e.statusCode;
-    if (status != null && status >= 500 && status < 600) {
+    final maintenance =
+        status == 503 && e.errorCode == ApiErrorCode.maintenance;
+    if (status != null && status >= 500 && status < 600 && !maintenance) {
       final options = err.requestOptions;
       report(
         ApiServerFailure(

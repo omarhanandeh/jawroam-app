@@ -49,17 +49,34 @@ void main() {
     expect(stack.toString(), contains('server_error_report_test.dart'));
   });
 
-  test('a 503 and an HTML 502 are reported too', () async {
+  test('503 maintenance is not reported, with or without its code', () async {
     adapter
       ..reply(503, errorBody('maintenance'))
-      ..reply(502, '<html>Bad gateway</html>');
+      // Laravel's own maintenance answer.
+      ..reply(503, {'message': 'Service Unavailable'});
     final client = dio();
     await call(client, '/home');
-    await call(client, '/home');
+    await call(client, '/orders/12345');
+    expect(reported, isEmpty);
+  });
 
-    expect(reported.map((r) => r.$1.statusCode), [503, 502]);
+  test('other 5xx stay reported: other 503s, an HTML 502, a 504', () async {
+    adapter
+      ..reply(503, errorBody('currency_unavailable'))
+      ..reply(503, '<html>No server is available</html>')
+      ..reply(502, '<html>Bad gateway</html>')
+      ..reply(504, errorBody('server_error'));
+    final client = dio();
+    await call(client, '/orders');
+    for (var i = 0; i < 3; i++) {
+      await call(client, '/home');
+    }
+
+    expect(reported.map((r) => r.$1.statusCode), [503, 503, 502, 504]);
     expect(reported.map((r) => r.$1.errorCode), [
-      'maintenance',
+      'currency_unavailable',
+      'server_error',
+      'server_error',
       'server_error',
     ]);
   });
