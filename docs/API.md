@@ -180,10 +180,25 @@ These named limiters are defined in `RouteServiceProvider`:
 |---|---|---|
 | `mobile` | 120 / min per token or IP | Every endpoint, by default |
 | `mobile-auth` | 20 / min per IP | login, register, `otp/*`, reset-password |
-| `mobile-register` | 5 / hour per IP | register |
+| `mobile-register` | 20 / hour per IP | register |
 | `mobile-checkout` | 10 / min per user | `POST /orders` |
 
+**Per token** means a real Sanctum token: one that exists and hasn't expired. A bearer value that names no token (made up, revoked, logged out) counts against the caller's IP, so it never opens a new bucket (`MobileRateLimit::clientKey()`).
+
+`mobile-register` is 20 an hour, not the website's 5: the app reaches the server straight from the phone's carrier, and one carrier NAT address is shared by many customers.
+
 There's **no per-phone limiter on `otp/send`**. `OtpService`'s own rules (§4.2) are the only per-phone limit, so a send inside the cooldown always reaches the app as `otp_cooldown` with its `resend_cooldown`, never as a generic `too_many_requests`.
+
+**Two daily caps on `otp/send`** (`OtpSendLimits`, added 2026-12-24), so one IP can't send codes to an endless list of numbers:
+
+| Cap | Limit | When it's reached |
+|---|---|---|
+| Different phone numbers per IP | 10 per UTC day (`config('mobile.otp.phones_per_ip_per_day')`) | 429 `too_many_requests` for an 11th number. A number the IP already used that day is not counted again; the per-phone rules decide. A registered phone (`phone_taken`) isn't counted. A reset request for an unknown phone is counted, so it looks like a real send. |
+| Codes sent from the app, all users | 1000 per UTC day (`config('mobile.otp.global_daily_cap')`, env `MOBILE_OTP_GLOBAL_DAILY_CAP`) | 429 `too_many_requests` for every send until the next day. A warning is logged once at 80 % and once at the cap. Only codes really sent count (not `otp_cooldown`, `otp_blocked` or `phone_taken`). |
+
+Both answer with `data.retry_after`, the seconds to the next UTC day. The app shows the generic "too many requests" message.
+
+**The client IP.** Per-IP limits use the connecting address. Behind Cloudflare that would be a Cloudflare edge shared by everyone, so the server has a switch (`TRUST_CLOUDFLARE`, off by default, `config/cloudflare.php`): on, a request that arrives from one of Cloudflare's published ranges gets its IP from `CF-Connecting-IP`; from any other address the header is ignored.
 
 ---
 
@@ -481,6 +496,8 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 
 ## 3. Config and catalogue
 
+**Catalogue freshness.** The destinations and packages of §3.2–3.4 and the package check of §6.1 / §6.2 come from one built catalogue that the server keeps for **60 seconds** (`CatalogCache`). It's dropped at once when a package, a stored price, a location, a discount, a currency rate, a pricing rule or the main-store setting is written, so admin changes show immediately; a discount that starts or ends by its dates shows within the minute. What a customer is charged is never read from it: checkout always prices the package again.
+
 ### 3.1 `GET /app-config` 🔓
 
 Splash (00) loads this. It never returns 426, so an outdated app can still find out that it has to update.
@@ -710,7 +727,7 @@ Used by the "Install steps" row on 11.1.1b and the guide tiles on Help (11.6). C
 - **Model codes only, never names.** Each device in the data can carry `identifiers`: `{platform, value, esim, note_key}`. A `value` ending in `*` matches by prefix (`SM-S918*`). Codes compare without case and whitespace. An exact code wins over a prefix, and a longer prefix wins over a shorter one, so `SM-S9180` (a China model with `esim: unsupported`) can override `SM-S918*`. Each code belongs to one device. A name such as "Galaxy S23" is `unknown`: a wrong "yes" from a fuzzy name match is worse than "unknown".
 - Only enabled devices of enabled brands match.
 - iOS codes don't tell regional models apart (`iPhone15,2` is the same in every country). For iPhones, a match is `supported` with the device's China `note`.
-- **Unknown codes are counted** in `device_check_misses` (§7), one row per platform, manufacturer and model, with a count, for a later admin report. Simulator codes (`arm64`, `x86_64`, `i386`, the Android emulator's `sdk_gphone*`) and requests with no model aren't counted. Recording never fails the request.
+- **Unknown codes are counted** in `device_check_misses` (§7), one row per platform, manufacturer and model, with a count, for a later admin report. Simulator codes (`arm64`, `x86_64`, `i386`, the Android emulator's `sdk_gphone*`) and requests with no model aren't counted. Recording never fails the request. The table is bounded: at most 500 new codes a UTC day (`config('mobile.device_check.new_misses_per_day')`; codes already in it are still counted), and rows not seen for 90 days are deleted daily.
 
 **What the app shows:**
 - `supported`: the green state.
@@ -812,6 +829,7 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 | 429 | `otp_cooldown` | `{ "resend_cooldown": 42, "blocked_until": null }`. The seconds left, from `OtpService`'s `retry_after`. |
 | 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
 | 409 | `phone_taken` | None. Register only. |
+| 429 | `too_many_requests` | `{ "retry_after": 50400 }`. One of the two daily caps of §1.8 (an 11th phone number from this IP, or the global cap). Nothing was sent. |
 | 503 | `otp_send_failed` | None. **Reserved: not returned today, because sends are queued** (`OtpService` never reports a provider failure to the caller). It stays in the contract, and the app handles it: the provider failed, and the app may retry. |
 
 **How `phone_otps` handles the two purposes:**
@@ -835,8 +853,8 @@ Verify OTP (10.1.2). Both purposes use it. For `register` it's also sign-up step
 
 **What happens for `purpose = register`, in order:**
 1. The registration fields are validated (422 `validation_failed`).
-2. The email is checked (409 `email_taken`) **before** the code, so a taken email doesn't use up an attempt. This is the website's order.
-3. The code is checked with `OtpService::verify()`.
+2. The code is checked with `OtpService::verify()`. A wrong code is `otp_invalid` whether or not the email is registered, so without the code this endpoint says nothing about an email (changed 2026-12-24; the email used to be checked first).
+3. The email is checked (409 `email_taken`). The code stays usable: the app goes back to the email field, and the customer sends the same code again with another email. A right code takes no attempt.
 4. The user is created through `CustomerRegistrationService::create()`, the same service the website uses:
    - From the request: `name`, `email`, `password` (hashed by the model cast), `phone`, `phone_normalized` and `country_code`.
    - `signup_country` (same as `country_code`), `signup_source = 'mobile'`, `role = 'customer'`, `status = 'active'`.
@@ -1003,7 +1021,7 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
 **Body:** `current_password` (required).
 
 **What it does** 🗄️ (needs `users.deleted_at`, §7):
-1. Deletes all of the user's mobile tokens, push tokens (§5.5) and inbox entries (§5.7), and clears `users.api_token`, so website sessions end too.
+1. Deletes all of the user's mobile tokens, push tokens (§5.5) and inbox entries (§5.7), and clears `users.api_token`, so website sessions end too. It also deletes the user's rows in `push_deliveries` (the push send log) and `user_devices` (the device history: device type, brand, model, OS and browser of each login and install).
 2. Anonymises the user row:
    - `name = 'Deleted user'`
    - `email`, `phone` and `phone_normalized` set to `null`
@@ -1013,6 +1031,14 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
    After this, the same phone and email can register again.
 3. Deletes the user's `phone_otps` row, so no code or reset token outlives the account.
 4. Keeps the user's `orders`, which are financial records. `customer_email` and `customer_phone` on those orders stay as they were.
+
+**What stays after a deletion** (for the privacy text):
+- The anonymised `users` row: id, `Deleted user`, the dates, country, signup source, the terms and privacy versions accepted, and `deleted_at`. No name, phone, email or usable password.
+- The user's `orders` with the phone and email they were placed with, and what hangs on them: top-ups, payments, coupon uses (`coupon_redemptions`), order audit logs, usage readings and the SMS / WhatsApp message log of each order.
+- If an admin had switched CliQ off for the account, the phone's digits in `cliq_disabled_phones` (§7 M7), so the switch isn't undone by registering again.
+- Nothing else that names the customer: no tokens, push tokens, inbox entries, push log, device history or OTP row.
+
+**Registering the same phone again** gives a new account with none of the old orders. Three things follow the phone, not the account (2026-12-24): the one-CliQ-order-a-day limit (§6.2), a coupon's uses per customer (§6.1) and CliQ switched off by an admin.
 
 ✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4, checked with `MobileOrderStatus::scopeTo()`), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
 - `message` (ar): "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب."
@@ -1180,7 +1206,7 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
 | `coupon_invalid` | Unknown, switched off, not started yet, or for another store. | `CouponService::validate()` |
 | `coupon_expired` | Past its end date. | same |
 | `coupon_used_up` | Every use is taken. | same |
-| `coupon_customer_limit` | This customer already used it the allowed number of times. | same |
+| `coupon_customer_limit` | This customer already used it the allowed number of times. Uses count by account and by the phone number of the order, so they survive deleting the account and registering the same number again. | same |
 | `coupon_not_for_package` | Doesn't cover this package or destination. | same |
 | `coupon_not_for_payment_method` | Not valid for CliQ. | same |
 | `coupon_package_offer_better` | Valid, but the package's own discount saves more, so that's used. | `DiscountService::forQuote()` |
@@ -1238,7 +1264,7 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 ### 6.3 CliQ order lifecycle (no expiry)
 
 ✅ **Decided:** CliQ stays as simple as on the base branch.
-- **One CliQ order per user per day** (Asia/Amman time), enforced by `CliqCheckoutService::hasOrderToday()`. It counts every CliQ order created that day, including cancelled ones, so `POST /orders` returns 429 `cliq_daily_limit` for a second one.
+- **One CliQ order per user per day** (Asia/Amman time), enforced by `CliqCheckoutService::hasOrderToday()`. It counts every CliQ order created that day, including cancelled ones, so `POST /orders` returns 429 `cliq_daily_limit` for a second one. It counts by account **and by phone number** (`orders.phone_normalized`), so an account deleted and registered again on the same number is still limited that day.
 - **No expiry:** no payment window, no `expires_at`, no countdown and no scheduled job. No new column is needed.
 - A CliQ order stays `pending` (app status `awaiting_payment`) until an admin, by hand:
   - **approves** it (`CliqOrderService::approve()`): the eSIM is ordered from the provider, and the app status moves to `processing` and then `ready`;
@@ -1349,7 +1375,7 @@ Examples of `:days`: "وصالحة يوم واحد", "وصالحة يومين", 
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Six changes are needed** (M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications, M6 on 2026-12-22 for the inbox). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
+Checked against `origin/getroamify-integration`. **Eight changes are needed** (M7 and M8 were added on 2026-12-24 with the pre-production fixes; M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications, M6 on 2026-12-22 for the inbox). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1362,6 +1388,8 @@ Checked against `origin/getroamify-integration`. **Six changes are needed** (M3 
 | M4 | **`push_tokens`** (new table): `user_id` (FK, cascade), `personal_access_token_id` (FK, **unique**, cascade on delete), `user_device_id` (nullable FK to `user_devices`, null on delete: the latest login sighting, for display only), `token` text, `token_hash` char(64) **unique**, `platform`, `locale`, `app_version`, `last_registered_at`. | One push token per signed-in device. `user_devices` can't hold it: it's a log of logins, pruned after 180 days, not one row per device. The cascade removes the push token whenever its mobile token is deleted (§1.6). | 5.5, 5.6, 6.6 |
 | M5 | **`push_deliveries`** (new table): `user_id`, `order_id`, `push_token_id` (nullable FK, null on delete), `event`, `dedupe_key`, `params` (json, for example `remaining_bytes`), `status` (`queued` / `sent` / `invalid_token` / `failed` / `skipped`), `attempts`, `error_code`, `fcm_message_id`, `sent_at`; unique on (`dedupe_key`, `push_token_id`). Rows are deleted after 90 days. | The once-per-event guard and a send log (§6.6). Not returned to the app. | 6.6 |
 | M6 | **`notifications`** (new table): Laravel's standard database-notifications table (`id` uuid, `type`, `notifiable_type` / `notifiable_id`, `data` json text, `read_at`, timestamps), plus an index on `created_at`. Inbox rows have `type = mobile.inbox`; nothing on the base branch used the table or database notifications before, and every inbox query is limited to that type. `data` holds the event and its values (`event`, `order_id`, `cliq`, `destination` `{ar, en}`, `params`), never rendered text. The `id` is a UUID v5 of the user and the push dedupe key, so an event is written once. Rows are deleted after 90 days and with the account. | The inbox (§5.7–5.9). | 4.7, 5.4, 5.7–5.9 |
+| M7 | **`cliq_disabled_phones`** (new table): `phone_normalized` string(20), unique, and `created_at`. One row per phone whose last deleted account had `users.cliq_enabled = false`. Written at account deletion, read at registration (website and app, `CustomerRegistrationService`), removed when a later account on the phone is deleted with CliQ on. | CliQ switched off by an admin isn't undone by deleting the account and registering again. | 5.4, 6.2 |
+| M8 | **`orders`**: index `orders_status_method_created_idx` on (`status`, `payment_method`, `created_at`). No column changes. | The CliQ payment-reminder query (`push:payment-reminders`, every 5 minutes) reads pending wallet orders of the last hours through it. | 6.6 |
 
 **Columns the base branch already added that this contract uses:**
 
@@ -1589,7 +1617,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - Sending again within 60 seconds gives `otp_cooldown` (with `resend_cooldown` counting down), never a generic `too_many_requests`, and after 4 sends gives `otp_blocked` with `blocked_until`.
 - A wrong code returns `attempts_remaining`.
 - Verifying for `register` creates the user with `phone_verified_at`, the verification method, the terms and privacy versions and `signup_source = mobile`; links unlinked agent orders for the same phone; and returns a token.
-- A taken email at verify gives `email_taken` without using an attempt. A phone registered in between gives `phone_taken`.
+- A taken email at verify gives `email_taken` only with the right code, and the code stays usable; with a wrong code it's `otp_invalid`. A phone registered in between gives `phone_taken`.
 - A reset request for an unknown phone still returns 200 and sends nothing.
 - A reset token works once, expires after 15 minutes, revokes all tokens and clears `users.api_token`.
 
