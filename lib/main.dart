@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,9 +17,12 @@ import 'core/network/dio_provider.dart';
 import 'core/push/firebase_setup.dart';
 import 'core/storage/prefs.dart';
 import 'core/utils/device_info.dart';
+import 'core/utils/orientation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only, as the manifest and Info.plist say.
+  unawaited(lockPortrait());
   // A release build made without the real API's --dart-define values stops
   // here, with the reason on screen and in the log.
   if (kReleaseMode) {

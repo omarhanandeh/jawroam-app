@@ -1,2 +1,6 @@
+/* The name under the app icon. */
+"CFBundleDisplayName" = "Jawroam";
+"CFBundleName" = "Jawroam";
+
 /* Shown when the share sheet's "Save Image" saves the eSIM QR code to Photos (T-3.8). */
 "NSPhotoLibraryAddUsageDescription" = "To save your eSIM QR code to Photos";
