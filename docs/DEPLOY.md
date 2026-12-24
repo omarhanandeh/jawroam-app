@@ -95,6 +95,13 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
     ```
     It only adds codes to devices that have none, never replaces codes an admin entered, lists unknown device ids (devices deleted or renamed on the server) and skips them, validates the whole result before writing, and backs up the previous file in `storage/data/backups`. On the current data the dry run reports about 164 codes for 112 devices; a different count means the server's data differs from the development copy, so check the unknown ids before applying. Running it again later adds nothing.
 
+    **On a server that already ran an earlier seed** (its devices have codes, so the plain merge skips them), use `--refresh` to bring the codes in line with the corrected seed. Dry run first: it lists every code it would change (before → after), every new code, and every code it keeps because the seed doesn't list it (an admin's own codes are never removed):
+    ```bash
+    php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --refresh --dry-run
+    php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --refresh
+    ```
+    For the seed that drops the Galaxy A overrides, the dry run should list only the five Galaxy A codes (`SM-A356*`, `SM-A366*`, `SM-A546*`, `SM-A556*`, `SM-A566*`) going from `varies (region_variant)` to `device status`. Anything else means an admin changed those codes on the server; check the Before column before applying. It backs up the file first, like the plain merge, and running it again changes nothing.
+
 ## Smoke tests
 
 Run them in order. Each line shows the expected result.
