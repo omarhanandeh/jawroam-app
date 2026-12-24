@@ -13,6 +13,7 @@ import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_link_page.dart';
 import 'package:jawroam_app/features/packages/presentation/destination_packages_page.dart';
 import 'package:jawroam_app/features/store/presentation/store_page.dart';
+import 'package:jawroam_app/core/widgets/app_top_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
@@ -116,6 +117,50 @@ void main() {
     expect(app.location, '/link/destination/offline');
     expect(find.byType(ErrorView), findsOneWidget);
     await leave(app);
+  });
+
+  testWidgets('a failed link isn’t a dead end: back and "back to the store" '
+      'open the Store', (tester) async {
+    final app = await start(tester);
+    await goTo(app, '/en/esim/offline');
+    expect(find.byType(ErrorView), findsOneWidget);
+    // Nothing is under the page, yet the bar has its back button.
+    expect(app.router.canPop(), isFalse);
+    await tapAndSettle(tester, find.byType(AppBackButton));
+    expect(app.location, '/store');
+    expect(find.byType(StorePage), findsOneWidget);
+
+    await goTo(app, '/en/esim/offline');
+    await tapAndSettle(tester, find.text('ارجع للمتجر'));
+    expect(app.location, '/store');
+  });
+
+  testWidgets('a link with broken percent-encoding opens the Store', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    for (final link in [
+      '/ar/esim/%E0%A4',
+      'https://jawroam.com/ar/esim/%E0%A4',
+      '/store/country/%E0%A4',
+    ]) {
+      await goTo(app, link);
+      expect(tester.takeException(), isNull, reason: link);
+      expect(app.location, '/store', reason: link);
+      expect(find.byType(StorePage), findsOneWidget, reason: link);
+    }
+  });
+
+  testWidgets('a location with no route shows no go_router page: the Store', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    for (final link in ['/', '/devices', '/nope/at/all']) {
+      await goTo(app, link);
+      expect(tester.takeException(), isNull, reason: link);
+      expect(find.text('Page Not Found'), findsNothing, reason: link);
+      expect(app.location, '/store', reason: link);
+    }
   });
 
   testWidgets('a website page without a screen goes to the Store', (

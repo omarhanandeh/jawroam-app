@@ -261,7 +261,8 @@ void main() {
     ) async {
       final orders = _FakeOrders([order('esim_ready_preparing')]);
       final app = await open(tester, success, orders: orders);
-      unawaited(app.router.push('/settings'));
+      // Any real page that covers 06a.
+      unawaited(app.router.push('/device-check'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(seconds: 60));

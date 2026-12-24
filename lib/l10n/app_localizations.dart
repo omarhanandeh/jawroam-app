@@ -3223,6 +3223,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عم نسجّل خروجك…'**
   String get profileLoggingOut;
+
+  /// The router's error page for an unknown or broken link, shown for a moment before the Store opens.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا هالصفحة'**
+  String get notFoundTitle;
+
+  /// Under notFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط غلط أو قديم. رح نرجّعك للمتجر.'**
+  String get notFoundMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -24,10 +24,17 @@ class ErrorView extends StatelessWidget {
     this.onRetry,
     this.title,
     this.message,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final Object? error;
   final VoidCallback? onRetry;
+
+  /// A second way out under the retry button, such as "Back to store" on
+  /// a page nothing can be popped from. Shown when both are set.
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
   final String? title;
   final String? message;
 
@@ -98,6 +105,10 @@ class ErrorView extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
+            if (secondaryLabel != null && onSecondary != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton.text(label: secondaryLabel!, onPressed: onSecondary),
             ],
           ],
         ),

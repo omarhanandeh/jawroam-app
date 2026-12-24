@@ -2253,5 +2253,13 @@
   "profileLoggingOut": "عم نسجّل خروجك…",
   "@profileLoggingOut": {
     "description": "Shown with a spinner while logout runs (11)."
+  },
+  "notFoundTitle": "ما لقينا هالصفحة",
+  "@notFoundTitle": {
+    "description": "The router's error page for an unknown or broken link, shown for a moment before the Store opens."
+  },
+  "notFoundMessage": "الرابط غلط أو قديم. رح نرجّعك للمتجر.",
+  "@notFoundMessage": {
+    "description": "Under notFoundTitle."
   }
 }

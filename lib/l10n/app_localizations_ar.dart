@@ -1936,4 +1936,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileLoggingOut => 'عم نسجّل خروجك…';
+
+  @override
+  String get notFoundTitle => 'ما لقينا هالصفحة';
+
+  @override
+  String get notFoundMessage => 'الرابط غلط أو قديم. رح نرجّعك للمتجر.';
 }

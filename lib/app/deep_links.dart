@@ -40,9 +40,14 @@ bool isWebsiteUrl(Uri uri) =>
 /// [uri] is a full website URL, or the path and query of one (the platform
 /// hands a deep link to the router either way). A URL of another host is
 /// `null`.
+///
+/// A path with broken percent-encoding (`/ar/esim/%E0%A4`) is `null` too:
+/// it names no page.
 String? webLinkLocation(Uri uri) {
   if (uri.hasAuthority && !isWebsiteUrl(uri)) return null;
-  final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  final decoded = _segments(uri);
+  if (decoded == null) return null;
+  final segments = decoded.where((s) => s.isNotEmpty).toList();
   if (segments.isEmpty) return null;
 
   // `/esim/{slug}` without a locale: the website redirects it the same way.
@@ -68,9 +73,23 @@ String? webLinkLocation(Uri uri) {
 /// routes never do.
 bool isWebLink(Uri uri) {
   if (uri.hasAuthority) return isWebsiteUrl(uri);
-  final segments = uri.pathSegments;
-  if (segments.isEmpty) return false;
-  return _webLocales.contains(segments[0]) || segments[0] == 'esim';
+  // The first segment as written: a later one may not decode.
+  final first = uri.path
+      .split('/')
+      .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+  return _webLocales.contains(first) || first == 'esim';
+}
+
+/// [uri]'s decoded path segments, or `null` when its percent-encoding is
+/// broken (decoding throws).
+List<String>? _segments(Uri uri) {
+  try {
+    return uri.pathSegments;
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
 }
 
 /// Where the router sends a website link: its screen, or the Store when
@@ -82,10 +101,19 @@ String? webLinkRedirect(Uri uri) {
 
 String? _destination(String slug, Uri uri) {
   if (slug.isEmpty) return null;
-  return AppRoutes.destinationLinkLocation(
-    slug,
-    packageId: int.tryParse(uri.queryParameters['package'] ?? ''),
-  );
+  return AppRoutes.destinationLinkLocation(slug, packageId: _packageId(uri));
+}
+
+/// `?package=` as an id; `null` without one, or when the query doesn't
+/// decode.
+int? _packageId(Uri uri) {
+  try {
+    return int.tryParse(uri.queryParameters['package'] ?? '');
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
 }
 
 String? _orderId(String raw, String Function(int id) location) {

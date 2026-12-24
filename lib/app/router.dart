@@ -44,6 +44,7 @@ import '../features/store/presentation/all_destinations_page.dart';
 import '../features/store/presentation/store_page.dart';
 import 'app_shell.dart';
 import 'deep_links.dart';
+import 'not_found_page.dart';
 import 'placeholder_pages.dart';
 
 /// Route paths, and helpers that build locations.
@@ -308,6 +309,38 @@ String? appRedirect({
   return null;
 }
 
+/// [appRedirect], for locations that come from outside the app (links).
+/// Reading a path or query with broken percent-encoding (`/ar/esim/%E0%A4`,
+/// `?from=%`) throws: such a link goes to the Store (still behind the
+/// update-required and Splash guards) instead of failing the navigation.
+String? safeAppRedirect({
+  required Uri uri,
+  required SessionState session,
+  required FeatureFlags features,
+  required bool updateRequired,
+}) {
+  try {
+    // Decodes both now, so nothing after this can throw on them.
+    uri.pathSegments;
+    uri.queryParameters;
+    return appRedirect(
+      uri: uri,
+      session: session,
+      features: features,
+      updateRequired: updateRequired,
+    );
+  } on FormatException {
+    return _brokenLink(session, updateRequired);
+  } on ArgumentError {
+    return _brokenLink(session, updateRequired);
+  }
+}
+
+String _brokenLink(SessionState session, bool updateRequired) {
+  if (updateRequired) return AppRoutes.updateRequired;
+  return session is SessionUnknown ? AppRoutes.splash : AppRoutes.store;
+}
+
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Whether [a] and [b] are the same session for [appRedirect]: the same
@@ -377,12 +410,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
-    redirect: (context, state) => appRedirect(
+    redirect: (context, state) => safeAppRedirect(
       uri: state.uri,
       session: ref.read(sessionProvider),
       features: ref.read(remoteAppConfigProvider).features,
       updateRequired: ref.read(updateRequiredProvider),
     ),
+    // An unknown location, or one go_router can't read: the Store.
+    errorBuilder: (context, state) => const NotFoundPage(),
     routes: appRoutes(),
   );
   ref.onDispose(() {

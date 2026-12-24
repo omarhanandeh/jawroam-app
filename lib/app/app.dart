@@ -10,6 +10,7 @@ import '../core/push/push_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import 'safe_route_parser.dart';
 
 /// The app. Its locale, and so its theme and text direction, follow
 /// [localeProvider].
@@ -23,6 +24,7 @@ class JawroamApp extends ConsumerWidget {
     ref.watch(pushControllerProvider);
     // Crash reports' locale, route and user id (real-API builds only).
     ref.watch(crashContextProvider);
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(locale),
@@ -35,7 +37,14 @@ class JawroamApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx)!.appTitle,
-      routerConfig: ref.watch(routerProvider),
+      // The router's own parts, with its parser wrapped so a link that
+      // can't be decoded opens the Store (safe_route_parser.dart).
+      routeInformationProvider: router.routeInformationProvider,
+      routeInformationParser: SafeRouteInformationParser(
+        router.routeInformationParser,
+      ),
+      routerDelegate: router.routerDelegate,
+      backButtonDispatcher: router.backButtonDispatcher,
     );
   }
 }

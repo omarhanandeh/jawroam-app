@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/app/deep_links.dart';
 import 'package:jawroam_app/app/router.dart';
+import 'package:jawroam_app/app/safe_route_parser.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 
@@ -118,6 +119,89 @@ void main() {
       ]) {
         expect(redirect(location), isNull, reason: location);
       }
+    });
+  });
+
+  group('broken percent-encoding', () {
+    // A UTF-8 sequence cut short. (A lone `%` isn't broken: `Uri.parse`
+    // escapes it to `%25`.)
+    const broken = [
+      '/ar/esim/%E0%A4',
+      'https://jawroam.com/ar/esim/%E0%A4',
+      '/esim/%E0%A4',
+      '/en/countries/%C3',
+    ];
+
+    test('the URI really throws when read', () {
+      expect(
+        () => Uri.parse('/ar/esim/%E0%A4').pathSegments,
+        throwsFormatException,
+      );
+    });
+
+    test('is still a website link, with no screen: the Store', () {
+      for (final url in broken) {
+        final uri = Uri.parse(url);
+        expect(isWebLink(uri), isTrue, reason: url);
+        expect(webLinkLocation(uri), isNull, reason: url);
+        expect(webLinkRedirect(uri), '/store', reason: url);
+      }
+    });
+
+    test('uriDecodes tells them from sound locations', () {
+      for (final url in [...broken, '/store/country/%E0%A4', '/x?from=%C3']) {
+        expect(uriDecodes(Uri.parse(url)), isFalse, reason: url);
+      }
+      for (final url in [
+        '/store',
+        '/ar/esim/%D8%AA%D8%B1%D9%83%D9%8A%D8%A7',
+        '/auth/login?from=%2Fesims',
+        '/esim/%',
+      ]) {
+        expect(uriDecodes(Uri.parse(url)), isTrue, reason: url);
+      }
+    });
+
+    test('a broken ?package= drops the package, not the link', () {
+      expect(
+        webLinkLocation(Uri.parse('/ar/esim/turkey?package=%E0%A4')),
+        '/link/destination/turkey',
+      );
+    });
+
+    test('safeAppRedirect sends it to the Store, behind the usual guards', () {
+      String? redirect(
+        String location, {
+        SessionState session = const SessionGuest(),
+        bool updateRequired = false,
+      }) => safeAppRedirect(
+        uri: Uri.parse(location),
+        session: session,
+        features: const FeatureFlags(),
+        updateRequired: updateRequired,
+      );
+      for (final url in [
+        ...broken,
+        // An app route whose path or query doesn't decode.
+        '/store/country/%E0%A4',
+        '/auth/login?from=%E0%A4',
+        '/checkout?package_id=%C3',
+      ]) {
+        expect(redirect(url), '/store', reason: url);
+        expect(
+          redirect(url, session: const SessionUnknown()),
+          '/splash',
+          reason: url,
+        );
+        expect(
+          redirect(url, updateRequired: true),
+          '/update-required',
+          reason: url,
+        );
+      }
+      // A sound location is untouched.
+      expect(redirect('/store'), isNull);
+      expect(redirect('/ar/esim/turkey'), '/link/destination/turkey');
     });
   });
 

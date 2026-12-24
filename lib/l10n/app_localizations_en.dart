@@ -1922,4 +1922,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLoggingOut => 'Logging you out…';
+
+  @override
+  String get notFoundTitle => 'We couldn’t find this page';
+
+  @override
+  String get notFoundMessage =>
+      'The link is wrong or out of date. Taking you to the store.';
 }
