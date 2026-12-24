@@ -288,11 +288,11 @@ void main() {
       expect(c.read(compatStateProvider), CompatState.unknown);
     });
 
-    test('unsupported shows the warning banner; unknown and varies are '
+    test('unsupported shows the warning banner, varies its own; unknown is '
         'neutral', () async {
       for (final (status, banner) in [
         (DeviceCheckStatus.unsupported, CompatStatus.unsupported),
-        (DeviceCheckStatus.varies, CompatStatus.unknown),
+        (DeviceCheckStatus.varies, CompatStatus.varies),
         (DeviceCheckStatus.unknown, CompatStatus.unknown),
       ]) {
         SharedPreferences.setMockInitialValues({});
@@ -302,6 +302,17 @@ void main() {
         await c.read(deviceCheckProvider.notifier).checkIfStale();
         expect(c.read(compatStateProvider).status, banner, reason: '$status');
       }
+    });
+
+    test('force checks again within the day (debug re-check)', () async {
+      final c = await container();
+      await c.read(deviceCheckProvider.notifier).checkIfStale();
+      await c.read(deviceCheckProvider.notifier).checkIfStale();
+      expect(repo.checks, hasLength(1));
+      repo.checkStatus = DeviceCheckStatus.varies;
+      await c.read(deviceCheckProvider.notifier).checkIfStale(force: true);
+      expect(repo.checks, hasLength(2));
+      expect(c.read(compatStateProvider).status, CompatStatus.varies);
     });
 
     test('a failure keeps the last answer', () async {

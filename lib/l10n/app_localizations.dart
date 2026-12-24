@@ -728,11 +728,11 @@ abstract class AppLocalizations {
   /// **'ما بيدعم eSIM'**
   String get deviceCheckBadgeUnsupported;
 
-  /// Device check (09): badge on this phone's card, support depends on the version.
+  /// Device check (09): small link on this phone's card when support depends on the version; opens the 09.3 sheet.
   ///
   /// In ar, this message translates to:
-  /// **'حسب النسخة'**
-  String get deviceCheckBadgeVaries;
+  /// **'ليش؟'**
+  String get deviceCheckWhy;
 
   /// Device check (09): neutral card when this phone's model matches nothing.
   ///
@@ -1525,6 +1525,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شو يعني؟'**
   String get checkoutEsimConfirmWhat;
+
+  /// Sheet on checkout when Pay now is tapped with the eSIM box unticked: title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد إنه جوالك بيدعم eSIM'**
+  String get checkoutEsimSheetTitle;
+
+  /// Sheet on checkout when Pay now is tapped with the eSIM box unticked: the one line under the title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.'**
+  String get checkoutEsimSheetBody;
+
+  /// Primary button of that sheet: ticks the eSIM box and pays.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوالي بيدعم، كمّل الدفع'**
+  String get checkoutEsimSheetConfirm;
+
+  /// Secondary button of that sheet: opens the device check (09).
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص جوالي'**
+  String get checkoutEsimSheetCheck;
 
   /// Checkout (04) top bar.
   ///

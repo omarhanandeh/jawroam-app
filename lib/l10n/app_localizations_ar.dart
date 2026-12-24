@@ -437,7 +437,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceCheckBadgeUnsupported => 'ما بيدعم eSIM';
 
   @override
-  String get deviceCheckBadgeVaries => 'حسب النسخة';
+  String get deviceCheckWhy => 'ليش؟';
 
   @override
   String get deviceCheckUnknownTitle => 'ما قدرنا نتأكد من جهازك';
@@ -933,6 +933,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutEsimConfirmWhat => 'شو يعني؟';
+
+  @override
+  String get checkoutEsimSheetTitle => 'تأكد إنه جوالك بيدعم eSIM';
+
+  @override
+  String get checkoutEsimSheetBody =>
+      'الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.';
+
+  @override
+  String get checkoutEsimSheetConfirm => 'جوالي بيدعم، كمّل الدفع';
+
+  @override
+  String get checkoutEsimSheetCheck => 'افحص جوالي';
 
   @override
   String get checkoutTitle => 'الدفع';

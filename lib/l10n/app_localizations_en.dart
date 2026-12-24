@@ -426,7 +426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceCheckBadgeUnsupported => 'No eSIM';
 
   @override
-  String get deviceCheckBadgeVaries => 'Depends on version';
+  String get deviceCheckWhy => 'Why?';
 
   @override
   String get deviceCheckUnknownTitle => 'We couldn\'t confirm your phone';
@@ -917,6 +917,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutEsimConfirmWhat => 'What’s this?';
+
+  @override
+  String get checkoutEsimSheetTitle => 'Make sure your phone supports eSIM';
+
+  @override
+  String get checkoutEsimSheetBody =>
+      'An eSIM only works on phones that support eSIM.';
+
+  @override
+  String get checkoutEsimSheetConfirm => 'My phone supports it, continue';
+
+  @override
+  String get checkoutEsimSheetCheck => 'Check my phone';
 
   @override
   String get checkoutTitle => 'Checkout';

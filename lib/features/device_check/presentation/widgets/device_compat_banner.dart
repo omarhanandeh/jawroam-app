@@ -1,6 +1,6 @@
 // The compat banner as the Store and package pages show it (01, 02, 03):
 // the [CompatBanner] for [compatStateProvider] (this phone's check, run in
-// the background at launch), opening the device check (09).
+// the background at launch). Every state opens the device check (09).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +19,7 @@ class DeviceCompatBanner extends ConsumerWidget {
     return CompatBanner(
       variant: switch (state.status) {
         CompatStatus.supported => CompatBannerVariant.supported,
+        CompatStatus.varies => CompatBannerVariant.varies,
         CompatStatus.unknown => CompatBannerVariant.unknown,
         CompatStatus.unsupported => CompatBannerVariant.unsupported,
       },

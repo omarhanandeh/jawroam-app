@@ -188,6 +188,8 @@ class CheckoutDeviceRow extends ConsumerWidget {
     return DeviceCompatRow(
       variant: switch (state.status) {
         CompatStatus.supported => CompatBannerVariant.supported,
+        // Checkout asks as for an unknown phone (the box starts unticked).
+        CompatStatus.varies ||
         CompatStatus.unknown => CompatBannerVariant.unknown,
         CompatStatus.unsupported => CompatBannerVariant.unsupported,
       },

@@ -77,10 +77,13 @@ void main() {
       );
     });
 
-    test('varies, unknown and no answer yet are the neutral banner', () {
+    test('varies names the device; unknown and no answer are neutral', () {
       expect(
         CompatState.fromCheck(result(DeviceCheckStatus.varies)),
-        CompatState.unknown,
+        const CompatState(
+          status: CompatStatus.varies,
+          deviceName: 'Galaxy S23',
+        ),
       );
       expect(
         CompatState.fromCheck(DeviceCheckResult.unknown),

@@ -96,9 +96,8 @@ void main() {
     expect(top(app), '/checkout?package_id=302&days=15&slug=turkey');
 
     // The test phone isn't in the device list: "جهازي بيدعم eSIM" starts
-    // unticked and "ادفع الآن" waits for it.
+    // unticked ("ادفع الآن" would ask in a sheet first).
     expect(_esimBox(tester).value, isFalse);
-    expect(_cta(tester).onPressed, isNull);
     await tapAndSettle(tester, find.text('جهازي بيدعم eSIM *'));
     expect(_esimBox(tester).value, isTrue);
   }

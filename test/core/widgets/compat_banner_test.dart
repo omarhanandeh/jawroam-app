@@ -42,30 +42,55 @@ void main() {
       expect(tester.getSize(find.byType(CompatBanner)).height, 48);
     });
 
-    testWidgets('supported: green, with the device name when known', (
+    testWidgets('supported: green, no device name, the chevron only', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpWidgetInApp(
+        tester,
+        child: CompatBanner(
+          variant: CompatBannerVariant.supported,
+          deviceName: 'iPhone 15 Pro',
+          onCheck: () => taps++,
+        ),
+      );
+      expect(find.text('جهازك بيدعم eSIM'), findsOneWidget);
+      expect(find.textContaining('iPhone'), findsNothing);
+      expect(find.text('فحص جهاز آخر'), findsNothing);
+      expect(find.byIcon(Symbols.check_circle), findsOneWidget);
+      expect(find.byIcon(Symbols.chevron_right), findsOneWidget);
+      expect(_background(tester), AppPalette.successSurface);
+      await tester.tap(find.byType(CompatBanner));
+      expect(taps, 1);
+    });
+
+    testWidgets('varies: the device name with a neutral "Check"', (
       tester,
     ) async {
       await pumpWidgetInApp(
         tester,
-        child: Column(
-          children: [
-            CompatBanner(
-              variant: CompatBannerVariant.supported,
-              deviceName: 'iPhone 15 Pro',
-              onCheck: () {},
-            ),
-            CompatBanner(
-              variant: CompatBannerVariant.supported,
-              deviceName: '  ',
-              onCheck: () {},
-            ),
-          ],
+        child: CompatBanner(
+          variant: CompatBannerVariant.varies,
+          deviceName: 'Galaxy S20',
+          onCheck: () {},
         ),
       );
-      expect(find.text('جهازك iPhone 15 Pro بيدعم eSIM'), findsOneWidget);
-      expect(find.text('جهازك بيدعم eSIM'), findsOneWidget);
-      expect(find.text('فحص جهاز آخر'), findsNWidgets(2));
-      expect(_background(tester), AppPalette.successSurface);
+      expect(find.textContaining('Galaxy S20'), findsOneWidget);
+      expect(find.text('افحص'), findsOneWidget);
+      expect(_background(tester), AppPalette.cyanTint);
+      expect(find.byIcon(Symbols.smartphone), findsOneWidget);
+      expect(find.byIcon(Symbols.warning), findsNothing);
+    });
+
+    testWidgets('varies without a name reads as unknown', (tester) async {
+      await pumpWidgetInApp(
+        tester,
+        child: CompatBanner(
+          variant: CompatBannerVariant.varies,
+          onCheck: () {},
+        ),
+      );
+      expect(find.text('هل جهازك بيدعم eSIM؟'), findsOneWidget);
     });
 
     testWidgets('unsupported: amber, in English', (tester) async {
@@ -166,7 +191,7 @@ void main() {
     for (final locale in goldenLocales) {
       testWidgets('compat banners, ${locale.languageCode}', (tester) async {
         useGoldenPhone(tester);
-        tester.view.physicalSize = const Size(390, 290) * goldenPixelRatio;
+        tester.view.physicalSize = const Size(390, 350) * goldenPixelRatio;
         void check() {}
         await tester.pumpWidget(
           goldenApp(
@@ -178,6 +203,12 @@ void main() {
                     CompatBanner(
                       variant: CompatBannerVariant.supported,
                       deviceName: 'iPhone 15 Pro',
+                      onCheck: check,
+                    ),
+                    const SizedBox(height: 12),
+                    CompatBanner(
+                      variant: CompatBannerVariant.varies,
+                      deviceName: 'Galaxy S20',
                       onCheck: check,
                     ),
                     const SizedBox(height: 12),

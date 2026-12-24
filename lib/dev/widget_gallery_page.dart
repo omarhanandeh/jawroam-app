@@ -807,10 +807,12 @@ class _TabsSampleState extends State<_TabsSample> {
 Widget _compatBanners(BuildContext context) {
   void check() => AppToast.show(context, '/device-check');
   return _column([
-    const _Label('Supported, with the device name'),
+    const _Label('Supported (no device name, chevron only)'),
+    CompatBanner(variant: CompatBannerVariant.supported, onCheck: check),
+    const _Label('Varies: the device name and a neutral "Check"'),
     CompatBanner(
-      variant: CompatBannerVariant.supported,
-      deviceName: 'iPhone 15 Pro',
+      variant: CompatBannerVariant.varies,
+      deviceName: 'Galaxy S20',
       onCheck: check,
     ),
     const _Label('Unknown (before the check, or no match)'),

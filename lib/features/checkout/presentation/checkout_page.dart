@@ -7,8 +7,10 @@
 // Top to bottom, 20px apart: the order summary with "تغيير", the device
 // row (04a when the phone doesn't support eSIM: a warning, never a block,
 // PLAN §0 #10) with the required "جهازي بيدعم eSIM" box under it (ticked
-// only when the check says supported; "ادفع الآن" waits for it,
-// esim_confirmation.dart), "وين نبعتلك الشريحة؟" with the read-only WhatsApp number,
+// only when the check says supported, esim_confirmation.dart; "ادفع الآن"
+// stays enabled, and while the box is unticked it opens the sheet of
+// esim_confirm_sheet.dart instead of paying), "وين نبعتلك الشريحة؟" with the
+// read-only WhatsApp number,
 // the payment methods, the promo code and the price summary. The sticky
 // bar shows the total and "ادفع الآن".
 //
@@ -22,6 +24,8 @@
 // CliQ card with its reason (the five CliQ refusals and the daily limit),
 // or shows an error card under it: retry, "Back to store", "Back to
 // package", or the server's message with retry and WhatsApp.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,11 +47,13 @@ import '../../../core/widgets/whatsapp_support_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../packages/presentation/destination_packages_controller.dart';
 import '../domain/checkout_options.dart';
+import '../../device_check/domain/compat_state.dart';
 import '../domain/order.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
 import 'esim_confirmation.dart';
 import 'widgets/checkout_sections.dart';
+import 'widgets/esim_confirm_sheet.dart';
 import 'widgets/promo_code_row.dart';
 
 class CheckoutPage extends ConsumerWidget {
@@ -472,6 +478,36 @@ class _LoadError extends StatelessWidget {
   }
 }
 
+/// "ادفع الآن": pays when "جهازي بيدعم eSIM" is ticked; otherwise asks in
+/// the sheet first. "جوالي بيدعم، كمّل الدفع" ticks the box and pays, "افحص
+/// جوالي" opens the device check (a check that comes back supported ticks
+/// the box, as the customer hasn't answered).
+Future<void> _pay(
+  BuildContext context,
+  WidgetRef ref,
+  CheckoutRequest request,
+) async {
+  final controller = ref.read(checkoutControllerProvider(request).notifier);
+  if (ref.read(esimConfirmedProvider(request))) {
+    await controller.pay();
+    return;
+  }
+  final choice = await showEsimConfirmSheet(
+    context,
+    compat: ref.read(compatStateProvider),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case EsimConfirmChoice.confirm:
+      ref.read(esimConfirmationProvider(request).notifier).set(true);
+      await controller.pay();
+    case EsimConfirmChoice.checkPhone:
+      unawaited(context.push(AppRoutes.deviceCheck));
+    case null:
+      break;
+  }
+}
+
 class _PayBar extends ConsumerWidget {
   const _PayBar({
     required this.request,
@@ -506,9 +542,7 @@ class _PayBar extends ConsumerWidget {
         expand: true,
         loading: state.step == CheckoutStep.submitting,
         loadingLabel: t.checkoutPaying,
-        onPressed: state.canPay && ref.watch(esimConfirmedProvider(request))
-            ? () => ref.read(checkoutControllerProvider(request).notifier).pay()
-            : null,
+        onPressed: state.canPay ? () => _pay(context, ref, request) : null,
       );
     }
 

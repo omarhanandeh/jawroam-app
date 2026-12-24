@@ -581,9 +581,9 @@
   "@deviceCheckBadgeUnsupported": {
     "description": "Device check (09): badge on this phone's card, not supported."
   },
-  "deviceCheckBadgeVaries": "حسب النسخة",
-  "@deviceCheckBadgeVaries": {
-    "description": "Device check (09): badge on this phone's card, support depends on the version."
+  "deviceCheckWhy": "ليش؟",
+  "@deviceCheckWhy": {
+    "description": "Device check (09): small link on this phone's card when support depends on the version; opens the 09.3 sheet."
   },
   "deviceCheckUnknownTitle": "ما قدرنا نتأكد من جهازك",
   "@deviceCheckUnknownTitle": {
@@ -1196,6 +1196,22 @@
   "checkoutEsimConfirmWhat": "شو يعني؟",
   "@checkoutEsimConfirmWhat": {
     "description": "Link after the eSIM checkbox on checkout; opens the device check (09)."
+  },
+  "checkoutEsimSheetTitle": "تأكد إنه جوالك بيدعم eSIM",
+  "@checkoutEsimSheetTitle": {
+    "description": "Sheet on checkout when Pay now is tapped with the eSIM box unticked: title."
+  },
+  "checkoutEsimSheetBody": "الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.",
+  "@checkoutEsimSheetBody": {
+    "description": "Sheet on checkout when Pay now is tapped with the eSIM box unticked: the one line under the title."
+  },
+  "checkoutEsimSheetConfirm": "جوالي بيدعم، كمّل الدفع",
+  "@checkoutEsimSheetConfirm": {
+    "description": "Primary button of that sheet: ticks the eSIM box and pays."
+  },
+  "checkoutEsimSheetCheck": "افحص جوالي",
+  "@checkoutEsimSheetCheck": {
+    "description": "Secondary button of that sheet: opens the device check (09)."
   },
   "checkoutTitle": "الدفع",
   "@checkoutTitle": {

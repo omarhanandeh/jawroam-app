@@ -15,12 +15,18 @@
 // - When this phone matches nothing, its card shows the raw model with no
 //   badge, and a neutral card ("ما قدرنا نتأكد من جهازك") offers
 //   "دوّر على جهازك" (focuses the search) and the `*#06#` tip.
+// - This phone's card follows the check, not the device's own `esim` (an
+//   S20 sold in the US answers `varies`). `varies` has no badge: "ليش؟"
+//   opens the 09.3 sheet with the explanation and the `*#06#` tip.
+// - Debug builds only: a long press on this phone's card checks it again
+//   now, past the once-a-day copy.
 // - The Stitch frame's minimum-OS badge per brand is left out: the API has
 //   no such data. The top bar keeps the app's title (the frame says
 //   "فحص جهاز آخر", but the page also opens for this phone).
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -109,10 +115,40 @@ class _DeviceCheckPageState extends ConsumerState<DeviceCheckPage> {
     });
   }
 
-  Future<void> _open(CatalogDevice device) async {
+  /// This phone's sheet: the check's answer and, when it differs from the
+  /// device's own (a different version), the check's note.
+  Future<void> _openThisPhone(CatalogDevice device, DeviceCheckResult result) {
+    final esim = DeviceEsim.tryParse(result.status.wire) ?? device.esim;
+    return _open(
+      device,
+      esim: esim,
+      note: esim == device.esim ? null : result.note,
+      thisPhone: true,
+    );
+  }
+
+  /// Debug builds: checks this phone again now, past the once-a-day copy.
+  Future<void> _recheckNow() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(deviceCheckProvider.notifier).checkIfStale(force: true);
+    final status = ref.read(deviceCheckProvider).result?.status;
+    messenger.showSnackBar(
+      SnackBar(content: Text('Re-checked: ${status?.wire ?? 'no answer'}')),
+    );
+  }
+
+  Future<void> _open(
+    CatalogDevice device, {
+    DeviceEsim? esim,
+    String? note,
+    bool thisPhone = false,
+  }) async {
     final action = await showDeviceResultSheet(
       context,
       device: device,
+      esim: esim,
+      note: note,
+      thisPhone: thisPhone,
       launcher: widget.launcher,
     );
     if (!mounted) return;
@@ -144,6 +180,25 @@ class _DeviceCheckPageState extends ConsumerState<DeviceCheckPage> {
     final status = result?.status;
     final cardName = matched?.name ?? result?.model ?? client.deviceModel ?? '';
     final unknown = status == DeviceCheckStatus.unknown;
+    final openThisPhone = matched == null || result == null || unknown
+        ? null
+        : () => _openThisPhone(matched, result);
+    Widget card = CurrentDeviceCard(
+      name: cardName.isEmpty ? t.deviceCheckThisPhone : cardName,
+      status: unknown ? null : status,
+      checking: check.checking,
+      onTap: openThisPhone,
+      onWhy: status == DeviceCheckStatus.varies ? openThisPhone : null,
+    );
+    if (kDebugMode) {
+      card = GestureDetector(
+        key: const ValueKey('debug-recheck'),
+        // A hidden developer shortcut, not a control for screen readers.
+        excludeFromSemantics: true,
+        onLongPress: _recheckNow,
+        child: card,
+      );
+    }
 
     const margin = EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin);
     final children = <Widget>[
@@ -158,15 +213,7 @@ class _DeviceCheckPageState extends ConsumerState<DeviceCheckPage> {
         ),
       ),
       const SizedBox(height: AppSpacing.md),
-      Padding(
-        padding: margin,
-        child: CurrentDeviceCard(
-          name: cardName.isEmpty ? t.deviceCheckThisPhone : cardName,
-          status: unknown ? null : status,
-          checking: check.checking,
-          onTap: matched == null || unknown ? null : () => _open(matched),
-        ),
-      ),
+      Padding(padding: margin, child: card),
       if (unknown) ...[
         const SizedBox(height: 12),
         Padding(

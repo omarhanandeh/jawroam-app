@@ -78,7 +78,8 @@ void main() {
       status: CompatStatus.unsupported,
       deviceName: 'Galaxy A14',
     ),
-    // No frame: "جهازي بيدعم eSIM" unticked and "ادفع الآن" disabled.
+    // No frame: "جهازي بيدعم eSIM" unticked ("ادفع الآن" still enabled: it
+    // asks in a sheet).
     '04_checkout_esim_unknown': CompatState.unknown,
   };
 
@@ -119,6 +120,25 @@ void main() {
         await open(tester, locale, compat);
         await expectLater(
           find.byType(CheckoutPage),
+          matchesGoldenFile(goldenFile(name, locale)),
+        );
+      });
+    }
+
+    // No frame: "ادفع الآن" with the box unticked asks in a sheet; an
+    // unsupported phone keeps the 04a warning in it.
+    for (final (name, compat) in [
+      ('04_esim_confirm_sheet', CompatState.unknown),
+      ('04a_esim_confirm_sheet', cases['04a_checkout_not_supported']!),
+    ]) {
+      testWidgets('$name, $lang', (tester) async {
+        await open(tester, locale, compat);
+        await tester.tap(
+          find.text(locale.languageCode == 'ar' ? 'ادفع الآن' : 'Pay now'),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(MaterialApp),
           matchesGoldenFile(goldenFile(name, locale)),
         );
       });

@@ -188,6 +188,7 @@ void main() {
     WidgetTester tester,
     String location, {
     CompatState compat = const CompatState(status: CompatStatus.supported),
+    ValueNotifier<CompatState>? compatSource,
     void Function(_Checkout)? setup,
     bool pushed = true,
   }) async {
@@ -203,7 +204,16 @@ void main() {
       tester,
       store: store,
       overrides: [
-        compatStateProvider.overrideWithValue(compat),
+        if (compatSource == null)
+          compatStateProvider.overrideWithValue(compat)
+        else
+          // A check that finishes while checkout is open.
+          compatStateProvider.overrideWith((ref) {
+            void changed() => ref.invalidateSelf();
+            compatSource.addListener(changed);
+            ref.onDispose(() => compatSource.removeListener(changed));
+            return compatSource.value;
+          }),
         ordersRepositoryProvider.overrideWith((ref) {
           return lookups
             ..inner = MockOrdersRepository(
@@ -329,7 +339,7 @@ void main() {
     // A warning, never a block: the customer ticks the box (maybe buying
     // for another phone) and pays.
     expect(esimBox(tester).value, isFalse);
-    expect(cta(tester).onPressed, isNull);
+    expect(cta(tester).onPressed, isNotNull);
     await tapEsimBox(tester);
     expect(esimBox(tester).value, isTrue);
     expect(cta(tester).onPressed, isNotNull);
@@ -347,13 +357,15 @@ void main() {
 
       await tapEsimBox(tester);
       expect(esimBox(tester).value, isFalse);
-      expect(cta(tester).onPressed, isNull);
+      // Still enabled: it asks first instead of paying.
+      expect(cta(tester).onPressed, isNotNull);
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsOneWidget);
       expect(checkout.orders, 0);
     });
 
-    testWidgets('an unknown phone starts unticked; ticking enables Pay', (
+    testWidgets('an unknown phone starts unticked; ticked, Pay pays at once', (
       tester,
     ) async {
       final (_, checkout) = await open(
@@ -362,15 +374,126 @@ void main() {
         compat: CompatState.unknown,
       );
       expect(esimBox(tester).value, isFalse);
-      expect(cta(tester).onPressed, isNull);
+      expect(cta(tester).onPressed, isNotNull);
 
       await tapEsimBox(tester);
-      expect(cta(tester).onPressed, isNotNull);
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsNothing);
       expect(checkout.orders, 1);
       // Once the order exists the box can't change.
       expect(esimBox(tester).onChanged, isNull);
+    });
+
+    testWidgets('unticked, Pay asks in a sheet; "my phone supports it" ticks '
+        'the box and pays', (tester) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        compat: CompatState.unknown,
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(find.text('تأكد إنه جوالك بيدعم eSIM'), findsOneWidget);
+      expect(
+        find.text('الشريحة الإلكترونية بتشتغل بس على الأجهزة اللي بتدعم eSIM.'),
+        findsOneWidget,
+      );
+      // No 04a warning for an unknown phone.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('esim-confirm-sheet')),
+          matching: find.byType(DeviceCompatRow),
+        ),
+        findsNothing,
+      );
+      expect(checkout.orders, 0);
+
+      await tester.tap(find.text('جوالي بيدعم، كمّل الدفع'));
+      await tester.pumpAndSettle();
+      expect(esimBox(tester).value, isTrue);
+      expect(checkout.orders, 1);
+    });
+
+    testWidgets('closing the sheet neither ticks nor pays', (tester) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        compat: CompatState.unknown,
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(195, 40));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('esim-confirm-sheet')), findsNothing);
+      expect(esimBox(tester).value, isFalse);
+      expect(checkout.orders, 0);
+    });
+
+    testWidgets('an unsupported phone keeps the 04a warning in the sheet', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        location,
+        compat: const CompatState(
+          status: CompatStatus.unsupported,
+          deviceName: 'Galaxy A14',
+        ),
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      final row = find.descendant(
+        of: find.byKey(const ValueKey('esim-confirm-sheet')),
+        matching: find.byType(DeviceCompatRow),
+      );
+      expect(row, findsOneWidget);
+      expect(
+        tester.widget<DeviceCompatRow>(row).variant,
+        CompatBannerVariant.unsupported,
+      );
+    });
+
+    testWidgets('"check my phone" opens the device check; a supported answer '
+        'then ticks the untouched box', (tester) async {
+      final source = ValueNotifier(CompatState.unknown);
+      addTearDown(source.dispose);
+      final (app, checkout) = await open(
+        tester,
+        location,
+        compatSource: source,
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('افحص جوالي'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DeviceCheckPage), findsOneWidget);
+      expect(checkout.orders, 0);
+
+      source.value = const CompatState(status: CompatStatus.supported);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(esimBox(tester).value, isTrue);
+      expect(checkout.orders, 0);
+    });
+
+    testWidgets('a check that finishes as supported ticks an untouched box, '
+        'not one the customer unticked', (tester) async {
+      final source = ValueNotifier(CompatState.unknown);
+      addTearDown(source.dispose);
+      await open(tester, location, compatSource: source);
+      expect(esimBox(tester).value, isFalse);
+      source.value = const CompatState(status: CompatStatus.supported);
+      await tester.pumpAndSettle();
+      expect(esimBox(tester).value, isTrue);
+
+      // Unticked by the customer: a later answer doesn't change it.
+      await tapEsimBox(tester);
+      source.value = CompatState.unknown;
+      await tester.pumpAndSettle();
+      source.value = const CompatState(status: CompatStatus.supported);
+      await tester.pumpAndSettle();
+      expect(esimBox(tester).value, isFalse);
     });
 
     testWidgets('is one checkbox for screen readers', (tester) async {

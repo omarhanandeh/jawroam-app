@@ -115,7 +115,7 @@ void main() {
       find.descendant(of: card, matching: _text('Pixel 8')),
       findsOneWidget,
     );
-    for (final badge in ['بيدعم eSIM', 'ما بيدعم eSIM', 'حسب النسخة']) {
+    for (final badge in ['بيدعم eSIM', 'ما بيدعم eSIM', 'ليش؟']) {
       expect(
         find.descendant(of: card, matching: find.text(badge)),
         findsNothing,

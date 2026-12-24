@@ -76,7 +76,9 @@ List<InlineSpan> markedSpans(
 
 /// "جهازك الحالي": the navy card with this phone's name and, once it's
 /// matched, its support badge. While the first check runs the badge is a
-/// pulsing placeholder; an unmatched phone has no badge.
+/// pulsing placeholder; an unmatched phone has no badge. `varies` has no
+/// badge either (decided 2026-12-24): a small "ليش؟" link ([onWhy]) opens
+/// the 09.3 sheet instead.
 class CurrentDeviceCard extends StatelessWidget {
   const CurrentDeviceCard({
     super.key,
@@ -84,6 +86,7 @@ class CurrentDeviceCard extends StatelessWidget {
     required this.status,
     this.checking = false,
     this.onTap,
+    this.onWhy,
   });
 
   final String name;
@@ -94,6 +97,9 @@ class CurrentDeviceCard extends StatelessWidget {
 
   /// Opens the matched device's sheet; `null` when there's none.
   final VoidCallback? onTap;
+
+  /// "ليش؟" on a `varies` phone: opens the 09.3 sheet. `null` hides it.
+  final VoidCallback? onWhy;
 
   @override
   Widget build(BuildContext context) {
@@ -112,12 +118,7 @@ class CurrentDeviceCard extends StatelessWidget {
         background: colors.warningSurface,
         label: t.deviceCheckBadgeUnsupported,
       ),
-      DeviceCheckStatus.varies => _Badge(
-        icon: Symbols.info,
-        iconColor: colors.warning,
-        background: colors.warningSurface,
-        label: t.deviceCheckBadgeVaries,
-      ),
+      DeviceCheckStatus.varies when onWhy != null => _WhyLink(onTap: onWhy!),
       _ when checking => Semantics(
         label: t.deviceCheckChecking,
         liveRegion: true,
@@ -257,6 +258,54 @@ class _Badge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "ليش؟" on the current-device card: 12/600 `secondaryFixed` with an
+/// 18px `info`, a 48px target.
+class _WhyLink extends StatelessWidget {
+  const _WhyLink({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    return Semantics(
+      button: true,
+      label: t.deviceCheckWhy,
+      excludeSemantics: true,
+      child: InkWell(
+        key: const ValueKey('current-device-why'),
+        onTap: onTap,
+        borderRadius: AppRadius.rFull,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppSpacing.minTouchTarget,
+            minHeight: AppSpacing.minTouchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Symbols.info, size: 18, color: colors.secondaryFixed),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  t.deviceCheckWhy,
+                  style: AppTextStyles.labelMd.copyWith(
+                    color: colors.secondaryFixed,
+                    decoration: TextDecoration.underline,
+                    decorationColor: colors.secondaryFixed,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

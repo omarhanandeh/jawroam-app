@@ -4,6 +4,11 @@
 // subtitle, a card of tips (with the device's note when it has one) and the
 // actions. Supported: "تصفّح الباقات" (to the Store) and "فحص جهاز ثاني".
 // The others: an outlined "فحص جهاز ثاني" and the WhatsApp link.
+//
+// For this phone the sheet follows the check (`GET /devices/check`), not the
+// device's own `esim`: a model code can be a different version of a
+// supported model (an S20 sold in the US answers `varies`). That sheet
+// leaves out "open the app on that device": it's already open.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,21 +36,47 @@ enum DeviceSheetAction {
 }
 
 /// Opens the sheet for [device]; returns the chosen action, or `null` when
-/// it was dismissed.
+/// it was dismissed. [esim] and [note] replace the device's own for this
+/// phone's check, and [thisPhone] marks that sheet.
 Future<DeviceSheetAction?> showDeviceResultSheet(
   BuildContext context, {
   required CatalogDevice device,
+  DeviceEsim? esim,
+  String? note,
+  bool thisPhone = false,
   UriLauncher? launcher,
 }) => showAppSheet<DeviceSheetAction>(
   context: context,
   showClose: false,
-  child: DeviceResultSheet(device: device, launcher: launcher),
+  child: DeviceResultSheet(
+    device: device,
+    esim: esim,
+    note: note,
+    thisPhone: thisPhone,
+    launcher: launcher,
+  ),
 );
 
 class DeviceResultSheet extends ConsumerWidget {
-  const DeviceResultSheet({super.key, required this.device, this.launcher});
+  const DeviceResultSheet({
+    super.key,
+    required this.device,
+    this.esim,
+    this.note,
+    this.thisPhone = false,
+    this.launcher,
+  });
 
   final CatalogDevice device;
+
+  /// The answer to show; the device's own `esim` when `null`.
+  final DeviceEsim? esim;
+
+  /// The caveat to show; the device's own note when `null`.
+  final String? note;
+
+  /// The sheet of this phone's check: no "open the app on that device" tip.
+  final bool thisPhone;
 
   /// Opens WhatsApp; `url_launcher` when `null`. For tests.
   final UriLauncher? launcher;
@@ -61,7 +92,8 @@ class DeviceResultSheet extends ConsumerWidget {
       color: colors.textPrimary,
       height: 22 / 14,
     );
-    final note = device.note;
+    final note = this.note ?? device.note;
+    final esim = this.esim ?? device.esim;
 
     final (
       IconData icon,
@@ -69,7 +101,7 @@ class DeviceResultSheet extends ConsumerWidget {
       Color bg,
       String title,
       String subtitle,
-    ) = switch (device.esim) {
+    ) = switch (esim) {
       DeviceEsim.supported => (
         Symbols.check_circle,
         colors.success,
@@ -93,7 +125,18 @@ class DeviceResultSheet extends ConsumerWidget {
       ),
     };
 
-    final Widget tips = switch (device.esim) {
+    final dialTip = Text.rich(
+      TextSpan(
+        children: markedSpans(
+          context,
+          t.deviceSheetVariesTipDial(kEidDialCode),
+          {kEidDialCode: text.copyWith(fontWeight: FontWeight.w700)},
+        ),
+      ),
+      style: text,
+    );
+
+    final Widget tips = switch (esim) {
       DeviceEsim.supported => Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
@@ -130,25 +173,17 @@ class DeviceResultSheet extends ConsumerWidget {
       ),
       DeviceEsim.varies => _InfoCard(
         children: [
-          _Numbered(
-            number: 1,
-            style: text,
-            child: Text.rich(
-              TextSpan(
-                children: markedSpans(
-                  context,
-                  t.deviceSheetVariesTipDial(kEidDialCode),
-                  {kEidDialCode: text.copyWith(fontWeight: FontWeight.w700)},
-                ),
-              ),
+          // One tip on this phone's sheet: no number.
+          if (thisPhone)
+            dialTip
+          else
+            _Numbered(number: 1, style: text, child: dialTip),
+          if (!thisPhone)
+            _Numbered(
+              number: 2,
               style: text,
+              child: Text(t.deviceSheetVariesTipApp, style: text),
             ),
-          ),
-          _Numbered(
-            number: 2,
-            style: text,
-            child: Text(t.deviceSheetVariesTipApp, style: text),
-          ),
           if (note != null) Text(note, style: text),
         ],
       ),
@@ -156,7 +191,7 @@ class DeviceResultSheet extends ConsumerWidget {
 
     final checkAnother = t.deviceSheetCheckAnother;
     return Padding(
-      key: ValueKey('device-sheet-${device.esim.wire}'),
+      key: ValueKey('device-sheet-${esim.wire}'),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -193,7 +228,7 @@ class DeviceResultSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           tips,
           const SizedBox(height: AppSpacing.xl),
-          if (device.esim == DeviceEsim.supported) ...[
+          if (esim == DeviceEsim.supported) ...[
             AppButton.primary(
               key: const ValueKey('sheet-browse-packages'),
               label: t.deviceSheetBrowsePackages,

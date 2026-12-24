@@ -131,8 +131,9 @@ class DeviceCheckNotifier extends Notifier<DeviceCheckState> {
   /// platform and model, checked less than [deviceCheckMaxAge] ago, against
   /// the same list `data_version` (when a list is on the phone). Without a
   /// model there's nothing to check: the result is `unknown`. A failure
-  /// keeps the last result.
-  Future<void> checkIfStale() async {
+  /// keeps the last result. [force] checks even when the copy is current
+  /// (the debug "re-check now" on 09).
+  Future<void> checkIfStale({bool force = false}) async {
     if (state.checking) return;
     final client = ref.read(clientInfoProvider);
     final model = client.deviceModel;
@@ -144,7 +145,8 @@ class DeviceCheckNotifier extends Notifier<DeviceCheckState> {
     final version = cache.readCatalog(language)?.catalog.dataVersion;
     final now = ref.read(deviceCheckClockProvider)();
     final cached = cache.readCheck();
-    if (cached != null &&
+    if (!force &&
+        cached != null &&
         cached.platform == platform &&
         cached.model == model &&
         now.difference(cached.checkedAt) < deviceCheckMaxAge &&
