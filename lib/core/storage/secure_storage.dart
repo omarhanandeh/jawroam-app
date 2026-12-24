@@ -6,7 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/user.dart';
+import 'prefs.dart';
 
 /// A token with the user it belongs to.
 @immutable
@@ -54,17 +57,50 @@ abstract class SessionStore {
 ///
 /// Both values live under one key as one JSON document, so a write or a
 /// clear can never leave one without the other.
+///
+/// With [installPrefs] (iOS), a session left by an earlier install is
+/// dropped: the Keychain survives an uninstall, so a reinstalled app would
+/// start signed in, maybe on a phone that changed hands. The preferences
+/// don't survive it, so a missing [installedKey] there means this is the
+/// first launch of this install.
 class SecureSessionStore implements SessionStore {
-  SecureSessionStore({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+  SecureSessionStore({
+    FlutterSecureStorage? storage,
+    SharedPreferences? installPrefs,
+  }) : this._(storage ?? const FlutterSecureStorage(), installPrefs);
+
+  SecureSessionStore._(this._storage, this._installPrefs);
 
   /// The key holding `{token, user}`.
   static const String key = 'session';
 
+  /// In the preferences: this install has claimed the secure storage.
+  static const String installedKey = 'session_store_installed';
+
   final FlutterSecureStorage _storage;
+  final SharedPreferences? _installPrefs;
+
+  /// Whether this install has still to claim the secure storage.
+  bool get _firstLaunch =>
+      _installPrefs != null && !(_installPrefs.getBool(installedKey) ?? false);
+
+  /// On the first launch of an install, deletes what an earlier install
+  /// left. If the delete fails, the next launch tries again.
+  Future<void> _dropEarlierInstall() async {
+    try {
+      await _storage.delete(key: key);
+    } catch (_) {
+      return;
+    }
+    await _installPrefs!.setBool(installedKey, true);
+  }
 
   @override
   Future<StoredSession?> read() async {
+    if (_firstLaunch) {
+      await _dropEarlierInstall();
+      return null;
+    }
     final String? text;
     try {
       text = await _storage.read(key: key);
@@ -83,8 +119,11 @@ class SecureSessionStore implements SessionStore {
   }
 
   @override
-  Future<void> write(StoredSession session) =>
-      _storage.write(key: key, value: jsonEncode(session.toJson()));
+  Future<void> write(StoredSession session) async {
+    await _storage.write(key: key, value: jsonEncode(session.toJson()));
+    // A session written by this install is its own.
+    if (_firstLaunch) await _installPrefs!.setBool(installedKey, true);
+  }
 
   @override
   Future<void> clear() async {
@@ -98,5 +137,10 @@ class SecureSessionStore implements SessionStore {
 
 /// Where the session is saved. Tests override it with an in-memory store.
 final sessionStoreProvider = Provider<SessionStore>(
-  (ref) => SecureSessionStore(),
+  (ref) => SecureSessionStore(
+    // Android deletes its secure storage with the app.
+    installPrefs: defaultTargetPlatform == TargetPlatform.iOS
+        ? ref.watch(sharedPreferencesProvider)
+        : null,
+  ),
 );
