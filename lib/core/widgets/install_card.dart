@@ -15,7 +15,10 @@
 //   "حفظ الصورة" and the install-steps row.
 //
 // While `install.available` is `false` every look shows "being prepared"
-// instead (the page polls, T-3.10 / T-4.5).
+// instead (the page polls, T-3.10 / T-4.5). With a `preparingTimeout`, the
+// spinner gives way after that long to "the install details are late" and
+// a "contact us" button: an active eSIM without its LPA is never polled,
+// so it would spin for ever.
 //
 // Differences from Stitch, on purpose:
 // - The 06a subtitle doesn't say "the validity starts when you arrive": that
@@ -27,6 +30,8 @@
 //   there.
 // - The install-steps icon circle is `secondary` on both 11.1.1b and
 //   11.1.1c (11.1.1c draws it in cyanLight; PLAN §0 #5).
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -69,10 +74,21 @@ class InstallCard extends StatefulWidget {
     this.platform,
     this.launcher,
     this.share = defaultShareLauncher,
+    this.preparingTimeout,
+    this.onContactSupport,
   });
 
   final EsimInstall install;
   final InstallCardLook look;
+
+  /// How long "being prepared" may show before the card says the install
+  /// details are late. `null` (the default) keeps the spinner: for a page
+  /// that polls until they arrive.
+  final Duration? preparingTimeout;
+
+  /// The "contact us" button of the late state; `null` hides it (no
+  /// support link).
+  final VoidCallback? onContactSupport;
 
   /// The user's phone (E.164) for the "sent on WhatsApp" line. `null` hides
   /// the line. Not shown in the compact look (06a has its own chip).
@@ -98,7 +114,47 @@ class _InstallCardState extends State<InstallCard> {
   bool _qrOpen = false;
   bool _saving = false;
 
+  /// "Being prepared" has shown for [InstallCard.preparingTimeout].
+  bool _late = false;
+  Timer? _lateTimer;
+
   EsimInstall get _install => widget.install;
+
+  @override
+  void initState() {
+    super.initState();
+    _watchPreparing();
+  }
+
+  @override
+  void didUpdateWidget(InstallCard old) {
+    super.didUpdateWidget(old);
+    _watchPreparing();
+  }
+
+  @override
+  void dispose() {
+    _lateTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Counts [InstallCard.preparingTimeout] from when "being prepared" first
+  /// shows; a refresh that still has no install data doesn't start it
+  /// again.
+  void _watchPreparing() {
+    final timeout = widget.preparingTimeout;
+    if (timeout == null || _install.available) {
+      _lateTimer?.cancel();
+      _lateTimer = null;
+      _late = false;
+      return;
+    }
+    if (_late || _lateTimer != null) return;
+    _lateTimer = Timer(timeout, () {
+      _lateTimer = null;
+      if (mounted) setState(() => _late = true);
+    });
+  }
 
   String? _quickInstallUrl(BuildContext context) {
     final platform = widget.platform ?? Theme.of(context).platform;
@@ -153,6 +209,8 @@ class _InstallCardState extends State<InstallCard> {
     final shadows = AppShadows.of(context);
     final children = _install.available
         ? _available(context)
+        : _late
+        ? _lateState(context)
         : _preparing(context);
     final shareUrl = _install.available ? _install.shareUrl : null;
     // The 48px share button reaches into the card's padding, so the title
@@ -291,6 +349,56 @@ class _InstallCardState extends State<InstallCard> {
           ],
         ),
       ),
+      if (widget.onInstallSteps != null) _stepsRow(context),
+    ];
+  }
+
+  /// "Being prepared" went on too long: say so, with a way to reach us.
+  List<Widget> _lateState(BuildContext context) {
+    final colors = AppColors.of(context);
+    final t = AppLocalizations.of(context)!;
+    final onContact = widget.onContactSupport;
+    return [
+      Semantics(
+        liveRegion: true,
+        container: true,
+        child: Row(
+          key: const ValueKey('installLate'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Symbols.schedule, size: 22, color: colors.warning),
+            const SizedBox(width: AppSpacing.gutter),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.installLateTitle,
+                    style: AppTextStyles.labelLg.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    t.installLateSubtitle,
+                    style: AppTextStyles.bodyMd.copyWith(
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (onContact != null)
+        AppButton.secondary(
+          key: const ValueKey('installLateContact'),
+          label: t.whatsappContactUs,
+          expand: true,
+          onPressed: onContact,
+        ),
       if (widget.onInstallSteps != null) _stepsRow(context),
     ];
   }

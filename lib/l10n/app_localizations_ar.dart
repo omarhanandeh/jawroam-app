@@ -1231,6 +1231,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'بيانات التثبيت رح تظهر هون لحالها أول ما تجهز.';
 
   @override
+  String get installLateTitle => 'بيانات التثبيت تأخّرت';
+
+  @override
+  String get installLateSubtitle =>
+      'مش لازم تتأخر هيك. احكينا على واتساب وبنبعتلك إياها.';
+
+  @override
+  String installLateSupportMessage(String orderNumber) {
+    return 'مرحبا، طلبي رقم $orderNumber شغّال بس بيانات التثبيت (رمز QR) مش ظاهرة.';
+  }
+
+  @override
   String get installOpenFailed =>
       'ما قدرنا نفتح التثبيت السريع. استخدم رمز QR.';
 

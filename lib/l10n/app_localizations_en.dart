@@ -1222,6 +1222,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The install details will show here on their own as soon as they’re ready.';
 
   @override
+  String get installLateTitle => 'The install details are late';
+
+  @override
+  String get installLateSubtitle =>
+      'This shouldn’t take so long. Message us on WhatsApp and we’ll send them to you.';
+
+  @override
+  String installLateSupportMessage(String orderNumber) {
+    return 'Hi, my order $orderNumber is active but its install details (QR code) aren’t showing.';
+  }
+
+  @override
   String get installOpenFailed =>
       'We couldn’t open quick install. Use the QR code.';
 

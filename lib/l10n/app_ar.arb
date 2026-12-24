@@ -1577,6 +1577,23 @@
   "@installPreparingSubtitle": {
     "description": "Install card while install.available is false; the page refreshes."
   },
+  "installLateTitle": "بيانات التثبيت تأخّرت",
+  "@installLateTitle": {
+    "description": "Install card when install data is still missing after a timeout (an active eSIM without its LPA)."
+  },
+  "installLateSubtitle": "مش لازم تتأخر هيك. احكينا على واتساب وبنبعتلك إياها.",
+  "@installLateSubtitle": {
+    "description": "Under installLateTitle, above the contact-us button."
+  },
+  "installLateSupportMessage": "مرحبا، طلبي رقم {orderNumber} شغّال بس بيانات التثبيت (رمز QR) مش ظاهرة.",
+  "@installLateSupportMessage": {
+    "description": "Prefilled WhatsApp message of the late install details state.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
   "installOpenFailed": "ما قدرنا نفتح التثبيت السريع. استخدم رمز QR.",
   "@installOpenFailed": {
     "description": "Toast when the quick-install link can't be opened."

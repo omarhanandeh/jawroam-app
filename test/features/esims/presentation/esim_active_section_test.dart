@@ -363,6 +363,38 @@ void main() {
     );
   });
 
+  clocked('active without install data: "being prepared", then contact us '
+      'on WhatsApp', (tester) async {
+    final launched = mockUrlLauncher(tester);
+    final o = await order(
+      tester,
+      'esim_active_data',
+      esimChanges: {
+        'install': {'available': false, 'lpa': null},
+      },
+    );
+    await open(tester, _SequenceOrders([o]));
+    expect(find.text('عم نجهّز شريحتك'), findsOneWidget);
+    expect(find.byType(QrView), findsNothing);
+
+    await tester.pump(ActiveSection.installTimeout);
+    expect(find.text('عم نجهّز شريحتك'), findsNothing);
+    expect(find.text('بيانات التثبيت تأخّرت'), findsOneWidget);
+    final contact = find.byKey(const ValueKey('installLateContact'));
+    await tester.ensureVisible(contact);
+    await tester.pump();
+    await tester.tap(contact);
+    await tester.pump();
+    final uri = Uri.parse(launched.single);
+    expect(uri.host, 'wa.me');
+    expect(
+      stripBidiMarks(uri.queryParameters['text']!),
+      'مرحبا، طلبي رقم ${o.orderNumber} شغّال بس بيانات التثبيت (رمز QR) '
+      'مش ظاهرة.',
+    );
+    expect(uri.query, isNot(contains('+')));
+  });
+
   clocked('English top-up message and labels', (tester) async {
     final launched = mockUrlLauncher(tester);
     final o = await order(tester, 'esim_active_data', languageCode: 'en');
@@ -409,6 +441,29 @@ void main() {
           );
         });
       }
+
+      // No Stitch frame: the install card's late state, from its own parts.
+      clocked('11.1.1c_order_active_install_late, ${locale.languageCode}', (
+        tester,
+      ) async {
+        final o = await order(
+          tester,
+          'esim_active_data',
+          languageCode: locale.languageCode,
+          esimChanges: {
+            'install': {'available': false, 'lpa': null},
+          },
+        );
+        await open(tester, _SequenceOrders([o]), locale: locale.languageCode);
+        await tester.pump(ActiveSection.installTimeout);
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(EsimDetailsPage),
+          matchesGoldenFile(
+            goldenFile('11.1.1c_order_active_install_late', locale),
+          ),
+        );
+      });
     }
   });
 }

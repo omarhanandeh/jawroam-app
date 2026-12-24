@@ -209,6 +209,80 @@ void main() {
       expect(find.text('خطوات التثبيت'), findsOneWidget);
     });
 
+    testWidgets('with a timeout, "being prepared" turns into "contact us"', (
+      tester,
+    ) async {
+      var contacted = 0;
+      await _pump(
+        tester,
+        InstallCard(
+          install: _install(available: false),
+          look: InstallCardLook.installed,
+          onInstallSteps: () {},
+          preparingTimeout: const Duration(seconds: 10),
+          onContactSupport: () => contacted++,
+        ),
+      );
+      expect(find.text('عم نجهّز شريحتك'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byKey(const ValueKey('installLate')), findsNothing);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('عم نجهّز شريحتك'), findsNothing);
+      expect(find.text('بيانات التثبيت تأخّرت'), findsOneWidget);
+      expect(
+        find.text('مش لازم تتأخر هيك. احكينا على واتساب وبنبعتلك إياها.'),
+        findsOneWidget,
+      );
+      expect(find.text('خطوات التثبيت'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('installLateContact')));
+      expect(contacted, 1);
+    });
+
+    testWidgets('the late state stays through a refresh without install '
+        'data, and ends when it arrives', (tester) async {
+      Widget card(EsimInstall install) => InstallCard(
+        install: install,
+        platform: TargetPlatform.iOS,
+        preparingTimeout: const Duration(seconds: 10),
+        onContactSupport: () {},
+      );
+      await _pump(tester, card(_install(available: false)));
+      await tester.pump(const Duration(seconds: 6));
+      // A refresh doesn't start the wait again.
+      await _pump(tester, card(_install(available: false)));
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(const ValueKey('installLate')), findsOneWidget);
+      await _pump(tester, card(_install(available: false)));
+      expect(find.byKey(const ValueKey('installLate')), findsOneWidget);
+
+      await _pump(tester, card(_install()));
+      expect(find.byKey(const ValueKey('installLate')), findsNothing);
+      expect(find.text('تثبيت سريع'), findsOneWidget);
+    });
+
+    testWidgets('without a timeout it keeps waiting; without a support link '
+        'the late state has no button', (tester) async {
+      await _pump(tester, InstallCard(install: _install(available: false)));
+      await tester.pump(const Duration(minutes: 10));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        InstallCard(
+          install: _install(available: false),
+          preparingTimeout: const Duration(seconds: 10),
+        ),
+        locale: const Locale('en'),
+      );
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text('The install details are late'), findsOneWidget);
+      expect(find.byKey(const ValueKey('installLateContact')), findsNothing);
+    });
+
     testWidgets('"Save image" shares a PNG of the QR', (tester) async {
       final shared = <ShareParams>[];
       await _pump(

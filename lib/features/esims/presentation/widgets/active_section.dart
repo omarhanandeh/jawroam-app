@@ -86,6 +86,11 @@ class ActiveSection extends ConsumerWidget {
   /// Opens the share sheet ("حفظ الصورة", the install link). For tests.
   final ShareLauncher share;
 
+  /// How long the install card may say "being prepared" for an eSIM that
+  /// is already active before it says to contact us: nothing reads the
+  /// order again here, so it would never change on its own.
+  static const Duration installTimeout = Duration(seconds: 10);
+
   bool get _expired => order.status == OrderStatus.expired;
 
   /// The grey of an expired eSIM: the colours drained, as on 11.1.1c's
@@ -103,6 +108,7 @@ class ActiveSection extends ConsumerWidget {
     final phone = ref.watch(sessionProvider.select((s) => s.user?.phone));
     final esim = order.esim;
     final install = esim?.install ?? EsimInstall.fromJson(null);
+    final supportUrl = supportWhatsAppUrl(ref);
 
     final usage = _UsageBlock(order: order, now: now ?? clock.now());
     final packageCard = OrderPackageCard(
@@ -137,6 +143,15 @@ class ActiveSection extends ConsumerWidget {
             platform: platform,
             launcher: launcher,
             share: share,
+            preparingTimeout: installTimeout,
+            onContactSupport: supportUrl == null
+                ? null
+                : () => openSupportChat(
+                    context,
+                    url: supportUrl,
+                    message: t.installLateSupportMessage(order.orderNumber),
+                    launcher: launcher,
+                  ),
           ),
         OrderPaymentCard(order: order),
         Padding(

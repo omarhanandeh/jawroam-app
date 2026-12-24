@@ -2066,6 +2066,24 @@ abstract class AppLocalizations {
   /// **'بيانات التثبيت رح تظهر هون لحالها أول ما تجهز.'**
   String get installPreparingSubtitle;
 
+  /// Install card when install data is still missing after a timeout (an active eSIM without its LPA).
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات التثبيت تأخّرت'**
+  String get installLateTitle;
+
+  /// Under installLateTitle, above the contact-us button.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لازم تتأخر هيك. احكينا على واتساب وبنبعتلك إياها.'**
+  String get installLateSubtitle;
+
+  /// Prefilled WhatsApp message of the late install details state.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، طلبي رقم {orderNumber} شغّال بس بيانات التثبيت (رمز QR) مش ظاهرة.'**
+  String installLateSupportMessage(String orderNumber);
+
   /// Toast when the quick-install link can't be opened.
   ///
   /// In ar, this message translates to:
