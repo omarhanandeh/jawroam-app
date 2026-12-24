@@ -86,7 +86,7 @@
 
 - `error_code` is **always present** on errors and is in `snake_case`. The app branches on `error_code`, never on `message`.
 - `errors` appears **only with 422 `validation_failed`**. It maps each field name to a list of localised messages, in the same format as Laravel's validator.
-- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid`, lockouts and rate limits (`retry_after`), and `account_has_open_orders`.
+- `data` is optional on errors. It appears only for the codes documented as carrying it: OTP timing, `otp_invalid`, lockouts and rate limits (`retry_after`), `account_has_open_orders`, and `cliq_daily_limit` on `POST /orders` (§6.2).
 
 ✅ **Decided:** errors may carry an optional `data` object. It's the only key added to the error shape `{status, message, error_code, errors?}`, and OTP errors need it to carry `resend_cooldown` and `blocked_until`.
 
@@ -1247,7 +1247,7 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 | 409 | `cliq_jordan_package` | |
 | 409 | `package_not_supported` | |
 | 409 | `cliq_disabled` | |
-| 429 | `cliq_daily_limit` | Don't retry automatically. |
+| 429 | `cliq_daily_limit` | Don't retry automatically. Carries `data: { "order_id": 1201, "status": "awaiting_payment" }`, see below. |
 | 422 | `coupon_invalid` | The coupon reasons from `CouponService::forCheckout()` or `reserve()`. Same HTTP status as the website's CliQ checkout. The app shows the message under the promo field, clears the code and reloads 6.1. |
 | 422 | `coupon_expired` | |
 | 422 | `coupon_used_up` | |
@@ -1258,6 +1258,17 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 | 404 | `package_not_found` | |
 | 422 | `days_required` | |
 | 422 | `validation_failed` | |
+
+**`cliq_daily_limit` carries today's open order** (2026-12-24), so the customer isn't left at the message with nothing to do. `data` always has both keys:
+
+```json
+{ "order_id": 1201, "status": "awaiting_payment" }
+```
+
+- `order_id` is the customer's CliQ order that used up today's limit, while it's still open: app status `awaiting_payment` or `processing` (§2.4, the same "open" as §5.4). `status` is that app status. The app opens the order (`GET /esims/{id}`, §6.5): the CliQ payment screen for `awaiting_payment`, the order screen for `processing`.
+- Both are `null` when there's nothing to open: today's order was cancelled, failed or is already delivered, or it was placed by a deleted account on the same phone number (§5.4), which this account can't see. The app then shows the message only.
+- An open order from an earlier day is never returned, because it isn't the one the limit counted.
+- Only `POST /orders` carries this. The `cliq_daily_limit` reason in `GET /checkout/options` (§6.1) is a plain `unavailable_reason`.
 
 **If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. The daily limit would refuse a second order anyway.
 
