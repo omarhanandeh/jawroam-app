@@ -38,6 +38,26 @@ class _SlowConfig implements AppConfigRepository {
   Future<RemoteAppConfig> fetch() => completer.future;
 }
 
+/// Fails [failures] times, then answers with a WhatsApp link.
+class _FlakyConfig implements AppConfigRepository {
+  _FlakyConfig({required this.failures});
+
+  int failures;
+  int calls = 0;
+
+  @override
+  Future<RemoteAppConfig> fetch() async {
+    calls++;
+    if (failures > 0) {
+      failures--;
+      throw const ApiException(errorCode: ApiErrorCode.networkError);
+    }
+    return const RemoteAppConfig(
+      support: SupportInfo(whatsappUrl: 'https://wa.me/962790000000'),
+    );
+  }
+}
+
 class _FailingConfig implements AppConfigRepository {
   @override
   Future<RemoteAppConfig> fetch() async =>
@@ -92,6 +112,75 @@ void main() {
         app.container.read(remoteAppConfigProvider),
         RemoteAppConfig.defaults,
       );
+    });
+
+    testWidgets('a config that never answers: the Store opens after 5 s, and '
+        'the late answer turns its links and flags on', (tester) async {
+      final repo = _SlowConfig();
+      final app = await pumpTestApp(
+        tester,
+        configRepository: repo,
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byType(SplashScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1, milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(app.location, '/store');
+      expect(
+        app.container.read(remoteAppConfigProvider),
+        RemoteAppConfig.defaults,
+      );
+
+      const late = RemoteAppConfig(
+        features: FeatureFlags(notificationsInbox: true),
+        support: SupportInfo(whatsappUrl: 'https://wa.me/962790000000'),
+      );
+      repo.completer.complete(late);
+      await tester.pumpAndSettle();
+      expect(app.container.read(remoteAppConfigProvider), late);
+    });
+
+    testWidgets('a failed config is tried again while the app is used', (
+      tester,
+    ) async {
+      final repo = _FlakyConfig(failures: 2);
+      final app = await pumpTestApp(tester, configRepository: repo);
+      expect(app.location, '/store');
+      expect(repo.calls, 1);
+      await tester.pump(const Duration(seconds: 5));
+      expect(repo.calls, 2);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(repo.calls, 3);
+      expect(
+        app.container.read(remoteAppConfigProvider).support.whatsappUrl,
+        'https://wa.me/962790000000',
+      );
+    });
+
+    testWidgets('a late config below min_app_version still shows '
+        'update-required', (tester) async {
+      final repo = _SlowConfig();
+      final app = await pumpTestApp(
+        tester,
+        configRepository: repo,
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(app.location, '/store');
+
+      repo.completer.complete(
+        const RemoteAppConfig(
+          minAppVersion: PlatformValues(ios: '1.0.0', android: '1.2.0'),
+          storeUrls: _storeUrls,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(app.location, '/update-required');
+      expect(find.byType(UpdateRequiredPage), findsOneWidget);
     });
 
     testWidgets('shows update-required below min_app_version', (tester) async {

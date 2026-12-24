@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config_provider.dart';
 import '../core/config/update_required_provider.dart';
+import '../core/network/dio_provider.dart' show clientInfoProvider;
 import '../core/session/session_provider.dart';
 import '../dev/widget_gallery_page.dart';
 import '../features/account/presentation/change_password_page.dart';
@@ -363,6 +364,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     (_, _) => refresh.value++,
   );
   ref.listen(updateRequiredProvider, (_, _) => refresh.value++);
+  // A config that arrives after Splash (a slow start, a background retry)
+  // can still say this version is too old.
+  ref.listen(remoteAppConfigProvider, (_, config) {
+    final client = ref.read(clientInfoProvider);
+    if (config.isUpdateRequired(client.appVersion, client.platform)) {
+      ref.read(updateRequiredProvider.notifier).require();
+    }
+  });
 
   router = GoRouter(
     navigatorKey: _rootKey,

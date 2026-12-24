@@ -5,7 +5,7 @@
 // and the app version at the bottom. It starts from the native splash's
 // symbol (see [SplashView]).
 //
-// It loads `/app-config` and the stored session (checked with `GET /auth/me`
+// It loads `/app-config` (waiting at most 5 s for it) and the stored session (checked with `GET /auth/me`
 // when there's a token, see SessionNotifier.restore), then goes to `from` or
 // the Store, to update-required when this version is below
 // `min_app_version`, or to login with the server's message when the account
@@ -51,10 +51,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _start() async {
-    // `load()` never throws: a failed request keeps the defaults and the
-    // app continues (PLAN §0.1).
+    // Neither throws, and each waits at most 5 s: a failed or slow
+    // `/app-config` keeps the defaults and the app continues (PLAN §0.1);
+    // the config is then tried again in the background, and the router
+    // checks the minimum version when it arrives.
     final (config, _) = await (
-      ref.read(remoteAppConfigProvider.notifier).load(),
+      ref.read(remoteAppConfigProvider.notifier).loadForSplash(),
       ref.read(sessionProvider.notifier).restore(),
     ).wait;
     if (!mounted) return;

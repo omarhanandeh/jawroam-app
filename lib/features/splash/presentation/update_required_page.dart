@@ -31,7 +31,8 @@ class _UpdateRequiredPageState extends ConsumerState<UpdateRequiredPage> {
     super.initState();
     // A 426 can arrive while the app still has the default config (for
     // example when /app-config failed at Splash), which has no store URLs:
-    // try once more to get them.
+    // ask again now; the config keeps retrying until it loads, and the
+    // button appears then.
     final client = ref.read(clientInfoProvider);
     if (ref.read(remoteAppConfigProvider).storeUrlFor(client.platform) ==
         null) {

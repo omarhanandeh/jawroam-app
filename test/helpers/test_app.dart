@@ -90,14 +90,45 @@ Future<TestApp> pumpTestApp(
       ...overrides,
     ],
   );
-  addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(
+    _ContainerScope(
       key: UniqueKey(),
       container: container,
-      child: const JawroamApp(),
+      child: UncontrolledProviderScope(
+        container: container,
+        child: const JawroamApp(),
+      ),
     ),
   );
   if (settle) await tester.pumpAndSettle();
   return TestApp(tester, container);
+}
+
+/// Disposes [container] with the widget tree, as the process ending would:
+/// the test binding checks for pending timers right after it takes the tree
+/// down (before tear-downs run), and the providers' background retries
+/// (`/app-config`, `/auth/me`) are timers.
+class _ContainerScope extends StatefulWidget {
+  const _ContainerScope({
+    super.key,
+    required this.container,
+    required this.child,
+  });
+
+  final ProviderContainer container;
+  final Widget child;
+
+  @override
+  State<_ContainerScope> createState() => _ContainerScopeState();
+}
+
+class _ContainerScopeState extends State<_ContainerScope> {
+  @override
+  void dispose() {
+    widget.container.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
