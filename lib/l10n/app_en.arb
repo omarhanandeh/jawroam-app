@@ -519,5 +519,6 @@
   "checkoutOpenOrderAction": "Open the order",
   "orderCliqMissingTitle": "We couldn’t show the transfer details",
   "orderCliqMissingMessage": "Your order is saved, but its CliQ payment details didn’t reach the app. Don’t transfer yet. Message us on WhatsApp and we’ll send them to you.",
-  "orderCliqMissingSupportMessage": "Hi, my order {orderNumber} doesn’t show the CliQ transfer details."
+  "orderCliqMissingSupportMessage": "Hi, my order {orderNumber} doesn’t show the CliQ transfer details.",
+  "profileLoggingOut": "Logging you out…"
 }

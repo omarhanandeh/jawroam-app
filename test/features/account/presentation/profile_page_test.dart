@@ -3,6 +3,8 @@
 // saved-cards flag, logout, and golden images compared with Stitch
 // `84d0db7f`.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/config/remote_app_config.dart';
@@ -13,6 +15,7 @@ import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/guest_login_prompt.dart';
 import 'package:jawroam_app/core/widgets/menu_tile.dart';
+import 'package:jawroam_app/core/widgets/progress_dialog.dart';
 import 'package:jawroam_app/features/account/presentation/profile_page.dart';
 import 'package:jawroam_app/features/auth/data/auth_repository.dart';
 import 'package:jawroam_app/features/auth/domain/auth_result.dart';
@@ -22,6 +25,19 @@ import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
+
+/// `POST /auth/logout` answers when the test lets it.
+class _SlowLogout extends FakeAuthRepository {
+  _SlowLogout(List<Object> meAnswers) : super(meAnswers: meAnswers);
+
+  final release = Completer<void>();
+
+  @override
+  Future<void> logout() async {
+    logoutCalls++;
+    await release.future;
+  }
+}
 
 void main() {
   late User user;
@@ -204,6 +220,41 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(repo.logoutCalls, 1);
+    expect(app.container.read(sessionProvider), isA<SessionGuest>());
+    expect(app.location, '/store');
+  });
+
+  testWidgets('logout shows progress until the server calls end, and can’t '
+      'be started twice', (tester) async {
+    final repo = _SlowLogout(auth().meAnswers);
+    final app = await open(tester, repo: repo);
+
+    await tester.tap(find.text('تسجيل الخروج'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('تسجيل الخروج'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(ProgressDialog), findsOneWidget);
+    expect(find.text('عم نسجّل خروجك…'), findsOneWidget);
+    expect(app.container.read(sessionProvider).isSignedIn, isTrue);
+
+    // The page under it can't be used: no second dialog, and back waits.
+    await tester.tap(find.text('تسجيل الخروج').first, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('بدك تسجّل خروج؟'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(ProgressDialog), findsOneWidget);
+
+    repo.release.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProgressDialog), findsNothing);
     expect(repo.logoutCalls, 1);
     expect(app.container.read(sessionProvider), isA<SessionGuest>());
     expect(app.location, '/store');

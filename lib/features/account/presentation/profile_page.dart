@@ -47,6 +47,7 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/guest_login_prompt.dart';
 import '../../../core/widgets/menu_list.dart';
 import '../../../core/widgets/menu_tile.dart';
+import '../../../core/widgets/progress_dialog.dart';
 import '../../../dev/crash_test_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../notifications/presentation/notification_bell.dart';
@@ -219,8 +220,14 @@ class ProfilePage extends ConsumerWidget {
       icon: Symbols.logout,
       destructive: true,
     );
-    if (!confirmed) return;
-    await ref.read(sessionProvider.notifier).logout();
+    if (!confirmed || !context.mounted) return;
+    // The two server calls can take seconds on a bad connection: a spinner
+    // over the page, which also stops a second tap.
+    await runWithProgress(
+      context,
+      label: t.profileLoggingOut,
+      task: ref.read(sessionProvider.notifier).logout,
+    );
     if (context.mounted) context.go(AppRoutes.store);
   }
 }

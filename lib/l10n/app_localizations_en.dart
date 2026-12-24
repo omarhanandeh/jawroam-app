@@ -1919,4 +1919,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderCliqMissingSupportMessage(String orderNumber) {
     return 'Hi, my order $orderNumber doesn’t show the CliQ transfer details.';
   }
+
+  @override
+  String get profileLoggingOut => 'Logging you out…';
 }

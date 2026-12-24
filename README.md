@@ -73,6 +73,7 @@ Push (TASKS.md Phase 6) uses Firebase Cloud Messaging, project `jawroam-5a426`. 
 - **Behind `features.push_notifications`** from `/app-config`. While it's `false` the app doesn't ask for permission and gets no FCM token (auto-init is off on both platforms).
 - **The app asks after an order** (06): the in-app sheet, then the system prompt. On Android you can also turn notifications on in the phone's settings; the app notices when it comes back to the foreground.
 - **Debug builds print the token** to the log as `FCM token: …`, for "Send test message" in the Firebase console.
+- **Signing out deletes the FCM token on the phone** (logout, an expired session, a suspended or deleted account), whether or not the server calls got through, so a guest never gets the previous account's pushes. The next sign-in registers a new token.
 - **A tapped push opens Order details** for its `order_id` custom data, whatever the `event`.
 - **iOS still needs:** the Apple Push Notifications key (`.p8`) uploaded in Firebase → Project settings → Cloud Messaging, and a real iPhone. `Runner.entitlements` has `aps-environment = development`; Xcode switches it to production when it exports for the App Store.
 

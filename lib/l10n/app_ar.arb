@@ -2249,5 +2249,9 @@
         "type": "String"
       }
     }
+  },
+  "profileLoggingOut": "عم نسجّل خروجك…",
+  "@profileLoggingOut": {
+    "description": "Shown with a spinner while logout runs (11)."
   }
 }

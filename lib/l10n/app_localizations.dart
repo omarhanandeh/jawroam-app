@@ -3217,6 +3217,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحبا، طلبي رقم {orderNumber} مش ظاهرة فيه تفاصيل التحويل بـ CliQ.'**
   String orderCliqMissingSupportMessage(String orderNumber);
+
+  /// Shown with a spinner while logout runs (11).
+  ///
+  /// In ar, this message translates to:
+  /// **'عم نسجّل خروجك…'**
+  String get profileLoggingOut;
 }
 
 class _AppLocalizationsDelegate

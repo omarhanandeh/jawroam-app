@@ -69,6 +69,17 @@ class _FlakyTokens extends MockPushTokensRepository {
   }
 }
 
+/// `DELETE /push-tokens` never gets through.
+class _OfflineRemove extends MockPushTokensRepository {
+  _OfflineRemove(super.fixtures, {super.signedInUser});
+
+  @override
+  Future<void> remove() async {
+    calls.add('remove');
+    throw StateError('offline');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -94,6 +105,7 @@ void main() {
   Future<ProviderContainer> start({
     bool push = true,
     bool flaky = false,
+    bool removeFails = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -102,6 +114,8 @@ void main() {
     User? signedIn() => c.read(sessionProvider).user;
     tokens = flaky
         ? _FlakyTokens(fixtures, signedInUser: signedIn)
+        : removeFails
+        ? _OfflineRemove(fixtures, signedInUser: signedIn)
         : MockPushTokensRepository(fixtures, signedInUser: signedIn);
     log = tokens.calls;
     c = ProviderContainer(
@@ -244,6 +258,67 @@ void main() {
     await c.read(sessionProvider.notifier).logout();
     expect(log.skip(1), ['remove', 'auth logout']);
     expect(c.read(sessionProvider), const SessionGuest());
+  });
+
+  group('the session ends: the FCM token is deleted on the device', () {
+    test('logout, after the server calls', () async {
+      final c = await start();
+      await signIn(c);
+      await settle(c);
+      expect(service.deleted, isEmpty);
+      await c.read(sessionProvider.notifier).logout();
+      await settle(c);
+      expect(service.deleted, ['mock-fcm-token']);
+      expect(c.read(pushRegistrarProvider).registered, isFalse);
+    });
+
+    test(
+      'logout offline: the server keeps its copy, the device has none',
+      () async {
+        // Neither DELETE /push-tokens nor POST /auth/logout gets through.
+        final c = await start(removeFails: true);
+        await signIn(c);
+        await settle(c);
+        (c.read(authRepositoryProvider) as FakeAuthRepository).logoutError =
+            StateError('offline');
+        await c.read(sessionProvider.notifier).logout();
+        await settle(c);
+        expect(c.read(sessionProvider), const SessionGuest());
+        expect(service.deleted, ['mock-fcm-token']);
+      },
+    );
+
+    test('a 401 or a suspension (no logout call)', () async {
+      for (final reason in SignedOutReason.values) {
+        service = MockPushService(allowed: true);
+        final c = await start();
+        await signIn(c);
+        await settle(c);
+        await c.read(sessionProvider.notifier).expire(reason);
+        await settle(c);
+        expect(service.deleted, hasLength(1), reason: reason.name);
+      }
+    });
+
+    test('the next sign-in registers the new token', () async {
+      final c = await start();
+      await signIn(c);
+      await settle(c);
+      await c.read(sessionProvider.notifier).logout();
+      await settle(c);
+      await signIn(c, '8|def');
+      await settle(c);
+      final last = tokens.registrations.last;
+      expect(last.token, isNot('mock-fcm-token'));
+      expect(last.token, await service.token());
+    });
+
+    test('a guest who was never signed in: nothing to delete', () async {
+      final c = await start();
+      await c.read(sessionProvider.notifier).restore();
+      await settle(c);
+      expect(service.deleted, isEmpty);
+    });
   });
 
   test('logout with the flag off: no DELETE', () async {

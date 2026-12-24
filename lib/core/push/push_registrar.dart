@@ -16,6 +16,12 @@
 // it registered. Nothing on 401, suspension or account deletion: the server
 // already removed it with the mobile token.
 //
+// Whenever the session ends (logout, 401, suspension, account deletion),
+// the FCM token is also deleted **on the device** ([forget]). The server
+// calls above are best effort: logging out offline leaves the server with
+// a token it would keep sending the previous account's pushes to, and a
+// deleted token receives nothing. The next sign-in registers a new one.
+//
 // Failures are logged and tried again at the next trigger; they never show.
 
 import 'dart:async';
@@ -54,6 +60,13 @@ class PushRegistrar {
   Future<void> beforeLogout() => _run(() async {
     if (!_enabled || _ref.read(sessionProvider) is! SessionSignedIn) return;
     await _remove();
+  });
+
+  /// The session ended: deletes the FCM token on this device, whatever
+  /// the server did, so a guest never gets the previous account's pushes.
+  Future<void> forget() => _run(() async {
+    _sentKey = null;
+    await _ref.read(pushServiceProvider).deleteToken();
   });
 
   Future<void> _run(Future<void> Function() step) {
@@ -121,6 +134,8 @@ final pushRegistrarProvider = Provider<PushRegistrar>((ref) {
   ref.listen(sessionProvider, (previous, next) {
     if (next is SessionSignedIn && previous?.token != next.token) {
       registrar.sync();
+    } else if (previous is SessionSignedIn && next is! SessionSignedIn) {
+      registrar.forget();
     }
   });
   ref.listen(localeProvider, (_, _) => registrar.sync());

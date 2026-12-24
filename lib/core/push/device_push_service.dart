@@ -144,6 +144,15 @@ class DevicePushService implements PushService {
   Stream<String> get tokenRefresh => _messaging.tokenRefresh;
 
   @override
+  Future<void> deleteToken() async {
+    try {
+      await _messaging.deleteToken();
+    } catch (e) {
+      debugPrint('Push token delete failed: $e');
+    }
+  }
+
+  @override
   Future<PushMessage?> initialTap() async {
     try {
       final fromPush = await _messaging.initialMessage();

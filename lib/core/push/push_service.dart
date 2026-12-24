@@ -63,6 +63,11 @@ abstract class PushService {
   /// New FCM tokens.
   Stream<String> get tokenRefresh;
 
+  /// Deletes this device's FCM token, so nothing sent to it arrives any
+  /// more: at sign-out, whatever the server did with its copy. FCM makes a
+  /// new token the next time [token] is asked. Never throws.
+  Future<void> deleteToken();
+
   /// The push whose tap started the app, once; `null` otherwise.
   Future<PushMessage?> initialTap();
 
@@ -89,6 +94,9 @@ abstract class PushMessaging {
 
   Future<String?> token();
   Stream<String> get tokenRefresh;
+
+  /// Deletes the FCM token on this device.
+  Future<void> deleteToken();
   Future<PushMessage?> initialMessage();
   Stream<PushMessage> get opened;
   Stream<PushMessage> get foreground;
@@ -109,6 +117,9 @@ class UnconfiguredPushMessaging implements PushMessaging {
   Stream<String> get tokenRefresh => const Stream.empty();
 
   @override
+  Future<void> deleteToken() async {}
+
+  @override
   Future<PushMessage?> initialMessage() async => null;
 
   @override
@@ -122,7 +133,7 @@ class UnconfiguredPushMessaging implements PushMessaging {
 ///
 /// Starts not allowed. [requestPermission] answers [grantOnRequest]. Tests
 /// call [setAllowed], [emitTap], [emitForeground] and [emitToken], and read
-/// [prompts], [setUps], [shown] and [settingsOpened].
+/// [prompts], [setUps], [shown], [deleted] and [settingsOpened].
 class MockPushService implements PushService {
   MockPushService({
     bool allowed = false,
@@ -181,6 +192,15 @@ class MockPushService implements PushService {
 
   @override
   Stream<String> get tokenRefresh => _tokens.stream;
+
+  /// The tokens deleted so far. The next [token] is a new one.
+  final List<String?> deleted = [];
+
+  @override
+  Future<void> deleteToken() async {
+    deleted.add(_token);
+    if (_token != null) _token = 'mock-fcm-token-${deleted.length + 1}';
+  }
 
   @override
   Future<PushMessage?> initialTap() async {

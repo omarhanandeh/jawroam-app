@@ -67,6 +67,13 @@ class FirebasePushMessaging implements PushMessaging {
   Stream<String> get tokenRefresh => _messaging.onTokenRefresh;
 
   @override
+  // Deletes the registration token [token] returns. See [token] on the
+  // deprecation: `unregister()` belongs to the FID registration the backend
+  // doesn't use.
+  // ignore: deprecated_member_use
+  Future<void> deleteToken() => _messaging.deleteToken();
+
+  @override
   Future<PushMessage?> initialMessage() async {
     final message = await _messaging.getInitialMessage();
     return message == null ? null : _message(message);

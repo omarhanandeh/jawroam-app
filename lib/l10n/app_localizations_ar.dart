@@ -1933,4 +1933,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderCliqMissingSupportMessage(String orderNumber) {
     return 'مرحبا، طلبي رقم $orderNumber مش ظاهرة فيه تفاصيل التحويل بـ CliQ.';
   }
+
+  @override
+  String get profileLoggingOut => 'عم نسجّل خروجك…';
 }
