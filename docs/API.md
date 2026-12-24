@@ -1169,6 +1169,7 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
       "method": "cliq",
       "available": true,
       "unavailable_reason": null,
+      "open_order": null,
       "original": { "amount": 10.0, "currency": "JOD" },
       "package_discount": { "amount": 0.0, "currency": "JOD" },
       "coupon_discount": { "amount": 1.0, "currency": "JOD" },
@@ -1188,6 +1189,7 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
 | `destination` | The package's destination, for the order summary's name and flag on 04: `{slug, type, name, name_alt, flag_url}`, with the same values as the `Destination` fields of §2.2 (`name` in the request's language, `flag_url` `null` for regions). It's the package's `countries` row, the one whose page (02 or 03) lists the offer. Always present. |
 | `methods` | **MVP: only `cliq`.** Post-MVP, `card` will be added behind `features.card_payment`. While the flag is `false`, `card` is left out of the list entirely rather than listed as unavailable. |
 | `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. **The app always shows the CliQ card, disabled, with a message for the reason**, and disables "Pay now". No reason hides the card. |
+| `open_order` | `null` unless `unavailable_reason` is `cliq_daily_limit` (2026-12-24). Then it's `{ "order_id": 1201, "status": "awaiting_payment" }`: the customer's CliQ order that used up today's limit, while it's still open, with the same rules and the same values as the `data` of `POST /orders`' 429 (§6.2). Both keys are `null` when there's nothing to open. With an `order_id`, the app offers to open that order (`GET /esims/{id}`, §6.5) next to the disabled CliQ card, so the customer can get back to the payment details. |
 | `original` | The price before any discount: `PackagePriceService::b2c()` in JOD, `× days` for eSIM Access unlimited. |
 | `package_discount` | The package's own discount. `0` when there's none, or when a coupon replaced it. |
 | `coupon_discount` | What the coupon takes off, after the minimum-price floor. `0` when no code was sent or the coupon wasn't applied. |
@@ -1268,7 +1270,7 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 - `order_id` is the customer's CliQ order that used up today's limit, while it's still open: app status `awaiting_payment` or `processing` (§2.4, the same "open" as §5.4). `status` is that app status. The app opens the order (`GET /esims/{id}`, §6.5): the CliQ payment screen for `awaiting_payment`, the order screen for `processing`.
 - Both are `null` when there's nothing to open: today's order was cancelled, failed or is already delivered, or it was placed by a deleted account on the same phone number (§5.4), which this account can't see. The app then shows the message only.
 - An open order from an earlier day is never returned, because it isn't the one the limit counted.
-- Only `POST /orders` carries this. The `cliq_daily_limit` reason in `GET /checkout/options` (§6.1) is a plain `unavailable_reason`.
+- `GET /checkout/options` (§6.1) gives the same two values in `methods[].open_order` when its `unavailable_reason` is `cliq_daily_limit`, so the app usually knows the order before "Pay now". Both come from one class (`CliqDailyLimitOrder`).
 
 **If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. The daily limit would refuse a second order anyway.
 
