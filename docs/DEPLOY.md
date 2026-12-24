@@ -93,16 +93,16 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
     php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --dry-run
     php artisan devices:merge-identifiers database/data/device-identifiers.seed.json
     ```
-    It only adds codes to devices that have none, never replaces codes an admin entered, lists unknown device ids (devices deleted or renamed on the server) and skips them, validates the whole result before writing, and backs up the previous file in `storage/data/backups`. On the current data the dry run reports about 180 codes for 112 devices; a different count means the server's data differs from the development copy, so check the unknown ids before applying. Running it again later adds nothing.
+    It only adds codes to devices that have none, never replaces codes an admin entered, lists unknown device ids (devices deleted or renamed on the server) and skips them, validates the whole result before writing, and backs up the previous file in `storage/data/backups`. On the current data the dry run reports about 186 codes for 112 devices; a different count means the server's data differs from the development copy, so check the unknown ids before applying. Running it again later adds nothing.
 
     **On a server that already ran an earlier seed** (its devices have codes, so the plain merge skips them), use `--refresh` to bring the codes in line with the corrected seed. Dry run first: it lists every code it would change (before → after), every new code, and every code it keeps because the seed doesn't list it (an admin's own codes are never removed):
     ```bash
     php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --refresh --dry-run
     php artisan devices:merge-identifiers database/data/device-identifiers.seed.json --refresh
     ```
-    On a server that ran the earlier seed, the dry run should list 21 changed codes and 16 new ones:
+    On a server that ran the earlier seed, the dry run should list 21 changed codes and 22 new ones:
     - changed from `varies (region_variant)` to `device status`: the five Galaxy A codes (`SM-A356*`, `SM-A366*`, `SM-A546*`, `SM-A556*`, `SM-A566*`), the twelve codes of the 2020 Samsung models (S20, S20+, S20 Ultra, Note20, Note20 Ultra, Z Fold2, Z Flip) and the four Pixel 3 family codes;
-    - new, answering `varies (region_variant)`: the US (`U*`) and Korean (`N`) codes of those 2020 models, two for each 5G prefix and for the Z Flip's `SM-F700*` (the LTE `SM-G980*`, `SM-G985*`, `SM-N980*` and `SM-N985*` have none).
+    - new, answering `varies (region_variant)`: the US (`U*`) and Korean (`N`) codes of those 2020 models, two for each 5G prefix and for the Z Flip's `SM-F700*` (the LTE `SM-G980*`, `SM-G985*`, `SM-N980*` and `SM-N985*` have none), and their six China/Hong Kong codes (`SM-G9810`, `SM-G9860`, `SM-G9880`, `SM-N9810`, `SM-N9860`, `SM-F9160`).
 
     Anything else means an admin changed those codes on the server; check the Before column before applying. It backs up the file first, like the plain merge, and running it again changes nothing.
 
