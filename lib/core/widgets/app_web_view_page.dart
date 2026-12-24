@@ -8,7 +8,7 @@
 // itself, its anchors and other jawroam.com pages that keep `embed=1` (a
 // device opened from the embedded devices list) load inside; any other link
 // (a page without `embed=1`, WhatsApp, `mailto:`, `tel:`, another site)
-// opens outside the app.
+// opens outside the app, and links of any other scheme do nothing.
 //
 // Used by the device check (09, T-1.13) and the legal pages (10.4, T-2.12).
 // The web view itself sits behind [AppWebEngine], so tests can drive it
@@ -55,8 +55,9 @@ const _siteHosts = {'jawroam.com', 'www.jawroam.com'};
 ///
 /// Inside: [page] itself and its anchors, and other pages of the site (its
 /// host, or jawroam.com) that keep `embed=1`. Frames inside the page (an
-/// embedded map or video) load as they are. Any other web page, and links
-/// that aren't web pages (WhatsApp, `mailto:`, `tel:`), open outside.
+/// embedded map or video) load as they are. Any other web page, and
+/// WhatsApp, `mailto:` and `tel:` links, open outside. Every other scheme
+/// is blocked ([externalLinkSchemes]).
 WebViewNavigation webViewNavigation(
   Uri? request, {
   required Uri page,
@@ -72,8 +73,11 @@ WebViewNavigation webViewNavigation(
         request.isScheme('blob')) {
       return isMainFrame ? WebViewNavigation.block : WebViewNavigation.inside;
     }
-    if (request.isScheme('javascript')) return WebViewNavigation.block;
-    return WebViewNavigation.outside;
+    // WhatsApp, a call or an email; never `javascript:`, `intent:`, `sms:`
+    // or another app's scheme.
+    return isExternalLink(request)
+        ? WebViewNavigation.outside
+        : WebViewNavigation.block;
   }
   if (request.host.isEmpty) return WebViewNavigation.block;
   if (!isMainFrame) return WebViewNavigation.inside;
@@ -246,8 +250,8 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
         onExternalLink: (uri) {
           final launcher = widget.launcher;
           launcher == null
-              ? openUrl(uri.toString())
-              : openUrl(uri.toString(), launcher: launcher);
+              ? openExternalLink(uri.toString())
+              : openExternalLink(uri.toString(), launcher: launcher);
         },
       ),
     );

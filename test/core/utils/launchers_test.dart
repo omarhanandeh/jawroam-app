@@ -49,6 +49,53 @@ void main() {
     });
   });
 
+  group('openExternalLink', () {
+    test('opens web pages, WhatsApp, calls and emails', () async {
+      const urls = [
+        'https://jawroam.com/ar/offers',
+        'http://example.com/page',
+        'https://wa.me/962790000000',
+        'whatsapp://send?phone=962790000000',
+        'tel:+962790000000',
+        'mailto:help@jawroam.com',
+        'HTTPS://JAWROAM.COM/x',
+      ];
+      for (final url in urls) {
+        expect(
+          await openExternalLink(url, launcher: succeeds),
+          isTrue,
+          reason: url,
+        );
+      }
+      expect(launched, hasLength(urls.length));
+      expect(launched.map((l) => l.$2).toSet(), {
+        LaunchMode.externalApplication,
+      });
+    });
+
+    test('refuses every other scheme, and a missing or relative URL', () async {
+      for (final url in [
+        'intent://scan/#Intent;scheme=zxing;package=com.evil;end',
+        'sms:+962790000000?body=hi',
+        'file:///etc/hosts',
+        'javascript:alert(1)',
+        'market://details?id=com.evil',
+        'evilapp://open',
+        'content://com.android.contacts/contacts/1',
+        '/ar/offers',
+        '',
+        null,
+      ]) {
+        expect(
+          await openExternalLink(url, launcher: succeeds),
+          isFalse,
+          reason: '$url',
+        );
+      }
+      expect(launched, isEmpty);
+    });
+  });
+
   group('openWhatsApp', () {
     test('prefills the message', () async {
       expect(

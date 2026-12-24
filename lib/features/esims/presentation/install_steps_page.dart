@@ -246,8 +246,8 @@ class TutorialCard extends StatelessWidget {
   Future<void> _openVideo(BuildContext context, Uri url) async {
     final t = AppLocalizations.of(context)!;
     final opened = launcher == null
-        ? await openUrl(url.toString())
-        : await openUrl(url.toString(), launcher: launcher!);
+        ? await openExternalLink(url.toString())
+        : await openExternalLink(url.toString(), launcher: launcher!);
     if (!opened && context.mounted) AppToast.show(context, t.linkOpenFailed);
   }
 
@@ -330,9 +330,9 @@ class TutorialMarkdown extends StatelessWidget {
       onTapLink: (_, href, _) {
         if (href == null) return;
         if (launcher == null) {
-          openUrl(href);
+          openExternalLink(href);
         } else {
-          openUrl(href, launcher: launcher!);
+          openExternalLink(href, launcher: launcher!);
         }
       },
     );

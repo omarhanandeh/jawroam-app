@@ -168,6 +168,11 @@ void main() {
     FakeWebEngine.last.callbacks.onExternalLink(wa);
     await tester.pump();
     expect(opened, [(wa, LaunchMode.externalApplication)]);
+    // Only web pages, WhatsApp, calls and emails, whatever the engine says.
+    FakeWebEngine.last.callbacks.onExternalLink(Uri.parse('evilapp://open'));
+    FakeWebEngine.last.callbacks.onExternalLink(Uri.parse('sms:+962790000000'));
+    await tester.pump();
+    expect(opened, hasLength(1));
     // The page stays, with its bar.
     expect(FakeWebEngine.last.loads, [_terms]);
     expect(find.text('T'), findsOneWidget);

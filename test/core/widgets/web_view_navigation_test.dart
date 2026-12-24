@@ -96,6 +96,24 @@ void main() {
         WebViewNavigation.outside,
       );
     });
+
+    test('any other scheme is blocked', () {
+      for (final url in [
+        'intent://scan/#Intent;scheme=zxing;package=com.evil;end',
+        'sms:+962790000000?body=hi',
+        'file:///data/data/com.jawroam.app/shared_prefs/x.xml',
+        'market://details?id=com.evil',
+        'evilapp://open',
+        'javascript:alert(1)',
+      ]) {
+        expect(_nav(url), WebViewNavigation.block, reason: url);
+        expect(
+          _nav(url, isMainFrame: false),
+          WebViewNavigation.block,
+          reason: url,
+        );
+      }
+    });
   });
 
   group('blocked', () {

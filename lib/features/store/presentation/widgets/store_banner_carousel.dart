@@ -71,8 +71,8 @@ Future<void> openBannerLink(
   }
   if (link.type == BannerLinkType.url) {
     final opened = launcher == null
-        ? await openUrl(link.value)
-        : await openUrl(link.value, launcher: launcher);
+        ? await openExternalLink(link.value)
+        : await openExternalLink(link.value, launcher: launcher);
     if (!opened && context.mounted) {
       AppToast.show(context, AppLocalizations.of(context)!.linkOpenFailed);
     }

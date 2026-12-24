@@ -319,6 +319,33 @@ void main() {
       expect(find.text('Couldn’t open the link'), findsOneWidget);
     });
 
+    testWidgets('a url of another scheme is never opened', (tester) async {
+      final base = ofType(BannerLinkType.url);
+      for (final url in [
+        'intent://scan/#Intent;scheme=zxing;package=com.evil;end',
+        'sms:+962790000000?body=hi',
+        'evilapp://open',
+      ]) {
+        var launched = false;
+        await _pumpBanners(tester, [
+          HomeBanner(
+            id: base.id,
+            title: base.title,
+            imageUrl: base.imageUrl,
+            link: BannerLink(
+              type: BannerLinkType.url,
+              value: url,
+              destination: null,
+            ),
+          ),
+        ], launcher: (_, _) async => launched = true);
+        await _tapSlide(tester);
+        expect(launched, isFalse, reason: url);
+        expect(find.text('Couldn’t open the link'), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+      }
+    });
+
     testWidgets('none does nothing', (tester) async {
       var launched = false;
       final router = await _pumpBanners(tester, [

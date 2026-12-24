@@ -1,4 +1,5 @@
-// Opening links outside the app: web pages and WhatsApp.
+// Opening links outside the app: web pages, WhatsApp, and the links the
+// server or a web page gives ([openExternalLink]).
 
 import 'package:url_launcher/url_launcher.dart';
 
@@ -19,6 +20,33 @@ Future<bool> openUrl(
   final uri = _parse(url);
   if (uri == null) return false;
   return _tryLaunch(uri, mode, launcher);
+}
+
+/// The schemes of links that come from the server or a web page (banners,
+/// web views, install guides) and may be opened: web pages, WhatsApp, a
+/// phone call and an email. Anything else (`intent:`, `sms:`, `file:`,
+/// another app's scheme) is refused.
+const Set<String> externalLinkSchemes = {
+  'http',
+  'https',
+  'whatsapp',
+  'tel',
+  'mailto',
+};
+
+/// Whether [uri] is a link [openExternalLink] opens.
+bool isExternalLink(Uri uri) => externalLinkSchemes.contains(uri.scheme);
+
+/// As [openUrl], for a link the app didn't write itself (a banner's `url`,
+/// a link in a web view or in an install guide): only
+/// [externalLinkSchemes] are opened. Returns `false` for any other.
+Future<bool> openExternalLink(
+  String? url, {
+  UriLauncher launcher = _launch,
+}) async {
+  final uri = _parse(url);
+  if (uri == null || !isExternalLink(uri)) return false;
+  return _tryLaunch(uri, LaunchMode.externalApplication, launcher);
 }
 
 /// Opens WhatsApp at [whatsappUrl] (`support.whatsapp_url` from
