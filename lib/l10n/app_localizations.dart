@@ -3199,6 +3199,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح الطلب'**
   String get checkoutOpenOrderAction;
+
+  /// An awaiting-payment CliQ order came without its cliq block (04b, 11.1.1a): the error instead of an empty payment screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نعرض تفاصيل التحويل'**
+  String get orderCliqMissingTitle;
+
+  /// Under orderCliqMissingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك محفوظ، بس تفاصيل الدفع بـ CliQ ما وصلتنا. لا تحوّل هلأ، راسلنا على واتساب ومنبعتلك ياها.'**
+  String get orderCliqMissingMessage;
+
+  /// Prefilled WhatsApp message of the missing CliQ details error.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا، طلبي رقم {orderNumber} مش ظاهرة فيه تفاصيل التحويل بـ CliQ.'**
+  String orderCliqMissingSupportMessage(String orderNumber);
 }
 
 class _AppLocalizationsDelegate

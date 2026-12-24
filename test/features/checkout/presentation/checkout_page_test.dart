@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/app/router.dart';
@@ -32,6 +33,7 @@ import 'package:jawroam_app/features/checkout/presentation/esim_confirmation.dar
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_details.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_missing_notice.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/open_order_card.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
@@ -60,6 +62,9 @@ class _Checkout implements CheckoutRepository {
   /// Creates the order, then fails once with this instead of answering: a
   /// 5xx after the commit, or a 2xx the app couldn't read.
   ApiException? failAfterCreating;
+
+  /// Answered instead of the created order.
+  Order? replaceOrder;
 
   /// Fails once without creating anything, then creates the order when the
   /// lookup numbered [commitAtLookup] starts: the server committed late.
@@ -142,6 +147,8 @@ class _Checkout implements CheckoutRepository {
       loseResponse = false;
       throw const ApiException(errorCode: ApiErrorCode.networkError);
     }
+    final replace = replaceOrder;
+    if (replace != null) return replace;
     final after = failAfterCreating;
     if (after != null) {
       failAfterCreating = null;
@@ -993,6 +1000,42 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  testWidgets('an order without its CliQ details says so, with WhatsApp, '
+      'instead of an empty payment screen', (tester) async {
+    // The server has no CliQ number set: the order comes without `cliq`.
+    // An asset cached by an earlier test never loads in this one.
+    rootBundle.clear();
+    final broken = (await tester.runAsync(
+      () => MockFixtures().data('orders_create.json', (d) {
+        final order = Map<String, dynamic>.from(d['order'] as Map);
+        order['cliq'] = null;
+        return Order.fromJson(order);
+      }),
+    ))!;
+    final (app, checkout) = await open(
+      tester,
+      '/checkout?package_id=302&days=15&slug=turkey',
+    );
+    checkout.replaceOrder = broken;
+    await tester.tap(find.text('ادفع الآن'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CliqDetailsView), findsNothing);
+    expect(find.byType(CliqMissingNotice), findsOneWidget);
+    expect(find.text('ما قدرنا نعرض تفاصيل التحويل'), findsOneWidget);
+    expect(find.byType(WhatsAppSupportCard), findsOneWidget);
+    // Not "Complete order" (06 would say the transfer is awaited).
+    expect(find.text('إتمام الطلب'), findsNothing);
+    expect(cta(tester).label, 'متابعة الطلب');
+    await tester.tap(find.text('متابعة الطلب'));
+    // Order details may keep animating (a skeleton or a pulse).
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.router.state.uri.path, '/esims/${broken.id}');
+    app.router.go('/store');
+    await tester.pumpAndSettle();
   });
 
   group('POST /orders errors', () {

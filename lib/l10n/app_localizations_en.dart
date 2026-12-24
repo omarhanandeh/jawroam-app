@@ -1907,4 +1907,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutOpenOrderAction => 'Open the order';
+
+  @override
+  String get orderCliqMissingTitle => 'We couldn’t show the transfer details';
+
+  @override
+  String get orderCliqMissingMessage =>
+      'Your order is saved, but its CliQ payment details didn’t reach the app. Don’t transfer yet. Message us on WhatsApp and we’ll send them to you.';
+
+  @override
+  String orderCliqMissingSupportMessage(String orderNumber) {
+    return 'Hi, my order $orderNumber doesn’t show the CliQ transfer details.';
+  }
 }

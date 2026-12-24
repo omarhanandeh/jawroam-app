@@ -516,5 +516,8 @@
   "checkoutOpenOrderTitle": "You have an open CliQ order today",
   "checkoutOpenOrderAwaiting": "Not transferred yet? Open your order for the transfer details.",
   "checkoutOpenOrderProcessing": "We got your transfer and we’re preparing your eSIM. Open your order to follow it.",
-  "checkoutOpenOrderAction": "Open the order"
+  "checkoutOpenOrderAction": "Open the order",
+  "orderCliqMissingTitle": "We couldn’t show the transfer details",
+  "orderCliqMissingMessage": "Your order is saved, but its CliQ payment details didn’t reach the app. Don’t transfer yet. Message us on WhatsApp and we’ll send them to you.",
+  "orderCliqMissingSupportMessage": "Hi, my order {orderNumber} doesn’t show the CliQ transfer details."
 }

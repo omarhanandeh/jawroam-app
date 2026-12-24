@@ -18,6 +18,7 @@ import 'package:jawroam_app/core/widgets/copy_row.dart';
 import 'package:jawroam_app/core/widgets/error_view.dart';
 import 'package:jawroam_app/core/widgets/flag_avatar.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_missing_notice.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
 import 'package:jawroam_app/features/esims/presentation/esim_details_page.dart';
 import 'package:jawroam_app/features/esims/presentation/widgets/order_payment_card.dart';
@@ -27,6 +28,7 @@ import '../../../helpers/fake_orders_repository.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
+import '../../../helpers/url_launcher_mock.dart';
 import '../../../helpers/widget_test_app.dart';
 
 const _turkeySvg =
@@ -229,6 +231,58 @@ void main() {
       await tester.tap(find.text('إخفاء تفاصيل الدفع'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('orderCliqDetails')), findsNothing);
+    });
+
+    testWidgets('?pay=1 opens with the transfer details showing', (
+      tester,
+    ) async {
+      final o = await order(tester, 'esim_awaiting_payment');
+      final app = await open(tester, [o], o.id);
+      app.router.go('/esims/${o.id}?pay=1');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('orderCliqDetails')), findsOneWidget);
+      expect(find.text('JAWROAM'), findsOneWidget);
+      expect(find.text('إخفاء تفاصيل الدفع'), findsOneWidget);
+    });
+
+    testWidgets('a CliQ order without its cliq block says so, with WhatsApp', (
+      tester,
+    ) async {
+      final launched = mockUrlLauncher(tester);
+      final json = await raw(tester, 'esim_awaiting_payment');
+      // The server has no CliQ number set: no alias to transfer to.
+      (json['cliq'] as Json)['alias'] = null;
+      final o = Order.fromJson(json);
+      expect(o.cliq, isNull);
+      await open(tester, [o], o.id);
+      expect(find.text('بانتظار الدفع'), findsOneWidget);
+      expect(find.text('كمّل الدفع'), findsNothing);
+      expect(find.byType(CliqMissingNotice), findsOneWidget);
+      expect(find.text('ما قدرنا نعرض تفاصيل التحويل'), findsOneWidget);
+      expect(
+        find.text(
+          'طلبك محفوظ، بس تفاصيل الدفع بـ CliQ ما وصلتنا. لا تحوّل هلأ، '
+          'راسلنا على واتساب ومنبعتلك ياها.',
+        ),
+        findsOneWidget,
+      );
+      // One WhatsApp row, with the order number and the problem.
+      expect(find.text('عندك مشكلة بهالطلب؟'), findsOneWidget);
+      await tester.ensureVisible(find.text('تواصل معنا'));
+      await tester.tap(find.text('تواصل معنا'));
+      await tester.pump();
+      expect(
+        stripBidiMarks(Uri.parse(launched.single).queryParameters['text']!),
+        'مرحبا، طلبي رقم JW-20261214-0050 مش ظاهرة فيه تفاصيل التحويل بـ CliQ.',
+      );
+    });
+
+    testWidgets('an agent or paid order without cliq shows no such error', (
+      tester,
+    ) async {
+      final o = await order(tester, 'esim_processing');
+      await open(tester, [o], o.id);
+      expect(find.byType(CliqMissingNotice), findsNothing);
     });
 
     testWidgets('processing shows "being prepared" and no payment button', (

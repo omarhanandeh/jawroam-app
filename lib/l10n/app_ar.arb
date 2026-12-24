@@ -2232,5 +2232,22 @@
   "checkoutOpenOrderAction": "افتح الطلب",
   "@checkoutOpenOrderAction": {
     "description": "Button of the open CliQ order card on checkout (04)."
+  },
+  "orderCliqMissingTitle": "ما قدرنا نعرض تفاصيل التحويل",
+  "@orderCliqMissingTitle": {
+    "description": "An awaiting-payment CliQ order came without its cliq block (04b, 11.1.1a): the error instead of an empty payment screen."
+  },
+  "orderCliqMissingMessage": "طلبك محفوظ، بس تفاصيل الدفع بـ CliQ ما وصلتنا. لا تحوّل هلأ، راسلنا على واتساب ومنبعتلك ياها.",
+  "@orderCliqMissingMessage": {
+    "description": "Under orderCliqMissingTitle."
+  },
+  "orderCliqMissingSupportMessage": "مرحبا، طلبي رقم {orderNumber} مش ظاهرة فيه تفاصيل التحويل بـ CliQ.",
+  "@orderCliqMissingSupportMessage": {
+    "description": "Prefilled WhatsApp message of the missing CliQ details error.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/golden.dart';
 import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
+import '../../../helpers/url_launcher_mock.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -84,26 +85,6 @@ List<String> shownDestinations() => find
     .evaluate()
     .map((e) => (e.widget as DestinationPackagesPage).slug)
     .toList();
-
-/// Answers `url_launcher`'s platform channel and records each URL opened.
-List<String> mockUrlLauncher(WidgetTester tester) {
-  const channel = MethodChannel('plugins.flutter.io/url_launcher');
-  final launched = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-    call,
-  ) async {
-    final args = call.arguments as Map?;
-    if (call.method == 'launch') launched.add(args!['url'] as String);
-    return true;
-  });
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      null,
-    ),
-  );
-  return launched;
-}
 
 void main() {
   late User user;

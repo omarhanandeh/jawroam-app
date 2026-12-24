@@ -20,7 +20,8 @@
 //
 // Once the order exists (04b), the CliQ card expands with the alias, amount
 // and reference and the 3-step guide, and the CTA becomes "إتمام الطلب",
-// which opens 06. A failed "Pay now" (API.md §6.2) either disables the
+// which opens 06 (an order that came without its CliQ details shows
+// cliq_missing_notice.dart and "متابعة الطلب" instead). A failed "Pay now" (API.md §6.2) either disables the
 // CliQ card with its reason (the five CliQ refusals and the daily limit;
 // with the daily limit and an open order, open_order_card.dart offers to
 // open it), or shows an error card under it: retry, "Back to store", "Back to
@@ -54,6 +55,7 @@ import 'checkout_controller.dart';
 import 'checkout_errors.dart';
 import 'esim_confirmation.dart';
 import 'widgets/checkout_sections.dart';
+import 'widgets/cliq_missing_notice.dart';
 import 'widgets/esim_confirm_sheet.dart';
 import 'widgets/open_order_card.dart';
 import 'widgets/promo_code_row.dart';
@@ -98,6 +100,9 @@ class CheckoutPage extends ConsumerWidget {
                 : null,
           ),
           details: state.order?.cliq,
+          cliqMissing: state.order != null && cliqDetailsMissing(state.order!)
+              ? state.order
+              : null,
           openOrder: state.order == null ? state.openOrder : null,
           blockedReason: failure?.kind == PayFailureKind.blocked
               ? failure!.reason
@@ -193,6 +198,7 @@ class _Loaded extends StatefulWidget {
     required this.promo,
     required this.esim,
     this.details,
+    this.cliqMissing,
     this.openOrder,
     this.blockedReason,
     this.failure,
@@ -212,6 +218,9 @@ class _Loaded extends StatefulWidget {
 
   /// The order's CliQ details, once it exists (04b).
   final CliqDetails? details;
+
+  /// The created order, when it came without its CliQ details.
+  final Order? cliqMissing;
 
   /// Today's open CliQ order, when the daily limit blocks CliQ.
   final OpenOrderRef? openOrder;
@@ -291,6 +300,10 @@ class _LoadedState extends State<_Loaded> {
           blockedReason: widget.blockedReason,
           details: widget.details,
         ),
+        if (widget.cliqMissing != null) ...[
+          const SizedBox(height: 12),
+          CliqMissingNotice(order: widget.cliqMissing!),
+        ],
         if (blocked && widget.openOrder != null) ...[
           const SizedBox(height: 12),
           OpenOrderCard(order: widget.openOrder!),
@@ -537,7 +550,14 @@ class _PayBar extends ConsumerWidget {
     final order = state.order;
 
     final AppButton cta;
-    if (order != null) {
+    if (order != null && cliqDetailsMissing(order)) {
+      // No transfer to confirm: the order page, not "order received".
+      cta = AppButton.primary(
+        label: t.orderTrack,
+        expand: true,
+        onPressed: () => context.go(AppRoutes.esimDetails(order.id)),
+      );
+    } else if (order != null) {
       cta = AppButton.primary(
         label: t.checkoutCompleteOrder,
         leadingIcon: Symbols.check,

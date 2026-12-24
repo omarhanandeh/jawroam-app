@@ -1921,4 +1921,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutOpenOrderAction => 'افتح الطلب';
+
+  @override
+  String get orderCliqMissingTitle => 'ما قدرنا نعرض تفاصيل التحويل';
+
+  @override
+  String get orderCliqMissingMessage =>
+      'طلبك محفوظ، بس تفاصيل الدفع بـ CliQ ما وصلتنا. لا تحوّل هلأ، راسلنا على واتساب ومنبعتلك ياها.';
+
+  @override
+  String orderCliqMissingSupportMessage(String orderNumber) {
+    return 'مرحبا، طلبي رقم $orderNumber مش ظاهرة فيه تفاصيل التحويل بـ CliQ.';
+  }
 }

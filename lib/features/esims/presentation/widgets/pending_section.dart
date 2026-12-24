@@ -7,6 +7,7 @@
 // - for `awaiting_payment` with CliQ details, "كمّل الدفع" (complete
 //   payment), which opens the transfer details from the order's `cliq`
 //   block (alias, amount and reference); no extra call (API.md §6.5);
+//   a CliQ order without that block shows `CliqMissingNotice` instead;
 // - the WhatsApp row, with the order number in the message.
 //
 // No "إلغاء الطلب" (cancel order): it's Post-MVP.
@@ -24,6 +25,7 @@ import '../../../checkout/presentation/order_failed_page.dart';
 import '../../../checkout/presentation/widgets/checkout_sections.dart'
     show CheckoutCard, CheckoutHeading;
 import '../../../checkout/presentation/widgets/cliq_details.dart';
+import '../../../checkout/presentation/widgets/cliq_missing_notice.dart';
 import 'order_details_cards.dart';
 import 'order_payment_card.dart';
 
@@ -108,12 +110,15 @@ class _PendingSectionState extends State<PendingSection> {
         ],
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: WhatsAppSupportCard.compact(
-            title: t.orderSupportTitle,
-            subtitle: t.orderSupportSubtitle,
-            message: t.orderSupportMessage(order.orderNumber),
-            launcher: widget.launcher,
-          ),
+          // Nothing to transfer to: say so, with WhatsApp for the details.
+          child: cliqDetailsMissing(order)
+              ? CliqMissingNotice(order: order, launcher: widget.launcher)
+              : WhatsAppSupportCard.compact(
+                  title: t.orderSupportTitle,
+                  subtitle: t.orderSupportSubtitle,
+                  message: t.orderSupportMessage(order.orderNumber),
+                  launcher: widget.launcher,
+                ),
         ),
       ],
     );
