@@ -28,9 +28,17 @@ import 'order_details_cards.dart';
 import 'order_payment_card.dart';
 
 class PendingSection extends StatefulWidget {
-  const PendingSection({super.key, required this.order, this.launcher});
+  const PendingSection({
+    super.key,
+    required this.order,
+    this.showPayment = false,
+    this.launcher,
+  });
 
   final Order order;
+
+  /// Starts with the transfer details open, as after "كمّل الدفع".
+  final bool showPayment;
 
   /// Opens WhatsApp; the app's launcher when `null`. For tests.
   final UriLauncher? launcher;
@@ -40,7 +48,7 @@ class PendingSection extends StatefulWidget {
 }
 
 class _PendingSectionState extends State<PendingSection> {
-  bool _showCliq = false;
+  late bool _showCliq = widget.showPayment;
 
   @override
   Widget build(BuildContext context) {

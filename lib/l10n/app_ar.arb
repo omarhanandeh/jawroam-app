@@ -2216,5 +2216,21 @@
   "notificationUnreadLabel": "مش مقروء",
   "@notificationUnreadLabel": {
     "description": "Screen-reader state of an unread entry on 11.7."
+  },
+  "checkoutOpenOrderTitle": "عندك طلب CliQ مفتوح اليوم",
+  "@checkoutOpenOrderTitle": {
+    "description": "Checkout (04): CliQ is blocked by the one-order-a-day limit and today's order is still open (API.md §6.1 open_order, §6.2)."
+  },
+  "checkoutOpenOrderAwaiting": "لسا ما حوّلت؟ افتح طلبك وبتلاقي تفاصيل التحويل.",
+  "@checkoutOpenOrderAwaiting": {
+    "description": "Under checkoutOpenOrderTitle when the open order is awaiting payment."
+  },
+  "checkoutOpenOrderProcessing": "وصلنا تحويلك وعم نجهّز شريحتك. افتح طلبك وتابعه.",
+  "@checkoutOpenOrderProcessing": {
+    "description": "Under checkoutOpenOrderTitle when the open order is being processed."
+  },
+  "checkoutOpenOrderAction": "افتح الطلب",
+  "@checkoutOpenOrderAction": {
+    "description": "Button of the open CliQ order card on checkout (04)."
   }
 }

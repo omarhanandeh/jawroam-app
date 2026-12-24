@@ -3,7 +3,8 @@
 // eSIM and an unknown phone (both unticked, "ادفع الآن" disabled). Compared with the
 // Stitch frames "04 - Checkout" `bdeb977e` and "04a - Checkout (Not
 // Supported)" `16346156`, without the card, Apple Pay and email field; the
-// promo row applied and refused, scrolled to the bottom; and 04b (Stitch
+// promo row applied and refused, scrolled to the bottom; CliQ blocked by
+// the daily limit with the open-order card; and 04b (Stitch
 // `17667204`) without its countdown.
 
 import 'dart:async';
@@ -158,6 +159,22 @@ void main() {
       await expectLater(
         find.byType(CheckoutPage),
         matchesGoldenFile(goldenFile('04b_cliq_details', locale)),
+      );
+    });
+
+    // No frame: CliQ blocked by the daily limit, with today's open order.
+    testWidgets('04 open CliQ order, $lang', (tester) async {
+      await open(
+        tester,
+        locale,
+        cases.values.first,
+        location: '/checkout?package_id=906&days=7',
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(CheckoutPage),
+        matchesGoldenFile(goldenFile('04_open_cliq_order', locale)),
       );
     });
 

@@ -3,6 +3,10 @@
   "body": {
     "status": false,
     "message": "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب.",
-    "error_code": "cliq_daily_limit"
+    "error_code": "cliq_daily_limit",
+    "data": {
+      "order_id": 1201,
+      "status": "awaiting_payment"
+    }
   }
 }

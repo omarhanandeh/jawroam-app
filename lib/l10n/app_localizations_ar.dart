@@ -1907,4 +1907,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationUnreadLabel => 'مش مقروء';
+
+  @override
+  String get checkoutOpenOrderTitle => 'عندك طلب CliQ مفتوح اليوم';
+
+  @override
+  String get checkoutOpenOrderAwaiting =>
+      'لسا ما حوّلت؟ افتح طلبك وبتلاقي تفاصيل التحويل.';
+
+  @override
+  String get checkoutOpenOrderProcessing =>
+      'وصلنا تحويلك وعم نجهّز شريحتك. افتح طلبك وتابعه.';
+
+  @override
+  String get checkoutOpenOrderAction => 'افتح الطلب';
 }

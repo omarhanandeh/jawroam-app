@@ -112,6 +112,11 @@ void main() {
     expect(load('too_many_attempts').retryAfter, 900);
     expect(load('too_many_requests').retryAfter, isNotNull);
     expect(load('validation_failed').fieldError('phone'), isNotNull);
+    // API.md §6.2: today's open CliQ order, both keys always there.
+    expect(load('cliq_daily_limit').data, {
+      'order_id': 1201,
+      'status': 'awaiting_payment',
+    });
     final open = load('account_has_open_orders').data!['open_orders'] as List;
     expect((open.single as Map).keys, ['id', 'order_number', 'status']);
   });

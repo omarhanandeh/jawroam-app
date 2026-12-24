@@ -21,8 +21,9 @@
 // Once the order exists (04b), the CliQ card expands with the alias, amount
 // and reference and the 3-step guide, and the CTA becomes "إتمام الطلب",
 // which opens 06. A failed "Pay now" (API.md §6.2) either disables the
-// CliQ card with its reason (the five CliQ refusals and the daily limit),
-// or shows an error card under it: retry, "Back to store", "Back to
+// CliQ card with its reason (the five CliQ refusals and the daily limit;
+// with the daily limit and an open order, open_order_card.dart offers to
+// open it), or shows an error card under it: retry, "Back to store", "Back to
 // package", or the server's message with retry and WhatsApp.
 
 import 'dart:async';
@@ -54,6 +55,7 @@ import 'checkout_errors.dart';
 import 'esim_confirmation.dart';
 import 'widgets/checkout_sections.dart';
 import 'widgets/esim_confirm_sheet.dart';
+import 'widgets/open_order_card.dart';
 import 'widgets/promo_code_row.dart';
 
 class CheckoutPage extends ConsumerWidget {
@@ -96,6 +98,7 @@ class CheckoutPage extends ConsumerWidget {
                 : null,
           ),
           details: state.order?.cliq,
+          openOrder: state.order == null ? state.openOrder : null,
           blockedReason: failure?.kind == PayFailureKind.blocked
               ? failure!.reason
               : null,
@@ -190,6 +193,7 @@ class _Loaded extends StatefulWidget {
     required this.promo,
     required this.esim,
     this.details,
+    this.openOrder,
     this.blockedReason,
     this.failure,
   });
@@ -208,6 +212,9 @@ class _Loaded extends StatefulWidget {
 
   /// The order's CliQ details, once it exists (04b).
   final CliqDetails? details;
+
+  /// Today's open CliQ order, when the daily limit blocks CliQ.
+  final OpenOrderRef? openOrder;
 
   /// Why `POST /orders` refused CliQ.
   final UnavailableReason? blockedReason;
@@ -284,6 +291,10 @@ class _LoadedState extends State<_Loaded> {
           blockedReason: widget.blockedReason,
           details: widget.details,
         ),
+        if (blocked && widget.openOrder != null) ...[
+          const SizedBox(height: 12),
+          OpenOrderCard(order: widget.openOrder!),
+        ],
         if (blocked) ...[
           const SizedBox(height: 12),
           WhatsAppSupportCard.compact(

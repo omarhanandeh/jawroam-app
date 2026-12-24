@@ -16,12 +16,20 @@
 // `POST /orders` sends the code only when the last options had it applied.
 // A 422 `coupon_*` from `POST /orders` shows its reason under the field,
 // drops the code and reloads the options; the customer taps "Pay now" again.
+//
+// A `POST /orders` whose answer was lost or unreadable may have created the
+// order: the controller looks for it (`GET /esims?status=awaiting_payment`,
+// on the server's clock) before it lets "Pay now" post again. 429
+// `cliq_daily_limit` names today's open order: it opens in place when it's
+// this checkout's, otherwise the page offers it (open_order_card.dart), as
+// it does for the options' `open_order`.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/json_read.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/server_clock.dart';
 import '../../esims/data/orders_repository.dart';
 import '../data/checkout_repository.dart';
 import '../domain/checkout_options.dart';
@@ -100,6 +108,7 @@ class CheckoutState {
     this.couponBusy = false,
     this.couponReason,
     this.couponError,
+    this.failedOpenOrder,
   });
 
   const CheckoutState.loading() : this._(step: CheckoutStep.loading);
@@ -113,6 +122,7 @@ class CheckoutState {
     bool couponBusy = false,
     CouponReason? couponReason,
     ApiException? couponError,
+    OpenOrderRef? openOrder,
   }) : this._(
          step: CheckoutStep.options,
          options: options,
@@ -120,6 +130,7 @@ class CheckoutState {
          couponBusy: couponBusy,
          couponReason: couponReason,
          couponError: couponError,
+         failedOpenOrder: openOrder,
        );
 
   const CheckoutState.submitting(CheckoutOptions options)
@@ -158,8 +169,18 @@ class CheckoutState {
   /// Shown under the promo field.
   final ApiException? couponError;
 
+  /// Today's open order named by a 429 `cliq_daily_limit` of "Pay now"
+  /// (API.md §6.2), when it couldn't be opened in place.
+  final OpenOrderRef? failedOpenOrder;
+
   /// The method the customer pays with. CliQ is the only one in the MVP.
   PaymentMethodOption? get method => options?.cliq;
+
+  /// The CliQ order that used up today's limit, to offer next to the
+  /// disabled CliQ card: from the last "Pay now", or from the options'
+  /// `open_order` (API.md §6.1). `null` when CliQ isn't blocked by the
+  /// daily limit, or there's nothing to open.
+  OpenOrderRef? get openOrder => failedOpenOrder ?? method?.openOrder;
 
   /// The code the options were priced with, when it was applied.
   /// `POST /orders` sends only this one.
@@ -190,7 +211,8 @@ class CheckoutState {
       other.submitError == submitError &&
       other.couponBusy == couponBusy &&
       other.couponReason == couponReason &&
-      other.couponError == couponError;
+      other.couponError == couponError &&
+      other.failedOpenOrder == failedOpenOrder;
 
   @override
   int get hashCode => Object.hash(
@@ -202,6 +224,7 @@ class CheckoutState {
     couponBusy,
     couponReason,
     couponError,
+    failedOpenOrder,
   );
 
   @override
@@ -304,11 +327,42 @@ class CheckoutController extends Notifier<CheckoutState> {
   );
 
   /// How recent an awaiting-payment order must be to count as the one a
-  /// lost `POST /orders` response created.
+  /// lost `POST /orders` response created. Measured on the server's clock
+  /// ([serverClockProvider]), not the phone's.
   static const Duration recoveryWindow = Duration(minutes: 10);
 
-  /// The last `POST /orders` got no answer: it may have created the order.
+  /// The waits before each lookup right after a `POST /orders` that may
+  /// have created the order: at once, then twice more, because the server
+  /// can commit the order after the app stopped waiting for the answer.
+  static List<Duration> lookupDelays = const [
+    Duration.zero,
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
+
+  /// The last `POST /orders` may have created the order without the app
+  /// reading its answer. While it's set, "Pay now" looks for the order
+  /// first and posts again only once the list has loaded without it.
   bool _maybeCreated = false;
+
+  /// Whether a failed `POST /orders` may still have created the order:
+  /// there was no answer (offline, timeout, cancelled), the server failed
+  /// after possibly committing (5xx, or a proxy's error page), or it
+  /// answered 2xx with a body the app couldn't read. The errors the server
+  /// raises before creating anything (4xx, 503 `maintenance`,
+  /// 503 `currency_unavailable`) are `false`.
+  static bool mayHaveCreated(ApiException e) {
+    if (e.errorCode == ApiErrorCode.networkError ||
+        e.errorCode == ApiErrorCode.cancelled) {
+      return true;
+    }
+    final status = e.statusCode;
+    if (status == null) return false;
+    if (status >= 200 && status < 300) return true;
+    if (status < 500) return false;
+    return e.errorCode != ApiErrorCode.maintenance &&
+        e.errorCode != OrderErrorCode.currencyUnavailable;
+  }
 
   /// `POST /orders` with CliQ, and the applied code if any. Returns the
   /// order, or `null` when it failed (the state then has the error) or "Pay
@@ -317,69 +371,128 @@ class CheckoutController extends Notifier<CheckoutState> {
   ///
   /// - A coupon error drops the code: the options reload without it and the
   ///   reason shows under the promo field.
-  /// - When the response was lost, the order may exist: before trying again
-  ///   it looks for it with `GET /esims?status=awaiting_payment` and opens
-  ///   it instead of creating another (API.md §6.2).
+  /// - When the answer was lost or unreadable ([mayHaveCreated]), the order
+  ///   may exist: it looks for it with `GET /esims?status=awaiting_payment`
+  ///   ([lookupDelays]) and opens it instead of creating another. Until a
+  ///   lookup has loaded the list, "Pay now" only looks again (API.md §6.2).
+  /// - 429 `cliq_daily_limit` names today's open order (`data.order_id`):
+  ///   when it's this package's and awaits payment it opens like a created
+  ///   order, with its transfer details; otherwise [CheckoutState.openOrder]
+  ///   offers to open it.
   Future<Order?> pay() async {
     if (!state.canPay || !_esimConfirmed) return null;
     final options = state.options!;
     final coupon = state.appliedCoupon;
     state = CheckoutState.submitting(options);
-    try {
-      if (_maybeCreated) {
-        final found = await _findCreated();
-        if (!ref.mounted) return null;
-        if (found != null) {
-          state = CheckoutState.ordered(options, found);
-          return found;
-        }
+
+    if (_maybeCreated) {
+      final Order? found;
+      try {
+        found = await _findCreated();
+      } on ApiException catch (e) {
+        // Still unknown: no new order until a lookup gets through.
+        if (ref.mounted) state = CheckoutState.options(options, error: e);
+        return null;
       }
+      if (!ref.mounted) return null;
+      if (found != null) return _ordered(options, found);
+      // The list loaded without it. Posting again is safe: if the order
+      // turns up after all, the server answers `cliq_daily_limit` with it.
+      _maybeCreated = false;
+    }
+
+    try {
       final order = await ref
           .read(checkoutRepositoryProvider)
           .createOrder(request.packageId, request.days, couponCode: coupon);
       _maybeCreated = false;
-      if (ref.mounted) state = CheckoutState.ordered(options, order);
-      return order;
+      if (!ref.mounted) return order;
+      return _ordered(options, order);
     } on ApiException catch (e) {
       if (!ref.mounted) return null;
       final reason = CouponReason.tryParse(e.errorCode);
-      if (reason == null) {
-        if (e.errorCode == ApiErrorCode.networkError) {
-          // The request may have reached the server. Look for the order
-          // right away; if that fails too, "Pay now" looks again first.
-          final firstLost = !_maybeCreated;
-          _maybeCreated = true;
-          if (firstLost) {
-            final found = await _findCreatedOrNull();
-            if (!ref.mounted) return null;
-            if (found != null) {
-              state = CheckoutState.ordered(options, found);
-              return found;
-            }
-          }
+      if (reason != null) {
+        state = CheckoutState.options(options);
+        if (!await _reprice(null, reason: reason) && ref.mounted) {
+          // The prices on screen still include the refused code: don't let
+          // "Pay now" send it again.
+          state = CheckoutState.loadError(state.couponError!);
         }
-        state = CheckoutState.options(options, error: e);
         return null;
       }
-      state = CheckoutState.options(options);
-      if (!await _reprice(null, reason: reason) && ref.mounted) {
-        // The prices on screen still include the refused code: don't let
-        // "Pay now" send it again.
-        state = CheckoutState.loadError(state.couponError!);
+      if (e.errorCode == UnavailableReason.cliqDailyLimit.wire) {
+        _maybeCreated = false;
+        return _openExisting(options, e);
       }
+      if (mayHaveCreated(e)) {
+        _maybeCreated = true;
+        final found = await _lookUpAfterLoss();
+        if (!ref.mounted) return null;
+        if (found != null) return _ordered(options, found);
+      }
+      state = CheckoutState.options(options, error: e);
       return null;
     }
   }
 
+  Order _ordered(CheckoutOptions options, Order order) {
+    _maybeCreated = false;
+    state = CheckoutState.ordered(options, order);
+    return order;
+  }
+
+  /// After 429 `cliq_daily_limit`: opens today's order in place when it's
+  /// the one this checkout would create (same package, awaiting payment,
+  /// with its transfer details), which is what a lost answer leaves behind.
+  /// Any other open order is offered through [CheckoutState.openOrder].
+  Future<Order?> _openExisting(CheckoutOptions options, ApiException e) async {
+    var open = OpenOrderRef.fromJsonOrNull(e.data);
+    if (open != null) {
+      try {
+        final order = await ref
+            .read(ordersRepositoryProvider)
+            .get(open.orderId);
+        if (!ref.mounted) return null;
+        if (order.status == OrderStatus.awaitingPayment &&
+            order.cliq != null &&
+            order.package.packageId == request.packageId) {
+          return _ordered(options, order);
+        }
+        open = OpenOrderRef(orderId: order.id, status: order.status);
+      } on ApiException {
+        // The card still opens the order by its id.
+        if (!ref.mounted) return null;
+      }
+    }
+    state = CheckoutState.options(options, error: e, openOrder: open);
+    return null;
+  }
+
+  /// Looks for the order right after a lost answer, once per
+  /// [lookupDelays]. Stops early when a lookup itself gets no answer (the
+  /// phone is offline: waiting won't help); [_maybeCreated] stays set, so
+  /// the next "Pay now" looks again.
+  Future<Order?> _lookUpAfterLoss() async {
+    for (final delay in lookupDelays) {
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
+      if (!ref.mounted) return null;
+      try {
+        final found = await _findCreated();
+        if (found != null) return found;
+      } on ApiException catch (e) {
+        if (e.errorCode == ApiErrorCode.networkError) return null;
+      }
+    }
+    return null;
+  }
+
   /// The order a lost `POST /orders` created: this package, CliQ, awaiting
-  /// payment and created within [recoveryWindow]. Throws when the list
-  /// can't be loaded; when nothing matches, the next "Pay now" creates the
-  /// order.
+  /// payment and created within [recoveryWindow] of the server's time.
+  /// Throws when the list can't be loaded.
   Future<Order?> _findCreated() async {
     final orders = ref.read(ordersRepositoryProvider);
     final page = await orders.list(status: OrderStatus.awaitingPayment);
-    _maybeCreated = false;
-    final since = DateTime.now().subtract(recoveryWindow);
+    final since = ref.read(serverClockProvider).now().subtract(recoveryWindow);
     for (final order in page.items) {
       final created = order.createdAt;
       if (order.paymentMethod != OrderPaymentMethod.cliq ||
@@ -393,15 +506,6 @@ class CheckoutController extends Notifier<CheckoutState> {
       return order.cliq != null ? order : await orders.get(order.id);
     }
     return null;
-  }
-
-  /// [_findCreated], or `null` when it fails (the flag stays set).
-  Future<Order?> _findCreatedOrNull() async {
-    try {
-      return await _findCreated();
-    } on ApiException {
-      return null;
-    }
   }
 }
 

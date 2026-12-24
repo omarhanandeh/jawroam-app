@@ -33,6 +33,10 @@ class MockOrderBook {
   /// Whether a CliQ order was created today (Amman time).
   bool get hasCliqOrderToday => _lastCliqDay == ammanDay(now());
 
+  /// The id of the last created CliQ order, or `null`.
+  int? get lastCliqOrderId =>
+      _created.isEmpty ? null : _created.last['id'] as int?;
+
   /// The id for the next created order.
   int get nextId => firstId + _created.length;
 

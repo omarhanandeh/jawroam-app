@@ -140,8 +140,14 @@ abstract final class AppRoutes {
   /// The order failed or was cancelled: `/checkout/failed/:orderId`.
   static String checkoutFailed(int orderId) => '$checkout/failed/$orderId';
 
-  /// Order details (11.1.1a/b/c): `/esims/:id`.
-  static String esimDetails(int orderId) => '$esims/$orderId';
+  /// Order details (11.1.1a/b/c): `/esims/:id`. With [showPayment],
+  /// `?pay=1` opens an awaiting-payment order with its CliQ transfer
+  /// details already showing.
+  static String esimDetails(int orderId, {bool showPayment = false}) =>
+      showPayment ? '$esims/$orderId?$showPaymentParam=1' : '$esims/$orderId';
+
+  /// The query parameter of [esimDetails]' `showPayment`.
+  static const String showPaymentParam = 'pay';
 
   /// The `?tab=` value of All destinations (01.1) for each tab.
   static String destinationsTab(DestinationType type) => switch (type) {
@@ -473,6 +479,9 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
                 builder: (context, state) => EsimDetailsPage(
                   // A path that isn't a number reads as an unknown order.
                   orderId: int.tryParse(state.pathParameters['id']!) ?? 0,
+                  showPayment:
+                      state.uri.queryParameters[AppRoutes.showPaymentParam] ==
+                      '1',
                 ),
               ),
             ],

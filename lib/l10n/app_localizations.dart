@@ -3175,6 +3175,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش مقروء'**
   String get notificationUnreadLabel;
+
+  /// Checkout (04): CliQ is blocked by the one-order-a-day limit and today's order is still open (API.md §6.1 open_order, §6.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك طلب CliQ مفتوح اليوم'**
+  String get checkoutOpenOrderTitle;
+
+  /// Under checkoutOpenOrderTitle when the open order is awaiting payment.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسا ما حوّلت؟ افتح طلبك وبتلاقي تفاصيل التحويل.'**
+  String get checkoutOpenOrderAwaiting;
+
+  /// Under checkoutOpenOrderTitle when the open order is being processed.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلنا تحويلك وعم نجهّز شريحتك. افتح طلبك وتابعه.'**
+  String get checkoutOpenOrderProcessing;
+
+  /// Button of the open CliQ order card on checkout (04).
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الطلب'**
+  String get checkoutOpenOrderAction;
 }
 
 class _AppLocalizationsDelegate

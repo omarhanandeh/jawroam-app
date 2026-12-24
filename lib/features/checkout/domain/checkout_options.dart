@@ -3,6 +3,7 @@
 
 import '../../../core/models/json_read.dart';
 import '../../../core/models/money.dart';
+import '../../../core/models/order_status.dart';
 import '../../packages/domain/package.dart';
 import '../../store/domain/destination.dart';
 
@@ -133,6 +134,46 @@ class CouponState {
   final bool reducedByFloor;
 }
 
+/// The customer's CliQ order that used up today's limit, while it's still
+/// open: `methods[].open_order` with `cliq_daily_limit` (API.md §6.1), and
+/// the `data` of `POST /orders`' 429 `cliq_daily_limit` (§6.2). The app
+/// offers to open it, so the customer gets back to the transfer details.
+class OpenOrderRef {
+  const OpenOrderRef({required this.orderId, required this.status});
+
+  /// `null` when [json] isn't an object or has no `order_id`: there's
+  /// nothing to open (today's order was cancelled, failed or delivered, or
+  /// belongs to a deleted account).
+  static OpenOrderRef? fromJsonOrNull(Object? json) {
+    final map = readMap(json);
+    final id = readInt(map?['order_id']);
+    if (map == null || id == null || id <= 0) return null;
+    return OpenOrderRef(
+      orderId: id,
+      status: OrderStatus.tryParse(map['status']),
+    );
+  }
+
+  /// The id `GET /esims/{id}` takes.
+  final int orderId;
+
+  /// `awaiting_payment` or `processing`; `null` for a value this app
+  /// doesn't know.
+  final OrderStatus? status;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenOrderRef &&
+      other.orderId == orderId &&
+      other.status == status;
+
+  @override
+  int get hashCode => Object.hash(orderId, status);
+
+  @override
+  String toString() => 'OpenOrderRef($orderId, ${status?.wire})';
+}
+
 /// One payment method on 04, with its price breakdown.
 class PaymentMethodOption {
   const PaymentMethodOption({
@@ -146,6 +187,7 @@ class PaymentMethodOption {
     required this.paymentDiscountPercent,
     required this.total,
     required this.coupon,
+    this.openOrder,
   });
 
   /// Throws [FormatException] when `method` is unknown or `total` is
@@ -159,12 +201,16 @@ class PaymentMethodOption {
     }
     final zero = Money(0, total.currency);
     final available = readBool(json['available']);
+    final reason = available
+        ? null
+        : UnavailableReason.parse(json['unavailable_reason']);
     return PaymentMethodOption(
       method: method,
       available: available,
-      unavailableReason: available
-          ? null
-          : UnavailableReason.parse(json['unavailable_reason']),
+      unavailableReason: reason,
+      openOrder: reason == UnavailableReason.cliqDailyLimit
+          ? OpenOrderRef.fromJsonOrNull(json['open_order'])
+          : null,
       original: readMoney(json['original']) ?? total,
       packageDiscount: readMoney(json['package_discount']) ?? zero,
       couponDiscount: readMoney(json['coupon_discount']) ?? zero,
@@ -182,6 +228,10 @@ class PaymentMethodOption {
 
   /// `null` when [available]; otherwise always set.
   final UnavailableReason? unavailableReason;
+
+  /// Today's open CliQ order, only with
+  /// [UnavailableReason.cliqDailyLimit] and when there's one to open.
+  final OpenOrderRef? openOrder;
 
   /// The package price before any discount ("سعر الباقة").
   final Money original;

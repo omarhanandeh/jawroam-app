@@ -36,6 +36,7 @@ class EsimDetailsPage extends ConsumerWidget {
   const EsimDetailsPage({
     super.key,
     required this.orderId,
+    this.showPayment = false,
     this.platform,
     this.launcher,
     this.share = defaultShareLauncher,
@@ -43,6 +44,10 @@ class EsimDetailsPage extends ConsumerWidget {
   });
 
   final int orderId;
+
+  /// Opens an awaiting-payment order with its CliQ transfer details
+  /// showing (`?pay=1`, from checkout's "open order" card).
+  final bool showPayment;
 
   /// The clock for the days left and "last updated"; now when `null`. For
   /// tests.
@@ -134,6 +139,7 @@ class EsimDetailsPage extends ConsumerWidget {
     OrderStatus.failed => PendingSection(
       key: ValueKey(order.id),
       order: order,
+      showPayment: showPayment,
       launcher: launcher,
     ),
   };

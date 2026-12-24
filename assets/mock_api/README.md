@@ -162,14 +162,14 @@ Any other coupon code gives `coupon_invalid`.
 
 The mock shows the requested offer: it looks the `package_id` up in `destination_country.json` and `destination_region.json` (for eSIM Access unlimited, the offer with the same `days`) and works the price lines out from that offer's price: the coupon (10 % of the original price for `SAVE10` and `LASTUSE`) replaces the package discount only when it saves strictly more, otherwise the reason is `coupon_package_offer_better`; then the 5 % CliQ discount. `destination` is that file's destination (`slug`, `type`, `name`, `name_alt`, `flag_url`). A `package_id` in neither file keeps the fixture's package, destination (Turkey) and prices. `contact.phone` is the signed-in phone.
 
-After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`.
+After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`. Its `methods[].open_order` is that order (`{order_id, status}`) while it's `awaiting_payment` or `processing`, and both keys are `null` once it has moved on. The trigger package `906` names the fixture order `1201` (`awaiting_payment`).
 
 `POST /orders`:
 
 | Input | Error |
 |---|---|
 | `package_id` `901`–`905` | 409 with that package's reason (`cliq_unavailable` … `cliq_disabled`) |
-| `package_id` `906`, or a second order the same day | 429 `cliq_daily_limit` |
+| `package_id` `906`, or a second order the same day | 429 `cliq_daily_limit`, with `data: {order_id, status}`: the order created today while it's open (both `null` after it moved on), or the fixture order `1201` for `906` |
 | `package_id` `907` | 503 `currency_unavailable` |
 | `package_id` `999` | 404 `package_not_found` |
 | eSIM Access unlimited `package_id` `318` without `days` | 422 `days_required` |

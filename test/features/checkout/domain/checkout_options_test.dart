@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/money.dart';
+import 'package:jawroam_app/core/models/order_status.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
 
@@ -123,6 +124,60 @@ void main() {
         );
         expect(option.unavailableReason, UnavailableReason.unknown);
       }
+    });
+
+    test('open_order is read only with cliq_daily_limit', () {
+      PaymentMethodOption option(String reason, Object? open) =>
+          PaymentMethodOption.fromJson(
+            method({
+              'available': false,
+              'unavailable_reason': reason,
+              'open_order': open,
+            }),
+          );
+      const open = {'order_id': 1201, 'status': 'awaiting_payment'};
+      expect(
+        option('cliq_daily_limit', open).openOrder,
+        const OpenOrderRef(orderId: 1201, status: OrderStatus.awaitingPayment),
+      );
+      expect(
+        option('cliq_daily_limit', {
+          'order_id': '1202',
+          'status': 'processing',
+        }).openOrder,
+        const OpenOrderRef(orderId: 1202, status: OrderStatus.processing),
+      );
+      // Nothing to open: both keys null, no object, or a server that
+      // doesn't send it yet.
+      expect(
+        option('cliq_daily_limit', {
+          'order_id': null,
+          'status': null,
+        }).openOrder,
+        isNull,
+      );
+      expect(option('cliq_daily_limit', null).openOrder, isNull);
+      expect(option('cliq_daily_limit', 'x').openOrder, isNull);
+      // Another reason never carries it.
+      expect(option('cliq_disabled', open).openOrder, isNull);
+      // A status this app doesn't know still opens the order.
+      final unknown = option('cliq_daily_limit', {
+        'order_id': 7,
+        'status': 'on_hold',
+      }).openOrder!;
+      expect(unknown.orderId, 7);
+      expect(unknown.status, isNull);
+    });
+
+    test('the cliq_daily_limit fixture carries its open order', () async {
+      final options = await parse(
+        'checkout_options_unavailable.json',
+        variant: 'cliq_daily_limit',
+      );
+      expect(
+        options.cliq!.openOrder,
+        const OpenOrderRef(orderId: 1201, status: OrderStatus.awaitingPayment),
+      );
     });
 
     test('a non-boolean available counts as unavailable', () {

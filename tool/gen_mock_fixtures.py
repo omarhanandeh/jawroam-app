@@ -436,10 +436,16 @@ write("empty_ok.json", ok({}))
 # ---------------------------------------------------------------- checkout
 
 
+# Today's open CliQ order, with `cliq_daily_limit` (API.md §6.1 `open_order`,
+# §6.2 `data`): order 1201 of the lists, which is awaiting payment.
+OPEN_ORDER = {"order_id": 1201, "status": "awaiting_payment"}
+
+
 def method(original, package_discount, coupon_discount, payment_discount, total,
            coupon=None, available=True, reason=None):
     return {
         "method": "cliq", "available": available, "unavailable_reason": reason,
+        "open_order": OPEN_ORDER if reason == "cliq_daily_limit" else None,
         "original": money(original), "package_discount": money(package_discount),
         "coupon_discount": money(coupon_discount), "payment_discount": money(payment_discount),
         "payment_discount_percent": 5 if payment_discount else 0, "total": money(total),
@@ -789,7 +795,6 @@ E = [
     ("cliq_jordan_package", 409, "الدفع بـ CliQ مش متاح لباقات الأردن."),
     ("package_not_supported", 409, "هالباقة ما بتنفع تندفع بـ CliQ."),
     ("cliq_disabled", 409, "الدفع بـ CliQ مش مفعّل على حسابك. تواصل معنا على واتساب."),
-    ("cliq_daily_limit", 429, "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب."),
     ("currency_unavailable", 503, "الأسعار مش متاحة هلأ. جرّب بعد شوي."),
     ("coupon_invalid", 422, "كود الخصم مش صحيح."),
     ("coupon_expired", 422, "كود الخصم خلصت صلاحيته."),
@@ -817,6 +822,8 @@ err("otp_cooldown", 429, "استنى شوي قبل ما تطلب رمز جديد
 err("otp_blocked", 429, "وقفنا إرسال الرموز لهالرقم مؤقتًا. جرّب بعدين.",
     data={"resend_cooldown": None, "blocked_until": "2026-12-14T10:30:00+00:00"})
 err("otp_invalid", 422, "الرمز غلط.", data={"attempts_remaining": 3})
+err("cliq_daily_limit", 429, "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب.",
+    data=OPEN_ORDER)
 err("account_has_open_orders", 409,
     "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب.",
     data={"open_orders": [{"id": 1201, "order_number": "JW-20261214-0050",

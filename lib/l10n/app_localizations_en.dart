@@ -1893,4 +1893,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationUnreadLabel => 'Unread';
+
+  @override
+  String get checkoutOpenOrderTitle => 'You have an open CliQ order today';
+
+  @override
+  String get checkoutOpenOrderAwaiting =>
+      'Not transferred yet? Open your order for the transfer details.';
+
+  @override
+  String get checkoutOpenOrderProcessing =>
+      'We got your transfer and we’re preparing your eSIM. Open your order to follow it.';
+
+  @override
+  String get checkoutOpenOrderAction => 'Open the order';
 }

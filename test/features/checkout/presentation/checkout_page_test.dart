@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/app/router.dart';
+import 'package:jawroam_app/core/locale/locale_provider.dart';
 import 'package:jawroam_app/core/mock/mock_fixtures.dart';
 import 'package:jawroam_app/core/models/pagination.dart';
 import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
+import 'package:jawroam_app/core/network/server_clock.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
@@ -22,12 +25,14 @@ import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
 import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
+import 'package:jawroam_app/features/checkout/presentation/checkout_controller.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_errors.dart';
 import 'package:jawroam_app/features/checkout/presentation/checkout_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/esim_confirmation.dart';
 import 'package:jawroam_app/features/checkout/presentation/payment_pending_page.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/checkout_sections.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/cliq_details.dart';
+import 'package:jawroam_app/features/checkout/presentation/widgets/open_order_card.dart';
 import 'package:jawroam_app/features/checkout/presentation/widgets/promo_code_row.dart';
 import 'package:jawroam_app/features/device_check/domain/compat_state.dart';
 import 'package:jawroam_app/features/device_check/presentation/device_check_page.dart';
@@ -50,6 +55,14 @@ class _Checkout implements CheckoutRepository {
 
   /// Creates the order, then loses the answer (a network error).
   bool loseResponse = false;
+
+  /// Creates the order, then fails once with this instead of answering: a
+  /// 5xx after the commit, or a 2xx the app couldn't read.
+  ApiException? failAfterCreating;
+
+  /// Fails once without creating anything, then creates the order when the
+  /// lookup numbered [commitAtLookup] starts: the server committed late.
+  int? commitAtLookup;
   ApiException? failLoad;
 
   /// Answers like a server that doesn't send `destination` yet.
@@ -109,6 +122,16 @@ class _Checkout implements CheckoutRepository {
     await holdOrder?.future;
     final error = failOrder;
     if (error != null) throw error;
+    final late = commitAtLookup;
+    if (late != null) {
+      commitAtLookup = null;
+      lookups.beforeList = (call) async {
+        if (call != late) return;
+        lookups.beforeList = null;
+        await inner.createOrder(packageId, days, couponCode: couponCode);
+      };
+      throw const ApiException(errorCode: ApiErrorCode.networkError);
+    }
     final order = await inner.createOrder(
       packageId,
       days,
@@ -117,6 +140,11 @@ class _Checkout implements CheckoutRepository {
     if (loseResponse) {
       loseResponse = false;
       throw const ApiException(errorCode: ApiErrorCode.networkError);
+    }
+    final after = failAfterCreating;
+    if (after != null) {
+      failAfterCreating = null;
+      throw after;
     }
     return order;
   }
@@ -128,6 +156,12 @@ class _Orders implements OrdersRepository {
   final statuses = <OrderStatus?>[];
   ApiException? failList;
 
+  /// Runs before the list call with this number (1 for the first).
+  Future<void> Function(int call)? beforeList;
+
+  /// The ids `get` was asked for.
+  final gets = <int>[];
+
   @override
   Future<OrderPage> list({
     int page = 1,
@@ -135,6 +169,7 @@ class _Orders implements OrdersRepository {
     OrderStatus? status,
   }) async {
     statuses.add(status);
+    await beforeList?.call(statuses.length);
     final error = failList;
     if (error != null) {
       failList = null;
@@ -144,7 +179,10 @@ class _Orders implements OrdersRepository {
   }
 
   @override
-  Future<Order> get(int id) => inner!.get(id);
+  Future<Order> get(int id) {
+    gets.add(id);
+    return inner!.get(id);
+  }
 }
 
 void main() {
@@ -191,6 +229,7 @@ void main() {
     ValueNotifier<CompatState>? compatSource,
     void Function(_Checkout)? setup,
     bool pushed = true,
+    List<Override> overrides = const [],
   }) async {
     final store = MemorySessionStore()
       ..write(StoredSession(token: '7|abc', user: user));
@@ -204,6 +243,7 @@ void main() {
       tester,
       store: store,
       overrides: [
+        ...overrides,
         if (compatSource == null)
           compatStateProvider.overrideWithValue(compat)
         else
@@ -960,6 +1000,14 @@ void main() {
 
     Finder retry() => find.widgetWithText(AppButton, 'جرّب مرة ثانية');
 
+    /// 429 `cliq_daily_limit` with [data] (API.md §6.2).
+    ApiException dailyLimit(Map<String, dynamic> data) => ApiException(
+      statusCode: 429,
+      errorCode: 'cliq_daily_limit',
+      data: data,
+    );
+    final noOpenOrder = dailyLimit({'order_id': null, 'status': null});
+
     test('every POST /orders error fixture is covered', () {
       expect(orderErrors.keys, orderErrorCodes);
       expect({
@@ -976,7 +1024,12 @@ void main() {
     ) async {
       for (final MapEntry(key: code, value: message)
           in blockedMessages.entries) {
-        final checkout = await fail(tester, orderErrors[code]!);
+        // The daily limit here has nothing to open (its own tests follow).
+        final checkout = await fail(
+          tester,
+          code == 'cliq_daily_limit' ? noOpenOrder : orderErrors[code]!,
+        );
+        expect(find.byType(OpenOrderCard), findsNothing, reason: code);
         final card = tester.widget<SelectableOptionCard>(
           find.byType(SelectableOptionCard),
         );
@@ -1124,6 +1177,271 @@ void main() {
       expect(checkout.lookups.statuses, hasLength(2));
       expect(checkout.orders, 2);
       expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    group('cliq_daily_limit with today’s open order', () {
+      testWidgets('this package’s unpaid order opens in place, with its '
+          'transfer details', (tester) async {
+        // The fixture's 429 names order 1201: package 302, awaiting payment.
+        final checkout = await fail(tester, orderErrors['cliq_daily_limit']!);
+        expect(checkout.lookups.gets, [1201]);
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+        expect(find.text('482913'), findsOneWidget);
+        expect(find.byType(OpenOrderCard), findsNothing);
+        expect(cta(tester).label, 'إتمام الطلب');
+        expect(checkout.orders, 1);
+      });
+
+      testWidgets('another package’s order is offered, and opens with its '
+          'transfer details', (tester) async {
+        final (app, checkout) = await open(
+          tester,
+          '/checkout?package_id=301&days=7&slug=turkey',
+          setup: (c) => c.failOrder = orderErrors['cliq_daily_limit'],
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CliqDetailsView), findsNothing);
+        expect(cliq(tester).enabled, isFalse);
+        expect(cta(tester).onPressed, isNull);
+        expect(find.text('عندك طلب CliQ مفتوح اليوم'), findsOneWidget);
+        expect(
+          find.text('لسا ما حوّلت؟ افتح طلبك وبتلاقي تفاصيل التحويل.'),
+          findsOneWidget,
+        );
+        expect(checkout.orders, 1);
+
+        await tester.tap(find.byKey(const ValueKey('checkoutOpenOrder')));
+        await tester.pumpAndSettle();
+        expect(app.router.state.uri.toString(), '/esims/1201?pay=1');
+        expect(find.byType(CheckoutPage), findsNothing);
+        // The transfer details are already open.
+        expect(find.byKey(const ValueKey('orderCliqDetails')), findsOneWidget);
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+      });
+
+      testWidgets('an order being processed is offered without payment '
+          'details', (tester) async {
+        final (app, _) = await open(
+          tester,
+          location,
+          setup: (c) => c.failOrder = dailyLimit({
+            'order_id': 1202,
+            'status': 'processing',
+          }),
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('وصلنا تحويلك وعم نجهّز شريحتك. افتح طلبك وتابعه.'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const ValueKey('checkoutOpenOrder')));
+        await tester.pumpAndSettle();
+        expect(app.router.state.uri.toString(), '/esims/1202');
+      });
+
+      testWidgets('an order that can’t be loaded is still offered by its id', (
+        tester,
+      ) async {
+        final (app, _) = await open(
+          tester,
+          location,
+          setup: (c) => c.failOrder = dailyLimit({
+            'order_id': 4242,
+            'status': 'awaiting_payment',
+          }),
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(find.byType(OpenOrderCard), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('checkoutOpenOrder')));
+        await tester.pumpAndSettle();
+        expect(app.router.state.uri.toString(), '/esims/4242?pay=1');
+      });
+
+      testWidgets('the options’ open_order shows the card before Pay now', (
+        tester,
+      ) async {
+        final (app, checkout) = await open(
+          tester,
+          '/checkout?package_id=906&days=7',
+        );
+        expect(cliq(tester).enabled, isFalse);
+        expect(
+          cliq(tester).subtitle,
+          'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+        );
+        expect(find.text('عندك طلب CliQ مفتوح اليوم'), findsOneWidget);
+        expect(find.byType(WhatsAppSupportCard), findsOneWidget);
+        expect(cta(tester).onPressed, isNull);
+        expect(checkout.orders, 0);
+        await tester.tap(find.byKey(const ValueKey('checkoutOpenOrder')));
+        await tester.pumpAndSettle();
+        expect(app.router.state.uri.toString(), '/esims/1201?pay=1');
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+      });
+
+      testWidgets('the card reads in English too', (tester) async {
+        final (app, _) = await open(tester, '/checkout?package_id=906&days=7');
+        await app.container
+            .read(localeProvider.notifier)
+            .setLocale(const Locale('en'));
+        await tester.pumpAndSettle();
+        expect(find.text('You have an open CliQ order today'), findsOneWidget);
+        expect(find.text('Open the order'), findsOneWidget);
+      });
+    });
+
+    group('an answer that may have created the order', () {
+      test('mayHaveCreated', () {
+        bool may(String code, [int? status]) =>
+            CheckoutController.mayHaveCreated(
+              ApiException(errorCode: code, statusCode: status),
+            );
+        expect(may(ApiErrorCode.networkError), isTrue);
+        expect(may(ApiErrorCode.cancelled), isTrue);
+        expect(may(ApiErrorCode.serverError, 500), isTrue);
+        expect(may(ApiErrorCode.serverError, 502), isTrue);
+        expect(may(ApiErrorCode.serverError, 524), isTrue);
+        // A 201 whose body the app couldn't read.
+        expect(may(ApiErrorCode.serverError, 201), isTrue);
+        // Refused before anything was created.
+        expect(may(ApiErrorCode.maintenance, 503), isFalse);
+        expect(may('currency_unavailable', 503), isFalse);
+        expect(may('cliq_daily_limit', 429), isFalse);
+        expect(may('cliq_disabled', 409), isFalse);
+        expect(may(ApiErrorCode.validationFailed, 422), isFalse);
+        expect(may(ApiErrorCode.unauthenticated, 401), isFalse);
+        expect(may('something_new'), isFalse);
+      });
+
+      for (final (name, error) in const [
+        ('a 500 after the commit', ApiException.serverError(statusCode: 500)),
+        ('a proxy’s 502 page', ApiException.serverError(statusCode: 502)),
+        ('an unreadable 201', ApiException.serverError(statusCode: 201)),
+      ]) {
+        testWidgets('$name opens the order it created', (tester) async {
+          final (_, checkout) = await open(
+            tester,
+            location,
+            setup: (c) => c.failAfterCreating = error,
+          );
+          await tester.tap(find.text('ادفع الآن'));
+          await tester.pumpAndSettle();
+          expect(checkout.orders, 1);
+          expect(checkout.lookups.statuses, [OrderStatus.awaitingPayment]);
+          expect(find.byType(CliqDetailsView), findsOneWidget);
+          expect(cta(tester).label, 'إتمام الطلب');
+        });
+      }
+
+      testWidgets('an order the server commits late is found by a later '
+          'lookup', (tester) async {
+        final (_, checkout) = await open(
+          tester,
+          location,
+          setup: (c) => c.commitAtLookup = 3,
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pump();
+        // The first lookup finds nothing; the page keeps waiting.
+        await tester.pump(const Duration(seconds: 1));
+        expect(cta(tester).loading, isTrue);
+        await tester.pumpAndSettle();
+        expect(checkout.lookups.statuses, hasLength(3));
+        expect(checkout.orders, 1);
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+      });
+
+      testWidgets('nothing found: the error shows, and Pay now looks again '
+          'before posting', (tester) async {
+        final (_, checkout) = await open(
+          tester,
+          location,
+          setup: (c) =>
+              c.failOrder = const ApiException.serverError(statusCode: 500),
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(
+          checkout.lookups.statuses,
+          hasLength(CheckoutController.lookupDelays.length),
+        );
+        expect(retry(), findsOneWidget);
+        expect(checkout.orders, 1);
+
+        checkout.failOrder = null;
+        await tester.tap(retry());
+        await tester.pumpAndSettle();
+        // One more lookup, which loaded without the order: then the POST.
+        expect(
+          checkout.lookups.statuses,
+          hasLength(CheckoutController.lookupDelays.length + 1),
+        );
+        expect(checkout.orders, 2);
+        expect(cta(tester).label, 'إتمام الطلب');
+      });
+
+      testWidgets('while the lookup can’t get through, no new order is '
+          'posted', (tester) async {
+        const offline = ApiException(errorCode: ApiErrorCode.networkError);
+        final (_, checkout) = await open(
+          tester,
+          location,
+          setup: (c) {
+            c.loseResponse = true;
+            c.lookups.failList = offline;
+          },
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        // Offline: the lookup stopped after its first try.
+        expect(checkout.lookups.statuses, hasLength(1));
+        expect(checkout.orders, 1);
+
+        // Still offline: Pay now only looks, and says so.
+        checkout.lookups.failList = offline;
+        await tester.tap(retry());
+        await tester.pumpAndSettle();
+        expect(checkout.lookups.statuses, hasLength(2));
+        expect(checkout.orders, 1);
+        expect(
+          find.text('تأكد من اتصالك بالإنترنت وجرّب مرة ثانية'),
+          findsOneWidget,
+        );
+
+        // Back online: the order is found, and never posted twice.
+        await tester.tap(retry());
+        await tester.pumpAndSettle();
+        expect(checkout.orders, 1);
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+      });
+
+      testWidgets('the order is matched on the server’s clock, not the '
+          'phone’s', (tester) async {
+        // The phone's clock is an hour fast: the server (and the order's
+        // created_at) is an hour behind it.
+        DateTime server() =>
+            DateTime.now().toUtc().subtract(const Duration(hours: 1));
+        final (_, checkout) = await open(
+          tester,
+          location,
+          setup: (c) => c.loseResponse = true,
+          overrides: [
+            mockOrderBookProvider.overrideWith(
+              (ref) => MockOrderBook(now: server),
+            ),
+            serverClockProvider.overrideWith(
+              (ref) => ServerClock()..sync(server()),
+            ),
+          ],
+        );
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(checkout.orders, 1);
+        expect(find.byType(CliqDetailsView), findsOneWidget);
+      });
     });
   });
 }

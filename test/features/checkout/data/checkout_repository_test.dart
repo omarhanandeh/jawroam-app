@@ -241,6 +241,66 @@ void main() {
         expect(book.created.first['id'], next.id);
       });
 
+      test('the daily limit names the open order it created', () async {
+        final created = await repo.createOrder(302, 15);
+        final data = {'order_id': created.id, 'status': 'awaiting_payment'};
+        await expectLater(
+          repo.createOrder(301, 7),
+          throwsA(isA<ApiException>().having((e) => e.data, 'data', data)),
+        );
+        final options = await repo.options(301, 7);
+        expect(
+          options.cliq!.unavailableReason,
+          UnavailableReason.cliqDailyLimit,
+        );
+        expect(
+          options.cliq!.openOrder,
+          OpenOrderRef(
+            orderId: created.id,
+            status: OrderStatus.awaitingPayment,
+          ),
+        );
+      });
+
+      test('an order that moved on is no longer offered', () async {
+        var status = 'processing';
+        final repo = MockCheckoutRepository(
+          fixtures,
+          book,
+          signedInPhone: () => phone,
+          orderStatus: (_) async => status,
+        );
+        final created = await repo.createOrder(302, 15);
+        expect(
+          (await repo.options(301, 7)).cliq!.openOrder,
+          OpenOrderRef(orderId: created.id, status: OrderStatus.processing),
+        );
+        status = 'ready';
+        expect((await repo.options(301, 7)).cliq!.openOrder, isNull);
+        await expectLater(
+          repo.createOrder(301, 7),
+          throwsA(
+            isA<ApiException>().having((e) => e.data, 'data', {
+              'order_id': null,
+              'status': null,
+            }),
+          ),
+        );
+      });
+
+      test('trigger package 906 names the fixture order', () async {
+        await expectLater(
+          repo.createOrder(906, 7),
+          throwsA(
+            isA<ApiException>().having((e) => e.data, 'data', {
+              'order_id': 1201,
+              'status': 'awaiting_payment',
+            }),
+          ),
+        );
+        expect((await repo.options(906, 7)).cliq!.openOrder!.orderId, 1201);
+      });
+
       test('trigger packages throw their error fixture', () async {
         const expected = {
           901: ('cliq_unavailable', 409),

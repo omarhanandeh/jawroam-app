@@ -40,6 +40,7 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "cliq_unavailable",
+          "open_order": null,
           "original": {
             "amount": 9.0,
             "currency": "JOD"
@@ -111,6 +112,7 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "cliq_jordan_only",
+          "open_order": null,
           "original": {
             "amount": 9.0,
             "currency": "JOD"
@@ -182,6 +184,7 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "cliq_jordan_package",
+          "open_order": null,
           "original": {
             "amount": 9.0,
             "currency": "JOD"
@@ -253,6 +256,7 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "package_not_supported",
+          "open_order": null,
           "original": {
             "amount": 9.0,
             "currency": "JOD"
@@ -324,6 +328,7 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "cliq_disabled",
+          "open_order": null,
           "original": {
             "amount": 9.0,
             "currency": "JOD"
@@ -395,6 +400,10 @@
           "method": "cliq",
           "available": false,
           "unavailable_reason": "cliq_daily_limit",
+          "open_order": {
+            "order_id": 1201,
+            "status": "awaiting_payment"
+          },
           "original": {
             "amount": 9.0,
             "currency": "JOD"

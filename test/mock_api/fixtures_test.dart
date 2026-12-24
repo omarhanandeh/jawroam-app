@@ -115,6 +115,7 @@ const methodKeys = {
   'method',
   'available',
   'unavailable_reason',
+  'open_order',
   'original',
   'package_discount',
   'coupon_discount',
@@ -303,6 +304,24 @@ void checkMethod(Object? m, String where) {
   if (m['coupon'] != null) {
     expectKeys(m['coupon'], couponStateKeys, '$where.coupon');
   }
+  // API.md §6.1: `open_order` only with `cliq_daily_limit`.
+  if (m['unavailable_reason'] == 'cliq_daily_limit') {
+    checkOpenOrder(m['open_order'], '$where.open_order');
+  } else {
+    expect(m['open_order'], isNull, reason: where);
+  }
+}
+
+/// `{order_id, status}` of today's open CliQ order (API.md §6.1, §6.2).
+void checkOpenOrder(Object? open, String where) {
+  expectKeys(open, {'order_id', 'status'}, where);
+  open as Json;
+  expect(open['order_id'], isA<int>(), reason: where);
+  expect(
+    open['status'],
+    anyOf('awaiting_payment', 'processing'),
+    reason: where,
+  );
 }
 
 /// The push events of API.md §6.6.

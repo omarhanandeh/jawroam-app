@@ -39,6 +39,7 @@
         "method": "cliq",
         "available": true,
         "unavailable_reason": null,
+        "open_order": null,
         "original": {
           "amount": 9.0,
           "currency": "JOD"

@@ -11,6 +11,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/session/session_provider.dart';
 import '../../auth/data/auth_repository.dart' show MockAuthRepository;
+import '../../esims/data/orders_repository.dart';
 import '../domain/checkout_options.dart';
 import '../domain/order.dart';
 import 'mock_order_book.dart';
@@ -57,11 +58,30 @@ class MockCheckoutRepository implements CheckoutRepository {
     this._fixtures,
     this._book, {
     String? Function()? signedInPhone,
+    this.orderStatus,
   }) : _signedInPhone = signedInPhone ?? (() => null);
 
   final MockFixtures _fixtures;
   final MockOrderBook _book;
   final String? Function() _signedInPhone;
+
+  /// The current app status of a created order (the orders mock moves them
+  /// on); `awaiting_payment` without it.
+  final Future<String?> Function(int orderId)? orderStatus;
+
+  /// `{order_id, status}` of today's CliQ order when the mock created one
+  /// and it's still open (API.md §6.2), both `null` once it has moved on;
+  /// `null` when the mock created none (the fixture's order 1201 stays).
+  Future<Map<String, dynamic>?> _openOrder() async {
+    final id = _book.hasCliqOrderToday ? _book.lastCliqOrderId : null;
+    if (id == null) return null;
+    final status =
+        await orderStatus?.call(id) ?? OrderStatus.awaitingPayment.wire;
+    final open =
+        status == OrderStatus.awaitingPayment.wire ||
+        status == OrderStatus.processing.wire;
+    return {'order_id': open ? id : null, 'status': open ? status : null};
+  }
 
   /// `package_id` → the `unavailable_reason` it triggers.
   static const Map<int, String> unavailablePackages = {
@@ -119,6 +139,9 @@ class MockCheckoutRepository implements CheckoutRepository {
           );
     final data = body['data'] as Map<String, dynamic>;
     final method = (data['methods'] as List).first as Map<String, dynamic>;
+    if (unavailable == 'cliq_daily_limit') {
+      method['open_order'] = await _openOrder() ?? method['open_order'];
+    }
 
     final code = CheckoutRepository.normalizeCoupon(couponCode);
     final coupon = code == null ? null : await _couponState(code);
@@ -160,7 +183,14 @@ class MockCheckoutRepository implements CheckoutRepository {
     }
     final offer = await _offer(packageId, days);
     if (reason != null || _book.hasCliqOrderToday) {
-      return _fixtures.fail('cliq_daily_limit');
+      await MockDelay.wait();
+      final limit = await _fixtures.apiException('cliq_daily_limit');
+      throw ApiException(
+        errorCode: limit.errorCode,
+        statusCode: limit.statusCode,
+        message: limit.message,
+        data: await _openOrder() ?? limit.data,
+      );
     }
 
     final code = CheckoutRepository.normalizeCoupon(couponCode);
@@ -456,6 +486,10 @@ final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
       ref.watch(mockFixturesProvider),
       ref.watch(mockOrderBookProvider),
       signedInPhone: () => ref.read(sessionProvider).user?.phone,
+      orderStatus: (id) async {
+        final orders = ref.read(ordersRepositoryProvider);
+        return orders is MockOrdersRepository ? orders.statusOf(id) : null;
+      },
     ),
     ApiMode.real => DioCheckoutRepository(ref.watch(dioProvider)),
   };

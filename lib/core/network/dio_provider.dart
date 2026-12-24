@@ -16,6 +16,7 @@ import 'interceptors/logging_interceptor.dart';
 import 'interceptors/server_error_report_interceptor.dart';
 import 'interceptors/session_expiry_interceptor.dart';
 import 'interceptors/update_required_interceptor.dart';
+import 'server_clock.dart';
 
 export 'interceptors/api_error_interceptor.dart' show ApiDioException;
 export 'interceptors/client_headers_interceptor.dart' show ClientInfo;
@@ -40,6 +41,9 @@ export 'interceptors/session_expiry_interceptor.dart'
 /// 6. [ServerErrorReportInterceptor], when there's [onServerError]: 5xx
 ///    answers are reported to crash reporting.
 /// 7. [LoggingInterceptor], when [log] is `true`.
+///
+/// With [onServerTime], a [ServerClockInterceptor] after the token reads
+/// each answer's `Date` header.
 Dio createApiDio({
   required String baseUrl,
   required ClientInfo clientInfo,
@@ -48,6 +52,7 @@ Dio createApiDio({
   required OnSignedOut onSignedOut,
   required void Function() onUpdateRequired,
   void Function(ApiServerFailure failure, StackTrace stack)? onServerError,
+  void Function(DateTime serverNow)? onServerTime,
   bool log = false,
   HttpClientAdapter? adapter,
 }) {
@@ -67,6 +72,8 @@ Dio createApiDio({
       languageCode: languageCode,
     ),
     AuthTokenInterceptor(token: token),
+    if (onServerTime != null)
+      ServerClockInterceptor(onServerTime: onServerTime),
     ApiErrorInterceptor(),
     SessionExpiryInterceptor(token: token, onSignedOut: onSignedOut),
     UpdateRequiredInterceptor(onUpdateRequired: onUpdateRequired),
@@ -129,6 +136,7 @@ final dioProvider = Provider<Dio>((ref) {
     onServerError: reporter.enabled
         ? (failure, stack) => reporter.recordError(failure, stack)
         : null,
+    onServerTime: ref.watch(serverClockProvider).sync,
     log: kDebugMode,
   );
   ref.onDispose(dio.close);
