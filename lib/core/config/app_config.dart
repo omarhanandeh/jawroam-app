@@ -45,6 +45,43 @@ class AppConfig {
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
   );
 
+  /// `ALLOW_MOCK_RELEASE` of this build: `true` lets a release build run on
+  /// the mock API (a demo build). Never for a store build.
+  static const String allowMockReleaseValue = String.fromEnvironment(
+    'ALLOW_MOCK_RELEASE',
+  );
+
+  /// Why a **release** build with this config must not run, or `null` when
+  /// it may. `main()` checks it before anything else, so a build made
+  /// without the `--dart-define` values can't reach a customer looking like
+  /// the real app.
+  ///
+  /// - The mock API is refused, unless [allowMockRelease] (the raw
+  ///   `ALLOW_MOCK_RELEASE` value) is `true` or `1`.
+  /// - The real API needs an `https://` `API_BASE_URL` with a host.
+  String? releaseProblem({String allowMockRelease = allowMockReleaseValue}) {
+    if (useMockApi) {
+      final flag = allowMockRelease.trim().toLowerCase();
+      if (flag == 'true' || flag == '1') return null;
+      return apiBaseUrl == null
+          ? 'This release build has no API_BASE_URL, so it would run on the '
+                'mock API. Build with --dart-define=USE_MOCK_API=false '
+                '--dart-define=API_BASE_URL=https://… (README, "Production '
+                'build"), or pass --dart-define=ALLOW_MOCK_RELEASE=true for '
+                'a demo build.'
+          : 'This release build has USE_MOCK_API=true. Build with '
+                '--dart-define=USE_MOCK_API=false, or pass '
+                '--dart-define=ALLOW_MOCK_RELEASE=true for a demo build.';
+    }
+    final uri = Uri.tryParse(apiBaseUrl ?? '');
+    if (uri == null || !uri.isScheme('https') || uri.host.isEmpty) {
+      return 'This release build\'s API_BASE_URL is not an https:// URL. '
+          'Build with --dart-define=API_BASE_URL=https://… (README, '
+          '"Production build").';
+    }
+    return null;
+  }
+
   const AppConfig._({required this.apiBaseUrl, required this.useMockApi});
 
   /// `API_BASE_URL` without a trailing slash, or `null` when it wasn't given.

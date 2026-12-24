@@ -82,4 +82,53 @@ void main() {
       expect(container.read(apiModeProvider), ApiMode.mock);
     });
   });
+
+  group('releaseProblem', () {
+    test('refuses the mock API', () {
+      expect(config().releaseProblem(allowMockRelease: ''), isNotNull);
+      expect(
+        config(
+          useMockApi: 'true',
+          apiBaseUrl: url,
+        ).releaseProblem(allowMockRelease: ''),
+        contains('USE_MOCK_API=true'),
+      );
+      expect(
+        config().releaseProblem(allowMockRelease: 'false'),
+        contains('API_BASE_URL'),
+      );
+    });
+
+    test('ALLOW_MOCK_RELEASE=true lets the mock API run', () {
+      expect(config().releaseProblem(allowMockRelease: 'true'), isNull);
+      expect(config().releaseProblem(allowMockRelease: ' TRUE '), isNull);
+      expect(config().releaseProblem(allowMockRelease: '1'), isNull);
+    });
+
+    test('the real API needs an https URL', () {
+      expect(
+        config(apiBaseUrl: url).releaseProblem(allowMockRelease: ''),
+        isNull,
+      );
+      for (final bad in [
+        'http://api.example.com',
+        'api.example.com',
+        'https://',
+      ]) {
+        expect(
+          config(apiBaseUrl: bad).releaseProblem(allowMockRelease: ''),
+          contains('https'),
+          reason: bad,
+        );
+      }
+    });
+
+    test('ALLOW_MOCK_RELEASE does not allow a plain-http real API', () {
+      expect(
+        config(apiBaseUrl: 'http://api.example.com')
+            .releaseProblem(allowMockRelease: 'true'),
+        isNotNull,
+      );
+    });
+  });
 }

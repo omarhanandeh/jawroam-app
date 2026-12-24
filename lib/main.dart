@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/brand/brand_assets.dart';
 import 'core/config/api_mode_provider.dart';
+import 'core/config/app_config.dart';
+import 'core/config/release_guard.dart';
 import 'core/diagnostics/crash_reporter.dart';
 import 'core/diagnostics/firebase_crash_reporter.dart';
 import 'core/network/api_response.dart';
@@ -15,6 +18,16 @@ import 'core/utils/device_info.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A release build made without the real API's --dart-define values stops
+  // here, with the reason on screen and in the log.
+  if (kReleaseMode) {
+    final problem = AppConfig.fromEnvironment().releaseProblem();
+    if (problem != null) {
+      debugPrint('Jawroam: $problem');
+      runApp(ReleaseConfigErrorApp(message: problem));
+      return;
+    }
+  }
   // The splash SVGs are decoded before the first frame, so Splash starts
   // with the native splash's symbol in place (no blank frame between them).
   final (clientInfo, prefs, _) = await (

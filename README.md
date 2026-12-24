@@ -47,6 +47,24 @@ flutter run --debug \
 
 Plain `http://` works only in Android **debug** builds: `android/app/src/debug/res/xml/network_security_config.xml` allows cleartext traffic there. Release and profile builds don't include it, so they keep Android's default and refuse cleartext HTTP. On the Android emulator, `http://10.0.2.2:<port>` reaches the laptop's `localhost`. iOS isn't covered: its App Transport Security still blocks plain HTTP.
 
+## Production build
+
+Release builds **refuse to start** on the mock API or without an `https://` `API_BASE_URL`: they show "This build is not configured" with the reason (`AppConfig.releaseProblem`, checked first in `main()`). So a build made without the two values below can't reach a customer looking like the real app.
+
+```sh
+# Android (Play): a signed app bundle, see "Release signing (Android)"
+flutter build appbundle --release \
+  --dart-define=USE_MOCK_API=false \
+  --dart-define=API_BASE_URL=https://api.jawroam.com
+
+# iOS (App Store)
+flutter build ipa --release \
+  --dart-define=USE_MOCK_API=false \
+  --dart-define=API_BASE_URL=https://api.jawroam.com
+```
+
+For staging, use the staging origin in `API_BASE_URL`. A release build on the mock API (a demo for someone without a backend) needs `--dart-define=ALLOW_MOCK_RELEASE=true`; never upload such a build to a store. Debug and profile builds aren't checked.
+
 ## Push notifications
 
 Push (TASKS.md Phase 6) uses Firebase Cloud Messaging, project `jawroam-5a426`. The config files from `flutterfire configure` are committed (`lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`); they aren't secrets.
