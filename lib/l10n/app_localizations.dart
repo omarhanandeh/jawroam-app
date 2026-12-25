@@ -1742,12 +1742,6 @@ abstract class AppLocalizations {
   /// **'الدفع بـ CliQ متاح بس للحسابات برقم أردني.'**
   String get cliqUnavailableJordanOnly;
 
-  /// unavailable_reason cliq_jordan_package.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدفع بـ CliQ مش متاح لباقات الأردن.'**
-  String get cliqUnavailableJordanPackage;
-
   /// unavailable_reason package_not_supported.
   ///
   /// In ar, this message translates to:
@@ -1760,10 +1754,10 @@ abstract class AppLocalizations {
   /// **'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.'**
   String get cliqUnavailableDisabled;
 
-  /// unavailable_reason cliq_daily_limit.
+  /// unavailable_reason cliq_daily_limit. The limit is an admin setting: never name a number.
   ///
   /// In ar, this message translates to:
-  /// **'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.'**
+  /// **'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.'**
   String get cliqUnavailableDailyLimit;
 
   /// An unavailable_reason the app doesn't know.
@@ -1883,13 +1877,13 @@ abstract class AppLocalizations {
   /// coupon_used_up.
   ///
   /// In ar, this message translates to:
-  /// **'هالكود خلص، انستخدم لآخر مرة.'**
+  /// **'هالكود خلص، انستخدم لآخر مرة. بتقدر تكمّل بدونه.'**
   String get couponUsedUp;
 
   /// coupon_customer_limit.
   ///
   /// In ar, this message translates to:
-  /// **'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة.'**
+  /// **'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة. بتقدر تكمّل بدونه.'**
   String get couponCustomerLimit;
 
   /// coupon_not_for_package.
@@ -1976,10 +1970,10 @@ abstract class AppLocalizations {
   /// **'بعد التحويل، ارجع هون واكبس إتمام الطلب'**
   String get cliqStepComplete;
 
-  /// 04b: one CliQ order per day (API.md §6.3).
+  /// 04b: the daily limit of CliQ orders (API.md §6.3). It is an admin setting: never name a number.
   ///
   /// In ar, this message translates to:
-  /// **'مسموح طلب CliQ واحد باليوم.'**
+  /// **'في حد لعدد طلبات CliQ باليوم.'**
   String get cliqDailyNote;
 
   /// Screen reader label of the 3-step guide.
@@ -3137,7 +3131,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCliqA.
   ///
   /// In ar, this message translates to:
-  /// **'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.'**
+  /// **'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.'**
   String get faqCliqA;
 
   /// No description provided for @faqRefundQ.
@@ -3266,7 +3260,7 @@ abstract class AppLocalizations {
   /// **'مش مقروء'**
   String get notificationUnreadLabel;
 
-  /// Checkout (04): CliQ is blocked by the one-order-a-day limit and today's order is still open (API.md §6.1 open_order, §6.2).
+  /// Checkout (04): CliQ is blocked by the daily limit and today's order is still open (API.md §6.1 open_order, §6.2).
   ///
   /// In ar, this message translates to:
   /// **'عندك طلب CliQ مفتوح اليوم'**

@@ -799,7 +799,6 @@ void main() {
       const reasons = {
         'cliq_unavailable',
         'cliq_jordan_only',
-        'cliq_jordan_package',
         'package_not_supported',
         'cliq_disabled',
         'cliq_daily_limit',

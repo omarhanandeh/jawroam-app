@@ -11,6 +11,7 @@ import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/checkout_options.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/store/domain/destination.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/network/dio_client_test.dart'
     show FakeAdapter, errorBody, testClient;
@@ -22,6 +23,9 @@ Matcher _apiError(String code, {int? status}) => throwsA(
 );
 
 const _jod = 'JOD';
+
+/// A new purchase's `Idempotency-Key`.
+String newKey() => const Uuid().v4();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -108,14 +112,17 @@ void main() {
         );
       });
 
-      test('901–906 give each unavailable reason with 200', () async {
-        for (final MapEntry(key: id, value: reason)
-            in MockCheckoutRepository.unavailablePackages.entries) {
-          final options = await repo.options(id, 7);
-          expect(options.cliq!.available, isFalse);
-          expect(options.cliq!.unavailableReason!.wire, reason);
-        }
-      });
+      test(
+        'the trigger packages give each unavailable reason with 200',
+        () async {
+          for (final MapEntry(key: id, value: reason)
+              in MockCheckoutRepository.unavailablePackages.entries) {
+            final options = await repo.options(id, 7);
+            expect(options.cliq!.available, isFalse);
+            expect(options.cliq!.unavailableReason!.wire, reason);
+          }
+        },
+      );
 
       test('SAVE10 applies, and is normalised', () async {
         final options = await repo.options(302, 15, couponCode: ' save10 ');
@@ -154,14 +161,19 @@ void main() {
         expect(lastUse.cliq!.couponApplied, isTrue);
       });
 
-      test('after a CliQ order today, CliQ is unavailable', () async {
-        await repo.createOrder(302, 15);
-        final options = await repo.options(302, 15);
-        expect(
-          options.cliq!.unavailableReason,
-          UnavailableReason.cliqDailyLimit,
-        );
-      });
+      test(
+        'after the daily limit of CliQ orders, CliQ is unavailable',
+        () async {
+          await repo.createOrder(301, 7, idempotencyKey: newKey());
+          expect((await repo.options(302, 15)).cliq!.available, isTrue);
+          await repo.createOrder(303, 30, idempotencyKey: newKey());
+          final options = await repo.options(302, 15);
+          expect(
+            options.cliq!.unavailableReason,
+            UnavailableReason.cliqDailyLimit,
+          );
+        },
+      );
 
       test('guests and suspended users are refused', () async {
         phone = null;
@@ -179,7 +191,7 @@ void main() {
 
     group('createOrder', () {
       test('creates an awaiting-payment CliQ order for the offer', () async {
-        final order = await repo.createOrder(303, 30);
+        final order = await repo.createOrder(303, 30, idempotencyKey: newKey());
         expect(order.id, MockOrderBook.firstId);
         expect(order.status, OrderStatus.awaitingPayment);
         expect(order.orderNumber, 'JW-20261216-1301');
@@ -196,13 +208,18 @@ void main() {
       });
 
       test('a region order has the region destination', () async {
-        final order = await repo.createOrder(460, 7);
+        final order = await repo.createOrder(460, 7, idempotencyKey: newKey());
         expect(order.package.destination!.slug, 'europe');
         expect(order.package.days, 7);
       });
 
       test('an applied coupon is on the order', () async {
-        final order = await repo.createOrder(302, 15, couponCode: 'save10');
+        final order = await repo.createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+          couponCode: 'save10',
+        );
         expect(order.discount!.couponCode, 'SAVE10');
         expect(order.discount!.couponDiscount, const Money(0.9, _jod));
         expect(order.price, const Money(7.69, _jod));
@@ -216,36 +233,47 @@ void main() {
             book,
             signedInPhone: () => phone,
           );
-          final order = await repo.createOrder(302, 15, couponCode: code);
+          final order = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+            couponCode: code,
+          );
           expect(order.discount!.couponCode, isNull, reason: code);
           expect(order.price, const Money(8.55, _jod));
         }
       });
 
-      test('a second CliQ order the same Amman day is refused', () async {
-        await repo.createOrder(302, 15);
+      test('a third CliQ order the same Amman day is refused', () async {
+        await repo.createOrder(302, 15, idempotencyKey: newKey());
+        await repo.createOrder(303, 30, idempotencyKey: newKey());
         await expectLater(
-          repo.createOrder(301, 7),
+          repo.createOrder(301, 7, idempotencyKey: newKey()),
           _apiError('cliq_daily_limit', status: 429),
         );
         // 20:59 UTC is still the same day in Amman.
         now = DateTime.utc(2026, 12, 16, 20, 59);
         await expectLater(
-          repo.createOrder(301, 7),
+          repo.createOrder(301, 7, idempotencyKey: newKey()),
           _apiError('cliq_daily_limit'),
         );
         // 21:00 UTC is midnight in Amman.
         now = DateTime.utc(2026, 12, 16, 21);
-        final next = await repo.createOrder(301, 7);
-        expect(next.id, MockOrderBook.firstId + 1);
+        final next = await repo.createOrder(301, 7, idempotencyKey: newKey());
+        expect(next.id, MockOrderBook.firstId + 2);
         expect(book.created.first['id'], next.id);
       });
 
       test('the daily limit names the open order it created', () async {
-        final created = await repo.createOrder(302, 15);
+        await repo.createOrder(303, 30, idempotencyKey: newKey());
+        final created = await repo.createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         final data = {'order_id': created.id, 'status': 'awaiting_payment'};
         await expectLater(
-          repo.createOrder(301, 7),
+          repo.createOrder(301, 7, idempotencyKey: newKey()),
           throwsA(isA<ApiException>().having((e) => e.data, 'data', data)),
         );
         final options = await repo.options(301, 7);
@@ -268,9 +296,14 @@ void main() {
           fixtures,
           book,
           signedInPhone: () => phone,
-          orderStatus: (_) async => status,
+          currentOrder: (id) async => {...book.find(id)!, 'status': status},
         );
-        final created = await repo.createOrder(302, 15);
+        await repo.createOrder(303, 30, idempotencyKey: newKey());
+        final created = await repo.createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         expect(
           (await repo.options(301, 7)).cliq!.openOrder,
           OpenOrderRef(orderId: created.id, status: OrderStatus.processing),
@@ -278,7 +311,7 @@ void main() {
         status = 'ready';
         expect((await repo.options(301, 7)).cliq!.openOrder, isNull);
         await expectLater(
-          repo.createOrder(301, 7),
+          repo.createOrder(301, 7, idempotencyKey: newKey()),
           throwsA(
             isA<ApiException>().having((e) => e.data, 'data', {
               'order_id': null,
@@ -288,9 +321,104 @@ void main() {
         );
       });
 
+      group('a repeated purchase returns the first order', () {
+        test(
+          'with the same key, whatever happened to it, for 24 hours',
+          () async {
+            var status = 'awaiting_payment';
+            final repo = MockCheckoutRepository(
+              fixtures,
+              book,
+              signedInPhone: () => phone,
+              currentOrder: (id) async => {...book.find(id)!, 'status': status},
+            );
+            final key = newKey();
+            final first = await repo.createOrder(302, 15, idempotencyKey: key);
+            status = 'cancelled';
+            now = now.add(const Duration(hours: 23));
+            final again = await repo.createOrder(302, 15, idempotencyKey: key);
+            expect(again.id, first.id);
+            expect(again.status, OrderStatus.cancelled);
+            expect(book.created, hasLength(1));
+            now = now.add(const Duration(hours: 1));
+            final later = await repo.createOrder(302, 15, idempotencyKey: key);
+            expect(later.id, isNot(first.id));
+          },
+        );
+
+        test('with another key, while it’s open, for 10 minutes', () async {
+          final first = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+          );
+          // The coupon isn't applied to the order that exists.
+          final again = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+            couponCode: 'SAVE10',
+          );
+          expect(again.id, first.id);
+          expect(again.price, first.price);
+          now = now.add(MockOrderBook.repeatWindow);
+          final later = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+          );
+          expect(later.id, isNot(first.id));
+        });
+
+        test('even once the daily limit is reached', () async {
+          final first = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+          );
+          await repo.createOrder(303, 30, idempotencyKey: newKey());
+          expect(book.reachedDailyLimit, isTrue);
+          final again = await repo.createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+          );
+          expect(again.id, first.id);
+        });
+
+        test('but other days of a per-day package are another offer', () async {
+          final first = await repo.createOrder(
+            318,
+            7,
+            idempotencyKey: newKey(),
+          );
+          final other = await repo.createOrder(
+            318,
+            3,
+            idempotencyKey: newKey(),
+          );
+          expect(other.id, isNot(first.id));
+        });
+
+        test('and a refused request doesn’t use up its key', () async {
+          final key = newKey();
+          await expectLater(
+            repo.createOrder(
+              302,
+              15,
+              idempotencyKey: key,
+              couponCode: 'LASTUSE',
+            ),
+            _apiError('coupon_used_up'),
+          );
+          final order = await repo.createOrder(302, 15, idempotencyKey: key);
+          expect(book.created.single['id'], order.id);
+        });
+      });
+
       test('trigger package 906 names the fixture order', () async {
         await expectLater(
-          repo.createOrder(906, 7),
+          repo.createOrder(906, 7, idempotencyKey: newKey()),
           throwsA(
             isA<ApiException>().having((e) => e.data, 'data', {
               'order_id': 1201,
@@ -305,7 +433,6 @@ void main() {
         const expected = {
           901: ('cliq_unavailable', 409),
           902: ('cliq_jordan_only', 409),
-          903: ('cliq_jordan_package', 409),
           904: ('package_not_supported', 409),
           905: ('cliq_disabled', 409),
           906: ('cliq_daily_limit', 429),
@@ -315,12 +442,12 @@ void main() {
         for (final MapEntry(key: id, value: (code, status))
             in expected.entries) {
           await expectLater(
-            repo.createOrder(id, 7),
+            repo.createOrder(id, 7, idempotencyKey: newKey()),
             _apiError(code, status: status),
           );
         }
         await expectLater(
-          repo.createOrder(318, null),
+          repo.createOrder(318, null, idempotencyKey: newKey()),
           _apiError('days_required', status: 422),
         );
         expect(book.created, isEmpty);
@@ -339,7 +466,12 @@ void main() {
         };
         for (final MapEntry(key: code, value: error) in expected.entries) {
           await expectLater(
-            repo.createOrder(302, 15, couponCode: code),
+            repo.createOrder(
+              302,
+              15,
+              idempotencyKey: newKey(),
+              couponCode: code,
+            ),
             _apiError(error, status: 422),
           );
         }
@@ -426,7 +558,7 @@ void main() {
       'POST /orders sends days, cliq, and coupon_code only when given',
       () async {
         adapter.reply(201, await fixtures.load('orders_create.json'));
-        final order = await repo.createOrder(302, 15);
+        final order = await repo.createOrder(302, 15, idempotencyKey: newKey());
         expect(last().method, 'POST');
         expect(last().uri.path, '/api/v1/mobile/orders');
         expect(last().data, {
@@ -441,6 +573,7 @@ void main() {
         final withCoupon = await repo.createOrder(
           302,
           15,
+          idempotencyKey: newKey(),
           couponCode: 'save10',
         );
         expect(last().data, {
@@ -453,11 +586,30 @@ void main() {
       },
     );
 
+    test('POST /orders sends the Idempotency-Key header', () async {
+      adapter.reply(201, await fixtures.load('orders_create.json'));
+      final key = newKey();
+      await repo.createOrder(302, 15, idempotencyKey: key);
+      expect(last().headers['Idempotency-Key'], key);
+      // The client's own headers are still there.
+      expect(last().headers['Accept-Language'], 'ar');
+    });
+
+    test('POST /orders reads a 200 like a 201', () async {
+      adapter
+        ..reply(201, await fixtures.load('orders_create.json'))
+        ..reply(200, await fixtures.load('orders_create.json'));
+      final key = newKey();
+      final created = await repo.createOrder(302, 15, idempotencyKey: key);
+      final repeated = await repo.createOrder(302, 15, idempotencyKey: key);
+      expect(repeated.id, created.id);
+      expect(repeated.cliq!.paymentRef, created.cliq!.paymentRef);
+    });
+
     test('maps every POST /orders error fixture', () async {
       const codes = [
         'cliq_unavailable',
         'cliq_jordan_only',
-        'cliq_jordan_package',
         'package_not_supported',
         'cliq_disabled',
         'cliq_daily_limit',
@@ -477,7 +629,7 @@ void main() {
         final status = fixture['http_status'] as int;
         adapter.reply(status, fixture['body'] as Object);
         await expectLater(
-          repo.createOrder(302, 15),
+          repo.createOrder(302, 15, idempotencyKey: newKey()),
           _apiError(code, status: status),
         );
       }
@@ -487,7 +639,7 @@ void main() {
 
       adapter.fail(DioExceptionType.receiveTimeout);
       await expectLater(
-        repo.createOrder(302, 15),
+        repo.createOrder(302, 15, idempotencyKey: newKey()),
         _apiError(ApiErrorCode.networkError),
       );
     });

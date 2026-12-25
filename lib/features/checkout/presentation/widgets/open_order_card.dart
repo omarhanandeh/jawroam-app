@@ -1,5 +1,5 @@
 // "عندك طلب CliQ مفتوح اليوم" on checkout (04): CliQ is blocked by the
-// one-order-a-day limit, and today's order is still open (API.md §6.1
+// daily limit, and today's order is still open (API.md §6.1
 // `open_order`, §6.2 `cliq_daily_limit`). The button opens that order, with
 // its transfer details showing when it still waits for the transfer, so the
 // customer isn't left at a disabled CliQ card.

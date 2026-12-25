@@ -19,15 +19,19 @@
 //
 // A `POST /orders` whose answer was lost or unreadable may have created the
 // order: the controller looks for it (`GET /esims?status=awaiting_payment`,
-// on the server's clock) before it lets "Pay now" post again. 429
+// on the server's clock) before it lets "Pay now" post again. Every post of
+// one checkout carries the same `Idempotency-Key`, so the server answers a
+// repeat with the first order (200, handled like 201). 429
 // `cliq_daily_limit` names today's open order: it opens in place when it's
 // this checkout's, otherwise the page offers it (open_order_card.dart), as
 // it does for the options' `open_order`.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/models/json_read.dart';
+import '../../../core/models/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/push/push_permission.dart';
 import '../../../core/network/server_clock.dart';
@@ -239,6 +243,13 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   final CheckoutRequest request;
 
+  /// This checkout's `Idempotency-Key` (UUID v4), the same on every
+  /// `POST /orders` until the page closes: also after a lost answer, and
+  /// after a refused coupon, since the first post may still have created the
+  /// order. Another package or other days are another [request], and coming
+  /// back to a closed checkout is a new controller, so both get a new key.
+  final String _idempotencyKey = const Uuid().v4();
+
   /// Bumped by every load, so an answer to an older one is dropped.
   int _load = 0;
 
@@ -399,14 +410,19 @@ class CheckoutController extends Notifier<CheckoutState> {
       if (!ref.mounted) return null;
       if (found != null) return _ordered(options, found);
       // The list loaded without it. Posting again is safe: if the order
-      // turns up after all, the server answers `cliq_daily_limit` with it.
+      // turns up after all, the server answers the same key with it.
       _maybeCreated = false;
     }
 
     try {
       final order = await ref
           .read(checkoutRepositoryProvider)
-          .createOrder(request.packageId, request.days, couponCode: coupon);
+          .createOrder(
+            request.packageId,
+            request.days,
+            idempotencyKey: _idempotencyKey,
+            couponCode: coupon,
+          );
       _maybeCreated = false;
       if (!ref.mounted) return order;
       return _ordered(options, order);
@@ -439,12 +455,51 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   Order _ordered(CheckoutOptions options, Order order) {
     _maybeCreated = false;
-    state = CheckoutState.ordered(options, order);
+    state = CheckoutState.ordered(_pricedAs(options, order), order);
     // شرائحي shows the new order without a pull to refresh.
     reloadEsims(ref);
     // 06 may ask for notifications for it.
     ref.read(ownNewOrdersProvider.notifier).add(order.id);
     return order;
+  }
+
+  /// [options] with the prices of [order]. A repeated purchase returns the
+  /// first order at its own price (a code applied only the second time isn't
+  /// on it, API.md §6.2), and the page must show what to transfer.
+  static CheckoutOptions _pricedAs(CheckoutOptions options, Order order) {
+    final cliq = options.cliq;
+    final price = order.price;
+    if (cliq == null || price == null || price == cliq.total) return options;
+    final discount = order.discount;
+    final code = discount?.couponCode;
+    final zero = Money(0, price.currency);
+    return CheckoutOptions(
+      package: options.package,
+      methods: [
+        PaymentMethodOption(
+          method: cliq.method,
+          available: cliq.available,
+          unavailableReason: cliq.unavailableReason,
+          original: discount?.original ?? price,
+          packageDiscount: discount?.packageDiscount ?? zero,
+          couponDiscount: discount?.couponDiscount ?? zero,
+          paymentDiscount: discount?.paymentDiscount ?? zero,
+          paymentDiscountPercent: cliq.paymentDiscountPercent,
+          total: price,
+          coupon: code == null
+              ? null
+              : const CouponState(
+                  applied: true,
+                  reason: null,
+                  percentage: null,
+                  reducedByFloor: false,
+                ),
+        ),
+      ],
+      couponCode: code,
+      contactPhone: options.contactPhone,
+      destination: options.destination,
+    );
   }
 
   /// After 429 `cliq_daily_limit`: opens today's order in place when it's
@@ -474,6 +529,14 @@ class CheckoutController extends Notifier<CheckoutState> {
     return null;
   }
 
+  /// Whether [order] is for another period of a per-day unlimited package,
+  /// which is another offer.
+  bool _otherDays(Order order) {
+    final asked = request.days;
+    final days = order.package.days;
+    return asked != null && days != null && asked != days;
+  }
+
   /// Looks for the order right after a lost answer, once per
   /// [lookupDelays]. Stops early when a lookup itself gets no answer (the
   /// phone is offline: waiting won't help); [_maybeCreated] stays set, so
@@ -492,7 +555,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     return null;
   }
 
-  /// The order a lost `POST /orders` created: this package, CliQ, awaiting
+  /// The order a lost `POST /orders` created: this offer, CliQ, awaiting
   /// payment and created within [recoveryWindow] of the server's time.
   /// Throws when the list can't be loaded.
   Future<Order?> _findCreated() async {
@@ -504,6 +567,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       if (order.paymentMethod != OrderPaymentMethod.cliq ||
           order.status != OrderStatus.awaitingPayment ||
           order.package.packageId != request.packageId ||
+          _otherDays(order) ||
           created == null ||
           created.isBefore(since)) {
         continue;

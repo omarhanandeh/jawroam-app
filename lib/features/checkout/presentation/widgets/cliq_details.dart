@@ -1,6 +1,6 @@
 // The CliQ details inside the CliQ card once the order exists (04b; Stitch
 // `17667204`): the alias, the amount and the reference, each in a boxed
-// `CopyRow`, the 3-step guide and the one-order-a-day note.
+// `CopyRow`, the 3-step guide and the daily-limit note.
 //
 // The frame's countdown pill and "available for 30 minutes" line are left
 // out: a CliQ order doesn't expire (API.md §6.3).

@@ -158,7 +158,14 @@ void main() {
       final first = tester.widget<OrderCard>(find.byType(OrderCard).first);
       expect(first.order.id, int.parse(id));
 
-      // One CliQ order a day: the next checkout can't pay.
+      // A second CliQ order today reaches the mock's daily limit: the next
+      // checkout can't pay.
+      await openCheckout(tester, app);
+      await tapAndSettle(tester, button('ادفع الآن'));
+      expect(book.created, hasLength(2));
+      expect(book.reachedDailyLimit, isTrue);
+      await goTo(app, '/store');
+      await settle(tester);
       await openCheckout(tester, app);
       final blocked = tester.widget<SelectableOptionCard>(
         find.byType(SelectableOptionCard),
@@ -166,7 +173,7 @@ void main() {
       expect(blocked.enabled, isFalse);
       expect(
         blocked.subtitle,
-        'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+        'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.',
       );
       expect(_cta(tester).onPressed, isNull);
       await leave(app);
@@ -263,7 +270,10 @@ void main() {
       await tapAndSettle(tester, button('ادفع الآن'));
 
       expect(_promo(tester).appliedCode, isNull);
-      expect(find.text('هالكود خلص، انستخدم لآخر مرة.'), findsOneWidget);
+      expect(
+        find.text('هالكود خلص، انستخدم لآخر مرة. بتقدر تكمّل بدونه.'),
+        findsOneWidget,
+      );
       expect(_total(tester), before);
       expect(_cta(tester).label, 'ادفع الآن');
       final book = app.container.read(mockOrderBookProvider);

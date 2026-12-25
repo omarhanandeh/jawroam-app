@@ -2,7 +2,7 @@
   "http_status": 429,
   "body": {
     "status": false,
-    "message": "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب.",
+    "message": "وصلت للحد اليومي لطلبات CliQ. جرّب بكرا أو تواصل معنا على واتساب.",
     "error_code": "cliq_daily_limit",
     "data": {
       "order_id": 1201,

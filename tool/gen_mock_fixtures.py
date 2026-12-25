@@ -471,7 +471,7 @@ write("checkout_options.json", ok({
     "contact": CONTACT,
 }))
 
-UNAVAILABLE = ["cliq_unavailable", "cliq_jordan_only", "cliq_jordan_package",
+UNAVAILABLE = ["cliq_unavailable", "cliq_jordan_only",
                "package_not_supported", "cliq_disabled", "cliq_daily_limit"]
 write("checkout_options_unavailable.json", {
     r: ok({"package": PKG_3GB, "destination": CHECKOUT_TR,
@@ -792,7 +792,6 @@ E = [
     ("days_required", 422, "اختار عدد أيام الباقة."),
     ("cliq_unavailable", 409, "الدفع بـ CliQ مش متاح هلأ."),
     ("cliq_jordan_only", 409, "الدفع بـ CliQ بس للأرقام الأردنية."),
-    ("cliq_jordan_package", 409, "الدفع بـ CliQ مش متاح لباقات الأردن."),
     ("package_not_supported", 409, "هالباقة ما بتنفع تندفع بـ CliQ."),
     ("cliq_disabled", 409, "الدفع بـ CliQ مش مفعّل على حسابك. تواصل معنا على واتساب."),
     ("currency_unavailable", 503, "الأسعار مش متاحة هلأ. جرّب بعد شوي."),
@@ -822,7 +821,7 @@ err("otp_cooldown", 429, "استنى شوي قبل ما تطلب رمز جديد
 err("otp_blocked", 429, "وقفنا إرسال الرموز لهالرقم مؤقتًا. جرّب بعدين.",
     data={"resend_cooldown": None, "blocked_until": "2026-12-14T10:30:00+00:00"})
 err("otp_invalid", 422, "الرمز غلط.", data={"attempts_remaining": 3})
-err("cliq_daily_limit", 429, "بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب.",
+err("cliq_daily_limit", 429, "وصلت للحد اليومي لطلبات CliQ. جرّب بكرا أو تواصل معنا على واتساب.",
     data=OPEN_ORDER)
 err("account_has_open_orders", 409,
     "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب.",

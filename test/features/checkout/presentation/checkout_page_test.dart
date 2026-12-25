@@ -86,6 +86,9 @@ class _Checkout implements CheckoutRepository {
   final optionCodes = <String?>[];
   final orderCodes = <String?>[];
 
+  /// The `Idempotency-Key` of every order, in order.
+  final keys = <String>[];
+
   @override
   Future<CheckoutOptions> options(
     int packageId,
@@ -122,9 +125,11 @@ class _Checkout implements CheckoutRepository {
   Future<Order> createOrder(
     int packageId,
     int? days, {
+    required String idempotencyKey,
     String? couponCode,
   }) async {
     orders++;
+    keys.add(idempotencyKey);
     orderCodes.add(couponCode);
     await holdOrder?.future;
     final error = failOrder;
@@ -135,13 +140,19 @@ class _Checkout implements CheckoutRepository {
       lookups.beforeList = (call) async {
         if (call != late) return;
         lookups.beforeList = null;
-        await inner.createOrder(packageId, days, couponCode: couponCode);
+        await inner.createOrder(
+          packageId,
+          days,
+          idempotencyKey: idempotencyKey,
+          couponCode: couponCode,
+        );
       };
       throw const ApiException(errorCode: ApiErrorCode.networkError);
     }
     final order = await inner.createOrder(
       packageId,
       days,
+      idempotencyKey: idempotencyKey,
       couponCode: couponCode,
     );
     if (loseResponse) {
@@ -203,7 +214,6 @@ void main() {
   const orderErrorCodes = [
     'cliq_unavailable',
     'cliq_jordan_only',
-    'cliq_jordan_package',
     'package_not_supported',
     'cliq_disabled',
     'cliq_daily_limit',
@@ -657,10 +667,9 @@ void main() {
     const reasons = {
       901: 'الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.',
       902: 'الدفع بـ CliQ متاح بس للحسابات برقم أردني.',
-      903: 'الدفع بـ CliQ مش متاح لباقات الأردن.',
       904: 'هالباقة ما بتنفع تندفع بـ CliQ.',
       905: 'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.',
-      906: 'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+      906: 'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.',
     };
     for (final MapEntry(key: id, value: message) in reasons.entries) {
       await open(tester, '/checkout?package_id=$id&days=7');
@@ -917,14 +926,46 @@ void main() {
       expect(checkout.orderCodes, ['LASTUSE']);
       expect(checkout.optionCodes.last, isNull);
       expect(row(tester).appliedCode, isNull);
-      expect(find.text('هالكود خلص، انستخدم لآخر مرة.'), findsOneWidget);
+      expect(
+        find.text('هالكود خلص، انستخدم لآخر مرة. بتقدر تكمّل بدونه.'),
+        findsOneWidget,
+      );
       expect(total(tester), before);
       // The customer taps "Pay now" again, now without the code.
       expect(cta(tester).label, 'ادفع الآن');
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
       expect(checkout.orderCodes, ['LASTUSE', null]);
+      expect(checkout.keys.toSet(), hasLength(1));
       expect(cta(tester).label, 'إتمام الطلب');
+    });
+
+    testWidgets('used up or over the customer’s limit on the order: says so in '
+        'view, and Pay now goes on without the code', (tester) async {
+      const messages = {
+        'coupon_used_up': 'هالكود خلص، انستخدم لآخر مرة. بتقدر تكمّل بدونه.',
+        'coupon_customer_limit': 'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة. بتقدر تكمّل بدونه.',
+      };
+      for (final MapEntry(key: code, value: message) in messages.entries) {
+        final (_, checkout) = await open(tester, location);
+        await apply(tester, 'SAVE10');
+        // A short phone: the promo field starts below the fold.
+        tester.view.physicalSize = const Size(390, 700);
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
+        await tester.pumpAndSettle();
+        checkout.failOrder = ApiException(statusCode: 422, errorCode: code);
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(find.text(message).hitTestable(), findsOneWidget, reason: code);
+        expect(row(tester).appliedCode, isNull, reason: code);
+
+        checkout.failOrder = null;
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+        expect(checkout.orderCodes, ['SAVE10', null], reason: code);
+        expect(cta(tester).label, 'إتمام الطلب', reason: code);
+      }
     });
 
     testWidgets('Apply and Pay now are disabled while a request is in flight', (
@@ -1016,7 +1057,7 @@ void main() {
         find.text('بعد التحويل، ارجع هون واكبس إتمام الطلب'),
         findsOneWidget,
       );
-      expect(find.text('مسموح طلب CliQ واحد باليوم.'), findsOneWidget);
+      expect(find.text('في حد لعدد طلبات CliQ باليوم.'), findsOneWidget);
       // No countdown: a CliQ order doesn't expire.
       expect(find.byIcon(Symbols.schedule), findsNothing);
       expect(find.textContaining('دقيقة'), findsNothing);
@@ -1067,16 +1108,141 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  group('Idempotency-Key and repeated purchases', () {
+    const location = '/checkout?package_id=302&days=15&slug=turkey';
+
+    /// The fixture order, changed by [edit].
+    Future<Order> fixtureOrder(
+      WidgetTester tester,
+      void Function(Map<String, dynamic>) edit,
+    ) async {
+      rootBundle.clear();
+      return (await tester.runAsync(
+        () => MockFixtures().data('orders_create.json', (d) {
+          final order = Map<String, dynamic>.from(d['order'] as Map);
+          edit(order);
+          return Order.fromJson(order);
+        }),
+      ))!;
+    }
+
+    testWidgets('one UUID v4 for every retry of a checkout', (tester) async {
+      final (_, checkout) = await open(
+        tester,
+        location,
+        setup: (c) =>
+            c.failOrder = const ApiException.serverError(statusCode: 500),
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      checkout.failOrder = null;
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      expect(checkout.keys, hasLength(2));
+      expect(checkout.keys.toSet(), hasLength(1));
+      expect(
+        checkout.keys.first,
+        matches(
+          RegExp(
+            r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+          ),
+        ),
+      );
+    });
+
+    testWidgets('leaving and coming back, or other days, is a new key', (
+      tester,
+    ) async {
+      final (app, checkout) = await open(
+        tester,
+        '/checkout?package_id=318&days=7',
+        setup: (c) => c.failOrder = const ApiException(
+          statusCode: 503,
+          errorCode: 'currency_unavailable',
+        ),
+      );
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      for (final days in [7, 3]) {
+        app.router.pop();
+        await tester.pumpAndSettle();
+        unawaited(app.router.push('/checkout?package_id=318&days=$days'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ادفع الآن'));
+        await tester.pumpAndSettle();
+      }
+      expect(checkout.keys, hasLength(3));
+      expect(checkout.keys.toSet(), hasLength(3));
+    });
+
+    testWidgets('buying the same package again shows the first order at its '
+        'own price', (tester) async {
+      final (app, _) = await open(tester, location);
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      app.router.pop();
+      await tester.pumpAndSettle();
+      unawaited(app.router.push(location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('عندك كود خصم؟'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(PromoCodeRow),
+          matching: find.byType(TextField),
+        ),
+        'SAVE10',
+      );
+      await tester.pump();
+      await tester.tap(find.text('تطبيق'));
+      await tester.pumpAndSettle();
+      expect(find.text('خصم الكود'), findsOneWidget);
+
+      await tester.tap(find.text('ادفع الآن'));
+      await tester.pumpAndSettle();
+      final book = app.container.read(mockOrderBookProvider);
+      expect(book.created, hasLength(1));
+      expect(find.byType(CliqDetailsView), findsOneWidget);
+      // 8.55, not the 7.69 the code gave: the order was made without it.
+      expect(
+        tester.widget<StickyCtaBar>(find.byType(StickyCtaBar)).total!.amount,
+        8.55,
+      );
+      expect(find.text('خصم الكود'), findsNothing);
+    });
+
+    for (final (status, path) in const [
+      ('processing', '/checkout/pending/'),
+      ('ready', '/checkout/success/'),
+      ('cancelled', '/checkout/failed/'),
+    ]) {
+      testWidgets('a returned order that is $status opens its own screen, not '
+          'the transfer details', (tester) async {
+        final order = await fixtureOrder(tester, (o) => o['status'] = status);
+        final (app, checkout) = await open(tester, location);
+        checkout.replaceOrder = order;
+        await tester.tap(find.text('ادفع الآن'));
+        // The status pages may keep animating.
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(app.router.state.uri.path, '$path${order.id}');
+        expect(find.byType(CliqDetailsView), findsNothing);
+        app.router.go('/store');
+        await tester.pumpAndSettle();
+      });
+    }
+  });
+
   group('POST /orders errors', () {
     const location = '/checkout?package_id=302&days=15&slug=turkey';
     const blockedMessages = {
       'cliq_unavailable':
           'الدفع بـ CliQ مش متاح هلأ. جرّب بعد شوي أو تواصل معنا على واتساب.',
       'cliq_jordan_only': 'الدفع بـ CliQ متاح بس للحسابات برقم أردني.',
-      'cliq_jordan_package': 'الدفع بـ CliQ مش متاح لباقات الأردن.',
       'package_not_supported': 'هالباقة ما بتنفع تندفع بـ CliQ.',
       'cliq_disabled': 'الدفع بـ CliQ موقّف على حسابك. تواصل معنا على واتساب.',
-      'cliq_daily_limit': 'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+      'cliq_daily_limit': 'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.',
     };
 
     Future<_Checkout> fail(WidgetTester tester, ApiException error) async {
@@ -1381,7 +1547,7 @@ void main() {
         expect(cliq(tester).enabled, isFalse);
         expect(
           cliq(tester).subtitle,
-          'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.',
+          'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.',
         );
         expect(find.text('عندك طلب CliQ مفتوح اليوم'), findsOneWidget);
         expect(find.byType(WhatsAppSupportCard), findsOneWidget);

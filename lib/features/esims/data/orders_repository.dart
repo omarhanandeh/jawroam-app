@@ -177,12 +177,11 @@ class MockOrdersRepository implements OrdersRepository {
     return ApiResponse.parse(body, Order.fromOrderData).data;
   }
 
-  /// The app status of the created order [id] as it is now, without
-  /// counting a read; `null` when the mock didn't create it.
-  Future<String?> statusOf(int id) async {
+  /// The JSON of the created order [id] as it is now, without counting a
+  /// read; `null` when the mock didn't create it.
+  Future<Map<String, dynamic>?> currentOrder(int id) async {
     final created = _book.find(id);
-    if (created == null) return null;
-    return (await _view(created))['status'] as String?;
+    return created == null ? null : _view(created);
   }
 
   /// The `items` of the list fixture [name].

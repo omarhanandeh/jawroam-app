@@ -22,10 +22,13 @@
 // and reference and the 3-step guide, and the CTA becomes "إتمام الطلب",
 // which opens 06 (an order that came without its CliQ details shows
 // cliq_missing_notice.dart and "متابعة الطلب" instead). A failed "Pay now" (API.md §6.2) either disables the
-// CliQ card with its reason (the five CliQ refusals and the daily limit;
+// CliQ card with its reason (the CliQ refusals and the daily limit;
 // with the daily limit and an open order, open_order_card.dart offers to
 // open it), or shows an error card under it: retry, "Back to store", "Back to
 // package", or the server's message with retry and WhatsApp.
+//
+// A repeated purchase can return an order that has moved on (200, API.md
+// §6.2): it opens the screen of its status, never the transfer details.
 
 import 'dart:async';
 
@@ -54,6 +57,7 @@ import '../domain/order.dart';
 import 'checkout_controller.dart';
 import 'checkout_errors.dart';
 import 'esim_confirmation.dart';
+import 'order_polling_controller.dart' show OrderPollOutcome;
 import 'widgets/checkout_sections.dart';
 import 'widgets/cliq_missing_notice.dart';
 import 'widgets/esim_confirm_sheet.dart';
@@ -74,6 +78,16 @@ class CheckoutPage extends ConsumerWidget {
     final provider = checkoutControllerProvider(request);
     final state = ref.watch(provider);
     final failure = state.payFailure;
+    ref.listen(provider.select((s) => s.order), (_, order) {
+      if (order == null || order.status == OrderStatus.awaitingPayment) return;
+      // Something is open over checkout: the CTA opens the order later.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      context.pushReplacement(switch (OrderPollOutcome.of(order.status)) {
+        OrderPollOutcome.waiting => AppRoutes.checkoutPending(order.id),
+        OrderPollOutcome.confirmed => AppRoutes.checkoutSuccess(order.id),
+        OrderPollOutcome.failed => AppRoutes.checkoutFailed(order.id),
+      }, extra: order);
+    });
 
     final options = state.options;
     final Widget body;
@@ -99,7 +113,10 @@ class CheckoutPage extends ConsumerWidget {
                 ? ref.read(esimConfirmationProvider(request).notifier).set
                 : null,
           ),
-          details: state.order?.cliq,
+          details: state.order?.status == OrderStatus.awaitingPayment
+              ? state.order!.cliq
+              : null,
+          couponRefused: state.couponReason != null,
           cliqMissing: state.order != null && cliqDetailsMissing(state.order!)
               ? state.order
               : null,
@@ -199,6 +216,7 @@ class _Loaded extends StatefulWidget {
     required this.phone,
     required this.promo,
     required this.esim,
+    this.couponRefused = false,
     this.details,
     this.cliqMissing,
     this.openOrder,
@@ -214,6 +232,9 @@ class _Loaded extends StatefulWidget {
 
   /// The [PromoCodeRow].
   final Widget promo;
+
+  /// The promo code wasn't used; its reason is in [promo].
+  final bool couponRefused;
 
   /// The [EsimConfirmCheckbox].
   final Widget esim;
@@ -240,15 +261,19 @@ class _Loaded extends StatefulWidget {
 class _LoadedState extends State<_Loaded> {
   final _cliqKey = GlobalKey();
   final _failureKey = GlobalKey();
+  final _promoKey = GlobalKey();
 
   @override
   void didUpdateWidget(_Loaded old) {
     super.didUpdateWidget(old);
-    // Bring the CliQ details, or the error, into view when they appear.
+    // Bring the CliQ details, the error, or the reason "Pay now" dropped the
+    // promo code into view when they appear.
     final key = old.details == null && widget.details != null
         ? _cliqKey
         : old.failure == null && widget.failure != null
         ? _failureKey
+        : !old.couponRefused && widget.couponRefused
+        ? _promoKey
         : null;
     if (key == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -324,7 +349,7 @@ class _LoadedState extends State<_Loaded> {
           KeyedSubtree(key: _failureKey, child: failure),
         ],
         gap,
-        widget.promo,
+        KeyedSubtree(key: _promoKey, child: widget.promo),
         gap,
         PriceSummaryCard(option: widget.method),
       ],
@@ -565,7 +590,9 @@ class _PayBar extends ConsumerWidget {
     final order = state.order;
 
     final AppButton cta;
-    if (order != null && cliqDetailsMissing(order)) {
+    if (order != null &&
+        (order.status != OrderStatus.awaitingPayment ||
+            cliqDetailsMissing(order))) {
       // No transfer to confirm: the order page, not "order received".
       cta = AppButton.primary(
         label: t.orderTrack,

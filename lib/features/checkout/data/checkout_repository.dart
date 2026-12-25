@@ -31,7 +31,17 @@ abstract class CheckoutRepository {
 
   /// Creates a CliQ order (`payment_method: cliq`). Send [couponCode] only
   /// when the last [options] had it applied.
-  Future<Order> createOrder(int packageId, int? days, {String? couponCode});
+  ///
+  /// [idempotencyKey] names the purchase: send the same one on every retry
+  /// of it, and a new one for a new purchase. A repeated purchase returns
+  /// the order it already created (200 instead of 201), whose status can be
+  /// later than `awaiting_payment` (API.md §6.2).
+  Future<Order> createOrder(
+    int packageId,
+    int? days, {
+    required String idempotencyKey,
+    String? couponCode,
+  });
 
   /// The code as the server reads it (`Coupon::normalizeCode()`): trimmed
   /// and upper-cased, or `null` when blank.
@@ -51,43 +61,62 @@ abstract class CheckoutRepository {
 /// the CliQ discount comes last). An id that's in neither file keeps the
 /// fixture's package and prices.
 ///
-/// Created orders go into the [MockOrderBook], which also enforces one CliQ
-/// order per day (Amman time).
+/// Created orders go into the [MockOrderBook], which also counts the CliQ
+/// orders per day (Amman time) and knows which purchases were repeated.
 class MockCheckoutRepository implements CheckoutRepository {
   MockCheckoutRepository(
     this._fixtures,
     this._book, {
     String? Function()? signedInPhone,
-    this.orderStatus,
+    this.currentOrder,
   }) : _signedInPhone = signedInPhone ?? (() => null);
 
   final MockFixtures _fixtures;
   final MockOrderBook _book;
   final String? Function() _signedInPhone;
 
-  /// The current app status of a created order (the orders mock moves them
-  /// on); `awaiting_payment` without it.
-  final Future<String?> Function(int orderId)? orderStatus;
+  /// The JSON of a created order as it is now (the orders mock moves them
+  /// on); as it was created without it.
+  final Future<Map<String, dynamic>?> Function(int orderId)? currentOrder;
 
-  /// `{order_id, status}` of today's CliQ order when the mock created one
-  /// and it's still open (API.md §6.2), both `null` once it has moved on;
-  /// `null` when the mock created none (the fixture's order 1201 stays).
+  Future<Map<String, dynamic>> _current(int id) async =>
+      await currentOrder?.call(id) ?? _book.find(id)!;
+
+  static bool _isOpen(Map<String, dynamic> order) =>
+      order['status'] == OrderStatus.awaitingPayment.wire ||
+      order['status'] == OrderStatus.processing.wire;
+
+  /// The order an earlier request of the same purchase created, or `null`
+  /// (`OrderReplay`, API.md §6.2): the one [key] stands for, whatever its
+  /// status, or an open one for the same offer from the last 10 minutes.
+  Future<Order?> _replay(String key, int packageId, int? offerDays) async {
+    final keyed = _book.orderForKey(key);
+    if (keyed != null) return Order.fromJson(await _current(keyed));
+    for (final id in _book.recentOrdersFor(packageId, offerDays)) {
+      final order = await _current(id);
+      if (!_isOpen(order)) continue;
+      _book.useKey(key, id);
+      return Order.fromJson(order);
+    }
+    return null;
+  }
+
+  /// `{order_id, status}` of today's newest CliQ order that's still open
+  /// (API.md §6.2), both `null` when the ones the mock created have all
+  /// moved on; `null` when it created none (the fixture's order 1201 stays).
   Future<Map<String, dynamic>?> _openOrder() async {
-    final id = _book.hasCliqOrderToday ? _book.lastCliqOrderId : null;
-    if (id == null) return null;
-    final status =
-        await orderStatus?.call(id) ?? OrderStatus.awaitingPayment.wire;
-    final open =
-        status == OrderStatus.awaitingPayment.wire ||
-        status == OrderStatus.processing.wire;
-    return {'order_id': open ? id : null, 'status': open ? status : null};
+    if (!_book.hasCliqOrderToday) return null;
+    for (final id in _book.cliqOrdersToday) {
+      final order = await _current(id);
+      if (_isOpen(order)) return {'order_id': id, 'status': order['status']};
+    }
+    return {'order_id': null, 'status': null};
   }
 
   /// `package_id` → the `unavailable_reason` it triggers.
   static const Map<int, String> unavailablePackages = {
     901: 'cliq_unavailable',
     902: 'cliq_jordan_only',
-    903: 'cliq_jordan_package',
     904: 'package_not_supported',
     905: 'cliq_disabled',
     906: 'cliq_daily_limit',
@@ -130,7 +159,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     final offer = await _offer(packageId, days);
     final unavailable =
         unavailablePackages[packageId] ??
-        (_book.hasCliqOrderToday ? 'cliq_daily_limit' : null);
+        (_book.reachedDailyLimit ? 'cliq_daily_limit' : null);
     final body = unavailable == null
         ? await _fixtures.load('checkout_options.json')
         : await _fixtures.load(
@@ -171,9 +200,19 @@ class MockCheckoutRepository implements CheckoutRepository {
   Future<Order> createOrder(
     int packageId,
     int? days, {
+    required String idempotencyKey,
     String? couponCode,
   }) async {
     await _signedIn();
+    // Repeats are answered before every other check.
+    final offer = await _offer(packageId, days);
+    final offerDays = offer?.perDay ?? false ? days : null;
+    final repeated = await _replay(idempotencyKey, packageId, offerDays);
+    if (repeated != null) {
+      await MockDelay.wait();
+      return repeated;
+    }
+
     final reason = unavailablePackages[packageId];
     if (reason != null && reason != 'cliq_daily_limit') {
       return _fixtures.fail(reason);
@@ -181,8 +220,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     if (packageId == currencyUnavailablePackage) {
       return _fixtures.fail('currency_unavailable');
     }
-    final offer = await _offer(packageId, days);
-    if (reason != null || _book.hasCliqOrderToday) {
+    if (reason != null || _book.reachedDailyLimit) {
       await MockDelay.wait();
       final limit = await _fixtures.apiException('cliq_daily_limit');
       throw ApiException(
@@ -252,7 +290,9 @@ class MockCheckoutRepository implements CheckoutRepository {
 
     await MockDelay.wait();
     final parsed = ApiResponse.parse(body, Order.fromOrderData).data;
-    _book.add(order);
+    _book
+      ..add(order, packageId: packageId, days: offerDays)
+      ..useKey(idempotencyKey, id);
     return parsed;
   }
 
@@ -287,7 +327,9 @@ class MockCheckoutRepository implements CheckoutRepository {
         return _Offer(offers.single, short, forCheckout);
       }
       for (final offer in offers) {
-        if (offer['days'] == days) return _Offer(offer, short, forCheckout);
+        if (offer['days'] == days) {
+          return _Offer(offer, short, forCheckout, perDay: true);
+        }
       }
       return _fixtures.fail('days_required');
     }
@@ -326,7 +368,15 @@ class MockCheckoutRepository implements CheckoutRepository {
 }
 
 class _Offer {
-  const _Offer(this.package, this.destination, this.checkoutDestination);
+  const _Offer(
+    this.package,
+    this.destination,
+    this.checkoutDestination, {
+    this.perDay = false,
+  });
+
+  /// An eSIM Access unlimited package: each `days` is its own offer.
+  final bool perDay;
 
   /// The `Package` JSON.
   final Map<String, dynamic> package;
@@ -455,6 +505,7 @@ class DioCheckoutRepository implements CheckoutRepository {
   Future<Order> createOrder(
     int packageId,
     int? days, {
+    required String idempotencyKey,
     String? couponCode,
   }) async {
     final code = CheckoutRepository.normalizeCoupon(couponCode);
@@ -467,6 +518,7 @@ class DioCheckoutRepository implements CheckoutRepository {
           'payment_method': PaymentMethod.cliq.wire,
           'coupon_code': ?code,
         },
+        options: Options(headers: {'Idempotency-Key': idempotencyKey}),
       );
       return ApiResponse.parse(
         response.data,
@@ -486,9 +538,9 @@ final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
       ref.watch(mockFixturesProvider),
       ref.watch(mockOrderBookProvider),
       signedInPhone: () => ref.read(sessionProvider).user?.phone,
-      orderStatus: (id) async {
+      currentOrder: (id) async {
         final orders = ref.read(ordersRepositoryProvider);
-        return orders is MockOrdersRepository ? orders.statusOf(id) : null;
+        return orders is MockOrdersRepository ? orders.currentOrder(id) : null;
       },
     ),
     ApiMode.real => DioCheckoutRepository(ref.watch(dioProvider)),

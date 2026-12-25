@@ -1037,10 +1037,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'CliQ is only for accounts with a Jordanian number.';
 
   @override
-  String get cliqUnavailableJordanPackage =>
-      'CliQ isn’t available for Jordan packages.';
-
-  @override
   String get cliqUnavailablePackage => 'This package can’t be paid with CliQ.';
 
   @override
@@ -1049,7 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cliqUnavailableDailyLimit =>
-      'You can place one CliQ order a day. You can order again tomorrow.';
+      'You’ve reached today’s limit for CliQ orders. You can order again tomorrow.';
 
   @override
   String get cliqUnavailableOther => 'CliQ isn’t available for this order.';
@@ -1117,11 +1113,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couponExpired => 'This code has expired.';
 
   @override
-  String get couponUsedUp => 'This code has been fully used.';
+  String get couponUsedUp =>
+      'This code has been fully used. You can continue without it.';
 
   @override
   String get couponCustomerLimit =>
-      'You’ve already used this code as many times as allowed.';
+      'You’ve already used this code as many times as allowed. You can continue without it.';
 
   @override
   String get couponNotForPackage => 'This code doesn’t work with this package.';
@@ -1173,7 +1170,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'After the transfer, come back here and tap Complete order';
 
   @override
-  String get cliqDailyNote => 'You can place one CliQ order a day.';
+  String get cliqDailyNote => 'There’s a daily limit on CliQ orders.';
 
   @override
   String get cliqGuideSemantics => 'How to pay with CliQ';
@@ -1857,7 +1854,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqCliqA =>
-      'Choose CliQ at checkout to see the alias, amount and reference. Transfer from your banking app; once the transfer reaches us we confirm your order and send the eSIM on WhatsApp. One CliQ order is allowed per day.';
+      'Choose CliQ at checkout to see the alias, amount and reference. Transfer from your banking app; once the transfer reaches us we confirm your order and send the eSIM on WhatsApp. There’s a daily limit on CliQ orders.';
 
   @override
   String get faqRefundQ => 'Can I get a refund?';

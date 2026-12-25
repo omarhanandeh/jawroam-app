@@ -146,7 +146,7 @@ The fixture orders include 1201 (`awaiting_payment`) and 1202 (`processing`), so
 |---|---|
 | `package_id` `999` | 404 `package_not_found` |
 | eSIM Access unlimited `package_id` `318` without `days` | 422 `days_required` |
-| `package_id` `901`–`906` | 200, CliQ unavailable: `901` `cliq_unavailable`, `902` `cliq_jordan_only`, `903` `cliq_jordan_package`, `904` `package_not_supported`, `905` `cliq_disabled`, `906` `cliq_daily_limit` (variant of `checkout_options_unavailable.json`) |
+| `package_id` `901`, `902`, `904`–`906` | 200, CliQ unavailable: `901` `cliq_unavailable`, `902` `cliq_jordan_only`, `904` `package_not_supported`, `905` `cliq_disabled`, `906` `cliq_daily_limit` (variant of `checkout_options_unavailable.json`) |
 | Coupon `SAVE10` | 200, applied (10 %) |
 | Coupon `BADCODE` | 200, `coupon_invalid` |
 | Coupon `EXPIRED` | 200, `coupon_expired` |
@@ -162,14 +162,14 @@ Any other coupon code gives `coupon_invalid`.
 
 The mock shows the requested offer: it looks the `package_id` up in `destination_country.json` and `destination_region.json` (for eSIM Access unlimited, the offer with the same `days`) and works the price lines out from that offer's price: the coupon (10 % of the original price for `SAVE10` and `LASTUSE`) replaces the package discount only when it saves strictly more, otherwise the reason is `coupon_package_offer_better`; then the 5 % CliQ discount. `destination` is that file's destination (`slug`, `type`, `name`, `name_alt`, `flag_url`). A `package_id` in neither file keeps the fixture's package, destination (Turkey) and prices. `contact.phone` is the signed-in phone.
 
-After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`. Its `methods[].open_order` is that order (`{order_id, status}`) while it's `awaiting_payment` or `processing`, and both keys are `null` once it has moved on. The trigger package `906` names the fixture order `1201` (`awaiting_payment`).
+After **2** CliQ orders today (Asia/Amman; the admin setting's default), `GET /checkout/options` returns CliQ unavailable with `cliq_daily_limit`. Its `methods[].open_order` is the newest of them that is still `awaiting_payment` or `processing` (`{order_id, status}`), and both keys are `null` once they have all moved on. The trigger package `906` names the fixture order `1201` (`awaiting_payment`).
 
 `POST /orders`:
 
 | Input | Error |
 |---|---|
-| `package_id` `901`–`905` | 409 with that package's reason (`cliq_unavailable` … `cliq_disabled`) |
-| `package_id` `906`, or a second order the same day | 429 `cliq_daily_limit`, with `data: {order_id, status}`: the order created today while it's open (both `null` after it moved on), or the fixture order `1201` for `906` |
+| `package_id` `901`, `902`, `904`, `905` | 409 with that package's reason (`cliq_unavailable` … `cliq_disabled`) |
+| `package_id` `906`, or a third order the same day | 429 `cliq_daily_limit`, with `data: {order_id, status}`: the newest order created today that's still open (both `null` when there's none), or the fixture order `1201` for `906` |
 | `package_id` `907` | 503 `currency_unavailable` |
 | `package_id` `999` | 404 `package_not_found` |
 | eSIM Access unlimited `package_id` `318` without `days` | 422 `days_required` |
@@ -178,6 +178,8 @@ After a CliQ order today (Asia/Amman), `GET /checkout/options` returns CliQ unav
 | Coupon `EXPIRED`, `USEDUP`, `ONCEONLY`, `EUROPEONLY`, `CARDONLY`, `BADCODE`, or any unknown code | 422 with the matching coupon code (`coupon_invalid` for an unknown one) |
 
 A coupon that is valid but doesn't win (`PKGBETTER`, `NOSAVING`, `FLOOR`) is dropped and the order is created without it, as on the server.
+
+A repeated purchase returns the order it already created (200 on the server), before every check in the table: the same `Idempotency-Key` within 24 hours, whatever the order's status, or an open order for the same offer (`package_id`, and `days` for eSIM Access unlimited) created in the last 10 minutes. Repeats don't count toward the daily limit.
 
 A created order is built from `orders_create.json` (or `orders_create_coupon.json` when the coupon applied) with the requested offer, its price lines and a new id from **1301** (order number `JW-<date>-1301`, …). The mock remembers it until the app restarts, so `GET /esims/{id}` and `GET /esims` return it too.
 

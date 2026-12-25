@@ -174,7 +174,7 @@ Rules:
       - Catalogue (§3): `destination_not_found`.
       - Auth (§4): `phone_taken`, `email_taken`, `otp_cooldown`, `otp_blocked`, `otp_send_failed`, `otp_invalid`, `otp_expired`, `otp_max_attempts`, `otp_not_found`, `invalid_credentials`, `too_many_attempts`, `invalid_reset_token`.
       - Account (§5): `wrong_password`, `password_unchanged`, `account_has_open_orders`.
-      - Checkout (§6.1, §6.2): `package_not_found`, `days_required`, `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled`, `cliq_daily_limit`, `currency_unavailable`, `coupon_invalid`, `coupon_expired`, `coupon_used_up`, `coupon_customer_limit`, `coupon_not_for_package`, `coupon_not_for_payment_method`.
+      - Checkout (§6.1, §6.2): `package_not_found`, `days_required`, `cliq_unavailable`, `cliq_jordan_only`, `package_not_supported`, `cliq_disabled`, `cliq_daily_limit`, `currency_unavailable`, `coupon_invalid`, `coupon_expired`, `coupon_used_up`, `coupon_customer_limit`, `coupon_not_for_package`, `coupon_not_for_payment_method`.
       - Orders (§6.5): `order_not_found`.
     - **README:** lists which test input triggers which error (see "Mock and real API").
   - **Screens:** all MVP screens. **API:** every endpoint in API.md §3–§6. **Depends on:** T-0.6.
@@ -597,12 +597,12 @@ Rules:
   - **Files:** `lib/features/checkout/presentation/widgets/cliq_details.dart`, `checkout_controller.dart`.
   - **What it shows:**
     - After `POST /orders`, the CliQ card expands: Alias, Amount and Reference, each in a `CopyRow`, plus the 3-step guide.
-    - A note that one CliQ order is allowed per day.
+    - A note that CliQ orders have a daily limit, without a number (it's an admin setting, API.md §6.3).
     - **No countdown.**
     - The CTA becomes "Complete order" and goes to 06.
   - **Error handling** (a message for every `POST /orders` code in API.md §6.2, all in both ARB files):
     - `cliq_daily_limit`: a message with no retry.
-    - `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled`: their own messages, and "Pay now" stays disabled.
+    - `cliq_unavailable`, `cliq_jordan_only`, `package_not_supported`, `cliq_disabled`: their own messages, and "Pay now" stays disabled.
     - `coupon_*` (6 codes): handled by T-3.6.
     - `currency_unavailable`: "try again later" with retry.
     - `package_not_found`: "this package is no longer available" with "Back to store".

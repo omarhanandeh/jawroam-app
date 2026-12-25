@@ -73,17 +73,19 @@ final checkoutContract = RepositoryContract<DioCheckoutRepository>(
       call: (repo, c) => repo.createOrder(
         302,
         15,
+        idempotencyKey: 'c0a8012e-7b1f-4c55-9d0e-3f2f6f1f9a10',
         couponCode: c.fixture == 'orders_create_coupon.json' ? 'SAVE10' : null,
       ),
       successes: const [
         SuccessCase('orders_create.json', status: 201),
+        // A repeated purchase: the order it already created.
+        SuccessCase('orders_create.json'),
         SuccessCase('orders_create_coupon.json', status: 201),
       ],
       errors: const {
         'cliq_daily_limit',
         'cliq_disabled',
         'cliq_jordan_only',
-        'cliq_jordan_package',
         'cliq_unavailable',
         'coupon_customer_limit',
         'coupon_expired',

@@ -1051,10 +1051,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الدفع بـ CliQ متاح بس للحسابات برقم أردني.';
 
   @override
-  String get cliqUnavailableJordanPackage =>
-      'الدفع بـ CliQ مش متاح لباقات الأردن.';
-
-  @override
   String get cliqUnavailablePackage => 'هالباقة ما بتنفع تندفع بـ CliQ.';
 
   @override
@@ -1063,7 +1059,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cliqUnavailableDailyLimit =>
-      'مسموح طلب CliQ واحد باليوم. بتقدر تطلب كمان بكرة.';
+      'وصلت للحد اليومي لطلبات CliQ. بتقدر تطلب كمان بكرة.';
 
   @override
   String get cliqUnavailableOther => 'الدفع بـ CliQ مش متاح لهالطلب.';
@@ -1129,11 +1125,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couponExpired => 'هالكود انتهت صلاحيته.';
 
   @override
-  String get couponUsedUp => 'هالكود خلص، انستخدم لآخر مرة.';
+  String get couponUsedUp => 'هالكود خلص، انستخدم لآخر مرة. بتقدر تكمّل بدونه.';
 
   @override
   String get couponCustomerLimit =>
-      'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة.';
+      'استخدمت هالكود قبل، وما بتقدر تستخدمه كمان مرة. بتقدر تكمّل بدونه.';
 
   @override
   String get couponNotForPackage => 'هالكود ما بزبط مع هالباقة.';
@@ -1183,7 +1179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cliqStepComplete => 'بعد التحويل، ارجع هون واكبس إتمام الطلب';
 
   @override
-  String get cliqDailyNote => 'مسموح طلب CliQ واحد باليوم.';
+  String get cliqDailyNote => 'في حد لعدد طلبات CliQ باليوم.';
 
   @override
   String get cliqGuideSemantics => 'خطوات الدفع بـ CliQ';
@@ -1866,7 +1862,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqCliqA =>
-      'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. مسموح طلب CliQ واحد باليوم.';
+      'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.';
 
   @override
   String get faqRefundQ => 'هل بقدر أسترجع المبلغ؟';

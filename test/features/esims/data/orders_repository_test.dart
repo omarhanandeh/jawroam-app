@@ -9,6 +9,7 @@ import 'package:jawroam_app/features/checkout/data/checkout_repository.dart';
 import 'package:jawroam_app/features/checkout/data/mock_order_book.dart';
 import 'package:jawroam_app/features/checkout/domain/order.dart';
 import 'package:jawroam_app/features/esims/data/orders_repository.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/network/dio_client_test.dart'
     show FakeAdapter, errorBody, testClient;
@@ -18,6 +19,9 @@ Matcher _apiError(String code, {int? status}) => throwsA(
       .having((e) => e.errorCode, 'errorCode', code)
       .having((e) => e.statusCode, 'statusCode', status ?? anything),
 );
+
+/// A new purchase's `Idempotency-Key`.
+String newKey() => const Uuid().v4();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -86,7 +90,11 @@ void main() {
       });
 
       test('created orders come first', () async {
-        final created = await checkout().createOrder(303, 30);
+        final created = await checkout().createOrder(
+          303,
+          30,
+          idempotencyKey: newKey(),
+        );
         final page1 = await repo().list();
         expect(page1.items.first.id, created.id);
         expect(page1.items.first.status, OrderStatus.awaitingPayment);
@@ -149,7 +157,11 @@ void main() {
       test(
         'a created order moves to ready, then gets its install data',
         () async {
-          final created = await checkout().createOrder(302, 15);
+          final created = await checkout().createOrder(
+            302,
+            15,
+            idempotencyKey: newKey(),
+          );
           final orders = repo();
           final seen = <(OrderStatus, bool)>[];
           for (var i = 0; i < 8; i++) {
@@ -181,7 +193,11 @@ void main() {
       );
 
       test('the book keeps the order as created', () async {
-        final created = await checkout().createOrder(302, 15);
+        final created = await checkout().createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         final orders = repo(
           progression: const MockOrderProgression(callsPerStep: 1),
         );
@@ -213,7 +229,11 @@ void main() {
       });
 
       test('a rejected order ends cancelled', () async {
-        final created = await checkout().createOrder(302, 15);
+        final created = await checkout().createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         final orders = repo(
           progression: const MockOrderProgression(
             callsPerStep: 1,
@@ -231,7 +251,11 @@ void main() {
       });
 
       test('a failed order ends failed', () async {
-        final created = await checkout().createOrder(302, 15);
+        final created = await checkout().createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         final orders = repo(
           progression: const MockOrderProgression(
             callsPerStep: 1,
@@ -250,7 +274,11 @@ void main() {
       });
 
       test('off keeps a created order awaiting payment', () async {
-        final created = await checkout().createOrder(302, 15);
+        final created = await checkout().createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         final orders = repo(progression: MockOrderProgression.off);
         for (var i = 0; i < 6; i++) {
           expect(
@@ -268,7 +296,11 @@ void main() {
           book,
           signedInPhone: () => phone,
         );
-        final created = await checkout.createOrder(302, 15);
+        final created = await checkout.createOrder(
+          302,
+          15,
+          idempotencyKey: newKey(),
+        );
         expect(created.package.destination!.name, 'تركيا');
 
         language = 'en';

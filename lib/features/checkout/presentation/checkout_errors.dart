@@ -17,7 +17,6 @@ String unavailableReasonMessage(AppLocalizations t, UnavailableReason reason) =>
     switch (reason) {
       UnavailableReason.cliqUnavailable => t.cliqUnavailableUnavailable,
       UnavailableReason.cliqJordanOnly => t.cliqUnavailableJordanOnly,
-      UnavailableReason.cliqJordanPackage => t.cliqUnavailableJordanPackage,
       UnavailableReason.packageNotSupported => t.cliqUnavailablePackage,
       UnavailableReason.cliqDisabled => t.cliqUnavailableDisabled,
       UnavailableReason.cliqDailyLimit => t.cliqUnavailableDailyLimit,
@@ -56,7 +55,7 @@ abstract final class OrderErrorCode {
 /// How the page handles a failed "Pay now" (API.md §6.2). The coupon codes
 /// never get here: they go under the promo field (T-3.6).
 enum PayFailureKind {
-  /// The five CliQ refusals and the daily limit: the CliQ card turns
+  /// The CliQ refusals and the daily limit: the CliQ card turns
   /// disabled with its reason ([PayFailure.reason]). No retry.
   blocked,
 

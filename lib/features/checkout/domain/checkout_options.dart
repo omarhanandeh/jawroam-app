@@ -32,7 +32,6 @@ enum PaymentMethod {
 enum UnavailableReason {
   cliqUnavailable('cliq_unavailable'),
   cliqJordanOnly('cliq_jordan_only'),
-  cliqJordanPackage('cliq_jordan_package'),
   packageNotSupported('package_not_supported'),
   cliqDisabled('cliq_disabled'),
   cliqDailyLimit('cliq_daily_limit'),
