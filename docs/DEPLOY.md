@@ -74,7 +74,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
 
 ## Deploy
 
-1. [ ] **Back up the database.** This release has eight migrations (six new tables or nullable columns, one small new table and one index on `orders`). Check that the dump finished and isn't empty before going on.
+1. [ ] **Back up the database.** This release has nine migrations (six new tables or nullable columns, one small new table, one index on `orders`, and one data migration that changes the slug of one location). Check that the dump finished and isn't empty before going on.
 2. [ ] **Maintenance mode:** run plain `php artisan down`. Don't add `--render`, so the app gets the maintenance JSON envelope rather than an HTML page.
 3. [ ] **Get the code, keeping the live supported-devices file** (one time, for this release). This release stops tracking `storage/data/supported-devices.json` (it's now in `storage/data/.gitignore`; a fresh install copies `database/data/supported-devices.seed.json` there once, when the file is missing). Checking out a commit that untracks a file deletes it from the disk, so copy it aside first. Maintenance mode (step 2) keeps admins from editing it meanwhile.
    ```bash
@@ -103,11 +103,14 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
    - `2026_12_22_000001_create_notifications_table`: Laravel's standard `notifications` table, for the app's inbox (API.md §7, M6). Nothing used it before. If `migrate` says the table already exists, stop: something else created it, and it must be looked at before going on.
    - `2026_12_24_000001_create_cliq_disabled_phones_table`: phones whose deleted account had CliQ switched off (API.md §7, M7). Small and new.
    - `2026_12_24_000002_add_status_method_created_index_to_orders_table`: the index `orders_status_method_created_idx` on `orders (status, payment_method, created_at)` for the payment-reminder query (API.md §7, M8). It's the only one that touches a big table: MySQL 8 builds it in place, and it takes a few seconds to a minute on a large `orders` table. The site is in maintenance mode meanwhile, so nothing waits on it.
+   - `2026_12_25_000001_give_as_21_its_own_slug`: a data migration. The location `AS-21` "Asia (20+ areas)" shared the slug `asia-20-areas` with `AS-20`; its `slug` and `slug_ar` become `asia-20-plus-areas`. `AS-20` keeps `asia-20-areas`. It changes only values that are still `asia-20-areas`, so a slug set in the admin before the deploy is kept. If another location already uses `asia-20-plus-areas`, it stops with an error naming that location and writes nothing: change that location's slug, then run `migrate` again.
 
-   Run `php artisan migrate:status` again and confirm all eight show as run, and that nothing else is pending.
+   Run `php artisan migrate:status` again and confirm all nine show as run, and that nothing else is pending.
+
+   Then run `php artisan locations:duplicate-slugs` (it only reads). It should print `No duplicate slugs.` If it lists others, give one location of each pair its own slug in the admin (Locations → Edit → Page slug, both languages) once the frontend is built (step 9). From this release `sync:locations` (daily 05:00) keeps the slugs that are set.
 7. [ ] **Caches:** `php artisan config:cache`, then `php artisan route:cache`.
 8. [ ] **Queue and scheduler:** `php artisan queue:restart`, then check the Supervisor workers are running again (`supervisorctl status`). OTP SMS and WhatsApp messages, provider provisioning after approval and push notifications are queued jobs; push uses the existing `default` queue, so no new worker is needed. Run `php artisan schedule:list` and check that these are listed: `push:payment-reminders` (every 5 minutes), and three `model:prune` lines, `PushDelivery` (daily 04:15), `MobileNotification` (the inbox, daily 04:30) and `DeviceCheckMiss` (unmatched device codes not seen for 90 days, daily 04:45). The reminder does nothing while push and the inbox are both off.
-9. [ ] **Frontend.** The Next.js app changes in this release too: embed mode for the app's web views (`?embed=1` on `/{ar,en}/terms`, `/privacy` and `/devices`: the page content only, no header, footer, WhatsApp button or tracking), and the model codes in the admin's Supported devices page. `/app-config` already sends the app to those `?embed=1` pages on `jawroam.com`, so without this step the app's web views show the whole website. From the `frontend` folder of the same release commit, the way the site is normally built and restarted:
+9. [ ] **Frontend.** The Next.js app changes in this release too: embed mode for the app's web views (`?embed=1` on `/{ar,en}/terms`, `/privacy` and `/devices`: the page content only, no header, footer, WhatsApp button or tracking), the model codes in the admin's Supported devices page, and the page slug fields in the admin's location form. `/app-config` already sends the app to those `?embed=1` pages on `jawroam.com`, so without this step the app's web views show the whole website. From the `frontend` folder of the same release commit, the way the site is normally built and restarted:
    ```bash
    npm ci
    npm run build
@@ -173,6 +176,13 @@ curl -s "${H[@]}" "$BASE/devices/check?platform=ios&model=iPhone15,2" | jq '.dat
 curl -s "${H[@]}" "$BASE/devices/check?platform=android&model=ZZ-TEST-1" | jq '.data.status'                  # "unknown" (counted in device_check_misses)
 ```
 
+**Location slugs** (the data migration, and the sync keeping slugs)
+```bash
+curl -s "https://<host>/api/v1/countries/asia-20-areas" | jq -r '.status'        # true: AS-20
+curl -s "https://<host>/api/v1/countries/asia-20-plus-areas" | jq -r '.status'   # true: AS-21, if it's enabled
+php artisan sync:locations && php artisan locations:duplicate-slugs              # on the server: "No duplicate slugs."
+```
+
 **Auth** (verified test customer)
 ```bash
 TOKEN=$(curl -s "${H[@]}" -X POST "$BASE/auth/login" \
@@ -232,7 +242,7 @@ Then turn push on: set `MOBILE_FEATURE_PUSH_NOTIFICATIONS=true`, run `php artisa
 
 ## If something fails
 
-- An app-side failure: run `php artisan down`, move `storage/data/supported-devices.json` aside (the previous release tracks it, so its checkout would be refused or would replace it), check out the previous release, copy the live file back, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, rebuild and restart the frontend from the previous release (step 9), `php artisan up`. The migrations only add nullable columns, new tables and one index, so the previous code runs with them in place: don't roll them back. With the previous release, `git status` lists the restored live file as modified: that's expected, don't discard it.
+- An app-side failure: run `php artisan down`, move `storage/data/supported-devices.json` aside (the previous release tracks it, so its checkout would be refused or would replace it), check out the previous release, copy the live file back, then `composer install --no-dev`, `php artisan config:cache`, `php artisan route:cache`, `php artisan queue:restart`, rebuild and restart the frontend from the previous release (step 9), `php artisan up`. The migrations only add nullable columns, new tables and one index, and change one location's slug, so the previous code runs with them in place: don't roll them back. The previous release's daily `sync:locations` (05:00) rewrites every slug from the provider's name, so `AS-21` goes back to the shared `asia-20-areas`, and slugs edited in the admin are lost. The migration won't run a second time: after deploying this release again, set the slug of `AS-21` in the admin. With the previous release, `git status` lists the restored live file as modified: that's expected, don't discard it.
 - Sign-ups or logins from the app answering 429 `too_many_requests` for many people at once: the server isn't seeing each phone's own IP. Do "The client IP" check in "Before the deploy" again. If `otp/send` alone answers it and the log has `[OTP] Mobile OTP daily cap reached`, the global cap was hit: look at who was sending first (an attack looks like many different numbers), then raise `MOBILE_OTP_GLOBAL_DAILY_CAP` and run `php artisan config:cache` if it was real traffic.
 - The notifications inbox misbehaving: set `MOBILE_FEATURE_NOTIFICATIONS_INBOX=false`, `php artisan config:cache`, `php artisan queue:restart`. No more entries are written and the app hides the inbox.
 - Push notifications misbehaving: set `MOBILE_FEATURE_PUSH_NOTIFICATIONS=false`, `php artisan config:cache`, `php artisan queue:restart`. Nothing is planned or sent after that, queued pushes are skipped, and nothing else changes.
