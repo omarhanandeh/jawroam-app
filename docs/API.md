@@ -1230,7 +1230,9 @@ The "Pay now" button on 04, which leads to 04b.
 | `payment_method` | Required. `in:cliq` in the MVP. |
 | `coupon_code` | Optional, same rules as in 6.1. The app sends the code only when 6.1 returned `coupon.applied = true` for CliQ; otherwise it sends none. |
 
-The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale, $couponCode)` (the signature on the base branch), which does the following:
+**Header (optional, 2026-12-25):** `Idempotency-Key`, any text up to 255 characters, for example a UUID. Spaces around it are trimmed, an empty one counts as none, and a longer one is 422 `validation_failed` (`errors.idempotency_key`). See "Repeated requests" below.
+
+A request that isn't a repeat calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale, $couponCode)` (the signature on the base branch), which does the following:
 - Checks `unavailableReason()`, `days` and the JOD currency.
 - Validates the coupon with `CouponService::forCheckout()`. A code that can't be used stops the checkout with its reason (see the errors below).
 - Prices with `DiscountService::forQuote(..., 'cliq', $coupon)`. If the coupon doesn't win against the package discount, the order is created **without** it, at the price 6.1 showed.
@@ -1239,6 +1241,18 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 `$locale` is the request language (`ar` or `en` from `Accept-Language`), so `orders.locale` is set and the eSIM is delivered on WhatsApp in the user's language. (`Order::checkoutLocale()` reads an `X-Locale` header on the website; the mobile controller passes the language itself.)
 
 **201:** `{ "order": { /* Order, status awaiting_payment, cliq filled */ } }`
+
+**200:** the same shape, with an order that already existed: this request repeats an earlier one. Nothing was created or charged. The app treats it like a 201, but follows `order.status`, which can be later than `awaiting_payment`.
+
+**Repeated requests** (2026-12-25, `OrderReplay`). Two rules, checked in this order, before every other check of this endpoint except the field validation. So a repeat is never answered with `cliq_daily_limit`, `package_not_found` or a coupon error, and it doesn't count toward the daily limit (§6.3).
+
+1. **Same `Idempotency-Key`:** the same key from the same customer within 24 hours always returns the first order, whatever the body says and whatever happened to the order since (it can be `cancelled`). The app must therefore make **a new key for each new purchase**, and send the same key only when it retries that purchase.
+2. **Same offer, with or without a key:** if the customer has an open CliQ order (`awaiting_payment` or `processing`) for the same `package_id`, created in the last 10 minutes on the app or the website, that order is returned. For eSIM Access unlimited, `days` must match too, because each period is its own offer with its own price. The order keeps its price: a `coupon_code` sent only the second time isn't applied. A key sent with such a request then stands for that order.
+
+- Keys belong to one customer and are compared exactly (case matters). The 24 hours run from the request that first used the key; after that the key can be used again.
+- A request that fails doesn't use up its key, so the same key can be sent again after the error is fixed.
+- Requests sent at the same time are covered: both rules are checked again under the customer's row lock, so one gets 201 and the others 200 with the same order.
+- To buy the same package twice on purpose, the customer waits 10 minutes, or until the first order is delivered or cancelled. The website's checkout doesn't have these two rules.
 
 **Errors:**
 
@@ -1271,7 +1285,7 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 - An open order from an earlier day is never returned, because the limit doesn't count it.
 - `GET /checkout/options` (§6.1) gives the same two values in `methods[].open_order` when its `unavailable_reason` is `cliq_daily_limit`, so the app usually knows the order before "Pay now". Both come from one class (`CliqDailyLimitOrder`).
 
-**If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. This check is what prevents a duplicate: the daily limit refuses another order only once it's used up (§6.3), so with the default of 2 a blind retry can create a second order.
+**If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. If the app posts again anyway, the rules above return the same order: for 10 minutes without a key, for 24 hours with the same `Idempotency-Key`.
 
 ### 6.3 CliQ order lifecycle (no expiry)
 
@@ -1387,7 +1401,7 @@ Examples of `:days`: "وصالحة يوم واحد", "وصالحة يومين", 
 
 ## 7. Database changes
 
-Checked against `origin/getroamify-integration`. **Eight changes are needed** (M7 and M8 were added on 2026-12-24 with the pre-production fixes; M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications, M6 on 2026-12-22 for the inbox). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
+Checked against `origin/getroamify-integration`. **Nine changes are needed** (M9 was added on 2026-12-25 for repeated `POST /orders` requests; M7 and M8 were added on 2026-12-24 with the pre-production fixes; M3 was added on 2026-12-20 for the device check, M4 and M5 on 2026-12-21 for push notifications, M6 on 2026-12-22 for the inbox). Every other part of the contract uses existing tables and columns. They only add something and don't change what the website does.
 
 - Tokens use the existing `personal_access_tokens` table through Sanctum (§1.6), so there's **no `customer_tokens` table**. Adding the Sanctum package is a Composer change, not a migration.
 - CliQ orders have no expiry (§6.3), so there's **no `orders.cliq_expires_at`**.
@@ -1402,6 +1416,7 @@ Checked against `origin/getroamify-integration`. **Eight changes are needed** (M
 | M6 | **`notifications`** (new table): Laravel's standard database-notifications table (`id` uuid, `type`, `notifiable_type` / `notifiable_id`, `data` json text, `read_at`, timestamps), plus an index on `created_at`. Inbox rows have `type = mobile.inbox`; nothing on the base branch used the table or database notifications before, and every inbox query is limited to that type. `data` holds the event and its values (`event`, `order_id`, `cliq`, `destination` `{ar, en}`, `params`), never rendered text. The `id` is a UUID v5 of the user and the push dedupe key, so an event is written once. Rows are deleted after 90 days and with the account. | The inbox (§5.7–5.9). | 4.7, 5.4, 5.7–5.9 |
 | M7 | **`cliq_disabled_phones`** (new table): `phone_normalized` string(20), unique, and `created_at`. One row per phone whose last deleted account had `users.cliq_enabled = false`. Written at account deletion, read at registration (website and app, `CustomerRegistrationService`), removed when a later account on the phone is deleted with CliQ on. | CliQ switched off by an admin isn't undone by deleting the account and registering again. | 5.4, 6.2 |
 | M8 | **`orders`**: index `orders_status_method_created_idx` on (`status`, `payment_method`, `created_at`). No column changes. | The CliQ payment-reminder query (`push:payment-reminders`, every 5 minutes) reads pending wallet orders of the last hours through it. | 6.6 |
+| M9 | **`order_idempotency_keys`** (new table): `user_id` (FK, cascade), `key_hash` char(64) (SHA-256 of the key), `order_id` (FK, cascade), `created_at`; unique on (`user_id`, `key_hash`). A customer's expired rows are deleted when they next use a key, and all of them with the account. | The `Idempotency-Key` of `POST /orders`. | 5.4, 6.2 |
 
 **Columns the base branch already added that this contract uses:**
 
@@ -1707,7 +1722,8 @@ To use this group before Group 4 exists, seed a verified test user.
 - An eSIM Access unlimited package requires `days`; a Roamify unlimited package ignores it.
 - The order gets `orders.locale` from `Accept-Language`.
 - A package from the location's other provider gives 404 `package_not_found`.
-- Two simultaneous submits with one order left in the daily limit create only one order.
+- A repeated submit (§6.2 "Repeated requests") returns the first order with 200: same offer within 10 minutes, same `Idempotency-Key` within 24 hours, and simultaneous requests.
+- Two simultaneous submits for different packages with one order left in the daily limit create only one order.
 - A pending CliQ order stays `awaiting_payment` with no time limit.
 - After admin approval the order reads `processing`, then `ready`; after admin rejection it reads `cancelled` with `cancel_reason = rejected`.
 - A rejected order still counts toward the daily limit.

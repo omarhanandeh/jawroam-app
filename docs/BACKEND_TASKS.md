@@ -767,7 +767,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=<test-code>"   # coupon.applied true
   curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=NOPE"         # 200, reason coupon_invalid
   curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq -d coupon_code=<test-code>   # 201, awaiting_payment
-  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # past "CliQ orders per customer per day" (default 2): 429 cliq_daily_limit; before that it creates another order
+  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # past "CliQ orders per customer per day" (default 2): 429 cliq_daily_limit; before that a different package creates another order, and the same one within 10 minutes gives 200 with the first
   ```
   Then **reject the test order in the admin panel**, and confirm `GET /esims/<id>` reads `cancelled` / `rejected`.
 

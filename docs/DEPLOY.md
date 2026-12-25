@@ -74,7 +74,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
 
 ## Deploy
 
-1. [ ] **Back up the database.** This release has nine migrations (six new tables or nullable columns, one small new table, one index on `orders`, and one data migration that changes the slug of one location). Check that the dump finished and isn't empty before going on.
+1. [ ] **Back up the database.** This release has ten migrations (six new tables or nullable columns, two small new tables, one index on `orders`, and one data migration that changes the slug of one location). Check that the dump finished and isn't empty before going on.
 2. [ ] **Maintenance mode:** run plain `php artisan down`. Don't add `--render`, so the app gets the maintenance JSON envelope rather than an HTML page.
 3. [ ] **Get the code, keeping the live supported-devices file** (one time, for this release). This release stops tracking `storage/data/supported-devices.json` (it's now in `storage/data/.gitignore`; a fresh install copies `database/data/supported-devices.seed.json` there once, when the file is missing). Checking out a commit that untracks a file deletes it from the disk, so copy it aside first. Maintenance mode (step 2) keeps admins from editing it meanwhile.
    ```bash
@@ -104,8 +104,9 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
    - `2026_12_24_000001_create_cliq_disabled_phones_table`: phones whose deleted account had CliQ switched off (API.md §7, M7). Small and new.
    - `2026_12_24_000002_add_status_method_created_index_to_orders_table`: the index `orders_status_method_created_idx` on `orders (status, payment_method, created_at)` for the payment-reminder query (API.md §7, M8). It's the only one that touches a big table: MySQL 8 builds it in place, and it takes a few seconds to a minute on a large `orders` table. The site is in maintenance mode meanwhile, so nothing waits on it.
    - `2026_12_25_000001_give_as_21_its_own_slug`: a data migration. The location `AS-21` "Asia (20+ areas)" shared the slug `asia-20-areas` with `AS-20`; its `slug` and `slug_ar` become `asia-20-plus-areas`. `AS-20` keeps `asia-20-areas`. It changes only values that are still `asia-20-areas`, so a slug set in the admin before the deploy is kept. If another location already uses `asia-20-plus-areas`, it stops with an error naming that location and writes nothing: change that location's slug, then run `migrate` again.
+   - `2026_12_25_000002_create_order_idempotency_keys_table`: the `Idempotency-Key` values of `POST /orders` (API.md §7, M9). Small and new. The new code reads it on every app order that sends a key, so don't skip it.
 
-   Run `php artisan migrate:status` again and confirm all nine show as run, and that nothing else is pending.
+   Run `php artisan migrate:status` again and confirm all ten show as run, and that nothing else is pending.
 
    Then run `php artisan locations:duplicate-slugs` (it only reads). It should print `No duplicate slugs.` If it lists others, give one location of each pair its own slug in the admin (Locations → Edit → Page slug, both languages) once the frontend is built (step 9). From this release `sync:locations` (daily 05:00) keeps the slugs that are set.
 7. [ ] **Caches:** `php artisan config:cache`, then `php artisan route:cache`.
