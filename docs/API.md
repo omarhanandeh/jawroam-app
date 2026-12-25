@@ -255,8 +255,8 @@ Comes from `countries`. It's used in the lists on 01 and 01.1 and in the header 
 | `name` | `name_ar` for `ar`, `name` for `en`. |
 | `name_alt` | The name in the other language: `countries.name` for `ar`, `name_ar` for `en`. Sent on every `Destination` (lists, `home.popular`, the header of 02 and 03, `covering_regions`). It's the second line of the rows on 01.1, so a customer can find a country by either name; the server's `search` already matches both (§3.3). `null` only when that column is empty. |
 | `flag_url` | Built from `code` for countries. `null` for regions. |
-| `image_url` | `countries.banner_image` as an absolute URL, or `null`. |
-| `countries_count` | For regions, `count(sub_locations)`. `null` for countries. |
+| `image_url` | The banner the website shows on this destination's page, as an absolute URL (`LocationBannerResolver`, the same code as the website). In order: the location's own `countries.banner_image`; for a country only, the banner of the first enabled region that covers it and has one (by `sort`, then `name`); the default banner (`/images/banners/default-location.webp`). It's the same in both languages and **never `null`**. The `banners` table plays no part: its rows (`home`, `store`) have dates, an active flag and an order, location banners don't. ✅ **Changed 2026-12-25:** it used to be only the location's own banner, else `null`. |
+| `countries_count` | For regions and global, the number of enabled countries in `sub_locations`, so it always equals the length of `covered_countries` (§3.4). `null` for countries. ✅ **Changed 2026-12-25:** it used to count every entry of `sub_locations`. |
 | `from_price` | The lowest `Package.price` among the destination's purchasable packages (§2.3). A destination with **no purchasable package isn't returned** in any list. |
 | `is_popular` | `countries.is_featured`. |
 
@@ -608,7 +608,7 @@ Returns everything for the country page (02) and the region or global page (03) 
 
 | Field | Rule |
 |---|---|
-| `covered_countries` | Regions and global only; empty for a country. It has one entry for each ISO code in `sub_locations`, with the name from `countries`. It feeds the country sheet on 03. |
+| `covered_countries` | Regions and global only; empty for a country. It has one entry for each ISO code in `sub_locations` that is an **enabled** country (`countries.status`), with the name from `countries`, ordered by that name. A disabled or hidden country, or a code with no `countries` row, is left out. The region's packages don't change: they still match on the whole `sub_locations` set. It feeds the country sheet on 03. ✅ **Changed 2026-12-25:** disabled countries and codes without a row used to be listed. |
 | `packages` | The purchasable offers for this destination (`Country::matchesPackage()`), ordered by `type`, then `days`, then `price`. The app splits them into the Data and Unlimited tabs and builds the filter chips as `filter_by` says. |
 | `covering_regions` | Countries only; empty for regions. Lists the regions whose `sub_locations` include this country's code and that have a purchasable package. They're ordered like the region list (§3.3): featured first, then `sort`, then the localised name, then `id`. It feeds the "regional plans that cover this country" block on 02. |
 | `filter_by` | How the app groups the package filter chips: `"volume"` (one chip per data amount, from `data_mb`) or `"days"` (one chip per duration, from `days`). It follows the supplier chosen on this destination's own `countries` row (`supplier`), so it changes when an admin switches the supplier: eSIM Access gives `"volume"`, Roamify gives `"days"`. A region follows its own row, not the rows of the countries it covers. The map is `config/mobile.php` `package_filter_by`; a supplier not listed there, or any other value, gives `"days"`. The provider itself stays hidden. ✅ **Added 2026-12-23.** |

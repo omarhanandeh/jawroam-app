@@ -289,8 +289,8 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - `name` comes from `name_ar` / `name`.
     - `name_alt` is the name in the other language: `name` (English) for an `ar` request, `name_ar` for `en`; `null` when that column is empty. It's on every `DestinationResource`, wherever it's used (lists, `home.popular`, the 02/03 header, `covering_regions`). The app shows it as the second line of the 01.1 rows.
     - `flag_url` is built from `code` for countries.
-    - `image_url` comes from `banner_image`.
-    - `countries_count` is the size of `sub_locations`.
+    - `image_url` is the website's page banner (`LocationBannerResolver`): own `banner_image`, else the covering region's, else the default. Never `null`.
+    - `countries_count` is the number of enabled countries in `sub_locations`.
     - `is_popular` comes from `is_featured`.
     - Only countries whose `status` is active are included.
     - Package-to-location matching uses `Country::matchesPackage()`.
@@ -311,7 +311,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
 - [x] **B-2.6: `GET /destinations/{slug}`** 🔁
   - **Files:** `Mobile/DestinationController@show`, a route.
   - **Refactor first, if needed:** the "regions covering a country" logic lives in `PublicStoreController` (`buildCoveringGroups` / `packageCoversCountry`). If it can't be reused as it is, move it into `app/Support/CoveringRegions.php` and have `PublicStoreController` call it, with the website tests unchanged.
-  - **What it returns:** `destination`, `covered_countries` (from `sub_locations`, names from `countries`), `packages` (the purchasable offers ordered by type, days and price), and `covering_regions`.
+  - **What it returns:** `destination`, `covered_countries` (the enabled countries in `sub_locations`, names from `countries`), `packages` (the purchasable offers ordered by type, days and price), and `covering_regions`.
   - **Endpoint:** `GET /destinations/{slug}` 🔓, API.md §3.4. **Depends on:** B-2.5.
   - **Done when:** tests cover a country with `covering_regions`, a region with `covered_countries`, global, an unknown slug (404 `destination_not_found`), a hidden country (404), and that the prices equal the website quote for the same package in JOD.
 
