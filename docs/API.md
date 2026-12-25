@@ -1038,7 +1038,7 @@ Delete account (11). It's a `POST` rather than a `DELETE`, because some HTTP cli
 - If an admin had switched CliQ off for the account, the phone's digits in `cliq_disabled_phones` (§7 M7), so the switch isn't undone by registering again.
 - Nothing else that names the customer: no tokens, push tokens, inbox entries, push log, device history or OTP row.
 
-**Registering the same phone again** gives a new account with none of the old orders. Three things follow the phone, not the account (2026-12-24): the one-CliQ-order-a-day limit (§6.2), a coupon's uses per customer (§6.1) and CliQ switched off by an admin.
+**Registering the same phone again** gives a new account with none of the old orders. Three things follow the phone, not the account (2026-12-24): the daily CliQ order limit (§6.3), a coupon's uses per customer (§6.1) and CliQ switched off by an admin.
 
 ✅ **Decided:** deletion is refused while the user has any order whose app status is `awaiting_payment` or `processing` (§2.4, checked with `MobileOrderStatus::scopeTo()`), so a CliQ transfer or a paid eSIM that isn't delivered yet isn't lost. The server returns **409 `account_has_open_orders`** with:
 - `message` (ar): "ما بتقدر تحذف حسابك وعندك طلب لسا ما خلص دفعه أو تجهيزه. استنى لحد ما يخلص أو يتلغى، أو تواصل معنا على واتساب."
@@ -1188,8 +1188,8 @@ Checkout (04). Returns the price breakdown for each payment method, with an opti
 |---|---|
 | `destination` | The package's destination, for the order summary's name and flag on 04: `{slug, type, name, name_alt, flag_url}`, with the same values as the `Destination` fields of §2.2 (`name` in the request's language, `flag_url` `null` for regions). It's the package's `countries` row, the one whose page (02 or 03) lists the offer. Always present. |
 | `methods` | **MVP: only `cliq`.** Post-MVP, `card` will be added behind `features.card_payment`. While the flag is `false`, `card` is left out of the list entirely rather than listed as unavailable. |
-| `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `cliq_jordan_package`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. **The app always shows the CliQ card, disabled, with a message for the reason**, and disables "Pay now". No reason hides the card. |
-| `open_order` | `null` unless `unavailable_reason` is `cliq_daily_limit` (2026-12-24). Then it's `{ "order_id": 1201, "status": "awaiting_payment" }`: the customer's CliQ order that used up today's limit, while it's still open, with the same rules and the same values as the `data` of `POST /orders`' 429 (§6.2). Both keys are `null` when there's nothing to open. With an `order_id`, the app offers to open that order (`GET /esims/{id}`, §6.5) next to the disabled CliQ card, so the customer can get back to the payment details. |
+| `available` / `unavailable_reason` | `CliqCheckoutService::unavailableReason($user, $package)`. The possible reasons are `cliq_unavailable`, `cliq_jordan_only`, `package_not_supported`, `cliq_disabled` and `cliq_daily_limit`. Jordan packages can be paid by CliQ like any other (2026-12-25), so `cliq_jordan_package` is no longer returned. **The app always shows the CliQ card, disabled, with a message for the reason**, and disables "Pay now". No reason hides the card. |
+| `open_order` | `null` unless `unavailable_reason` is `cliq_daily_limit` (2026-12-24). Then it's `{ "order_id": 1201, "status": "awaiting_payment" }`: the customer's most recent CliQ order of today that is still open, with the same rules and the same values as the `data` of `POST /orders`' 429 (§6.2). Both keys are `null` when there's nothing to open. With an `order_id`, the app offers to open that order (`GET /esims/{id}`, §6.5) next to the disabled CliQ card, so the customer can get back to the payment details. |
 | `original` | The price before any discount: `PackagePriceService::b2c()` in JOD, `× days` for eSIM Access unlimited. |
 | `package_discount` | The package's own discount. `0` when there's none, or when a coupon replaced it. |
 | `coupon_discount` | What the coupon takes off, after the minimum-price floor. `0` when no code was sent or the coupon wasn't applied. |
@@ -1246,7 +1246,6 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 |---|---|---|
 | 409 | `cliq_unavailable` | |
 | 409 | `cliq_jordan_only` | |
-| 409 | `cliq_jordan_package` | |
 | 409 | `package_not_supported` | |
 | 409 | `cliq_disabled` | |
 | 429 | `cliq_daily_limit` | Don't retry automatically. Carries `data: { "order_id": 1201, "status": "awaiting_payment" }`, see below. |
@@ -1267,17 +1266,17 @@ The endpoint calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $l
 { "order_id": 1201, "status": "awaiting_payment" }
 ```
 
-- `order_id` is the customer's CliQ order that used up today's limit, while it's still open: app status `awaiting_payment` or `processing` (§2.4, the same "open" as §5.4). `status` is that app status. The app opens the order (`GET /esims/{id}`, §6.5): the CliQ payment screen for `awaiting_payment`, the order screen for `processing`.
-- Both are `null` when there's nothing to open: today's order was cancelled, failed or is already delivered, or it was placed by a deleted account on the same phone number (§5.4), which this account can't see. The app then shows the message only.
-- An open order from an earlier day is never returned, because it isn't the one the limit counted.
+- `order_id` is the customer's **most recent CliQ order of today that is still open**: app status `awaiting_payment` or `processing` (§2.4, the same "open" as §5.4). `status` is that app status. The app opens the order (`GET /esims/{id}`, §6.5): the CliQ payment screen for `awaiting_payment`, the order screen for `processing`.
+- Both are `null` when there's nothing to open: every order of today was cancelled, failed or is already delivered, or was placed by a deleted account on the same phone number (§5.4), which this account can't see. The app then shows the message only.
+- An open order from an earlier day is never returned, because the limit doesn't count it.
 - `GET /checkout/options` (§6.1) gives the same two values in `methods[].open_order` when its `unavailable_reason` is `cliq_daily_limit`, so the app usually knows the order before "Pay now". Both come from one class (`CliqDailyLimitOrder`).
 
-**If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. The daily limit would refuse a second order anyway.
+**If the response is lost:** when the request times out, the app calls `GET /esims?status=awaiting_payment` before trying again. If an order created in the last few minutes is there, the app opens that order instead of creating another one. This check is what prevents a duplicate: the daily limit refuses another order only once it's used up (§6.3), so with the default of 2 a blind retry can create a second order.
 
 ### 6.3 CliQ order lifecycle (no expiry)
 
 ✅ **Decided:** CliQ stays as simple as on the base branch.
-- **One CliQ order per user per day** (Asia/Amman time), enforced by `CliqCheckoutService::hasOrderToday()`. It counts every CliQ order created that day, including cancelled ones, so `POST /orders` returns 429 `cliq_daily_limit` for a second one. It counts by account **and by phone number** (`orders.phone_normalized`), so an account deleted and registered again on the same number is still limited that day.
+- **A daily limit of CliQ orders per customer** (Asia/Amman day), set by the admin: "CliQ orders per customer per day" in Admin → Settings → Contact & Payment (setting `cliq.daily_order_limit`, 1–100, **default 2**, 2026-12-25). The website and the app share it. `CliqCheckoutService::hasReachedDailyLimit()` counts every CliQ order created that day, including cancelled ones, and `POST /orders` returns 429 `cliq_daily_limit` once the limit is reached. The app isn't told the number, so its texts shouldn't name one. It counts by account **and by phone number** (`orders.phone_normalized`), so an account deleted and registered again on the same number shares the same day's limit.
 - **No expiry:** no payment window, no `expires_at`, no countdown and no scheduled job. No new column is needed.
 - A CliQ order stays `pending` (app status `awaiting_payment`) until an admin, by hand:
   - **approves** it (`CliqOrderService::approve()`): the eSIM is ordered from the provider, and the app status moves to `processing` and then `ready`;
@@ -1693,10 +1692,10 @@ To use this group before Group 4 exists, seed a verified test user.
 **Tests:**
 - Each `unavailable_reason` is returned in its case:
   - a phone outside Jordan;
-  - a Jordan package;
   - `cliq_enabled = false`;
-  - a second order on the same day (Asia/Amman time);
+  - an order past the daily limit (Asia/Amman day, §6.3);
   - a missing alias.
+- A Jordan package is available for CliQ and can be ordered.
 - A daily package gives 404 `package_not_found` on both endpoints (it never reaches `unavailableReason()`).
 - `total` in the options equals the stored `display_price`, with and without a coupon.
 - Coupons:
@@ -1708,7 +1707,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - An eSIM Access unlimited package requires `days`; a Roamify unlimited package ignores it.
 - The order gets `orders.locale` from `Accept-Language`.
 - A package from the location's other provider gives 404 `package_not_found`.
-- Two simultaneous submits create only one order.
+- Two simultaneous submits with one order left in the daily limit create only one order.
 - A pending CliQ order stays `awaiting_payment` with no time limit.
 - After admin approval the order reads `processing`, then `ready`; after admin rejection it reads `cancelled` with `cancel_reason = rejected`.
 - A rejected order still counts toward the daily limit.

@@ -119,10 +119,9 @@ A task is done when all of these are true, in addition to its own "Done when" it
   | `days_required` | اختار عدد أيام الباقة. | Choose the number of days. |
   | `cliq_unavailable` | الدفع بـ CliQ مش متاح هلأ. | CliQ payment isn’t available right now. |
   | `cliq_jordan_only` | الدفع بـ CliQ بس للأرقام الأردنية. | CliQ payment is for Jordanian numbers only. |
-  | `cliq_jordan_package` | الدفع بـ CliQ مش متاح لباقات الأردن. | CliQ payment isn’t available for Jordan packages. |
   | `package_not_supported` | هالباقة ما بتنفع تندفع بـ CliQ. | This package can’t be paid with CliQ. |
   | `cliq_disabled` | الدفع بـ CliQ مش مفعّل على حسابك. تواصل معنا على واتساب. | CliQ payment isn’t enabled on your account. Contact us on WhatsApp. |
-  | `cliq_daily_limit` | بتقدر تعمل طلب CliQ واحد باليوم. جرّب بكرا أو تواصل معنا على واتساب. | You can place one CliQ order a day. Try again tomorrow or contact us on WhatsApp. |
+  | `cliq_daily_limit` | وصلت للحد اليومي لطلبات CliQ. جرّب بكرا أو تواصل معنا على واتساب. | You’ve reached today’s limit of CliQ orders. Try again tomorrow or contact us on WhatsApp. |
   | `currency_unavailable` | الأسعار مش متاحة هلأ. جرّب بعد شوي. | Prices aren’t available right now. Try again shortly. |
   | `coupon_invalid` | كود الخصم مش صحيح. | This promo code isn’t valid. |
   | `coupon_expired` | كود الخصم خلصت صلاحيته. | This promo code has expired. |
@@ -716,7 +715,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
     - Adds ar/en messages for every coupon reason to `lang/*/mobile.php`, including the three non-error ones (`coupon_package_offer_better`, `coupon_no_saving`, `coupon_below_minimum_price`) that the website has no message for.
   - **Endpoint:** `GET /checkout/options` 🔒, API.md §6.1. **Depends on:** B-7.1, B-2.3.
   - **Done when:** tests cover:
-    - each `unavailable_reason`: a phone outside Jordan, a Jordan package, `cliq_disabled`, the daily limit, a missing alias;
+    - each `unavailable_reason`: a phone outside Jordan, `cliq_disabled`, the daily limit, a missing alias;
     - `days_required`; a Roamify unlimited package and a data package ignoring `days`;
     - 404 `package_not_found` for a daily, travel-date or other-supplier package;
     - `total` equal to the website quote's CliQ `final` for the same input, with and without a coupon;
@@ -768,7 +767,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=<test-code>"   # coupon.applied true
   curl -s "${H[@]}" "${AUTH[@]}" "$BASE/checkout/options?package_id=<id>&coupon_code=NOPE"         # 200, reason coupon_invalid
   curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq -d coupon_code=<test-code>   # 201, awaiting_payment
-  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # 429 cliq_daily_limit
+  curl -s "${H[@]}" "${AUTH[@]}" -X POST "$BASE/orders" -d package_id=<id> -d payment_method=cliq   # past "CliQ orders per customer per day" (default 2): 429 cliq_daily_limit; before that it creates another order
   ```
   Then **reject the test order in the admin panel**, and confirm `GET /esims/<id>` reads `cancelled` / `rejected`.
 
