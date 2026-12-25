@@ -1232,11 +1232,11 @@ The "Pay now" button on 04, which leads to 04b.
 
 **Header (optional, 2026-12-25):** `Idempotency-Key`, any text up to 255 characters, for example a UUID. Spaces around it are trimmed, an empty one counts as none, and a longer one is 422 `validation_failed` (`errors.idempotency_key`). See "Repeated requests" below.
 
-A request that isn't a repeat calls `CliqCheckoutService::start($user, $packageId, $days, $ip, $locale, $couponCode)` (the signature on the base branch), which does the following:
+A request that isn't a repeat calls `CliqCheckoutService::start()`, as the website does, which does the following:
 - Checks `unavailableReason()`, `days` and the JOD currency.
 - Validates the coupon with `CouponService::forCheckout()`. A code that can't be used stops the checkout with its reason (see the errors below).
 - Prices with `DiscountService::forQuote(..., 'cliq', $coupon)`. If the coupon doesn't win against the package discount, the order is created **without** it, at the price 6.1 showed.
-- In one transaction: locks the user row, checks `cliq_enabled` and the daily limit again, creates the order with `customer_status = pending`, `payment_method = wallet`, a new 6-digit `payment_ref`, the JOD price snapshot, `discount_snapshot` and `coupon_id`, and, when the coupon applied, takes one use with `CouponService::reserve()` under a lock on the coupon row. If `reserve()` refuses (for example the last use was just taken), the whole order is rolled back.
+- In one transaction: locks the user row and then the coupon row, checks `cliq_enabled` and the daily limit again, creates the order with `customer_status = pending`, `payment_method = wallet`, a new 6-digit `payment_ref`, the JOD price snapshot, `discount_snapshot` and `coupon_id`, and, when the coupon applied, takes one use with `CouponService::reserve()` under that lock, so two customers can't both get a coupon's last use. The website's CliQ and card checkouts take the same locks in the same order, and a transaction that still hits a database deadlock is tried again. If `reserve()` refuses (for example the last use was just taken), the whole order is rolled back.
 
 `$locale` is the request language (`ar` or `en` from `Accept-Language`), so `orders.locale` is set and the eSIM is delivered on WhatsApp in the user's language. (`Order::checkoutLocale()` reads an `X-Locale` header on the website; the mobile controller passes the language itself.)
 
@@ -1252,7 +1252,7 @@ A request that isn't a repeat calls `CliqCheckoutService::start($user, $packageI
 - Keys belong to one customer and are compared exactly (case matters). The 24 hours run from the request that first used the key; after that the key can be used again.
 - A request that fails doesn't use up its key, so the same key can be sent again after the error is fixed.
 - Requests sent at the same time are covered: both rules are checked again under the customer's row lock, so one gets 201 and the others 200 with the same order.
-- To buy the same package twice on purpose, the customer waits 10 minutes, or until the first order is delivered or cancelled. The website's checkout doesn't have these two rules.
+- To buy the same package twice on purpose, the customer waits 10 minutes, or until the first order is delivered or cancelled. The website's CliQ checkout follows rule 2 through the same code; it has no `Idempotency-Key`.
 
 **Errors:**
 
