@@ -51,7 +51,7 @@
 | `X-Platform` | yes | `ios` or `android`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-App-Version` | yes | Semver, for example `1.0.0`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-Device-Model` | no | For example `iPhone15,2`. Stored with the token, and on login in `user_devices.device_model` (a column the base branch added, with `os_version`). |
-| `X-Device-Id` | no | A random id the app makes once per install (a UUID), 16–64 letters, digits, `-` or `_`; not a hardware or advertising id. Used only as the key of the per-device limits of §1.8 (`mobile-auth`, the `otp/send` phone numbers, `account_not_found`), and never stored in the database or logged. A missing or invalid value is ignored: only the much higher per-IP limits apply then. **The app should send it on every request.** Added 2026-12-27. |
+| `X-Device-Id` | no | A random id the app makes once per install (a UUID), 16–64 letters, digits, `-` or `_`; not a hardware or advertising id. Used only as the key of the per-device limits of §1.8 (`mobile-auth`, `mobile-register`, the `otp/send` phone numbers, `account_not_found`), and never stored in the database or logged. A missing or invalid value is ignored: only the much higher per-IP limits apply then. **The app should send it on every request.** Added 2026-12-27. |
 | `Authorization` | for 🔒 endpoints | `Bearer <token>` |
 
 🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
@@ -181,14 +181,14 @@ These named limiters are defined in `RouteServiceProvider`:
 |---|---|---|
 | `mobile` | 120 / min per token or IP | Every endpoint except the `mobile-auth` ones |
 | `mobile-auth` | 20 / min per device (`X-Device-Id`) and 300 / min per IP | login, register, `otp/*`, reset-password |
-| `mobile-register` | 20 / hour per IP | register |
+| `mobile-register` | 10 / hour per device (`X-Device-Id`) and 200 / hour per IP | register, on top of `mobile-auth` |
 | `mobile-checkout` | 10 / min per user | `POST /orders` |
 
 **Per token** means a real Sanctum token: one that exists and hasn't expired. A bearer value that names no token (made up, revoked, logged out) counts against the caller's IP, so it never opens a new bucket (`MobileRateLimit::clientKey()`).
 
 **`mobile-auth`** (changed 2026-12-27; it was 20 / min per IP) counts all its endpoints together. The device is the main limit. The IP limit is high because mobile carriers put thousands of customers behind one address (CGNAT). Without a valid `X-Device-Id`, only the IP limit counts. A call refused for the device isn't counted for the IP. Both are in `config('mobile.auth')`, env `MOBILE_AUTH_PER_DEVICE_PER_MINUTE` and `MOBILE_AUTH_PER_IP_PER_MINUTE`. These endpoints don't go through `mobile`, whose 120 per IP would come first.
 
-`mobile-register` is 20 an hour, not the website's 5: the app reaches the server straight from the phone's carrier, and one carrier NAT address is shared by many customers.
+**`mobile-register`** (changed 2026-12-27; it was 20 / hour per IP) works the same way: the device is the main limit, and without a valid `X-Device-Id` only the IP limit counts. Every call counts, refused ones (`phone_taken`, `validation_failed`) included. Both are in `config('mobile.auth')` (`register_per_device_per_hour`, `register_per_ip_per_hour`), env `MOBILE_REGISTER_PER_DEVICE_PER_HOUR` and `MOBILE_REGISTER_PER_IP_PER_HOUR`. The website keeps its own 5 an hour.
 
 There's **no per-phone limiter on `otp/send`**. `OtpService`'s own rules (§4.2) are the only per-phone limit, so a send inside the cooldown always reaches the app as `otp_cooldown` with its `resend_cooldown`, never as a generic `too_many_requests`.
 

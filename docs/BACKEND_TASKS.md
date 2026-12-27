@@ -484,7 +484,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Files:** `Mobile/Auth/RegisterController`, `Requests/Mobile/RegisterRequest.php` (rules from API.md §4.1 plus `LegalConsent::rules()` adapted to the single `accept_terms`), a route with `throttle:mobile-auth` and `throttle:mobile-register`.
   - **What it does:** validates the fields and calls `CustomerRegistrationService::availability()`. **It writes nothing.** It returns 200 with `{phone, whatsapp_available}`.
   - **Endpoint:** `POST /auth/register`, API.md §4.1 (as changed by C1). **Depends on:** B-4.1, B-4.3.
-  - **Done when:** tests cover 200 with no user row created, `phone_taken`, `email_taken`, an agent-linked phone (`phone_taken`), 422 for each field rule, and the 6th call in an hour giving 429.
+  - **Done when:** tests cover 200 with no user row created, `phone_taken`, `email_taken`, an agent-linked phone (`phone_taken`), 422 for each field rule, and the hourly limit giving 429 (API.md §1.8).
 
 - [x] **B-4.5: `POST /auth/otp/send`** *(C1)*
   - **Files:** `Mobile/Auth/OtpController@send`, `Requests/Mobile/OtpSendRequest.php`, a route with `throttle:mobile-auth` only. No per-phone limiter: `OtpService`'s cooldown and block are the only per-phone rules, so the app always gets `otp_cooldown` / `otp_blocked` with their timings (API.md §1.8).
