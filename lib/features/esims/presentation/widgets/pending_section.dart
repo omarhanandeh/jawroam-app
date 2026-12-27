@@ -6,7 +6,7 @@
 // - the package card and the payment card;
 // - for `awaiting_payment` with CliQ details, "كمّل الدفع" (complete
 //   payment), which opens the transfer details from the order's `cliq`
-//   block (alias, amount and reference); no extra call (API.md §6.5);
+//   block (alias and amount); no extra call (API.md §6.5);
 //   a CliQ order without that block shows `CliqMissingNotice` instead;
 // - the WhatsApp row, with the order number in the message.
 //

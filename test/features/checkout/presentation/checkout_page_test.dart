@@ -13,6 +13,7 @@ import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/network/server_clock.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/core/utils/bidi.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/core/widgets/app_top_bar.dart';
 import 'package:jawroam_app/core/widgets/copy_row.dart';
@@ -1022,7 +1023,7 @@ void main() {
 
     testWidgets('the CliQ card expands with what to transfer', (tester) async {
       await open(tester, location);
-      expect(find.text('رقم المرجع'), findsNothing);
+      expect(find.byType(CliqDetailsView), findsNothing);
       await tester.tap(find.text('ادفع الآن'));
       await tester.pumpAndSettle();
 
@@ -1035,24 +1036,18 @@ void main() {
           .widgetList<CopyRow>(find.byType(CopyRow))
           .map((r) => (r.label, r.clipboardText))
           .toList();
-      expect(rows.map((r) => r.$1), [
-        'اسم المستخدم (CliQ Alias)',
-        'المبلغ',
-        'رقم المرجع',
-      ]);
+      expect(rows.map((r) => r.$1), ['اسم المستخدم (CliQ Alias)', 'المبلغ']);
       expect(rows[0].$2, 'JAWROAM');
       expect(rows[1].$2, '8.55');
-      expect(rows[2].$2, matches(RegExp(r'^\d{6}$')));
       expect(find.text('حوّل المبلغ بالزبط'), findsOneWidget);
-      expect(
-        find.text('اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك'),
-        findsOneWidget,
-      );
       expect(find.text('افتح تطبيق بنكك واختار تحويل CliQ'), findsOneWidget);
       expect(
-        find.textContaining('واكتب رقم المرجع بالملاحظات'),
+        find.text('حوّل المبلغ على ${ltrIsolate('JAWROAM')}'),
         findsOneWidget,
       );
+      // `payment_ref` is not for display (API.md §2.4).
+      expect(find.textContaining('المرجع'), findsNothing);
+      expect(find.textContaining('الملاحظات'), findsNothing);
       expect(
         find.text('بعد التحويل، ارجع هون واكبس إتمام الطلب'),
         findsOneWidget,
@@ -1463,7 +1458,8 @@ void main() {
         final checkout = await fail(tester, orderErrors['cliq_daily_limit']!);
         expect(checkout.lookups.gets, [1201]);
         expect(find.byType(CliqDetailsView), findsOneWidget);
-        expect(find.text('482913'), findsOneWidget);
+        expect(find.text('JAWROAM'), findsOneWidget);
+        expect(find.text('482913'), findsNothing);
         expect(find.byType(OpenOrderCard), findsNothing);
         expect(cta(tester).label, 'إتمام الطلب');
         expect(checkout.orders, 1);

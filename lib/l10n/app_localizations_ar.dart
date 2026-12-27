@@ -1161,18 +1161,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cliqAmountHelper => 'حوّل المبلغ بالزبط';
 
   @override
-  String get cliqReferenceLabel => 'رقم المرجع';
-
-  @override
-  String get cliqReferenceHelper =>
-      'اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك';
-
-  @override
   String get cliqStepOpenBank => 'افتح تطبيق بنكك واختار تحويل CliQ';
 
   @override
   String cliqStepTransfer(String alias) {
-    return 'حوّل المبلغ على $alias واكتب رقم المرجع بالملاحظات';
+    return 'حوّل المبلغ على $alias';
   }
 
   @override
@@ -1862,7 +1855,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqCliqA =>
-      'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.';
+      'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.';
 
   @override
   String get faqRefundQ => 'هل بقدر أسترجع المبلغ؟';

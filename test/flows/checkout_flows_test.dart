@@ -128,7 +128,7 @@ void main() {
           .widgetList<CopyRow>(find.byType(CopyRow))
           .map((r) => r.label)
           .toList();
-      expect(rows, ['اسم المستخدم (CliQ Alias)', 'المبلغ', 'رقم المرجع']);
+      expect(rows, ['اسم المستخدم (CliQ Alias)', 'المبلغ']);
       expect(find.text('JAWROAM'), findsOneWidget);
       final book = app.container.read(mockOrderBookProvider);
       expect(book.hasCliqOrderToday, isTrue);

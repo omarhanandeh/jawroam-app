@@ -165,34 +165,29 @@ class OrderPackage {
   );
 }
 
-/// `order.cliq`: where and how to transfer (04b, 11.1.1a).
+/// `order.cliq`: where and how to transfer (04b, 11.1.1a). The response also
+/// has `payment_ref`, which is not for display (API.md §2.4), so it isn't read.
 class CliqDetails {
   const CliqDetails({
-    required this.paymentRef,
     required this.alias,
     required this.amount,
     required this.status,
   });
 
-  /// `null` when [json] isn't an object, or misses the reference, alias or
-  /// amount (the CliQ details can't be shown without them).
+  /// `null` when [json] isn't an object, or misses the alias or amount
+  /// (the CliQ details can't be shown without them).
   static CliqDetails? fromJsonOrNull(Object? json) {
     final map = readMap(json);
     if (map == null) return null;
-    final paymentRef = readNonEmptyString(map['payment_ref']);
     final alias = readNonEmptyString(map['alias']);
     final amount = readMoney(map['amount']);
-    if (paymentRef == null || alias == null || amount == null) return null;
+    if (alias == null || amount == null) return null;
     return CliqDetails(
-      paymentRef: paymentRef,
       alias: alias,
       amount: amount,
       status: CliqStatus.tryParse(map['status']),
     );
   }
-
-  /// 6 digits, written in the transfer note.
-  final String paymentRef;
 
   /// Where the money is sent.
   final String alias;

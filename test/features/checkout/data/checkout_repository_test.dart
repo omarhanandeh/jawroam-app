@@ -200,7 +200,6 @@ void main() {
         expect(order.package.destination!.slug, 'turkey');
         expect(order.price, const Money(12.82, _jod));
         expect(order.cliq!.amount, order.price);
-        expect(order.cliq!.paymentRef, hasLength(6));
         expect(order.cliq!.status, CliqStatus.pending);
         expect(order.discount!.couponCode, isNull);
         expect(order.discount!.packageDiscount, const Money(1.5, _jod));
@@ -567,7 +566,7 @@ void main() {
           'payment_method': 'cliq',
         });
         expect(order.id, 1201);
-        expect(order.cliq!.paymentRef, '482913');
+        expect(order.cliq!.alias, 'JAWROAM');
 
         adapter.reply(201, await fixtures.load('orders_create_coupon.json'));
         final withCoupon = await repo.createOrder(
@@ -603,7 +602,7 @@ void main() {
       final created = await repo.createOrder(302, 15, idempotencyKey: key);
       final repeated = await repo.createOrder(302, 15, idempotencyKey: key);
       expect(repeated.id, created.id);
-      expect(repeated.cliq!.paymentRef, created.cliq!.paymentRef);
+      expect(repeated.orderNumber, created.orderNumber);
     });
 
     test('maps every POST /orders error fixture', () async {

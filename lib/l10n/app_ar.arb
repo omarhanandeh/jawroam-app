@@ -1488,19 +1488,11 @@
   "@cliqAmountHelper": {
     "description": "04b: under the amount."
   },
-  "cliqReferenceLabel": "رقم المرجع",
-  "@cliqReferenceLabel": {
-    "description": "04b copy row: the 6-digit payment reference."
-  },
-  "cliqReferenceHelper": "اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك",
-  "@cliqReferenceHelper": {
-    "description": "04b: under the reference, in red."
-  },
   "cliqStepOpenBank": "افتح تطبيق بنكك واختار تحويل CliQ",
   "@cliqStepOpenBank": {
     "description": "04b guide, step 1."
   },
-  "cliqStepTransfer": "حوّل المبلغ على {alias} واكتب رقم المرجع بالملاحظات",
+  "cliqStepTransfer": "حوّل المبلغ على {alias}",
   "@cliqStepTransfer": {
     "description": "04b guide, step 2.",
     "placeholders": {
@@ -2184,7 +2176,7 @@
   "faqPaymentMethodsQ": "شو طرق الدفع المتاحة؟",
   "faqPaymentMethodsA": "طرق الدفع المتاحة بتطلعلك بصفحة الدفع، ومنها تحويل CliQ من تطبيق بنكك.",
   "faqCliqQ": "كيف بدفع بـ CliQ؟",
-  "faqCliqA": "اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.",
+  "faqCliqA": "اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.",
   "faqRefundQ": "هل بقدر أسترجع المبلغ؟",
   "faqRefundA": "شروط الاسترجاع موجودة بالشروط والأحكام. إذا عندك مشكلة بطلبك احكينا على واتساب وبنساعدك.",
   "notificationsTitle": "الإشعارات",

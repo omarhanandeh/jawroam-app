@@ -1940,18 +1940,6 @@ abstract class AppLocalizations {
   /// **'حوّل المبلغ بالزبط'**
   String get cliqAmountHelper;
 
-  /// 04b copy row: the 6-digit payment reference.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم المرجع'**
-  String get cliqReferenceLabel;
-
-  /// 04b: under the reference, in red.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتبه بخانة الملاحظات أو الغرض بتطبيق البنك'**
-  String get cliqReferenceHelper;
-
   /// 04b guide, step 1.
   ///
   /// In ar, this message translates to:
@@ -1961,7 +1949,7 @@ abstract class AppLocalizations {
   /// 04b guide, step 2.
   ///
   /// In ar, this message translates to:
-  /// **'حوّل المبلغ على {alias} واكتب رقم المرجع بالملاحظات'**
+  /// **'حوّل المبلغ على {alias}'**
   String cliqStepTransfer(String alias);
 
   /// 04b guide, step 3.
@@ -3131,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCliqA.
   ///
   /// In ar, this message translates to:
-  /// **'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ والرقم المرجعي. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.'**
+  /// **'اختار CliQ بصفحة الدفع، وبيطلعلك الاسم المستعار (Alias) والمبلغ. حوّل من تطبيق بنكك، وأول ما يوصلنا التحويل بنأكد طلبك وبتوصلك الشريحة على واتساب. في حد لعدد طلبات CliQ باليوم.'**
   String get faqCliqA;
 
   /// No description provided for @faqRefundQ.

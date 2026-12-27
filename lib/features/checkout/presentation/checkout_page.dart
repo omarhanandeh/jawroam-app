@@ -18,8 +18,8 @@
 // (`features.card_payment`, PLAN §0.1). An unavailable CliQ stays on screen,
 // disabled, with its reason, and WhatsApp support under it.
 //
-// Once the order exists (04b), the CliQ card expands with the alias, amount
-// and reference and the 3-step guide, and the CTA becomes "إتمام الطلب",
+// Once the order exists (04b), the CliQ card expands with the alias and
+// amount and the 3-step guide, and the CTA becomes "إتمام الطلب",
 // which opens 06 (an order that came without its CliQ details shows
 // cliq_missing_notice.dart and "متابعة الطلب" instead). A failed "Pay now" (API.md §6.2) either disables the
 // CliQ card with its reason (the CliQ refusals and the daily limit;

@@ -1150,19 +1150,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cliqAmountHelper => 'Transfer the exact amount';
 
   @override
-  String get cliqReferenceLabel => 'Reference number';
-
-  @override
-  String get cliqReferenceHelper =>
-      'Write it in the note or purpose field in your bank app';
-
-  @override
   String get cliqStepOpenBank =>
       'Open your bank app and choose a CliQ transfer';
 
   @override
   String cliqStepTransfer(String alias) {
-    return 'Send the amount to $alias and write the reference number in the note';
+    return 'Send the amount to $alias';
   }
 
   @override
@@ -1854,7 +1847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqCliqA =>
-      'Choose CliQ at checkout to see the alias, amount and reference. Transfer from your banking app; once the transfer reaches us we confirm your order and send the eSIM on WhatsApp. There’s a daily limit on CliQ orders.';
+      'Choose CliQ at checkout to see the alias and amount. Transfer from your banking app; once the transfer reaches us we confirm your order and send the eSIM on WhatsApp. There’s a daily limit on CliQ orders.';
 
   @override
   String get faqRefundQ => 'Can I get a refund?';

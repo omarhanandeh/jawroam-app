@@ -57,7 +57,6 @@ void main() {
   test('awaiting payment: CliQ block, no eSIM', () async {
     final o = await order('esim_awaiting_payment.json');
     expect(o.cliq, isNotNull);
-    expect(o.cliq!.paymentRef, hasLength(6));
     expect(o.cliq!.alias, isNotEmpty);
     expect(o.cliq!.amount, o.price);
     expect(o.cliq!.status, CliqStatus.pending);
@@ -298,6 +297,12 @@ void main() {
       final o = Order.fromJson({...json, 'price': null});
       expect(o.paymentMethod, OrderPaymentMethod.cliq);
       expect(o.cliq, isNull);
+    });
+
+    test('CliQ details do not need payment_ref', () async {
+      final json = await raw('esim_awaiting_payment.json');
+      (json['cliq'] as Map<String, dynamic>).remove('payment_ref');
+      expect(Order.fromJson(json).cliq!.alias, 'JAWROAM');
     });
 
     test('unknown CliQ status is null', () async {

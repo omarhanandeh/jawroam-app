@@ -1,5 +1,5 @@
-// An awaiting-payment CliQ order without its `cliq` block (the alias, the
-// amount or the reference didn't come, for example when the CliQ number
+// An awaiting-payment CliQ order without its `cliq` block (the alias or the
+// amount didn't come, for example when the CliQ number
 // isn't set on the server): the customer can't know where to transfer, so
 // 04b and 11.1.1a say so and point to WhatsApp, with the order number in
 // the message, instead of showing a payment screen with nothing in it.

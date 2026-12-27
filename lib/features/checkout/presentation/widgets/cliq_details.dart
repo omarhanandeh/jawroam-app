@@ -1,9 +1,10 @@
 // The CliQ details inside the CliQ card once the order exists (04b; Stitch
-// `17667204`): the alias, the amount and the reference, each in a boxed
-// `CopyRow`, the 3-step guide and the daily-limit note.
+// `17667204`): the alias and the amount, each in a boxed `CopyRow`, the
+// 3-step guide and the daily-limit note.
 //
 // The frame's countdown pill and "available for 30 minutes" line are left
-// out: a CliQ order doesn't expire (API.md §6.3).
+// out: a CliQ order doesn't expire (API.md §6.3). So is its reference row:
+// `payment_ref` is not for display (API.md §2.4).
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -45,13 +46,6 @@ class CliqDetailsView extends StatelessWidget {
           copyValue: cliq.amount.amount.toStringAsFixed(2),
           helper: t.cliqAmountHelper,
           ltr: false,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        CopyRow(
-          label: t.cliqReferenceLabel,
-          value: cliq.paymentRef,
-          helper: t.cliqReferenceHelper,
-          helperIsWarning: true,
         ),
         const SizedBox(height: 12),
         Semantics(

@@ -596,7 +596,7 @@ Rules:
 - [x] **T-3.7: CliQ details (04b)**
   - **Files:** `lib/features/checkout/presentation/widgets/cliq_details.dart`, `checkout_controller.dart`.
   - **What it shows:**
-    - After `POST /orders`, the CliQ card expands: Alias, Amount and Reference, each in a `CopyRow`, plus the 3-step guide.
+    - After `POST /orders`, the CliQ card expands: Alias and Amount, each in a `CopyRow`, plus the 3-step guide.
     - A note that CliQ orders have a daily limit, without a number (it's an admin setting, API.md §6.3).
     - **No countdown.**
     - The CTA becomes "Complete order" and goes to 06.
@@ -691,8 +691,8 @@ Rules:
 - [x] **T-4.3: Order details, pending (11.1.1a)**
   - **Files:** `lib/features/esims/presentation/esim_details_page.dart` (picks the layout from `status`), `esim_details_controller.dart`, `widgets/pending_section.dart`, `widgets/order_payment_card.dart` (shared by 11.1.1a, b and c).
   - **What it shows:**
-    - The amber status, the package card, and the payment card: method (CliQ), the CliQ reference in a `CopyRow`, "سعر الباقة" (package price) from `discount.original` (or `price` when `discount` is `null`), one line each for the package discount, the coupon discount (labelled with the `coupon_code` chip, as in Stitch 11.1.1c) and the payment discount when above 0, and the total (`price`). With `discount: null` it shows only the package price and total, as in Stitch 11.1.1a.
-    - "Complete payment", which expands the CliQ details from the order's `cliq` block (alias, amount and reference).
+    - The amber status, the package card, and the payment card: method (CliQ), "سعر الباقة" (package price) from `discount.original` (or `price` when `discount` is `null`), one line each for the package discount, the coupon discount (labelled with the `coupon_code` chip, as in Stitch 11.1.1c) and the payment discount when above 0, and the total (`price`). With `discount: null` it shows only the package price and total, as in Stitch 11.1.1a.
+    - "Complete payment", which expands the CliQ details from the order's `cliq` block (alias and amount).
     - A WhatsApp row with the order number.
     - No "Cancel order" (Post-MVP).
     - The `processing` status shows the same layout with a "being prepared" message.

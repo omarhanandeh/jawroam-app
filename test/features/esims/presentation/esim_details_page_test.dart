@@ -103,8 +103,9 @@ void main() {
       await pumpCard(tester, o);
       expect(find.text('طريقة الدفع'), findsOneWidget);
       expect(find.text('CliQ'), findsOneWidget);
-      expect(find.byType(CopyRow), findsOneWidget);
-      expect(find.text('330918'), findsOneWidget);
+      // `payment_ref` is not for display (API.md §2.4).
+      expect(find.byType(CopyRow), findsNothing);
+      expect(find.text('330918'), findsNothing);
       expect(find.text('سعر الباقة'), findsOneWidget);
       expect(find.text('الإجمالي'), findsOneWidget);
       expect(shows(tester, '9.00 د.أ'), isTrue);
@@ -206,7 +207,7 @@ void main() {
       expect(find.text('بانتظار الدفع'), findsOneWidget);
       expect(find.text('تركيا'), findsOneWidget);
       expect(find.text('إنترنت فقط، بدون رقم أو مكالمات'), findsOneWidget);
-      expect(find.text('482913'), findsOneWidget);
+      expect(find.text('482913'), findsNothing);
       expect(find.text('كمّل الدفع'), findsOneWidget);
       expect(find.textContaining('إلغاء'), findsNothing);
       expect(find.text('عندك مشكلة بهالطلب؟'), findsOneWidget);
@@ -224,9 +225,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('orderCliqDetails')), findsOneWidget);
       expect(find.text('تفاصيل التحويل'), findsOneWidget);
-      // Alias, amount and reference, from the order's cliq block.
+      // Alias and amount, from the order's cliq block.
       expect(find.text('JAWROAM'), findsOneWidget);
-      expect(find.byType(CopyRow), findsNWidgets(4));
+      expect(find.byType(CopyRow), findsNWidgets(2));
+      expect(find.text('482913'), findsNothing);
 
       await tester.tap(find.text('إخفاء تفاصيل الدفع'));
       await tester.pumpAndSettle();

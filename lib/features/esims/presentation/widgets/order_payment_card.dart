@@ -3,7 +3,6 @@
 // shadow, 16px padding, 12px between rows) with 14/400 muted labels at the
 // start and 14/600 `textPrimary` values at the end:
 // - "طريقة الدفع" (payment method);
-// - "رقم المرجع" (CliQ reference) as an inline `CopyRow`, for CliQ orders;
 // - "سعر الباقة" (package price): `discount.original`, or `price` without a
 //   discount;
 // - the package, coupon and payment discounts, each only when above 0, in
@@ -20,7 +19,6 @@ import '../../../../core/models/money.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/copy_row.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../checkout/domain/order.dart';
@@ -41,7 +39,6 @@ class OrderPaymentCard extends StatelessWidget {
     final value = AppTextStyles.labelLg.copyWith(color: colors.textPrimary);
     final discount = order.discount;
     final original = order.originalPrice;
-    final cliq = order.cliq;
 
     Widget row(Widget start, Widget end) => Row(
       children: [
@@ -80,8 +77,6 @@ class OrderPaymentCard extends StatelessWidget {
             Text(t.orderMethodRowLabel, style: label),
             Text(orderPaymentMethodLabel(t, order.paymentMethod), style: value),
           ),
-          if (cliq != null)
-            CopyRow.inline(label: t.cliqReferenceLabel, value: cliq.paymentRef),
           row(
             Text(t.checkoutPackagePrice, style: label),
             amount(original, value),
