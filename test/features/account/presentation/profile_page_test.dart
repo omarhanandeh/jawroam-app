@@ -13,6 +13,7 @@ import 'package:jawroam_app/core/models/user.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/storage/secure_storage.dart';
+import 'package:jawroam_app/core/widgets/app_text_field.dart';
 import 'package:jawroam_app/core/widgets/guest_login_prompt.dart';
 import 'package:jawroam_app/core/widgets/menu_tile.dart';
 import 'package:jawroam_app/core/widgets/progress_dialog.dart';
@@ -72,11 +73,12 @@ void main() {
     WidgetTester tester, {
     FakeAuthRepository? repo,
     bool signedInUser = true,
+    User? who,
     RemoteAppConfig config = RemoteAppConfig.defaults,
   }) async {
     final app = await pumpTestApp(
       tester,
-      store: signedInUser ? signedIn() : null,
+      store: signedInUser ? signedIn(who) : null,
       config: config,
       overrides: [authRepositoryProvider.overrideWithValue(repo ?? auth())],
     );
@@ -220,6 +222,30 @@ void main() {
     expect(app.router.state.uri.toString(), '/account/password');
   });
 
+  testWidgets('"Add email" shows only without an email, and opens its field', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('أضف إيميل'), findsNothing);
+
+    final noEmail = user.copyWith(clearEmail: true);
+    final app = await open(
+      tester,
+      repo: auth(fresh: noEmail),
+      who: noEmail,
+    );
+    await tester.tap(find.text('أضف إيميل'));
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/account/edit');
+    final email = tester.widget<EditableText>(
+      find.descendant(
+        of: find.widgetWithText(AppTextField, 'البريد الإلكتروني'),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(email.focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('logout asks first, then goes to the Store as a guest', (
     tester,
   ) async {
@@ -306,6 +332,24 @@ void main() {
         await expectLater(
           find.byType(ProfilePage),
           matchesGoldenFile(goldenFile('11_profile', locale)),
+        );
+      });
+
+      testWidgets('11 without an email, ${locale.languageCode}', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({'locale': locale.languageCode});
+        useGoldenPhone(tester);
+        final noEmail = user.copyWith(clearEmail: true);
+        await open(
+          tester,
+          repo: auth(awaiting: 2, fresh: noEmail),
+          who: noEmail,
+        );
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(ProfilePage),
+          matchesGoldenFile(goldenFile('11_profile_no_email', locale)),
         );
       });
 

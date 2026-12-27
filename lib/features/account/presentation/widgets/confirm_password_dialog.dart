@@ -22,26 +22,35 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/widgets/auth_widgets.dart' show AuthNotice;
 import '../edit_account_controller.dart';
 
-/// Asks for the password, then saves [name] (if it changed) and [email].
+/// Asks for the password, then saves [name] (if it changed) and [email]
+/// (blank removes it). [message] says what the password is for.
 /// Returns whether the changes were saved.
 Future<bool> showConfirmPasswordDialog(
   BuildContext context, {
   String? name,
   required String email,
+  required String message,
 }) async {
   final saved = await showDialog<bool>(
     context: context,
     barrierColor: appScrimColor(context),
-    builder: (_) => ConfirmPasswordDialog(name: name, email: email),
+    builder: (_) =>
+        ConfirmPasswordDialog(name: name, email: email, message: message),
   );
   return saved ?? false;
 }
 
 class ConfirmPasswordDialog extends ConsumerStatefulWidget {
-  const ConfirmPasswordDialog({super.key, this.name, required this.email});
+  const ConfirmPasswordDialog({
+    super.key,
+    this.name,
+    required this.email,
+    required this.message,
+  });
 
   final String? name;
   final String email;
+  final String message;
 
   @override
   ConsumerState<ConfirmPasswordDialog> createState() =>
@@ -118,7 +127,7 @@ class _ConfirmPasswordDialogState extends ConsumerState<ConfirmPasswordDialog> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    t.confirmPasswordMessage,
+                    widget.message,
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodyMd.copyWith(
                       color: colors.textBody,

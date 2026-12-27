@@ -91,6 +91,33 @@ void main() {
         );
       });
 
+      test('a blank email removes it, with the current password', () async {
+        await expectLater(
+          repo.updateProfile(email: ''),
+          throwsA(
+            isA<ApiException>().having(
+              (e) => e.fieldError('current_password'),
+              'field',
+              isNotNull,
+            ),
+          ),
+        );
+        final saved = await repo.updateProfile(
+          email: ' ',
+          currentPassword: 'secret-pass',
+        );
+        expect(saved.email, isNull);
+
+        // With none, a blank email is no change; a new one is added.
+        user = saved;
+        expect((await repo.updateProfile(email: '')).email, isNull);
+        final added = await repo.updateProfile(
+          email: 'new@example.com',
+          currentPassword: 'secret-pass',
+        );
+        expect(added.email, 'new@example.com');
+      });
+
       test('a short name fails validation', () async {
         await expectLater(
           repo.updateProfile(name: 'O'),
@@ -328,6 +355,12 @@ void main() {
         'email': 'omar@example.com',
         'current_password': 'secret',
       });
+    });
+
+    test('updateProfile removes the email with null, never blank', () async {
+      adapter.reply(200, await fixtures.load('profile.json'));
+      await repo.updateProfile(email: '', currentPassword: 'secret');
+      expect(lastBody(), {'email': null, 'current_password': 'secret'});
     });
 
     test('updateProfile errors', () async {

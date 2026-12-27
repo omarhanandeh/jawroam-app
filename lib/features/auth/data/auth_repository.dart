@@ -133,6 +133,7 @@ class MockAuthRepository implements AuthRepository {
   static const String noWhatsappPhone = '790000004';
   static const String badResetPhone = '790000005';
   static const String unknownPhone = '790000007';
+  static const String noEmailPhone = '790000008';
   static const String suspendedPhone = '790000009';
   static const String takenEmail = 'taken@example.com';
   static const String rateLimitEmail = 'ratelimit@example.com';
@@ -162,6 +163,15 @@ class MockAuthRepository implements AuthRepository {
   bool _isUnknown(String local) =>
       local == unknownPhone && !_accounts.containsKey(local);
 
+  /// The fixture's [user] as the owner of [local]; [noEmailPhone] has no
+  /// email.
+  static User _owner(User user, String local, {bool? phoneVerified}) =>
+      user.copyWith(
+        phone: _e164(local),
+        phoneVerified: phoneVerified,
+        clearEmail: local == noEmailPhone,
+      );
+
   Future<Never> _validation(String field, String message) async {
     await MockDelay.wait();
     final base = await _fixtures.apiException(ApiErrorCode.validationFailed);
@@ -189,7 +199,7 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<RegisterCheck> register(RegistrationDraft draft) async {
     final local = localDigits(draft.phone);
-    final email = draft.email.trim().toLowerCase();
+    final email = draft.email?.trim().toLowerCase();
     if (local.length != 9 || !local.startsWith('7')) {
       return _validation('phone', 'رقم الموبايل مش صحيح.');
     }
@@ -292,7 +302,7 @@ class MockAuthRepository implements AuthRepository {
       return _validation('code', 'الرمز لازم يكون 6 أرقام.');
     }
     if (purpose == OtpPurpose.register &&
-        draft!.email.trim().toLowerCase() == takenEmail) {
+        draft!.email?.trim().toLowerCase() == takenEmail) {
       return _fixtures.fail(AuthErrorCode.emailTaken);
     }
     switch (code) {
@@ -322,7 +332,8 @@ class MockAuthRepository implements AuthRepository {
     final user = created.user.copyWith(
       name: name,
       initials: User.initialsOf(name),
-      email: draft.email.trim(),
+      email: draft.email?.trim(),
+      clearEmail: draft.email == null,
       phone: _e164(local),
       phoneVerified: true,
     );
@@ -350,7 +361,7 @@ class MockAuthRepository implements AuthRepository {
       return _fixtures.fail(ApiErrorCode.accountSuspended);
     }
     final result = await _fixtures.data('auth_login.json', AuthResult.fromJson);
-    final user = _accounts[local] ?? result.user.copyWith(phone: _e164(local));
+    final user = _accounts[local] ?? _owner(result.user, local);
     _accounts[local] = user;
     return AuthResult(token: result.token, user: user);
   }
@@ -373,8 +384,7 @@ class MockAuthRepository implements AuthRepository {
       AuthResult.fromJson,
     );
     final user =
-        _accounts[local] ??
-        result.user.copyWith(phone: _e164(local), phoneVerified: true);
+        _accounts[local] ?? _owner(result.user, local, phoneVerified: true);
     _accounts[local] = user;
     return AuthResult(token: result.token, user: user);
   }
@@ -390,7 +400,7 @@ class MockAuthRepository implements AuthRepository {
     final local = await _signedIn();
     final me = await _fixtures.data('auth_me.json', Me.fromJson);
     return Me(
-      user: _accounts[local] ?? me.user.copyWith(phone: _e164(local)),
+      user: _accounts[local] ?? _owner(me.user, local),
       esims: me.esims,
       unreadNotifications:
           await _unreadNotifications?.call() ?? me.unreadNotifications,

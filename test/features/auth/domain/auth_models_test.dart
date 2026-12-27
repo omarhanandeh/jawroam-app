@@ -236,6 +236,17 @@ void main() {
       });
     });
 
+    test('toJson leaves out a missing email', () {
+      const noEmail = RegistrationDraft(
+        name: 'Sara Khaled',
+        phone: '+962795550101',
+        password: 'secret-pass',
+        acceptTerms: true,
+      );
+      expect(noEmail.toJson().containsKey('email'), isFalse);
+      expect(noEmail.withPhone('+962790000001').email, isNull);
+    });
+
     test('withPhone keeps the other fields', () {
       final normalised = draft.withPhone('+962790000001');
       expect(normalised.phone, '+962790000001');

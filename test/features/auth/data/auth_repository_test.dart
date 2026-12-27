@@ -39,6 +39,13 @@ RegistrationDraft _draftWith({String? phone, String? email}) =>
       acceptTerms: true,
     );
 
+const _noEmailDraft = RegistrationDraft(
+  name: 'Lina Haddad',
+  phone: '+962795550101',
+  password: 'secret-pass',
+  acceptTerms: true,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -108,6 +115,19 @@ void main() {
           ),
         );
       });
+    });
+
+    test('790000008 has no email', () async {
+      final auth = await repo.login(phone: '790000008', password: 'secret');
+      expect(auth.user.email, isNull);
+      signedIn = '+962790000008';
+      expect((await repo.me()).user.email, isNull);
+      // Also after a restart, when the mock forgot its accounts.
+      final fresh = MockAuthRepository(
+        MockFixtures(),
+        signedInPhone: () => signedIn,
+      );
+      expect((await fresh.me()).user.email, isNull);
     });
 
     group('sendOtp', () {
@@ -242,6 +262,14 @@ void main() {
           _apiError('phone_taken'),
         );
         await expectLater(verify('123456'), _apiError('phone_taken'));
+      });
+
+      test('register without an email creates an account with none', () async {
+        await repo.register(_noEmailDraft);
+        final result = await verify('123456', draft: _noEmailDraft);
+        expect((result as OtpVerifiedRegister).auth.user.email, isNull);
+        signedIn = _noEmailDraft.phone;
+        expect((await repo.me()).user.email, isNull);
       });
 
       test('register without a draft is a mistake', () {
@@ -543,6 +571,21 @@ void main() {
         'device_name': 'iPhone15,2',
       });
       expect((result as OtpVerifiedRegister).auth.user.id, 77);
+    });
+
+    test('without an email, register and verifyOtp send none', () async {
+      adapter.reply(200, await fixtures.load('auth_register.json'));
+      await repo.register(_noEmailDraft);
+      expect(lastBody().containsKey('email'), isFalse);
+
+      adapter.reply(201, await fixtures.load('auth_otp_verify_register.json'));
+      await repo.verifyOtp(
+        phone: '+962795550101',
+        code: '123456',
+        purpose: OtpPurpose.register,
+        draft: _noEmailDraft,
+      );
+      expect(lastBody().containsKey('email'), isFalse);
     });
 
     test('verifyOtp for reset sends no draft field', () async {

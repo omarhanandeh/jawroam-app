@@ -807,10 +807,6 @@
   "@registerNameTooLong": {
     "description": "Name field error after a tap on \"إنشاء حساب\" with a name over 100 characters (10.1)."
   },
-  "registerEmailRequired": "اكتب إيميلك",
-  "@registerEmailRequired": {
-    "description": "Email field error after a tap on \"إنشاء حساب\" with the field empty (10.1)."
-  },
   "registerTermsRequired": "لازم توافق على الشروط والأحكام عشان تكمّل",
   "@registerTermsRequired": {
     "description": "Under the terms checkbox, in red, after a tap on \"إنشاء حساب\" with the box unticked (10.1)."
@@ -956,6 +952,10 @@
   "registerEmailLabel": "البريد الإلكتروني",
   "@registerEmailLabel": {
     "description": "Email field label (10.1)."
+  },
+  "fieldOptional": "اختياري",
+  "@fieldOptional": {
+    "description": "At the end of a field's label row when it may be left empty (the email on 10.1 and 11.2)."
   },
   "registerEmailHint": "name@example.com",
   "@registerEmailHint": {
@@ -1999,6 +1999,10 @@
   },
   "profileTitle": "حسابي",
   "profileEditAccount": "تعديل الحساب",
+  "profileAddEmail": "أضف إيميل",
+  "@profileAddEmail": {
+    "description": "Under the phone on Profile (11) when the customer has no email. Opens the email field of 11.2."
+  },
   "profileMenuOrders": "طلباتي",
   "profileMenuLanguage": "اللغة",
   "profileMenuChangePassword": "تغيير كلمة السر",
@@ -2135,6 +2139,8 @@
     "description": "Dialog asking for the current password before an email change (11.2)."
   },
   "confirmPasswordMessage": "عشان تغيّر الإيميل، اكتب كلمة السر الحالية.",
+  "confirmPasswordAddEmailMessage": "عشان تضيف الإيميل، اكتب كلمة السر الحالية.",
+  "confirmPasswordRemoveEmailMessage": "رح نشيل الإيميل من حسابك. عشان تأكّد، اكتب كلمة السر الحالية.",
   "confirmPasswordAction": "تأكيد",
   "changePasswordCurrentLabel": "كلمة السر الحالية",
   "@changePasswordCurrentLabel": {

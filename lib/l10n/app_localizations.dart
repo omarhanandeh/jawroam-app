@@ -998,12 +998,6 @@ abstract class AppLocalizations {
   /// **'الاسم طويل، خلّيه 100 حرف أو أقل'**
   String get registerNameTooLong;
 
-  /// Email field error after a tap on "إنشاء حساب" with the field empty (10.1).
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب إيميلك'**
-  String get registerEmailRequired;
-
   /// Under the terms checkbox, in red, after a tap on "إنشاء حساب" with the box unticked (10.1).
   ///
   /// In ar, this message translates to:
@@ -1207,6 +1201,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'البريد الإلكتروني'**
   String get registerEmailLabel;
+
+  /// At the end of a field's label row when it may be left empty (the email on 10.1 and 11.2).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get fieldOptional;
 
   /// Email field placeholder (10.1). Kept in Latin letters.
   ///
@@ -2582,6 +2582,12 @@ abstract class AppLocalizations {
   /// **'تعديل الحساب'**
   String get profileEditAccount;
 
+  /// Under the phone on Profile (11) when the customer has no email. Opens the email field of 11.2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إيميل'**
+  String get profileAddEmail;
+
   /// No description provided for @profileMenuOrders.
   ///
   /// In ar, this message translates to:
@@ -2887,6 +2893,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عشان تغيّر الإيميل، اكتب كلمة السر الحالية.'**
   String get confirmPasswordMessage;
+
+  /// No description provided for @confirmPasswordAddEmailMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان تضيف الإيميل، اكتب كلمة السر الحالية.'**
+  String get confirmPasswordAddEmailMessage;
+
+  /// No description provided for @confirmPasswordRemoveEmailMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح نشيل الإيميل من حسابك. عشان تأكّد، اكتب كلمة السر الحالية.'**
+  String get confirmPasswordRemoveEmailMessage;
 
   /// No description provided for @confirmPasswordAction.
   ///

@@ -23,7 +23,9 @@ import '../domain/open_order.dart';
 /// `ApiException` when the request fails.
 abstract class AccountRepository {
   /// `PATCH /profile` (11.2). Only the fields given are sent.
-  /// [currentPassword] is required by the server when [email] changes.
+  /// A blank [email] removes it: it's sent as `null`, never as an empty
+  /// string. [currentPassword] is required by the server when [email]
+  /// changes, which includes adding and removing it.
   /// Returns the updated user.
   ///
   /// Errors: 403 `wrong_password`, 409 `email_taken`, 429
@@ -101,12 +103,13 @@ class MockAccountRepository implements AccountRepository {
       await _fixtures.failField('name', 'الاسم لازم يكون بين 2 و100 حرف.');
     }
     if (trimmedEmail != null &&
+        trimmedEmail.isNotEmpty &&
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmedEmail)) {
       await _fixtures.failField('email', 'الإيميل مش صحيح.');
     }
     final emailChanges =
         trimmedEmail != null &&
-        trimmedEmail.toLowerCase() != user.email?.toLowerCase();
+        trimmedEmail.toLowerCase() != (user.email ?? '').toLowerCase();
     if (emailChanges) {
       if (currentPassword == null || currentPassword.isEmpty) {
         await _fixtures.failField(
@@ -126,6 +129,7 @@ class MockAccountRepository implements AccountRepository {
       name: nextName,
       initials: User.initialsOf(nextName),
       email: trimmedEmail,
+      clearEmail: trimmedEmail != null && trimmedEmail.isEmpty,
     );
   }
 
@@ -253,7 +257,7 @@ class DioAccountRepository implements AccountRepository {
     String? currentPassword,
   }) => _send('PATCH', '/profile', {
     'name': ?name,
-    'email': ?email,
+    if (email != null) 'email': email.trim().isEmpty ? null : email,
     'current_password': ?currentPassword,
   }, _user);
 

@@ -9,14 +9,16 @@ import '../../../core/models/json_read.dart';
 class RegistrationDraft {
   const RegistrationDraft({
     required this.name,
-    required this.email,
+    this.email,
     required this.phone,
     required this.password,
     required this.acceptTerms,
   });
 
   final String name;
-  final String email;
+
+  /// `null` when the customer gave none (it's optional); never blank.
+  final String? email;
 
   /// E.164, for example `+962791234567`.
   final String phone;
@@ -28,10 +30,10 @@ class RegistrationDraft {
   /// The body fields of `POST /auth/register`, and the extra fields of
   /// `POST /auth/otp/verify` with purpose `register`. The page only lets a
   /// matching confirm field through (10.1), so `password_confirmation`
-  /// repeats the password.
+  /// repeats the password. Without an [email] the key is left out.
   Map<String, dynamic> toJson() => {
     'name': name,
-    'email': email,
+    'email': ?email,
     'phone': phone,
     'password': password,
     'password_confirmation': password,

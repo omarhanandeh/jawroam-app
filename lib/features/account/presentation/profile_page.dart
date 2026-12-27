@@ -1,6 +1,6 @@
 // Profile / حسابي (11), from Stitch `84d0db7f`: the 64px tab-root bar, the
 // profile card (avatar with initials and a verified badge, name, phone,
-// "تعديل الحساب"), the menu, then logout, delete account and the version
+// "أضف إيميل" when the customer has no email, "تعديل الحساب"), the menu, then logout, delete account and the version
 // (in debug builds with Crashlytics, a long press on it opens the test-crash
 // sheet).
 //
@@ -233,7 +233,8 @@ class ProfilePage extends ConsumerWidget {
   }
 }
 
-/// The white card at the top: avatar, name, phone, "تعديل الحساب".
+/// The white card at the top: avatar, name, phone, "أضف إيميل" when there's
+/// no email (not in the frame), "تعديل الحساب".
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({required this.user});
 
@@ -293,7 +294,11 @@ class _ProfileCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _PhoneLine(user: user),
-                        const SizedBox(height: AppSpacing.md),
+                        // Its 48px tap area makes the gaps around it.
+                        if (user.hasEmail)
+                          const SizedBox(height: AppSpacing.md)
+                        else
+                          const _AddEmailButton(),
                         AppButton.accentOutline(
                           label: t.profileEditAccount,
                           leadingIcon: Symbols.edit,
@@ -439,6 +444,29 @@ class _PhoneLine extends StatelessWidget {
           Text(t.phoneVerified, style: style.copyWith(color: colors.success)),
         ],
       ],
+    );
+  }
+}
+
+/// "أضف إيميل": a small text button to the email field of 11.2.
+class _AddEmailButton extends StatelessWidget {
+  const _AddEmailButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return TextButton.icon(
+      onPressed: () => context.push(AppRoutes.accountEditEmail),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.of(context).secondary,
+        minimumSize: const Size(
+          AppSpacing.minTouchTarget,
+          AppSpacing.minTouchTarget,
+        ),
+        padding: EdgeInsets.zero,
+      ),
+      icon: const Icon(Symbols.mail, size: 16),
+      label: Text(t.profileAddEmail, style: AppTextStyles.labelMd),
     );
   }
 }

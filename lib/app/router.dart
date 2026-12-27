@@ -53,6 +53,10 @@ abstract final class AppRoutes {
   static const String store = '/store';
   static const String esims = '/esims';
   static const String account = '/account';
+  static const String accountEdit = '/account/edit';
+
+  /// Edit account with the email field focused ("Add email" on Profile).
+  static const String accountEditEmail = '$accountEdit?focus=email';
   static const String accountPaymentMethods = '/account/payment-methods';
 
   /// The notifications inbox (11.7), in the tab whose bell opened it.
@@ -547,7 +551,9 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
               _page('orders', '11.1'),
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => const EditAccountPage(),
+                builder: (context, state) => EditAccountPage(
+                  focusEmail: state.uri.queryParameters['focus'] == 'email',
+                ),
               ),
               GoRoute(
                 path: 'password',

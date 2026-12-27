@@ -158,7 +158,6 @@ void main() {
     await submit(tester);
     for (final message in [
       'اكتب اسمك الكامل',
-      'اكتب إيميلك',
       'اكتب رقم موبايلك',
       'اكتب كلمة السر',
       'اكتب كلمة السر مرة ثانية للتأكيد',
@@ -176,6 +175,26 @@ void main() {
     expect(scroll.pixels, lessThan(atButton));
     expect(_button(tester).onPressed, isNotNull);
     expect(fake.drafts, isEmpty);
+  });
+
+  testWidgets('the email is marked optional, and an empty one is left out', (
+    tester,
+  ) async {
+    final fake = _RegisterFake([
+      const RegisterCheck(phone: '+962791234567', whatsappAvailable: true),
+    ]);
+    await openAlone(tester, fake);
+    expect(find.text('اختياري'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('البريد الإلكتروني, اختياري')),
+      findsOneWidget,
+    );
+
+    await fill(tester, email: '   ');
+    await submit(tester);
+    expect(find.text('الإيميل مش صحيح'), findsNothing);
+    expect(fake.drafts.single.email, isNull);
+    expect(fake.drafts.single.toJson().containsKey('email'), isFalse);
   });
 
   testWidgets('a tap with only the terms unticked marks the box', (

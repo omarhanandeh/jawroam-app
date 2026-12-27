@@ -613,9 +613,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerNameTooLong => 'الاسم طويل، خلّيه 100 حرف أو أقل';
 
   @override
-  String get registerEmailRequired => 'اكتب إيميلك';
-
-  @override
   String get registerTermsRequired =>
       'لازم توافق على الشروط والأحكام عشان تكمّل';
 
@@ -730,6 +727,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get registerEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get fieldOptional => 'اختياري';
 
   @override
   String get registerEmailHint => 'name@example.com';
@@ -1549,6 +1549,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileEditAccount => 'تعديل الحساب';
 
   @override
+  String get profileAddEmail => 'أضف إيميل';
+
+  @override
   String get profileMenuOrders => 'طلباتي';
 
   @override
@@ -1724,6 +1727,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get confirmPasswordMessage =>
       'عشان تغيّر الإيميل، اكتب كلمة السر الحالية.';
+
+  @override
+  String get confirmPasswordAddEmailMessage =>
+      'عشان تضيف الإيميل، اكتب كلمة السر الحالية.';
+
+  @override
+  String get confirmPasswordRemoveEmailMessage =>
+      'رح نشيل الإيميل من حسابك. عشان تأكّد، اكتب كلمة السر الحالية.';
 
   @override
   String get confirmPasswordAction => 'تأكيد';

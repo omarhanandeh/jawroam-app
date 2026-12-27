@@ -77,7 +77,7 @@ class EditAccountController extends Notifier<EditAccountState> {
   }
 
   /// Sends the fields that changed: [name] and [email] are `null` when
-  /// they didn't. [currentPassword] is required by the server when [email]
+  /// they didn't, and a blank [email] removes it. [currentPassword] is required by the server when [email]
   /// is sent. On success the session user and its cached copy are
   /// replaced. Does nothing while a save is in flight.
   ///

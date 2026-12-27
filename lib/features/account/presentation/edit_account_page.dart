@@ -3,8 +3,9 @@
 // An 80px avatar with the initials, the name and email fields, the
 // read-only verified phone with a WhatsApp helper, and a sticky "حفظ
 // التغييرات" that stays disabled until something changes (and is valid).
-// Changing the email asks for the current password first
-// (`ConfirmPasswordDialog`). A save updates the session user and its
+// The email is optional: it can be added, changed or removed, and each asks
+// for the current password first (`ConfirmPasswordDialog`). "Add email" on
+// Profile opens the page with the email field focused. A save updates the session user and its
 // cached copy, shows a toast and goes back to Profile.
 
 import 'package:flutter/gestures.dart';
@@ -34,7 +35,10 @@ import 'edit_account_controller.dart';
 import 'widgets/confirm_password_dialog.dart';
 
 class EditAccountPage extends ConsumerWidget {
-  const EditAccountPage({super.key});
+  const EditAccountPage({super.key, this.focusEmail = false});
+
+  /// Opens with the email field focused ("Add email" on Profile).
+  final bool focusEmail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,14 +46,15 @@ class EditAccountPage extends ConsumerWidget {
     // sign-out, before the redirect runs.
     final user = ref.watch(sessionProvider.select((s) => s.user));
     if (user == null) return const SizedBox.shrink();
-    return _EditAccountForm(user: user);
+    return _EditAccountForm(user: user, focusEmail: focusEmail);
   }
 }
 
 class _EditAccountForm extends ConsumerStatefulWidget {
-  const _EditAccountForm({required this.user});
+  const _EditAccountForm({required this.user, required this.focusEmail});
 
   final User user;
+  final bool focusEmail;
 
   @override
   ConsumerState<_EditAccountForm> createState() => _EditAccountFormState();
@@ -72,7 +77,8 @@ class _EditAccountFormState extends ConsumerState<_EditAccountForm> {
   bool get _nameChanged => _newName != widget.user.name.trim();
   bool get _emailChanged => _newEmail != (widget.user.email ?? '').trim();
   bool get _nameValid => RegisterRules.isValidName(_newName);
-  bool get _emailValid => RegisterRules.isValidEmail(_newEmail);
+  bool get _emailValid =>
+      _newEmail.isEmpty || RegisterRules.isValidEmail(_newEmail);
 
   bool get _canSave =>
       (_nameChanged || _emailChanged) &&
@@ -92,11 +98,17 @@ class _EditAccountFormState extends ConsumerState<_EditAccountForm> {
       await ref.read(editAccountControllerProvider.notifier).save(name: name);
       return;
     }
+    final t = AppLocalizations.of(context)!;
     _dialogOpen = true;
     final saved = await showConfirmPasswordDialog(
       context,
       name: name,
       email: _newEmail,
+      message: _newEmail.isEmpty
+          ? t.confirmPasswordRemoveEmailMessage
+          : widget.user.hasEmail
+          ? t.confirmPasswordMessage
+          : t.confirmPasswordAddEmailMessage,
     );
     _dialogOpen = false;
     if (saved && mounted) _done();
@@ -131,9 +143,7 @@ class _EditAccountFormState extends ConsumerState<_EditAccountForm> {
     final emailError =
         fieldErrors?.email ??
         (fieldErrors?.emailTaken == true ? t.registerEmailTaken : null) ??
-        (_emailChanged && _newEmail.isNotEmpty && !_emailValid
-            ? t.registerEmailInvalid
-            : null);
+        (_emailChanged && !_emailValid ? t.registerEmailInvalid : null);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -196,6 +206,8 @@ class _EditAccountFormState extends ConsumerState<_EditAccountForm> {
                         AppTextField(
                           controller: _email,
                           label: t.registerEmailLabel,
+                          optional: true,
+                          autofocus: widget.focusEmail,
                           hint: t.registerEmailHint,
                           leadingIcon: Symbols.mail,
                           errorText: emailError,

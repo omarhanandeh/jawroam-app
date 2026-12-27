@@ -601,9 +601,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That name is too long. Keep it to 100 characters or fewer.';
 
   @override
-  String get registerEmailRequired => 'Enter your email';
-
-  @override
   String get registerTermsRequired =>
       'You need to agree to the Terms and Conditions to continue';
 
@@ -717,6 +714,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerEmailLabel => 'Email';
+
+  @override
+  String get fieldOptional => 'Optional';
 
   @override
   String get registerEmailHint => 'name@example.com';
@@ -1545,6 +1545,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditAccount => 'Edit account';
 
   @override
+  String get profileAddEmail => 'Add email';
+
+  @override
   String get profileMenuOrders => 'My orders';
 
   @override
@@ -1717,6 +1720,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get confirmPasswordMessage =>
       'To change your email, enter your current password.';
+
+  @override
+  String get confirmPasswordAddEmailMessage =>
+      'To add your email, enter your current password.';
+
+  @override
+  String get confirmPasswordRemoveEmailMessage =>
+      'Your email will be removed from your account. To confirm, enter your current password.';
 
   @override
   String get confirmPasswordAction => 'Confirm';

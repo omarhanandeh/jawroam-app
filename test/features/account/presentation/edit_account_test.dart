@@ -48,9 +48,11 @@ void main() {
     WidgetTester tester,
     FakeAccountRepository account, {
     String editLabel = 'تعديل الحساب',
+    User? who,
   }) async {
+    final signedIn = who ?? user;
     final store = MemorySessionStore()
-      ..write(StoredSession(token: '7|abc', user: user));
+      ..write(StoredSession(token: '7|abc', user: signedIn));
     final app = await pumpTestApp(
       tester,
       store: store,
@@ -61,7 +63,7 @@ void main() {
           FakeAuthRepository(
             meAnswers: [
               for (var i = 0; i < 2; i++)
-                Me(user: user, esims: EsimCounts.zero),
+                Me(user: signedIn, esims: EsimCounts.zero),
             ],
           ),
         ),
@@ -189,6 +191,65 @@ void main() {
     await tester.tap(find.text('تأكيد'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the email can be removed, with the password', (tester) async {
+    final account = FakeAccountRepository(
+      profileAnswers: [user.copyWith(clearEmail: true)],
+    );
+    final (app, _) = await open(tester, account);
+    expect(find.text('اختياري'), findsOneWidget);
+    await tester.enterText(field('البريد الإلكتروني'), ' ');
+    await tester.pump();
+    expect(find.text('الإيميل مش صحيح'), findsNothing);
+    await tapSave(tester);
+    expect(find.textContaining('رح نشيل الإيميل من حسابك'), findsOneWidget);
+    await confirm(tester, 'secret1');
+
+    expect(account.profileCalls, [
+      {'name': null, 'email': '', 'current_password': 'secret1'},
+    ]);
+    expect(app.container.read(sessionProvider).user!.hasEmail, isFalse);
+    // Back on Profile, which now offers to add one.
+    expect(find.text('أضف إيميل'), findsOneWidget);
+  });
+
+  testWidgets('without an email: a name saves alone, and one can be added', (
+    tester,
+  ) async {
+    final noEmail = user.copyWith(clearEmail: true);
+    final account = FakeAccountRepository(
+      profileAnswers: [
+        noEmail.copyWith(name: 'Omar Haddad'),
+        user,
+      ],
+    );
+    await open(tester, account, who: noEmail);
+    expect(saveButton(tester).onPressed, isNull);
+    await tester.enterText(field('الاسم الكامل'), 'Omar Haddad');
+    await tester.pump();
+    await tapSave(tester);
+    expect(find.byType(ConfirmPasswordDialog), findsNothing);
+    expect(account.profileCalls.single['email'], isNull);
+    // Let the toast go.
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    await tester.tap(find.text('أضف إيميل'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('البريد الإلكتروني'), 'omar@example.com');
+    await tester.pump();
+    await tapSave(tester);
+    expect(
+      find.text('عشان تضيف الإيميل، اكتب كلمة السر الحالية.'),
+      findsOneWidget,
+    );
+    await confirm(tester, 'secret1');
+    expect(account.profileCalls.last, {
+      'name': null,
+      'email': 'omar@example.com',
+      'current_password': 'secret1',
+    });
+    expect(find.text('أضف إيميل'), findsNothing);
+  });
 
   testWidgets('wrong_password stays in the dialog, and clears on typing', (
     tester,
@@ -336,6 +397,26 @@ void main() {
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile(goldenFile('11.2_edit_account', locale)),
+        );
+      });
+
+      testWidgets('edit account without an email, ${locale.languageCode}', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({'locale': locale.languageCode});
+        useGoldenPhone(tester);
+        await open(
+          tester,
+          FakeAccountRepository(),
+          who: user.copyWith(clearEmail: true),
+          editLabel: locale.languageCode == 'ar'
+              ? 'تعديل الحساب'
+              : 'Edit account',
+        );
+        await pumpUntilPainted(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(goldenFile('11.2_edit_account_no_email', locale)),
         );
       });
     }

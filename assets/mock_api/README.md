@@ -120,6 +120,8 @@ The mock repositories return an error fixture for these inputs, so every error s
 | `POST /auth/reset-password` | Phone `790000005` | 422 `invalid_reset_token` |
 | | Password shorter than 8 characters | 422 `validation_failed` |
 
+Signed in as phone `790000008` (login or password reset), the account has no email (`email: null`). `register` and `otp/verify` also work without an email, and the account they create has none.
+
 Any other code on `otp/verify` succeeds. `register` creates no account; a successful `otp/verify` with `purpose=register` does, and after that the same phone gets `phone_taken` on register, `otp/send` and `otp/verify`, as on the server. The mock forgets its accounts and send counts when the app restarts.
 
 ### Account
@@ -136,7 +138,7 @@ Any other code on `otp/verify` succeeds. `register` creates no account; a succes
 | | `current_password` `locked-pass` | 429 `too_many_attempts` |
 | | `current_password` `open-orders` | 409 `account_has_open_orders` |
 | | Any other password, while the account's mock orders (`GET /esims`) include one `awaiting_payment` or `processing` | 409 `account_has_open_orders`, with those orders in `data.open_orders` |
-| Any | A name under 2 or over 100 characters, an invalid email, a new email without `current_password`, a new password under 8 characters, a `locale` other than `ar`/`en` | 422 `validation_failed` on that field |
+| Any | A name under 2 or over 100 characters, an invalid email, an email added, changed or removed without `current_password`, a new password under 8 characters, a `locale` other than `ar`/`en` | 422 `validation_failed` on that field |
 
 The fixture orders include 1201 (`awaiting_payment`) and 1202 (`processing`), so deletion succeeds only when signed in as `790000006` (no fixture orders) and with no order created in the mock still open.
 

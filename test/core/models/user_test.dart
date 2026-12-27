@@ -62,6 +62,16 @@ void main() {
     expect(user.createdAt, isNull);
   });
 
+  test('hasEmail, and copyWith can remove the email', () async {
+    final user = await meUser();
+    expect(user.hasEmail, isTrue);
+    expect(user.copyWith(name: 'B').email, user.email);
+    final without = user.copyWith(clearEmail: true);
+    expect(without.email, isNull);
+    expect(without.hasEmail, isFalse);
+    expect(user.copyWith(email: ' ').hasEmail, isFalse);
+  });
+
   test('derives Arabic initials', () {
     expect(User.initialsOf('عمر علي'), 'عع');
     expect(User.initialsOf(''), '');

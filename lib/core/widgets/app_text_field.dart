@@ -31,6 +31,8 @@ enum AppTextFieldVariant {
 ///   it for emails, passwords, codes and numbers.
 /// - [labelTrailing] sits at the end of the label row (11.4 "نسيت كلمة
 ///   السر؟", 11.2 "موثّق").
+/// - [optional] adds a muted "اختياري" at the end of the label row, and to
+///   what screen readers announce.
 /// - [prefix] is a widget at the start of the box, sized to its content (the
 ///   phone field's +962 block). It wins over [leadingIcon].
 /// - [ltrBox] lays the whole box out left-to-right in Arabic too, so the
@@ -44,6 +46,7 @@ class AppTextField extends StatefulWidget {
     this.label,
     this.semanticsLabel,
     this.labelTrailing,
+    this.optional = false,
     this.hint,
     this.helperText,
     this.helperLeading,
@@ -79,6 +82,9 @@ class AppTextField extends StatefulWidget {
   /// as part of the field, not on its own.
   final String? semanticsLabel;
   final Widget? labelTrailing;
+
+  /// The field may be left empty.
+  final bool optional;
   final String? hint;
 
   /// A muted line under the box, hidden while there's an error.
@@ -248,7 +254,9 @@ class _AppTextFieldState extends State<AppTextField> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.label != null || widget.labelTrailing != null) ...[
+        if (widget.label != null ||
+            widget.labelTrailing != null ||
+            widget.optional) ...[
           Row(
             children: [
               if (widget.label != null)
@@ -263,13 +271,27 @@ class _AppTextFieldState extends State<AppTextField> {
                     ),
                   ),
                 ),
+              if (widget.optional)
+                // Read with the field's label instead (below).
+                ExcludeSemantics(
+                  child: Text(
+                    t.fieldOptional,
+                    style: AppTextStyles.labelMd.copyWith(
+                      color: colors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               if (widget.labelTrailing != null) widget.labelTrailing!,
             ],
           ),
           const SizedBox(height: 6),
         ],
         if ((widget.semanticsLabel ?? widget.label) case final label?)
-          Semantics(label: label, child: field)
+          Semantics(
+            label: widget.optional ? '$label, ${t.fieldOptional}' : label,
+            child: field,
+          )
         else
           field,
         if (hasError)

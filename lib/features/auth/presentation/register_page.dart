@@ -1,6 +1,6 @@
 // Sign up (10.1), from Stitch `ccdebacb` "أنشئ حسابك": a frosted top bar
 // with back and the EN/ع pill, the logo, "أنشئ حسابك" and its subtitle, then
-// a white card with name, email, phone (with the WhatsApp helper), password,
+// a white card with name, email (optional), phone (with the WhatsApp helper), password,
 // confirm, the terms checkbox, the "إنشاء حساب" button and the login link.
 //
 // The frame's country chevron on the phone is left out (PLAN §0 #13). A
@@ -129,7 +129,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final kept = ref.read(registrationDraftProvider)?.draft;
     if (kept != null) {
       _c(RegisterField.name).text = kept.name;
-      _c(RegisterField.email).text = kept.email;
+      _c(RegisterField.email).text = kept.email ?? '';
       _c(RegisterField.phone).text = JordanPhone.format(kept.phone);
       _c(RegisterField.password).text = kept.password;
       _c(RegisterField.confirmation).text = kept.password;
@@ -191,8 +191,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         if (length < RegisterRules.nameMin) return t.registerNameTooShort;
         if (length > RegisterRules.nameMax) return t.registerNameTooLong;
       case RegisterField.email:
-        if (_c(field).text.trim().isEmpty) return t.registerEmailRequired;
-        if (!RegisterRules.isValidEmail(_c(field).text)) {
+        // Optional: only a typed email is checked.
+        if (_c(field).text.trim().isNotEmpty &&
+            !RegisterRules.isValidEmail(_c(field).text)) {
           return t.registerEmailInvalid;
         }
       case RegisterField.phone:
@@ -225,9 +226,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       return;
     }
     FocusScope.of(context).unfocus();
+    final email = _c(RegisterField.email).text.trim();
     final draft = RegistrationDraft(
       name: _c(RegisterField.name).text.trim(),
-      email: _c(RegisterField.email).text.trim(),
+      email: email.isEmpty ? null : email,
       phone: phone,
       password: _password,
       acceptTerms: _acceptTerms,
@@ -370,6 +372,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           controller: _c(RegisterField.email),
                           focusNode: _focus[RegisterField.email],
                           label: t.registerEmailLabel,
+                          optional: true,
                           hint: t.registerEmailHint,
                           errorText:
                               errorOf(

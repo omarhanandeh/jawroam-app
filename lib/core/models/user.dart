@@ -56,6 +56,10 @@ class User {
   /// `null` when the customer has none.
   final String? email;
 
+  /// Whether the customer has an email. It's optional (API.md §4.1), so
+  /// any text about the customer's email must check this first.
+  bool get hasEmail => email != null && email!.trim().isNotEmpty;
+
   /// E.164, for example `+962791234567`.
   final String phone;
   final bool phoneVerified;
@@ -74,6 +78,7 @@ class User {
       .map((w) => String.fromCharCode(w.runes.first).toUpperCase())
       .join();
 
+  /// [clearEmail] removes the email (a `null` [email] keeps it).
   User copyWith({
     String? name,
     String? initials,
@@ -81,12 +86,13 @@ class User {
     String? phone,
     bool? phoneVerified,
     String? locale,
+    bool clearEmail = false,
   }) {
     return User(
       id: id,
       name: name ?? this.name,
       initials: initials ?? this.initials,
-      email: email ?? this.email,
+      email: clearEmail ? null : email ?? this.email,
       phone: phone ?? this.phone,
       phoneVerified: phoneVerified ?? this.phoneVerified,
       locale: locale ?? this.locale,
