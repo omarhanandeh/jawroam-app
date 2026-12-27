@@ -35,8 +35,8 @@ import 'verify_otp_page.dart';
 import 'widgets/auth_widgets.dart';
 
 /// Opens the sheet for [request]. Returns [OtpSent] once a code was sent,
-/// [OtpPhoneTaken] when sign-up's phone was taken meanwhile, [OtpEditPhone]
-/// when "Edit" was tapped, and `null` when the sheet was closed.
+/// [OtpPhoneTaken] when sign-up's phone was taken meanwhile,
+/// [OtpAccountNotFound] when reset's phone has no account, [OtpEditPhone] when "Edit" was tapped, and `null` when the sheet was closed.
 Future<OtpSendOutcome?> showOtpMethodSheet(
   BuildContext context,
   OtpSendRequest request,
@@ -92,7 +92,8 @@ Future<SignUpReturn?> openSignUpOtpSheet(
       ).read(registerControllerProvider.notifier).showError(error);
     case OtpEditPhone():
       return SignUpReturn.editPhone;
-    case OtpNotSent() || null:
+    // Reset only: sign-up never gets it.
+    case OtpAccountNotFound() || OtpNotSent() || null:
       break;
   }
   return null;
@@ -165,7 +166,9 @@ class _OtpMethodSheetState extends ConsumerState<OtpMethodSheet> {
   Future<void> _send() async {
     final outcome = await _controller.send();
     if (!mounted) return;
-    if (outcome is OtpSent || outcome is OtpPhoneTaken) {
+    if (outcome is OtpSent ||
+        outcome is OtpPhoneTaken ||
+        outcome is OtpAccountNotFound) {
       Navigator.of(context).pop(outcome);
     }
   }

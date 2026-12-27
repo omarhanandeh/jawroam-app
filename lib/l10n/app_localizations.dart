@@ -1280,11 +1280,29 @@ abstract class AppLocalizations {
   /// **'سجّل دخولك'**
   String get registerLoginLink;
 
-  /// 409 phone_taken under the phone field (API.md §4.1, §4.3).
+  /// 409 phone_taken under the phone field (API.md §4.1, §4.3), above registerPhoneTakenLogin.
   ///
   /// In ar, this message translates to:
-  /// **'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.'**
+  /// **'عندك حساب بهالرقم'**
   String get registerPhoneTaken;
+
+  /// Button under registerPhoneTaken: opens login (10) with the phone filled in.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول'**
+  String get registerPhoneTakenLogin;
+
+  /// Button under the server's account_not_found message on login (10) and forgot password (10.2): opens sign-up with the phone filled in.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حساب'**
+  String get accountNotFoundCreate;
+
+  /// 404 account_not_found when the server sent no message.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقينا حساب بهالرقم'**
+  String get accountNotFoundFallback;
 
   /// 409 email_taken under the email field (API.md §4.1, §4.3).
   ///

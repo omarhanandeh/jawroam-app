@@ -127,6 +127,7 @@ class OtpSendResult {
 abstract final class AuthErrorCode {
   static const String phoneTaken = 'phone_taken';
   static const String emailTaken = 'email_taken';
+  static const String accountNotFound = 'account_not_found';
   static const String invalidCredentials = 'invalid_credentials';
   static const String tooManyAttempts = 'too_many_attempts';
   static const String invalidResetToken = 'invalid_reset_token';

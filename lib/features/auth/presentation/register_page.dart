@@ -11,7 +11,8 @@
 // each one and scrolls to the first.
 //
 // Nothing is created here: `POST /auth/register` only checks the form
-// (API.md §4.1). On success the form is kept in memory as a [SignUpDraft]
+// (API.md §4.1). A phone that already has an account (`phone_taken`) says so
+// under its field, with a "Log in" button that takes the number along. On success the form is kept in memory as a [SignUpDraft]
 // and [RegisterPage.onChecked] is called (T-2.8 opens the OTP sheet).
 
 import 'dart:async';
@@ -55,19 +56,36 @@ typedef SignUpChecked = FutureOr<SignUpReturn?> Function(
   SignUpDraft draft,
 );
 
+/// What sign-up pops with for login, passed on by forgot password when it's
+/// between the two.
+class BackToLogin {
+  const BackToLogin([this.phone]);
+
+  /// E.164: fills in login's phone field.
+  final String? phone;
+}
+
 /// The sign-up route, `/auth/register?from=`.
 class RegisterPage extends ConsumerStatefulWidget {
-  const RegisterPage({super.key, this.from, this.onChecked});
+  const RegisterPage({super.key, this.from, this.phone, this.onChecked});
 
-  /// Builds the page from the route's query.
-  factory RegisterPage.fromUri(Uri uri, {SignUpChecked? onChecked}) =>
-      RegisterPage(
-        from: AppRoutes.safeFrom(uri.queryParameters['from']),
-        onChecked: onChecked,
-      );
+  /// Builds the page from the route's query, and the [phone] passed with it.
+  factory RegisterPage.fromUri(
+    Uri uri, {
+    String? phone,
+    SignUpChecked? onChecked,
+  }) => RegisterPage(
+    from: AppRoutes.safeFrom(uri.queryParameters['from']),
+    phone: phone,
+    onChecked: onChecked,
+  );
 
   /// Where to return once signed in; passed on to login and 10.1.2.
   final String? from;
+
+  /// Fills in the phone field (E.164): "Create account" on login and forgot
+  /// password, when the number has no account.
+  final String? phone;
 
   final SignUpChecked? onChecked;
 
@@ -105,6 +123,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   void initState() {
     super.initState();
+    _c(RegisterField.phone).text = JordanPhone.format(widget.phone ?? '');
     // Back from 10.1.2 with a field error, the form is still filled in.
     // Refill it from the draft too, should this page be built again.
     final kept = ref.read(registrationDraftProvider)?.draft;
@@ -216,10 +235,21 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final kept = await ref
         .read(registerControllerProvider.notifier)
         .submit(draft);
-    if (kept == null || !mounted) return;
-    final back = await widget.onChecked?.call(context, kept);
-    if (back == SignUpReturn.editPhone && mounted) _focusPhone();
+    if (!mounted) return;
+    if (kept != null) {
+      final back = await widget.onChecked?.call(context, kept);
+      if (!mounted) return;
+      if (back == SignUpReturn.editPhone) _focusPhone();
+    }
+    // Refused here, by the OTP sheet or by 10.1.2: the button is at the
+    // bottom of the form, so the phone may be off screen.
+    if (_phoneTaken(ref.read(registerControllerProvider))) {
+      revealProblem(_keys[RegisterField.phone]!);
+    }
   }
+
+  static bool _phoneTaken(RegisterState state) =>
+      state.errorFor(RegisterField.phone)?.taken ?? false;
 
   /// Focuses the phone field with its text selected, ready to retype.
   void _focusPhone() {
@@ -231,12 +261,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     );
   }
 
-  /// Back to login: pop when login is under this page, otherwise open it.
-  void _toLogin() {
+  /// Back to login, with [phone] filled in: pop when login is under this
+  /// page, otherwise open it.
+  void _toLogin({String? phone}) {
     if (context.canPop()) {
-      context.pop();
+      context.pop(BackToLogin(phone));
     } else {
-      context.go(AppRoutes.loginLocation(from: widget.from));
+      context.go(AppRoutes.loginLocation(from: widget.from), extra: phone);
     }
   }
 
@@ -353,26 +384,44 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           onSubmitted: (_) =>
                               _focus[RegisterField.phone]!.requestFocus(),
                         ),
-                        PhoneField(
+                        Column(
                           key: _keys[RegisterField.phone],
-                          controller: _c(RegisterField.phone),
-                          focusNode: _focus[RegisterField.phone],
-                          label: t.phoneLabel,
-                          helperText: t.registerPhoneHelper,
-                          helperLeading: Padding(
-                            padding: const EdgeInsets.only(top: 1),
-                            child: WhatsAppLogo(
-                              size: 16,
-                              color: colors.whatsapp,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PhoneField(
+                              controller: _c(RegisterField.phone),
+                              focusNode: _focus[RegisterField.phone],
+                              label: t.phoneLabel,
+                              helperText: t.registerPhoneHelper,
+                              helperLeading: Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: WhatsAppLogo(
+                                  size: 16,
+                                  color: colors.whatsapp,
+                                ),
+                              ),
+                              errorText: errorOf(
+                                RegisterField.phone,
+                                taken: t.registerPhoneTaken,
+                              ),
+                              textInputAction: TextInputAction.next,
+                              onSubmitted: (_) =>
+                                  _focus[RegisterField.password]!
+                                      .requestFocus(),
                             ),
-                          ),
-                          errorText: errorOf(
-                            RegisterField.phone,
-                            taken: t.registerPhoneTaken,
-                          ),
-                          textInputAction: TextInputAction.next,
-                          onSubmitted: (_) =>
-                              _focus[RegisterField.password]!.requestFocus(),
+                            if (_phoneTaken(state)) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              AppButton.secondaryCompact(
+                                label: t.registerPhoneTakenLogin,
+                                expand: true,
+                                onPressed: () => _toLogin(
+                                  phone: JordanPhone.toE164(
+                                    _c(RegisterField.phone).text,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         PasswordField(
                           key: _keys[RegisterField.password],

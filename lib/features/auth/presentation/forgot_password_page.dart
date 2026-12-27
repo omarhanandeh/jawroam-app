@@ -9,14 +9,18 @@
 //
 // Nothing is sent from here: "متابعة" opens the OTP sheet (10.1.1) with
 // both channels and `purpose=reset`, then 10.1.2, which opens 10.3 once the
-// code is right. The server answers 200 even for an unknown phone
-// (API.md §4.2), so there's no "no account" state.
+// code is right. A phone with no account (404 `account_not_found`, API.md
+// §4.2) closes the sheet and shows the server's message at the top of the
+// card, with a "Create account" button that takes the number to sign-up.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../app/router.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/session/session_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -31,11 +35,12 @@ import '../../../core/widgets/whatsapp_support_card.dart';
 import '../../../l10n/app_localizations.dart';
 import 'otp_method_sheet.dart';
 import 'otp_send_controller.dart';
+import 'register_page.dart';
 import 'verify_otp_page.dart';
 import 'widgets/auth_widgets.dart';
 
 /// The forgot-password route, `/auth/forgot?from=`.
-class ForgotPasswordPage extends StatefulWidget {
+class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key, this.from});
 
   /// Builds the page from the route's query.
@@ -47,18 +52,28 @@ class ForgotPasswordPage extends StatefulWidget {
   final String? from;
 
   @override
-  State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
+  ConsumerState<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
 }
 
-class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
+class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   final _phone = TextEditingController();
   final _phoneFocus = FocusNode();
   bool _opening = false;
 
+  /// `account_not_found` for the number in the field; cleared when it
+  /// changes.
+  ApiException? _notFound;
+  String _lastPhone = '';
+
   @override
   void initState() {
     super.initState();
-    _phone.addListener(() => setState(() {}));
+    _phone.addListener(() {
+      setState(() {
+        if (_phone.text != _lastPhone) _notFound = null;
+        _lastPhone = _phone.text;
+      });
+    });
   }
 
   @override
@@ -90,7 +105,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _opening = true);
+    setState(() {
+      _opening = true;
+      _notFound = null;
+    });
     try {
       final outcome = await sendOrReuseOtp(
         context,
@@ -108,6 +126,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           if (back == VerifyReturn.editPhone && mounted) _focusPhone();
         case OtpEditPhone():
           _focusPhone();
+        case OtpAccountNotFound(:final error):
+          setState(() => _notFound = error);
         // Sign-up only: reset never refuses a phone.
         case OtpPhoneTaken() || OtpNotSent() || null:
           break;
@@ -127,18 +147,37 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   /// Back to login: pop when login is under this page, otherwise open it.
-  void _toLogin() {
+  void _toLogin([BackToLogin? result]) {
     if (context.canPop()) {
-      context.pop();
+      context.pop(result);
     } else {
-      context.go(AppRoutes.loginLocation(from: widget.from));
+      context.go(
+        AppRoutes.loginLocation(from: widget.from),
+        extra: result?.phone,
+      );
     }
+  }
+
+  /// Opens sign-up with the number filled in. When it goes back to login,
+  /// this page leaves too, passing the phone on.
+  Future<void> _createAccount() async {
+    final back = await context.push<BackToLogin>(
+      Uri(
+        path: AppRoutes.authRegister,
+        queryParameters: {'from': ?widget.from},
+      ).toString(),
+      extra: JordanPhone.toE164(_phone.text),
+    );
+    if (back != null && mounted) _toLogin(back);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final t = AppLocalizations.of(context)!;
+    // Signed in (from 11.4) there's an account already, and the router
+    // keeps sign-up closed: the message alone.
+    final signedIn = ref.watch(sessionProvider.select((s) => s.isSignedIn));
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -185,6 +224,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   const SizedBox(height: AppSpacing.lg),
                   AuthCard(
                     children: [
+                      if (_notFound case final error?)
+                        AuthNotice.error(
+                          error.message ?? t.accountNotFoundFallback,
+                          actionLabel: t.accountNotFoundCreate,
+                          onAction: signedIn ? null : _createAccount,
+                        ),
                       PhoneField(
                         key: _phoneKey,
                         controller: _phone,

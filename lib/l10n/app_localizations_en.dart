@@ -758,7 +758,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerPhoneTaken =>
-      'This number already has an account. Log in or reset your password.';
+      'You already have an account with this number';
+
+  @override
+  String get registerPhoneTakenLogin => 'Log in';
+
+  @override
+  String get accountNotFoundCreate => 'Create account';
+
+  @override
+  String get accountNotFoundFallback =>
+      'We couldn’t find an account with this number';
 
   @override
   String get registerEmailTaken =>

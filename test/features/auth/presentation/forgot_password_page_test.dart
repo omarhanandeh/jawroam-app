@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/config/app_config_provider.dart';
 import 'package:jawroam_app/core/locale/locale_provider.dart';
+import 'package:jawroam_app/core/session/session_provider.dart';
 import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/core/widgets/selectable_option_card.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
 import 'package:jawroam_app/features/auth/domain/otp.dart';
 import 'package:jawroam_app/features/auth/presentation/forgot_password_page.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
+import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/auth/presentation/otp_method_sheet.dart';
 import 'package:jawroam_app/features/auth/presentation/otp_send_controller.dart';
 import 'package:jawroam_app/features/auth/presentation/verify_otp_controller.dart';
@@ -15,6 +17,7 @@ import 'package:jawroam_app/features/auth/presentation/verify_otp_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/golden.dart';
+import '../../../helpers/memory_session_store.dart';
 import '../../../helpers/test_app.dart';
 
 const _config = RemoteAppConfig(
@@ -213,6 +216,96 @@ void main() {
     expect(find.byType(OtpMethodSheet), findsNothing);
     expect(tester.widget<TextField>(_phone).controller!.text, '79 123 4567');
     expect(_button(tester).onPressed, isNotNull);
+  });
+
+  group('account_not_found', () {
+    const message = 'ما لقينا حساب بهالرقم. تأكد من الرقم أو اعمل حساب جديد.';
+    final create = find.widgetWithText(AppButton, 'أنشئ حساب');
+
+    Future<void> refuse(WidgetTester tester) async {
+      await openSheet(tester, phone: '790000007');
+      await tester.tap(_sendCode);
+      await tester.pumpAndSettle();
+      expect(find.byType(OtpMethodSheet), findsNothing);
+      expect(find.byType(ForgotPasswordPage), findsOneWidget);
+      expect(find.text(message), findsOneWidget);
+    }
+
+    testWidgets('shows on the form; editing the phone clears it', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      await refuse(tester);
+      expect(create, findsOneWidget);
+      expect(app.container.read(otpChallengeProvider), isNull);
+      await tester.enterText(_phone, '791234567');
+      await tester.pump();
+      expect(find.text(message), findsNothing);
+      expect(create, findsNothing);
+    });
+
+    testWidgets('"Create account" opens sign-up with the phone; back returns '
+        'here', (tester) async {
+      final app = await open(tester);
+      await refuse(tester);
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      expect(_top(app), '/auth/register?from=%2Fesims');
+      expect(find.text('79 000 0007'), findsOneWidget);
+      await tester.tap(find.byTooltip('رجوع'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ForgotPasswordPage), findsOneWidget);
+    });
+
+    testWidgets('sign-up’s "Log in" goes through to login with the phone', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      await refuse(tester);
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Omar Ali');
+      await tester.enterText(fields.at(1), 'omar@example.com');
+      await tester.enterText(fields.at(2), '790000000');
+      await tester.enterText(fields.at(3), 'secret123');
+      await tester.enterText(fields.at(4), 'secret123');
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      final submit = find.widgetWithText(AppButton, 'إنشاء حساب');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, 'سجّل دخول'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegisterPage), findsNothing);
+      expect(find.byType(ForgotPasswordPage), findsNothing);
+      expect(_top(app), '/auth/login?from=%2Fesims');
+      expect(find.text('79 000 0000'), findsOneWidget);
+    });
+
+    testWidgets('signed in (from 11.4), the message has no button', (
+      tester,
+    ) async {
+      useGoldenPhone(tester);
+      final app = await pumpTestApp(
+        tester,
+        config: _config,
+        store: MemorySessionStore(),
+      );
+      await app.go('/auth/login');
+      await tester.enterText(find.byType(TextField).at(0), '791234567');
+      await tester.enterText(find.byType(TextField).at(1), 'secret123');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(AppButton, 'تسجيل الدخول'));
+      await tester.pumpAndSettle();
+      expect(app.container.read(sessionProvider).isSignedIn, isTrue);
+      app.router.push('/auth/forgot');
+      await tester.pumpAndSettle();
+      await refuse(tester);
+      expect(create, findsNothing);
+    });
   });
 
   testWidgets('English is left to right', (tester) async {

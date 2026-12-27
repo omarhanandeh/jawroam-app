@@ -173,6 +173,14 @@ class OtpPhoneTaken extends OtpSendOutcome {
   final ApiException error;
 }
 
+/// Reset only: no account has the phone (404 `account_not_found`), and
+/// nothing was sent. 10.2 shows [error] with a "Create account" button.
+class OtpAccountNotFound extends OtpSendOutcome {
+  const OtpAccountNotFound(this.error);
+
+  final ApiException error;
+}
+
 /// "Edit" was tapped: back to the form to change the number.
 class OtpEditPhone extends OtpSendOutcome {
   const OtpEditPhone();
@@ -246,6 +254,11 @@ class OtpSendController extends Notifier<OtpSendState> {
           e.errorCode == AuthErrorCode.phoneTaken) {
         if (ref.mounted) state = OtpSendState(channel: channel);
         return OtpPhoneTaken(e);
+      }
+      if (request.purpose == OtpPurpose.reset &&
+          e.errorCode == AuthErrorCode.accountNotFound) {
+        if (ref.mounted) state = OtpSendState(channel: channel);
+        return OtpAccountNotFound(e);
       }
       if (ref.mounted) {
         state = OtpSendState(

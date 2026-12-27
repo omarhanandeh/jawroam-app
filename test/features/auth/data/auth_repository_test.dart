@@ -9,6 +9,7 @@ import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/network/interceptors/session_expiry_interceptor.dart';
 import 'package:jawroam_app/features/auth/data/auth_repository.dart';
+import 'package:jawroam_app/features/auth/domain/auth_result.dart';
 import 'package:jawroam_app/features/auth/domain/otp.dart';
 import 'package:jawroam_app/features/auth/domain/registration.dart';
 
@@ -343,6 +344,28 @@ void main() {
           _apiError('account_suspended', status: 403),
         );
       });
+    });
+
+    test('790000007 has no account until it signs up', () async {
+      Future<Object?> reset() => repo.sendOtp(
+        phone: '790000007',
+        purpose: OtpPurpose.reset,
+        channel: OtpChannel.sms,
+      );
+      Future<AuthResult> login() =>
+          repo.login(phone: '0790000007', password: 'secret123');
+
+      await expectLater(login(), _apiError('account_not_found', status: 404));
+      await expectLater(reset(), _apiError('account_not_found', status: 404));
+
+      await repo.verifyOtp(
+        phone: '+962790000007',
+        code: '123456',
+        purpose: OtpPurpose.register,
+        draft: _draft,
+      );
+      expect((await login()).user.phone, '+962790000007');
+      expect(await reset(), isA<OtpSendResult>());
     });
 
     group('resetPassword', () {

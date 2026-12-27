@@ -9,6 +9,7 @@ import 'package:jawroam_app/core/widgets/app_button.dart';
 import 'package:jawroam_app/core/widgets/whatsapp_support_card.dart';
 import 'package:jawroam_app/features/auth/presentation/login_controller.dart';
 import 'package:jawroam_app/features/auth/presentation/login_page.dart';
+import 'package:jawroam_app/features/auth/presentation/register_page.dart';
 import 'package:jawroam_app/features/legal/presentation/legal_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -148,6 +149,33 @@ void main() {
     expect(find.text('رقم الهاتف أو كلمة السر غلط'), findsNothing);
   });
 
+  testWidgets('account_not_found: "Create account" opens sign-up with the '
+      'phone, and editing the phone clears it', (tester) async {
+    final (app, store) = await open(tester);
+    await logIn(tester, phone: '790000007');
+    const message = 'ما لقينا حساب بهالرقم. تأكد من الرقم أو اعمل حساب جديد.';
+    final create = find.widgetWithText(AppButton, 'أنشئ حساب');
+    expect(find.text(message), findsOneWidget);
+    expect(store.saved, isNull);
+
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterPage), findsOneWidget);
+    // The phone travels outside the location.
+    expect(app.router.state.uri.toString(), '/auth/register?from=%2Fesims');
+    expect(find.text('79 000 0007'), findsOneWidget);
+
+    // Back: login as it was.
+    await tester.tap(find.byTooltip('رجوع'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text(message), findsOneWidget);
+    await tester.enterText(_phone, '791234567');
+    await tester.pump();
+    expect(find.text(message), findsNothing);
+    expect(create, findsNothing);
+  });
+
   testWidgets('too_many_attempts shows the minutes left', (tester) async {
     final (_, store) = await open(tester);
     await logIn(tester, password: 'locked-pass');
@@ -271,6 +299,12 @@ void main() {
           const ApiException(errorCode: 'account_suspended', message: 'm'),
         ),
         const LoginSuspended('m'),
+      );
+      expect(
+        LoginController.errorFor(
+          const ApiException(errorCode: 'account_not_found', message: 'm'),
+        ),
+        const LoginAccountNotFound('m'),
       );
       expect(
         LoginController.errorFor(const ApiException(errorCode: 'server_error')),

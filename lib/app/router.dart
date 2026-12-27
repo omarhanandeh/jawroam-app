@@ -450,6 +450,11 @@ String? _orderIdRedirect(BuildContext context, GoRouterState state) =>
     ? AppRoutes.store
     : null;
 
+/// The phone (E.164) one auth screen fills in on the next. It's passed as
+/// `extra`, not in the location, which ends up in `from` and in logs.
+String? _phoneExtra(GoRouterState state) =>
+    state.extra is String ? state.extra! as String : null;
+
 GoRoute _page(
   String path,
   String screen, {
@@ -625,12 +630,14 @@ List<RouteBase> appRoutes({bool includeDev = kDebugMode}) => [
   ),
   GoRoute(
     path: AppRoutes.login,
-    builder: (context, state) => LoginPage.fromUri(state.uri),
+    builder: (context, state) =>
+        LoginPage.fromUri(state.uri, phone: _phoneExtra(state)),
   ),
   GoRoute(
     path: AppRoutes.authRegister,
     builder: (context, state) => RegisterPage.fromUri(
       state.uri,
+      phone: _phoneExtra(state),
       onChecked: (context, draft) => openSignUpOtpSheet(
         context,
         draft,

@@ -30,6 +30,7 @@ import '../../../core/widgets/phone_field.dart';
 import '../../../core/widgets/whatsapp_support_card.dart';
 import '../../../l10n/app_localizations.dart';
 import 'login_controller.dart';
+import 'register_page.dart';
 import 'widgets/auth_widgets.dart';
 
 /// The login route, `/auth/login?from=&reason=`.
@@ -38,10 +39,11 @@ import 'widgets/auth_widgets.dart';
 /// user from `/auth/*` to it (or the Store). [reason] is set when the server
 /// ended the session (`sessionExpired` or `suspended`), and shows why.
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key, this.from, this.reason});
+  const LoginPage({super.key, this.from, this.reason, this.phone});
 
-  /// Builds the page from the route's query.
-  factory LoginPage.fromUri(Uri uri) => LoginPage(
+  /// Builds the page from the route's query, and the [phone] passed with it.
+  factory LoginPage.fromUri(Uri uri, {String? phone}) => LoginPage(
+    phone: phone,
     from: AppRoutes.safeFrom(uri.queryParameters['from']),
     reason: switch (uri.queryParameters['reason']) {
       'sessionExpired' => SignedOutReason.sessionExpired,
@@ -52,6 +54,10 @@ class LoginPage extends ConsumerStatefulWidget {
 
   final String? from;
   final SignedOutReason? reason;
+
+  /// Fills in the phone field (E.164): sign-up's "Log in" button, when the
+  /// number already has an account.
+  final String? phone;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -65,6 +71,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   void initState() {
     super.initState();
+    _phone.text = JordanPhone.format(widget.phone ?? '');
     _phone.addListener(_changed);
     _password.addListener(_changed);
   }
@@ -139,8 +146,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
 
-  String _withFrom(String path) =>
-      Uri(path: path, queryParameters: {'from': ?widget.from}).toString();
+  /// Opens sign-up or forgot password over login, with sign-up's [phone]
+  /// filled in. Sign-up's "Log in" button comes back with its phone.
+  Future<void> _open(String path, {String? phone}) async {
+    final back = await context.push<BackToLogin>(
+      Uri(path: path, queryParameters: {'from': ?widget.from}).toString(),
+      extra: phone,
+    );
+    if (!mounted || back?.phone == null) return;
+    // Also when the number is the one already typed.
+    ref.read(loginControllerProvider.notifier).clearError();
+    _phone.text = JordanPhone.format(back!.phone!);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,8 +244,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             alignment: AlignmentDirectional.centerEnd,
                             child: AuthLink(
                               label: t.loginForgotPassword,
-                              onTap: () =>
-                                  context.push(_withFrom(AppRoutes.authForgot)),
+                              onTap: () => _open(AppRoutes.authForgot),
                             ),
                           ),
                           AppButton.primary(
@@ -240,8 +256,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             onPressed: _submit,
                           ),
                           _SignUpLine(
-                            onTap: () =>
-                                context.push(_withFrom(AppRoutes.authRegister)),
+                            onTap: () => _open(AppRoutes.authRegister),
                           ),
                         ],
                       ),
@@ -266,6 +281,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     switch (error) {
       case LoginSuspended(:final message):
         return [_suspended(message ?? t.loginSuspendedFallback)];
+      case LoginAccountNotFound(:final message):
+        return [
+          AuthNotice.error(
+            message ?? t.accountNotFoundFallback,
+            actionLabel: t.accountNotFoundCreate,
+            onAction: () => _open(
+              AppRoutes.authRegister,
+              phone: JordanPhone.toE164(_phone.text),
+            ),
+          ),
+        ];
       case LoginLocked(:final minutes):
         return [AuthNotice.warning(t.loginLocked(minutes))];
       case LoginFailed(:final exception)

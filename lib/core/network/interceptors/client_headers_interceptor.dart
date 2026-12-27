@@ -33,12 +33,13 @@ class ClientInfo {
       'ClientInfo($platform, $appVersion, ${deviceModel ?? '-'})';
 }
 
-/// Adds `Accept`, `Accept-Language`, `X-Platform`, `X-App-Version` and
-/// `X-Device-Model` to every request.
+/// Adds `Accept`, `Accept-Language`, `X-Platform`, `X-App-Version`,
+/// `X-Device-Model` and `X-Device-Id` to every request.
 class ClientHeadersInterceptor extends Interceptor {
   ClientHeadersInterceptor({
     required this.clientInfo,
     required this.languageCode,
+    this.deviceId,
   });
 
   final ClientInfo clientInfo;
@@ -47,8 +48,15 @@ class ClientHeadersInterceptor extends Interceptor {
   /// language switch applies to the next call.
   final String Function() languageCode;
 
+  /// The install's random id (`DeviceIdStore.read`). It must not throw; the
+  /// header is left out when it gives `null`.
+  final Future<String?> Function()? deviceId;
+
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     final headers = options.headers;
     headers['Accept'] = 'application/json';
     headers['Accept-Language'] = languageCode();
@@ -59,6 +67,12 @@ class ClientHeadersInterceptor extends Interceptor {
       headers['X-Device-Model'] = model;
     } else {
       headers.remove('X-Device-Model');
+    }
+    final id = await deviceId?.call();
+    if (id != null) {
+      headers['X-Device-Id'] = id;
+    } else {
+      headers.remove('X-Device-Id');
     }
     handler.next(options);
   }

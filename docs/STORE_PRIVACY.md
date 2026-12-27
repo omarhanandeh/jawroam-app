@@ -1,6 +1,6 @@
 # Store privacy declarations
 
-What to enter in the Google Play **Data safety** form and in App Store Connect **App Privacy**, for the data the app's SDKs collect. This page covers crash reporting (Firebase Crashlytics, added 2026-12-22). The account data (name, phone, email, orders) and push tokens are declared separately and are not repeated here.
+What to enter in the Google Play **Data safety** form and in App Store Connect **App Privacy**, for crash reporting (Firebase Crashlytics, added 2026-12-22) and the app's own device id (`X-Device-Id`, added 2026-12-27). The account data (name, phone, email, orders) and push tokens are declared separately and are not repeated here.
 
 Firebase's own guidance, which says the developer chooses the store categories: <https://firebase.google.com/docs/android/play-data-disclosure> and <https://firebase.google.com/docs/ios/app-store-data-collection>.
 
@@ -19,6 +19,14 @@ Only real-API builds send anything. Mock builds and tests never start Crashlytic
 
 No Google Analytics, so there are no Analytics breadcrumbs or advertising ids.
 
+## The app's device id
+
+Real-API builds send an `X-Device-Id` header with every API request, signed in or not (API.md §1.1).
+
+- **What it is:** a random UUID v4 the app makes itself, once per install, and keeps in the phone's secure storage (`lib/core/storage/device_id.dart`). It isn't read from the phone: not a hardware id, not the advertising id (GAID / IDFA), and not the Crashlytics installation UUID. A reinstall makes a new one.
+- **What it's for:** security and fraud prevention only. The server uses it as the key of its per-device limits on sign-up, login and codes (API.md §1.8). It isn't used for advertising, analytics or tracking, and isn't linked to any advertising id.
+- **Where it goes:** only to our own server, which never stores it in the database or logs it. The limits' counters last up to a day.
+
 ## Google Play: Data safety
 
 Add, or confirm, these data types:
@@ -27,11 +35,12 @@ Add, or confirm, these data types:
 |---|---|---|---|---|---|
 | App info and performance → **Crash logs** | Yes | No | No | Required | App functionality, Analytics |
 | App info and performance → **Diagnostics** | Yes | No | No | Required | App functionality, Analytics |
-| Device or other IDs → **Device or other IDs** (Crashlytics installation UUID) | Yes | No | No | Required | App functionality, Analytics |
+| Device or other IDs → **Device or other IDs** (the app's random device id and the Crashlytics installation UUID) | Yes | No | No | Required | **Fraud prevention, security, and compliance** (device id); App functionality, Analytics (Crashlytics) |
 | Personal info → **User IDs** (internal user id on crash reports) | Yes: already declared for account management; add the purpose | No | No | Required | Add *Analytics* if it isn't listed |
 
-- **Shared: No.** Google processes the data as Firebase's service provider on our behalf, which Play does not count as sharing.
-- **Encrypted in transit: Yes.** Firebase sends over HTTPS.
+- **Device or other IDs** is one answer for both ids: tick all three purposes, and leave *Advertising or marketing* and *Personalization* unticked. Not ephemeral, because the server's counters outlive the request.
+- **Shared: No.** The device id goes only to our server. For the crash data, Google processes the data as Firebase's service provider on our behalf, which Play does not count as sharing.
+- **Encrypted in transit: Yes.** Firebase and the API both use HTTPS.
 - **Deletion request:** covered by the existing account-deletion flow. Crashlytics keeps crash data for 90 days.
 - Play's form has no "linked to identity" question. It asks what is collected and why, and the rows above cover that.
 
@@ -43,6 +52,9 @@ Add, or confirm, these data types:
 | Diagnostics → **Performance Data** | Yes | No | App Functionality, Analytics |
 | Diagnostics → **Other Diagnostic Data** | Yes | No | App Functionality, Analytics |
 | Identifiers → **User ID** | Yes (already declared for the account) | No | add App Functionality / Analytics |
+| Identifiers → **Device ID** (the app's random device id) | No | No | App Functionality (Apple counts fraud prevention and security under it) |
+
+**Why the device id is "not linked":** the server only counts requests with it, for up to a day, and never stores it with the account.
 
 **Why "linked":** Apple counts data as linked to the user when it's tied to their account, and setting the Crashlytics user identifier to the internal user id does exactly that. To declare crash data as **Not Linked to You**, remove the `setUserId` call (`lib/core/diagnostics/crash_context.dart`). Crash reports then carry only the installation UUID. Choose one and keep the label in step with the code.
 

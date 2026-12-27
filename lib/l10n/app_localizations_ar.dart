@@ -769,8 +769,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerLoginLink => 'سجّل دخولك';
 
   @override
-  String get registerPhoneTaken =>
-      'هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.';
+  String get registerPhoneTaken => 'عندك حساب بهالرقم';
+
+  @override
+  String get registerPhoneTakenLogin => 'سجّل دخول';
+
+  @override
+  String get accountNotFoundCreate => 'أنشئ حساب';
+
+  @override
+  String get accountNotFoundFallback => 'ما لقينا حساب بهالرقم';
 
   @override
   String get registerEmailTaken => 'هالإيميل مستخدم بحساب ثاني';

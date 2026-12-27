@@ -36,6 +36,7 @@ The backend doesn't exist yet. Every repository follows the same pattern:
 **Triggering errors in the mock:** the mock implementations return the error fixtures for specific test inputs, so every error state can be reached without rebuilding the app. The full list goes in `assets/mock_api/README.md` (T-0.9). For example:
 - Password `wrong-pass` → `invalid_credentials`.
 - Phone `790000000` → `phone_taken` (on register, `otp/send` and `otp/verify`).
+- Phone `790000007` → `account_not_found` (on login and on `otp/send` with `purpose=reset`), until it signs up.
 - OTP code `000000` → `otp_invalid`.
 - Coupon code `SAVE10` → applies; `PKGBETTER` → `coupon_package_offer_better`; `BADCODE` → `coupon_invalid` (and one code per other coupon reason, listed in the README).
 - Phone `790000009` → `account_suspended` (on login, and on any 🔒 call once signed in).

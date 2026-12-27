@@ -9,6 +9,7 @@ import '../config/update_required_provider.dart';
 import '../diagnostics/crash_reporter.dart';
 import '../locale/locale_provider.dart';
 import '../session/session_provider.dart';
+import '../storage/device_id.dart';
 import 'interceptors/api_error_interceptor.dart';
 import 'interceptors/auth_token_interceptor.dart';
 import 'interceptors/client_headers_interceptor.dart';
@@ -31,7 +32,7 @@ export 'interceptors/session_expiry_interceptor.dart'
 /// request. Interceptors run in this order:
 ///
 /// 1. [ClientHeadersInterceptor]: `Accept`, `Accept-Language`, `X-Platform`,
-///    `X-App-Version`, `X-Device-Model`.
+///    `X-App-Version`, `X-Device-Model`, `X-Device-Id` (from [deviceId]).
 /// 2. [AuthTokenInterceptor]: `Authorization: Bearer <token>`.
 /// 3. [ApiErrorInterceptor]: every error becomes an `ApiException`.
 /// 4. [SessionExpiryInterceptor]: 401 `unauthenticated` / 403
@@ -51,6 +52,7 @@ Dio createApiDio({
   required String? Function() token,
   required OnSignedOut onSignedOut,
   required void Function() onUpdateRequired,
+  Future<String?> Function()? deviceId,
   void Function(ApiServerFailure failure, StackTrace stack)? onServerError,
   void Function(DateTime serverNow)? onServerTime,
   bool log = false,
@@ -70,6 +72,7 @@ Dio createApiDio({
     ClientHeadersInterceptor(
       clientInfo: clientInfo,
       languageCode: languageCode,
+      deviceId: deviceId,
     ),
     AuthTokenInterceptor(token: token),
     if (onServerTime != null)
@@ -128,6 +131,7 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = createApiDio(
     baseUrl: baseUrl,
     clientInfo: ref.watch(clientInfoProvider),
+    deviceId: ref.watch(deviceIdStoreProvider).read,
     languageCode: () => ref.read(apiLanguageCodeProvider),
     token: () => ref.read(apiTokenProvider),
     onSignedOut: (reason, message) =>

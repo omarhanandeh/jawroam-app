@@ -1005,9 +1005,21 @@
   "@registerLoginLink": {
     "description": "Link back to login (10) on sign-up."
   },
-  "registerPhoneTaken": "هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.",
+  "registerPhoneTaken": "عندك حساب بهالرقم",
   "@registerPhoneTaken": {
-    "description": "409 phone_taken under the phone field (API.md §4.1, §4.3)."
+    "description": "409 phone_taken under the phone field (API.md §4.1, §4.3), above registerPhoneTakenLogin."
+  },
+  "registerPhoneTakenLogin": "سجّل دخول",
+  "@registerPhoneTakenLogin": {
+    "description": "Button under registerPhoneTaken: opens login (10) with the phone filled in."
+  },
+  "accountNotFoundCreate": "أنشئ حساب",
+  "@accountNotFoundCreate": {
+    "description": "Button under the server's account_not_found message on login (10) and forgot password (10.2): opens sign-up with the phone filled in."
+  },
+  "accountNotFoundFallback": "ما لقينا حساب بهالرقم",
+  "@accountNotFoundFallback": {
+    "description": "404 account_not_found when the server sent no message."
   },
   "registerEmailTaken": "هالإيميل مستخدم بحساب ثاني",
   "@registerEmailTaken": {

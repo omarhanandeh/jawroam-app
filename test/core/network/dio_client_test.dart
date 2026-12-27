@@ -3,11 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jawroam_app/core/config/app_config.dart';
 import 'package:jawroam_app/core/network/api_exception.dart';
 import 'package:jawroam_app/core/network/dio_provider.dart';
 import 'package:jawroam_app/core/network/interceptors/logging_interceptor.dart';
+import 'package:jawroam_app/core/storage/device_id.dart';
 
 /// Answers every request with the next queued reply and records the request.
 class FakeAdapter implements HttpClientAdapter {
@@ -153,6 +155,37 @@ void main() {
       final headers = adapter.requests.single.headers;
       expect(headers['X-Platform'], 'android');
       expect(headers.containsKey('X-Device-Model'), isFalse);
+    });
+
+    test('X-Device-Id on every request, left out when unknown', () async {
+      String? id = 'b4f0c1de-0000-4000-8000-000000000001';
+      final withId = createApiDio(
+        baseUrl: 'https://api.test',
+        clientInfo: testClient,
+        languageCode: () => 'ar',
+        token: () => null,
+        onSignedOut: (_, _) {},
+        onUpdateRequired: () {},
+        deviceId: () async => id,
+        adapter: adapter,
+      );
+      for (var i = 0; i < 3; i++) {
+        adapter.reply(200, {'status': true, 'data': {}});
+      }
+      await withId.get<Object?>('/home');
+      await withId.post<Object?>('/auth/login');
+      id = null;
+      await withId.get<Object?>('/home');
+
+      expect(
+        [for (final r in adapter.requests) r.headers['X-Device-Id']],
+        [
+          'b4f0c1de-0000-4000-8000-000000000001',
+          'b4f0c1de-0000-4000-8000-000000000001',
+          null,
+        ],
+      );
+      expect(adapter.requests.last.headers.containsKey('X-Device-Id'), isFalse);
     });
 
     test('Bearer token when there is one', () async {
@@ -326,6 +359,7 @@ void main() {
 
   group('dioProvider', () {
     test('builds from the providers', () async {
+      FlutterSecureStorage.setMockInitialValues({});
       final container = ProviderContainer(
         overrides: [
           appConfigProvider.overrideWithValue(
@@ -353,6 +387,10 @@ void main() {
       expect(request.uri.toString(), 'https://api.test/api/v1/mobile/auth/me');
       expect(request.headers['Accept-Language'], 'en');
       expect(request.headers['Authorization'], 'Bearer 7|x');
+      expect(
+        request.headers['X-Device-Id'],
+        allOf(isNotNull, await container.read(deviceIdStoreProvider).read()),
+      );
       expect(signedOut, [(SignedOutReason.sessionExpired, 'Error')]);
     });
 

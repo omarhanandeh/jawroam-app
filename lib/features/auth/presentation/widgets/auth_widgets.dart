@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// The white card: radius 12, 20px padding, a 1px border and a soft
@@ -142,19 +143,38 @@ class AuthLink extends StatelessWidget {
   }
 }
 
-/// A notice at the top of the card: an icon and text on a tinted surface.
+/// A notice at the top of the card: an icon and text on a tinted surface,
+/// and under the text a compact button when there's an [onAction].
 class AuthNotice extends StatelessWidget {
-  const AuthNotice._(this.text, this.kind, {super.key});
+  const AuthNotice._(
+    this.text,
+    this.kind, {
+    super.key,
+    this.actionLabel,
+    this.onAction,
+  });
 
   const AuthNotice.info(String text, {Key? key})
     : this._(text, AuthNoticeKind.info, key: key);
   const AuthNotice.warning(String text, {Key? key})
     : this._(text, AuthNoticeKind.warning, key: key);
-  const AuthNotice.error(String text, {Key? key})
-    : this._(text, AuthNoticeKind.error, key: key);
+  const AuthNotice.error(
+    String text, {
+    Key? key,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) : this._(
+         text,
+         AuthNoticeKind.error,
+         key: key,
+         actionLabel: actionLabel,
+         onAction: onAction,
+       );
 
   final String text;
   final AuthNoticeKind kind;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -172,29 +192,46 @@ class AuthNotice extends StatelessWidget {
         Symbols.error,
       ),
     };
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: surface, borderRadius: AppRadius.rLg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 20, color: color),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                style: AppTextStyles.bodyMd.copyWith(
-                  color: kind == AuthNoticeKind.error
-                      ? colors.textPrimary
-                      : color,
-                  fontWeight: FontWeight.w500,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: surface, borderRadius: AppRadius.rLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: AppTextStyles.bodyMd.copyWith(
+                      color: kind == AuthNoticeKind.error
+                          ? colors.textPrimary
+                          : color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
+              ],
+            ),
+          ),
+          if (onAction != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            // Its own node, so it isn't read as part of the message.
+            Semantics(
+              container: true,
+              child: AppButton.secondaryCompact(
+                label: actionLabel!,
+                expand: true,
+                onPressed: onAction,
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

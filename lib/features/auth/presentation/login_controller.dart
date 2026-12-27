@@ -26,6 +26,22 @@ class LoginInvalidCredentials extends LoginError {
   int get hashCode => 1;
 }
 
+/// 404 `account_not_found`: the server's [message] with a "Create account"
+/// button. Over the server's limits it's `invalid_credentials` instead.
+class LoginAccountNotFound extends LoginError {
+  const LoginAccountNotFound(this.message);
+
+  /// `null` when the server sent none; the page shows its own text.
+  final String? message;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LoginAccountNotFound && other.message == message;
+
+  @override
+  int get hashCode => message.hashCode;
+}
+
 /// 429 `too_many_attempts`: locked for [minutes] (from `data.retry_after`).
 class LoginLocked extends LoginError {
   const LoginLocked(this.minutes);
@@ -148,6 +164,7 @@ class LoginController extends Notifier<LoginState> {
   /// The page's error for [e].
   static LoginError errorFor(ApiException e) => switch (e.errorCode) {
     AuthErrorCode.invalidCredentials => const LoginInvalidCredentials(),
+    AuthErrorCode.accountNotFound => LoginAccountNotFound(e.message),
     AuthErrorCode.tooManyAttempts => LoginLocked(
       LoginLocked.minutesFor(e.retryAfter),
     ),

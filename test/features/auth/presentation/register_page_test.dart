@@ -295,20 +295,65 @@ void main() {
     await open(tester);
     await fill(tester, phone: '790000000');
     await submit(tester);
-    expect(
-      find.text('هالرقم مسجّل عندنا. سجّل دخولك أو استرجع كلمة السر.'),
-      findsOneWidget,
-    );
+    expect(find.text('عندك حساب بهالرقم'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'سجّل دخول'), findsOneWidget);
 
     // Editing the phone clears it.
     await tester.enterText(_phone, '791234567');
     await tester.pump();
-    expect(find.textContaining('هالرقم مسجّل'), findsNothing);
+    expect(find.text('عندك حساب بهالرقم'), findsNothing);
+    expect(find.widgetWithText(AppButton, 'سجّل دخول'), findsNothing);
 
     await tester.enterText(_email, 'taken@example.com');
     await tester.pump();
     await submit(tester);
     expect(find.text('هالإيميل مستخدم بحساب ثاني'), findsOneWidget);
+  });
+
+  testWidgets('phone_taken scrolls to the phone and its button', (
+    tester,
+  ) async {
+    await open(tester);
+    await fill(tester, phone: '790000000');
+    await submit(tester);
+    // On screen without scrolling to it.
+    final login = find.widgetWithText(AppButton, 'سجّل دخول').hitTestable();
+    expect(login, findsOneWidget);
+    expect(find.text('عندك حساب بهالرقم').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('from login’s own link, "Log in" fills in login’s phone', (
+    tester,
+  ) async {
+    useGoldenPhone(tester);
+    final app = await pumpTestApp(tester, store: MemorySessionStore());
+    await app.go('/auth/login?from=%2Fesims');
+    await tester.enterText(_field(0), '791111111');
+    await tester.ensureVisible(find.text('أنشئ حساب جديد'));
+    await tester.tap(find.text('أنشئ حساب جديد'));
+    await tester.pumpAndSettle();
+    await fill(tester, phone: '790000000');
+    await submit(tester);
+    await tester.tap(find.widgetWithText(AppButton, 'سجّل دخول'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterPage), findsNothing);
+    expect(find.text('79 000 0000'), findsOneWidget);
+    expect(app.location, '/auth/login?from=%2Fesims');
+  });
+
+  testWidgets('opened directly, "Log in" opens login with the phone', (
+    tester,
+  ) async {
+    useGoldenPhone(tester);
+    final app = await pumpTestApp(tester);
+    await app.go('/auth/register?from=%2Fesims');
+    await fill(tester, phone: '790000000');
+    await submit(tester);
+    await tester.tap(find.widgetWithText(AppButton, 'سجّل دخول'));
+    await tester.pumpAndSettle();
+    expect(app.location, '/auth/login?from=%2Fesims');
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('79 000 0000'), findsOneWidget);
   });
 
   testWidgets('422 errors show on their fields', (tester) async {

@@ -132,6 +132,7 @@ class MockAuthRepository implements AuthRepository {
   static const String sendFailsPhone = '790000003';
   static const String noWhatsappPhone = '790000004';
   static const String badResetPhone = '790000005';
+  static const String unknownPhone = '790000007';
   static const String suspendedPhone = '790000009';
   static const String takenEmail = 'taken@example.com';
   static const String rateLimitEmail = 'ratelimit@example.com';
@@ -156,6 +157,10 @@ class MockAuthRepository implements AuthRepository {
 
   bool _isTaken(String local) =>
       local == takenPhone || _accounts.containsKey(local);
+
+  /// [unknownPhone] has no account until it signs up; any other phone does.
+  bool _isUnknown(String local) =>
+      local == unknownPhone && !_accounts.containsKey(local);
 
   Future<Never> _validation(String field, String message) async {
     await MockDelay.wait();
@@ -225,6 +230,9 @@ class MockAuthRepository implements AuthRepository {
     }
     if (purpose == OtpPurpose.register && _isTaken(local)) {
       return _fixtures.fail(AuthErrorCode.phoneTaken);
+    }
+    if (purpose == OtpPurpose.reset && _isUnknown(local)) {
+      return _fixtures.fail(AuthErrorCode.accountNotFound);
     }
 
     var sends = _sends[local];
@@ -329,6 +337,9 @@ class MockAuthRepository implements AuthRepository {
     required String password,
   }) async {
     final local = localDigits(phone);
+    if (_isUnknown(local)) {
+      return _fixtures.fail(AuthErrorCode.accountNotFound);
+    }
     if (password == wrongPassword) {
       return _fixtures.fail(AuthErrorCode.invalidCredentials);
     }

@@ -417,6 +417,35 @@ void main() {
     });
   });
 
+  test(
+    'account_not_found: an outcome for reset, a failure for sign-up',
+    () async {
+      for (final purpose in OtpPurpose.values) {
+        final container = ProviderContainer(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(
+              _SendFake([_error(AuthErrorCode.accountNotFound, status: 404)]),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final provider = otpSendControllerProvider(
+          OtpSendRequest(
+            phone: '+962791234567',
+            purpose: purpose,
+            offerWhatsapp: true,
+          ),
+        );
+        container.listen(provider, (_, _) {});
+        final outcome = await container.read(provider.notifier).send();
+        final reset = purpose == OtpPurpose.reset;
+        expect(outcome, reset ? isA<OtpAccountNotFound>() : isA<OtpNotSent>());
+        expect(container.read(provider).failure, reset ? isNull : isNotNull);
+        expect(container.read(otpChallengeProvider), isNull);
+      }
+    },
+  );
+
   group('sign-up flow (mock API)', () {
     Future<TestApp> submitForm(WidgetTester tester, String phone) async {
       useGoldenPhone(tester);

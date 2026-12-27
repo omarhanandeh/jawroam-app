@@ -120,6 +120,7 @@ void main() {
       for (final code in [
         AuthErrorCode.phoneTaken,
         AuthErrorCode.emailTaken,
+        AuthErrorCode.accountNotFound,
         AuthErrorCode.invalidCredentials,
         AuthErrorCode.tooManyAttempts,
         AuthErrorCode.invalidResetToken,
