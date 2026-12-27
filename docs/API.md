@@ -419,7 +419,7 @@ A Roamify eSIM that the provider revoked or deleted (`REVOKED` / `DELETED`) isn'
 
 | Field | Source |
 |---|---|
-| `payment_ref` | `orders.payment_ref`, 6 digits. The customer writes it in the transfer note. |
+| `payment_ref` | **Not for display** (2026-12-27). `orders.payment_ref`, 6 digits: the admin's own reference for the order. It stays in the response for compatibility only. Don't show it to the customer or ask them to write it in the transfer note: it confused customers, and the website no longer shows it. The website's own `POST /customer/checkout/cliq` and `GET /customer/orders/{id}` keep the field under the same rule. |
 | `alias` | `Setting::getValue('contact.cliq_number')` (`CliqCheckoutService::alias()`). This is where the customer sends the money. |
 | `amount` | The same as `price`, so `null` when `price` is `null`. |
 | `status` | `customer_status`: `pending`, `approved` or `rejected`. |
@@ -1516,7 +1516,7 @@ These aren't part of this contract. Each one needs its own design later; PLAN §
 | 01.1 All destinations | `GET /destinations?type=&search=` |
 | 02 / 03 Packages, covered-countries sheet | `GET /destinations/{slug}` |
 | 04 Checkout, 04a, promo-code row | `GET /checkout/options` (with `coupon_code` once a code is applied) |
-| 04b CliQ | `POST /orders` (with `coupon_code` when applied), which returns `order.cliq` (alias, amount and reference) |
+| 04b CliQ | `POST /orders` (with `coupon_code` when applied), which returns `order.cliq` (alias and amount; `payment_ref` is not for display, §2.4) |
 | 06a Success | `GET /esims/{id}` (polling while `ready` and `install.available = false`) |
 | 06 Pending → 06a Success | `GET /esims/{id}` (polling) |
 | 09 Device check | `GET /devices` (list, chips; kept on the phone, revalidated with `If-None-Match`) and `GET /devices/check` (the "your phone" card). The app no longer opens `links.devices_url`. |
