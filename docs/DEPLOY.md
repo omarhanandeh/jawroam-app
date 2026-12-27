@@ -110,12 +110,19 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
    - `2026_12_25_000001_give_as_21_its_own_slug`: a data migration. The location `AS-21` "Asia (20+ areas)" shared the slug `asia-20-areas` with `AS-20`; its `slug` and `slug_ar` become `asia-20-plus-areas`. `AS-20` keeps `asia-20-areas`. It changes only values that are still `asia-20-areas`, so a slug set in the admin before the deploy is kept. If another location already uses `asia-20-plus-areas`, it stops with an error naming that location and writes nothing: change that location's slug, then run `migrate` again.
    - `2026_12_25_000002_create_order_idempotency_keys_table`: the `Idempotency-Key` values of `POST /orders` (API.md §7, M9). Small and new. The new code reads it on every app order that sends a key, so don't skip it.
 
+   **The optional email needs no migration** (sign-up and profile in the app, API.md §4.1, §5.1). `users.email` has been nullable since `2026_09_07_000001_add_b2c_customer_fields_to_users_table` and `orders.customer_email` since `2026_05_06_100003_alter_orders_table`, both older than this release. Check that both columns say `YES` (read only):
+   ```sql
+   select table_name, column_name, is_nullable from information_schema.columns
+   where table_schema = database() and (table_name, column_name) in (('users', 'email'), ('orders', 'customer_email'));
+   ```
+   If either says `NO`, stop: the database doesn't match its migrations, and sign-ups or orders without an email would fail.
+
    Run `php artisan migrate:status` again and confirm all ten show as run, and that nothing else is pending.
 
    Then run `php artisan locations:duplicate-slugs` (it only reads). It should print `No duplicate slugs.` If it lists others, give one location of each pair its own slug in the admin (Locations → Edit → Page slug, both languages) once the frontend is built (step 9). From this release `sync:locations` (daily 05:00) keeps the slugs that are set.
 7. [ ] **Caches:** `php artisan config:cache`, then `php artisan route:cache`.
 8. [ ] **Queue and scheduler:** `php artisan queue:restart`, then check the Supervisor workers are running again (`supervisorctl status`). OTP SMS and WhatsApp messages, provider provisioning after approval and push notifications are queued jobs; push uses the existing `default` queue, so no new worker is needed. Run `php artisan schedule:list` and check that these are listed: `push:payment-reminders` (every 5 minutes), and three `model:prune` lines, `PushDelivery` (daily 04:15), `MobileNotification` (the inbox, daily 04:30) and `DeviceCheckMiss` (unmatched device codes not seen for 90 days, daily 04:45). The reminder does nothing while push and the inbox are both off.
-9. [ ] **Frontend.** The Next.js app changes in this release too: embed mode for the app's web views (`?embed=1` on `/{ar,en}/terms`, `/privacy` and `/devices`: the page content only, no header, footer, WhatsApp button or tracking), the model codes in the admin's Supported devices page, and the page slug fields in the admin's location form. `/app-config` already sends the app to those `?embed=1` pages on `jawroam.com`, so without this step the app's web views show the whole website. From the `frontend` folder of the same release commit, the way the site is normally built and restarted:
+9. [ ] **Frontend.** The Next.js app changes in this release too: embed mode for the app's web views (`?embed=1` on `/{ar,en}/terms`, `/privacy` and `/devices`: the page content only, no header, footer, WhatsApp button or tracking), the model codes in the admin's Supported devices page, the page slug fields in the admin's location form, and editing a customer without an email in the admin's Users page. `/app-config` already sends the app to those `?embed=1` pages on `jawroam.com`, so without this step the app's web views show the whole website. From the `frontend` folder of the same release commit, the way the site is normally built and restarted:
    ```bash
    npm ci
    npm run build

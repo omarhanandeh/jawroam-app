@@ -244,7 +244,7 @@ Comes from `users`.
 
 | Field | Source |
 |---|---|
-| `id`, `name`, `email`, `phone`, `locale`, `created_at` | The columns with the same names. `email` may be `null`, since the column is nullable on the base branch. |
+| `id`, `name`, `email`, `phone`, `locale`, `created_at` | The columns with the same names. `email` is `null` for a customer who has none: it's optional at sign-up (§4.1) and can be removed (§5.1). |
 | `initials` | Derived from `name`: the first letter of the **first and the last name part**, in upper case; one part gives one letter. Arabic `عبد` and the word after it form one part, and a leading `ال` is skipped when taking a part's letter. Diacritics and tatweel never become an initial. Examples: "Omar Ali Hanandeh" → "OH", "عبد الله محمد" → "عم", "عمر الحنانده" → "عح", "عبد الرحمن" → "ع", "Omar" → "O". |
 | `phone_verified` | `phone_verified_at !== null`. |
 
@@ -778,7 +778,7 @@ After a 200, the app keeps the form data **in memory**, opens the OTP sheet (10.
 | Field | Rules |
 |---|---|
 | `name` | Required, string, 2–100 characters. |
-| `email` | Required, email, max 255. Must not belong to another user. |
+| `email` | **Optional** (since 2026-12-27; it was required before). Email, max 255, trimmed and lower-cased. Must not belong to another user. Left out, `null` or blank all mean no email, stored as `null`. |
 | `phone` | Required, a valid mobile number. Must not belong to any user. |
 | `country_code` | Optional, ISO 3166-1 alpha-2. Default `JO`. |
 | `password` | Required, min 8, `confirmed`. |
@@ -786,6 +786,8 @@ After a 200, the app keeps the form data **in memory**, opens the OTP sheet (10.
 | `accept_terms` | Required, `accepted`. The design's single checkbox covers both Terms and Privacy. |
 
 The phone and email checks are the website's own, shared through `CustomerRegistrationService::availability()`. A phone linked to an agent or used by a non-customer account also gives `phone_taken`.
+
+**Without an email** everything else works the same: the customer signs in and resets the password by phone, orders are placed with `customer_email = null`, no order email is sent, and the eSIM is delivered in the app (§6.5) and on WhatsApp as usual.
 
 **200:**
 
@@ -873,12 +875,12 @@ Verify OTP (10.1.2). Both purposes use it. For `register` it's also sign-up step
 | `purpose` | Required. `in:register,reset`. |
 | `code` | Required, exactly 6 digits. |
 | `device_name` | Optional, max 100. Stored with the token. |
-| `name`, `email`, `password`, `password_confirmation`, `accept_terms` | **Required when `purpose = register`**, with the same rules as §4.1. Ignored for `reset`. The app sends the values it kept from 10.1. |
+| `name`, `email`, `password`, `password_confirmation`, `accept_terms` | For `purpose = register`, with the same rules as §4.1: all **required** except `email`, which is optional. Ignored for `reset`. The app sends the values it kept from 10.1. |
 
 **What happens for `purpose = register`, in order:**
 1. The registration fields are validated (422 `validation_failed`).
 2. The code is checked with `OtpService::verify()`. A wrong code is `otp_invalid` whether or not the email is registered, so without the code this endpoint says nothing about an email (changed 2026-12-24; the email used to be checked first).
-3. The email is checked (409 `email_taken`). The code stays usable: the app goes back to the email field, and the customer sends the same code again with another email. A right code takes no attempt.
+3. The email, if one was sent, is checked (409 `email_taken`). The code stays usable: the app goes back to the email field, and the customer sends the same code again with another email. A right code takes no attempt.
 4. The user is created through `CustomerRegistrationService::create()`, the same service the website uses:
    - From the request: `name`, `email`, `password` (hashed by the model cast), `phone`, `phone_normalized` and `country_code`.
    - `signup_country` (same as `country_code`), `signup_source = 'mobile'`, `role = 'customer'`, `status = 'active'`.
@@ -1012,8 +1014,8 @@ Edit account (11.2). The phone can't be changed here.
 | Field | Rules |
 |---|---|
 | `name` | Optional, string, 2–100 characters. |
-| `email` | Optional, email, max 255. Must not belong to any other user: the same check as sign-up (§4.1, `CustomerRegistrationService::availability()`). |
-| `current_password` | **Required when `email` changes**; ignored otherwise. |
+| `email` | Optional, email, max 255. Must not belong to any other user: the same check as sign-up (§4.1, `CustomerRegistrationService::availability()`). Left out, it stays as it is. `null` or blank **removes** it (since 2026-12-27; it was a 422 before). |
+| `current_password` | **Required when `email` changes**, which includes adding and removing it; ignored otherwise (a blank email for a customer who has none is no change). |
 
 **200:** `{ "user": { /* User */ } }`
 
@@ -1665,6 +1667,7 @@ To use this group before Group 4 exists, seed a verified test user.
 
 **Tests:** fake the SMS and WhatsApp jobs.
 - Register writes nothing. An existing phone gives `phone_taken`, an existing email gives `email_taken`.
+- Without an email (left out, `null` or blank), register and verify succeed and `users.email` is `null`, also when other accounts have none.
 - `otp/send` with `purpose=register` for a registered phone gives `phone_taken`.
 - Sending again within 60 seconds gives `otp_cooldown` (with `resend_cooldown` counting down), never a generic `too_many_requests`, and after 4 sends gives `otp_blocked` with `blocked_until`.
 - A wrong code returns `attempts_remaining`.
@@ -1684,7 +1687,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - The open-orders check for deletion **reuses `MobileOrderStatus::scopeTo()`** from Group 3; it doesn't define its own rules.
 
 **Tests:**
-- Changing the email requires `current_password`; changing only the name doesn't.
+- Changing, adding or removing the email requires `current_password`; changing only the name doesn't.
 - An email used by any other user, verified or not, gives `email_taken`.
 - A password change keeps the current token, revokes the others and clears `users.api_token`.
 - `password_unchanged` is returned when the new password equals the current one.
