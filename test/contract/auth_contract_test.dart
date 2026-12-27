@@ -67,6 +67,7 @@ final authContract = RepositoryContract<DioAuthRepository>(
       ),
       successes: const [SuccessCase('auth_otp_send.json')],
       errors: const {
+        'account_not_found',
         'otp_blocked',
         'otp_cooldown',
         'otp_send_failed',
@@ -131,6 +132,7 @@ final authContract = RepositoryContract<DioAuthRepository>(
       call: (repo, _) => repo.login(phone: _phone, password: 'secret-pass'),
       successes: const [SuccessCase('auth_login.json')],
       errors: const {
+        'account_not_found',
         'account_suspended',
         'invalid_credentials',
         'too_many_attempts',

@@ -1,0 +1,8 @@
+{
+  "http_status": 404,
+  "body": {
+    "status": false,
+    "message": "ما لقينا حساب بهالرقم. تأكد من الرقم أو اعمل حساب جديد.",
+    "error_code": "account_not_found"
+  }
+}

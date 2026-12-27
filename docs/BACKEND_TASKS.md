@@ -110,6 +110,7 @@ A task is done when all of these are true, in addition to its own "Done when" it
   | `otp_blocked` | وقفنا إرسال الرموز لهالرقم مؤقتًا. جرّب بعدين. | We’ve paused codes for this number for now. Try again later. |
   | `otp_invalid` | الرمز غلط. | The code is incorrect. |
   | `invalid_credentials` | الرقم أو كلمة السر غلط. | The phone number or password is incorrect. |
+  | `account_not_found` | ما لقينا حساب بهالرقم. تأكد من الرقم أو اعمل حساب جديد. | We couldn’t find an account with this number. Check the number or create an account. |
   | `too_many_attempts` | محاولات كثيرة. جرّب بعد ربع ساعة. | Too many attempts. Try again in 15 minutes. |
   | `invalid_reset_token` | طلب تغيير كلمة السر خلص وقته. ابدأ من جديد. | Your password reset has expired. Please start again. |
   | `wrong_password` | كلمة السر الحالية غلط. | Your current password is incorrect. |
@@ -413,7 +414,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Endpoint:** `POST /auth/login`, API.md §4.4. **Depends on:** B-3.2, B-3.3, B-3.5.
   - **Done when:**
     - Tests cover login with E.164 and with local digits.
-    - A wrong password and an unknown phone give the same `invalid_credentials`.
+    - A wrong password gives `invalid_credentials`; an unknown phone gives 404 `account_not_found` (changed 2026-12-27, API.md §1.8, §4.4).
     - An agent-linked phone gives `invalid_credentials`. It doesn't return `phone_taken`, because that would reveal the account.
     - A suspended user with the right password gets 403 `account_suspended` and no token; with a wrong password, `invalid_credentials`.
     - The 6th failure gives `too_many_attempts`; so does the 11th failure for one phone spread over several IPs.
@@ -489,13 +490,13 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   - **Files:** `Mobile/Auth/OtpController@send`, `Requests/Mobile/OtpSendRequest.php`, a route with `throttle:mobile-auth` only. No per-phone limiter: `OtpService`'s cooldown and block are the only per-phone rules, so the app always gets `otp_cooldown` / `otp_blocked` with their timings (API.md §1.8).
   - **What it does:**
     - `purpose=register`: the phone must **not** belong to any user, otherwise `phone_taken`.
-    - `purpose=reset`: the phone must belong to an active, verified-or-legacy customer with no linked agent. **An unknown phone gets 200 with the same body, and nothing is sent.**
+    - `purpose=reset`: the phone must belong to an active, verified-or-legacy customer with no linked agent. **An unknown phone gets 404 `account_not_found` (changed 2026-12-27), any other ineligible account gets 200 with the same body, and nothing is sent.**
     - Calls `OtpService::sendInitial()` with `channel` (WhatsApp falls back to SMS inside the service).
     - Maps the result through B-4.3.
   - **Endpoint:** `POST /auth/otp/send`, API.md §4.2. **Depends on:** B-4.3, B-4.4.
   - **Done when:**
     - Tests use `Queue::fake()` / `Bus::fake()` for the SMS and WhatsApp jobs.
-    - They cover a send for each purpose, a second send within 60 seconds giving `otp_cooldown` with `resend_cooldown` (not a generic `too_many_requests`), the block after 4 sends with `blocked_until`, an unknown phone for reset (200 and no job dispatched), a registered phone for register (`phone_taken`), and WhatsApp unavailable (`channel = sms`).
+    - They cover a send for each purpose, a second send within 60 seconds giving `otp_cooldown` with `resend_cooldown` (not a generic `too_many_requests`), the block after 4 sends with `blocked_until`, an unknown phone for reset (404 `account_not_found` and no job dispatched), a registered phone for register (`phone_taken`), and WhatsApp unavailable (`channel = sms`).
 
 - [x] **B-4.6: `POST /auth/otp/verify`, purpose `register`** *(C1)*
   - **Files:** `Mobile/Auth/OtpController@verify`, `Requests/Mobile/OtpVerifyRequest.php` (for `register`, the request also carries `name`, `email`, `password`, `password_confirmation` and `accept_terms`, validated as in B-4.4).
@@ -541,7 +542,7 @@ H=(-H "Accept: application/json" -H "X-Platform: android" -H "X-App-Version: 1.0
   curl -s "${H[@]}" -X POST "$BASE/auth/otp/send" -d phone=7XXXXXXXX -d purpose=register -d channel=sms   # 429 otp_cooldown
   curl -s "${H[@]}" -X POST "$BASE/auth/otp/verify" -d phone=7XXXXXXXX -d purpose=register -d code=<code> \
     -d name='Smoke Test' -d email=smoke@example.com -d password='<pw>' -d password_confirmation='<pw>' -d accept_terms=1   # 201 token
-  curl -s "${H[@]}" -X POST "$BASE/auth/otp/send" -d phone=790000001 -d purpose=reset -d channel=sms     # 200 (unknown phone, nothing sent)
+  curl -s "${H[@]}" -X POST "$BASE/auth/otp/send" -d phone=790000001 -d purpose=reset -d channel=sms     # 404 account_not_found (unknown phone, nothing sent)
   ```
 
 ---

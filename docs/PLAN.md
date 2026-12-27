@@ -456,11 +456,11 @@ The full contract is in **[API.md](API.md)**. It's a **target design** for a new
 | 04b CliQ | `POST /orders` `{package_id, days, payment_method: cliq, coupon_code?}` | §6.2 | Returns `order.cliq.{alias, amount}` (and `payment_ref`, not for display, §2.4). No expiry and no countdown: the order stays pending until an admin approves or cancels it. A second CliQ order the same day gives 429 `cliq_daily_limit`; a coupon that can't be used gives 422 `coupon_*`. |
 | 06 Pending → 06a Success | `GET /esims/{id}` | §6.5 | Poll at most every 15s. `ready` or `active` leads to 06a; `cancelled` or `failed` leads to the failure state. On 06a (and 11.1.1b), keep polling every 15s while `ready` and `install.available` is `false`. |
 | 09 Device check | `GET /devices`, `GET /devices/check` | §3.6, §3.7 | The list is kept on the phone and revalidated (ETag / 304). The check runs at launch at most once a day per model and data version, and feeds the compat banners (01, 02, 03) and 04a. |
-| 10 Login | `POST /auth/login` | §4.4 | Errors: `invalid_credentials`, `account_suspended`, `too_many_attempts`. No verification step. |
+| 10 Login | `POST /auth/login` | §4.4 | Errors: `account_not_found`, `invalid_credentials`, `account_suspended`, `too_many_attempts`. No verification step. |
 | 10.1 Sign up | `POST /auth/register` | §4.1 | Checks only: creates no account and returns no token. Returns `{phone, whatsapp_available}`. One `accept_terms` field. |
 | 10.1.1 / 10.1.1b | `POST /auth/otp/send` `{purpose, channel}` | §4.2 | `resend_cooldown`, `sends_remaining` and `blocked_until`. Errors `otp_cooldown` and `otp_blocked` carry the same timings in `data`. |
 | 10.1.2 Verify | `POST /auth/otp/verify` `{purpose, code}` | §4.3 | `register` also sends the sign-up fields, creates the account and returns 201 `{token, user}`; `reset` returns `{reset_token}`. |
-| 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` | §4.2 | Always returns 200, even for an unknown phone. |
+| 10.2 Forgot | `POST /auth/otp/send` with `purpose=reset` | §4.2 | An unknown phone gives 404 `account_not_found`, and nothing is sent. |
 | 10.3 New password | `POST /auth/reset-password` | §4.5 | Returns `{token, user}`, so the user is signed in. |
 | 10.4 Legal | `app-config.legal.*` | §3.1 | |
 | 11 Profile | `GET /auth/me`, `POST /auth/logout`, `POST /account/delete` | §4.6, §4.7, §5.4 | Deletion is refused with 409 `account_has_open_orders` while an order is awaiting payment or processing. Show the server's `message`, and link to the orders in `data.open_orders`. |

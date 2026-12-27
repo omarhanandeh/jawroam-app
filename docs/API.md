@@ -51,6 +51,7 @@
 | `X-Platform` | yes | `ios` or `android`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-App-Version` | yes | Semver, for example `1.0.0`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-Device-Model` | no | For example `iPhone15,2`. Stored with the token, and on login in `user_devices.device_model` (a column the base branch added, with `os_version`). |
+| `X-Device-Id` | no | A random id the app makes once per install (a UUID), 16–64 letters, digits, `-` or `_`; not a hardware or advertising id. Used only to count `account_not_found` answers per device (§1.8), and never stored in the database or logged. A missing or invalid value is ignored: only the IP is counted then. Added 2026-12-27. |
 | `Authorization` | for 🔒 endpoints | `Bearer <token>` |
 
 🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
@@ -193,10 +194,22 @@ There's **no per-phone limiter on `otp/send`**. `OtpService`'s own rules (§4.2)
 
 | Cap | Limit | When it's reached |
 |---|---|---|
-| Different phone numbers per IP | 10 per UTC day (`config('mobile.otp.phones_per_ip_per_day')`) | 429 `too_many_requests` for an 11th number. A number the IP already used that day is not counted again; the per-phone rules decide. A registered phone (`phone_taken`) isn't counted. A reset request for an unknown phone is counted, so it looks like a real send. |
+| Different phone numbers per IP | 10 per UTC day (`config('mobile.otp.phones_per_ip_per_day')`) | 429 `too_many_requests` for an 11th number. A number the IP already used that day is not counted again; the per-phone rules decide. A registered phone (`phone_taken`) isn't counted. A reset request for an unknown phone (`account_not_found`) is counted too. |
 | Codes sent from the app, all users | 1000 per UTC day (`config('mobile.otp.global_daily_cap')`, env `MOBILE_OTP_GLOBAL_DAILY_CAP`) | 429 `too_many_requests` for every send until the next day. A warning is logged once at 80 % and once at the cap. Only codes really sent count (not `otp_cooldown`, `otp_blocked` or `phone_taken`). |
 
 Both answer with `data.retry_after`, the seconds to the next UTC day. The app shows the generic "too many requests" message.
+
+**Limits on `account_not_found`** (`AccountNotFoundLimits`, added 2026-12-27), so nobody can scan numbers for accounts. `POST /auth/login` and `POST /auth/otp/send` with `purpose=reset` share the counts:
+
+| Count | Limit |
+|---|---|
+| `account_not_found` answers per IP | 10 in 15 minutes |
+| `account_not_found` answers per device (`X-Device-Id`, §1.1) | 10 in 15 minutes, whatever the IP |
+
+- When either is reached, login gives 429 `too_many_attempts` and `otp/send` (reset) gives 429 `too_many_requests`, both with `data.retry_after` (up to 900 seconds). The check comes **before** the phone is looked up, so registered and unknown phones get the same refusal.
+- Every answer counts, the same number twice included. A successful login doesn't clear the counts.
+- `purpose=register` and `/auth/register` are neither counted nor refused by this limit.
+- The other limits still apply: `mobile-auth`, the login locks (§4.4) and the `otp/send` caps above.
 
 **The client IP.** Per-IP limits use the connecting address. Behind Cloudflare that would be a Cloudflare edge shared by everyone, so the server has a switch (`TRUST_CLOUDFLARE`, off by default, `config/cloudflare.php`): on, a request that arrives from one of Cloudflare's published ranges gets its IP from `CF-Connecting-IP`; from any other address the header is ignored.
 
@@ -798,8 +811,10 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 
 **Rules for each purpose:**
 - `register`: the phone must **not** belong to any user. If it does, the server returns 409 `phone_taken` (someone registered it after §4.1 was called).
-- `reset`: the phone must belong to an active customer with no linked agent. So that the endpoint doesn't reveal which phones are registered, an unknown phone still gets **200** with the same body, and no code is sent.
-  - ✅ **Accepted (2026-12-16):** a second `reset` send within 60 seconds still tells phones apart: an unknown phone gets 200 again, a registered one gets `otp_cooldown`. This is accepted because registration already reveals a registered phone through `phone_taken`.
+- `reset`: the phone must belong to an active customer with no linked agent. **No code is sent otherwise:**
+  - **No account has this phone:** 404 `account_not_found` (✅ **Decided 2026-12-27**; it used to be a silent 200). The number of these answers is limited (§1.8).
+  - **An account has it but can't reset here** (suspended, staff, or linked to an agent): still **200** with the same body as a real send, so the endpoint doesn't reveal the account's kind or status.
+  - ✅ **Accepted (2026-12-16):** a second `reset` send within 60 seconds still tells such an account apart: it gets 200 again, a normal one gets `otp_cooldown`. This is accepted because registration already reveals a registered phone through `phone_taken`.
 
 **200:**
 
@@ -829,7 +844,8 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 | 429 | `otp_cooldown` | `{ "resend_cooldown": 42, "blocked_until": null }`. The seconds left, from `OtpService`'s `retry_after`. |
 | 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
 | 409 | `phone_taken` | None. Register only. |
-| 429 | `too_many_requests` | `{ "retry_after": 50400 }`. One of the two daily caps of §1.8 (an 11th phone number from this IP, or the global cap). Nothing was sent. |
+| 404 | `account_not_found` | None. Reset only: no account has this phone. Nothing was sent. |
+| 429 | `too_many_requests` | `{ "retry_after": 50400 }`. One of the two daily caps of §1.8 (an 11th phone number from this IP, or the global cap), or, for reset, too many `account_not_found` answers (§1.8, up to 900 seconds). Nothing was sent. |
 | 503 | `otp_send_failed` | None. **Reserved: not returned today, because sends are queued** (`OtpService` never reports a provider failure to the caller). It stays in the contract, and the app handles it: the provider failed, and the app may retry. |
 
 **How `phone_otps` handles the two purposes:**
@@ -920,9 +936,10 @@ Login doesn't touch `users.api_token`, so the user stays signed in on the websit
 
 | HTTP | `error_code` | `data` / notes |
 |---|---|---|
-| 401 | `invalid_credentials` | Wrong phone or password, or a phone linked to an agent. All return the same code, so the response doesn't reveal which phones are registered. |
+| 404 | `account_not_found` | None. No account has this phone (✅ **Decided 2026-12-27**; it used to be `invalid_credentials`). A deleted account (§5.4) counts as none. The website's login is unchanged. |
+| 401 | `invalid_credentials` | Wrong password, or a phone linked to an agent or a staff account. All return the same code, so the response doesn't reveal the account's kind. |
 | 403 | `account_suspended` | |
-| 429 | `too_many_attempts` | `{ "retry_after": 900 }`. Two locks, both counting failed attempts only (`invalid_credentials`; `account_suspended` doesn't count), each for 15 minutes: **5 failures for the same phone and IP**, and **10 failures for the same phone from any IPs**, so guessing one account's password from many IPs is capped too. Every spelling of a phone counts as the same phone. While either is locked, login is refused even with the right password; `retry_after` is the later of the two. A successful login clears both counts. This uses Laravel's `RateLimiter`, so no new column is needed. |
+| 429 | `too_many_attempts` | `{ "retry_after": 900 }`. Two locks, both counting failed attempts only (`invalid_credentials` and `account_not_found`; `account_suspended` doesn't count), each for 15 minutes: **5 failures for the same phone and IP**, and **10 failures for the same phone from any IPs**, so guessing one account's password from many IPs is capped too. Every spelling of a phone counts as the same phone. While either is locked, login is refused even with the right password; `retry_after` is the later of the two. A successful login clears both counts. This uses Laravel's `RateLimiter`, so no new column is needed. Also returned after 10 `account_not_found` answers from the IP or device (§1.8). |
 
 ### 4.5 `POST /auth/reset-password`
 
@@ -1614,7 +1631,7 @@ Existing services such as `OtpService`, `CliqCheckoutService` and `PackagePriceS
 
 **Tests:**
 - Login works with an E.164 phone and with local digits.
-- A wrong password and an unknown phone return the same `invalid_credentials`.
+- A wrong password returns `invalid_credentials`; an unknown phone returns 404 `account_not_found`, limited per IP and per device (§1.8).
 - The 6th failure from one IP gives `too_many_attempts`, and so does the 11th failure for one phone spread over several IPs.
 - Phone verification isn't checked at login (the website doesn't check it either).
 - A suspended user gets 403 `account_suspended`, at login and with an existing token on a 🔒 endpoint.
@@ -1645,7 +1662,7 @@ To use this group before Group 4 exists, seed a verified test user.
 - A wrong code returns `attempts_remaining`.
 - Verifying for `register` creates the user with `phone_verified_at`, the verification method, the terms and privacy versions and `signup_source = mobile`; links unlinked agent orders for the same phone; and returns a token.
 - A taken email at verify gives `email_taken` only with the right code, and the code stays usable; with a wrong code it's `otp_invalid`. A phone registered in between gives `phone_taken`.
-- A reset request for an unknown phone still returns 200 and sends nothing.
+- A reset request for an unknown phone returns 404 `account_not_found` and sends nothing; for a suspended, staff or agent-linked account it returns 200 and sends nothing.
 - A reset token works once, expires after 15 minutes, revokes all tokens and clears `users.api_token`.
 
 **What it enables in the app:** Phase 2 (10.1, 10.1.1, 10.1.2, 10.2, 10.3).
