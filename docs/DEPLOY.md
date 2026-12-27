@@ -44,6 +44,7 @@ Differences from the local Docker image, which lacks GD JPEG and `intl`:
   - **Notifications inbox** (API.md §5.7–5.9, BACKEND_TASKS.md Group 10):
     - `MOBILE_FEATURE_NOTIFICATIONS_INBOX`: leave it unset or `false` for this deploy. It's turned on after the inbox smoke test below. It's independent of the push switch.
   - **OTP cap** (optional, API.md §1.8): `MOBILE_OTP_GLOBAL_DAILY_CAP`, the most codes `otp/send` sends from the app in a UTC day. Unset gives 1000. Set it to a few times a busy day's sign-ups and resets; a warning is logged at 80 % and when it's reached.
+  - **`account_not_found` limits** (optional, API.md §1.8): `MOBILE_ACCOUNT_NOT_FOUND_PER_DEVICE` (10), `MOBILE_ACCOUNT_NOT_FOUND_PER_IP` (100) and `MOBILE_ACCOUNT_NOT_FOUND_WINDOW_MINUTES` (15). Unset, `0` or an invalid value gives the default. Reaching one never blocks a customer; it only stops telling unknown numbers apart.
   - **Cloudflare** (API.md §1.8, `config/cloudflare.php`): `TRUST_CLOUDFLARE`. **Leave it unset (off) unless the API is reached through Cloudflare.** See "The client IP" below before deciding.
 - [ ] **Firebase (push notifications).** In the Firebase console, project `jawroam-5a426`:
   - The Android app and the iOS app are added to the project.
