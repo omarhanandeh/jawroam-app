@@ -51,7 +51,7 @@
 | `X-Platform` | yes | `ios` or `android`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-App-Version` | yes | Semver, for example `1.0.0`. If it's missing or invalid, the server returns 422 `invalid_client`. |
 | `X-Device-Model` | no | For example `iPhone15,2`. Stored with the token, and on login in `user_devices.device_model` (a column the base branch added, with `os_version`). |
-| `X-Device-Id` | no | A random id the app makes once per install (a UUID), 16–64 letters, digits, `-` or `_`; not a hardware or advertising id. Used only to count `account_not_found` answers per device (§1.8), and never stored in the database or logged. A missing or invalid value is ignored: only the IP is counted then. Added 2026-12-27. |
+| `X-Device-Id` | no | A random id the app makes once per install (a UUID), 16–64 letters, digits, `-` or `_`; not a hardware or advertising id. Used only as the key of the per-device limits of §1.8 (`mobile-auth`, the `otp/send` phone numbers, `account_not_found`), and never stored in the database or logged. A missing or invalid value is ignored: only the much higher per-IP limits apply then. **The app should send it on every request.** Added 2026-12-27. |
 | `Authorization` | for 🔒 endpoints | `Bearer <token>` |
 
 🔒 marks endpoints that require a token. 🔓 marks endpoints where a token is optional.
@@ -179,25 +179,28 @@ These named limiters are defined in `RouteServiceProvider`:
 
 | Limiter | Limit | Applies to |
 |---|---|---|
-| `mobile` | 120 / min per token or IP | Every endpoint, by default |
-| `mobile-auth` | 20 / min per IP | login, register, `otp/*`, reset-password |
+| `mobile` | 120 / min per token or IP | Every endpoint except the `mobile-auth` ones |
+| `mobile-auth` | 20 / min per device (`X-Device-Id`) and 300 / min per IP | login, register, `otp/*`, reset-password |
 | `mobile-register` | 20 / hour per IP | register |
 | `mobile-checkout` | 10 / min per user | `POST /orders` |
 
 **Per token** means a real Sanctum token: one that exists and hasn't expired. A bearer value that names no token (made up, revoked, logged out) counts against the caller's IP, so it never opens a new bucket (`MobileRateLimit::clientKey()`).
 
+**`mobile-auth`** (changed 2026-12-27; it was 20 / min per IP) counts all its endpoints together. The device is the main limit. The IP limit is high because mobile carriers put thousands of customers behind one address (CGNAT). Without a valid `X-Device-Id`, only the IP limit counts. A call refused for the device isn't counted for the IP. Both are in `config('mobile.auth')`, env `MOBILE_AUTH_PER_DEVICE_PER_MINUTE` and `MOBILE_AUTH_PER_IP_PER_MINUTE`. These endpoints don't go through `mobile`, whose 120 per IP would come first.
+
 `mobile-register` is 20 an hour, not the website's 5: the app reaches the server straight from the phone's carrier, and one carrier NAT address is shared by many customers.
 
 There's **no per-phone limiter on `otp/send`**. `OtpService`'s own rules (§4.2) are the only per-phone limit, so a send inside the cooldown always reaches the app as `otp_cooldown` with its `resend_cooldown`, never as a generic `too_many_requests`.
 
-**Two daily caps on `otp/send`** (`OtpSendLimits`, added 2026-12-24), so one IP can't send codes to an endless list of numbers:
+**Three daily caps on `otp/send`** (`OtpSendLimits`, added 2026-12-24, per device since 2026-12-27), so nobody can send codes to an endless list of numbers:
 
 | Cap | Limit | When it's reached |
 |---|---|---|
-| Different phone numbers per IP | 10 per UTC day (`config('mobile.otp.phones_per_ip_per_day')`) | 429 `too_many_requests` for an 11th number. A number the IP already used that day is not counted again; the per-phone rules decide. A registered phone (`phone_taken`) isn't counted. An `account_not_found` answer isn't counted either, because nothing is sent. The silent 200 for a reset that can't be done (§4.2) is counted, so it looks like a real send. |
+| Different phone numbers per device (`X-Device-Id`): the main cap | 5 per UTC day (`config('mobile.otp.phones_per_device_per_day')`, env `MOBILE_OTP_PHONES_PER_DEVICE_PER_DAY`) | 429 `too_many_requests` for a 6th number, whatever the IP. Without a valid `X-Device-Id` only the IP cap counts. |
+| Different phone numbers per IP | 200 per UTC day (`config('mobile.otp.phones_per_ip_per_day')`, env `MOBILE_OTP_PHONES_PER_IP_PER_DAY`) | 429 `too_many_requests` for a 201st number. For both this cap and the device's: a number already used that day is not counted again; the per-phone rules decide. A refused number isn't counted for either. A registered phone (`phone_taken`) isn't counted. An `account_not_found` answer isn't counted either, because nothing is sent. The silent 200 for a reset that can't be done (§4.2) is counted, so it looks like a real send. |
 | Codes sent from the app, all users | 1000 per UTC day (`config('mobile.otp.global_daily_cap')`, env `MOBILE_OTP_GLOBAL_DAILY_CAP`) | 429 `too_many_requests` for every send until the next day. A warning is logged once at 80 % and once at the cap. Only codes really sent count (not `otp_cooldown`, `otp_blocked` or `phone_taken`). |
 
-Both answer with `data.retry_after`, the seconds to the next UTC day. The app shows the generic "too many requests" message.
+All three answer with `data.retry_after`, the seconds to the next UTC day. The app shows the generic "too many requests" message.
 
 **Limits on `account_not_found`** (`AccountNotFoundLimits`, added 2026-12-27), so nobody can scan numbers for accounts. `POST /auth/login` and `POST /auth/otp/send` with `purpose=reset` share the counts, set in `config('mobile.account_not_found')`:
 
@@ -850,7 +853,7 @@ Sends or resends a code. It's used by the OTP sheet (10.1.1), the resend link on
 | 429 | `otp_blocked` | `{ "resend_cooldown": null, "blocked_until": "2026-12-11T10:30:00+00:00" }`. From `phone_otps.blocked_until`. Drives the 10.1.1b banner ("try again in N min"). |
 | 409 | `phone_taken` | None. Register only. |
 | 404 | `account_not_found` | None. Reset only: no account has this phone. Nothing was sent. Over the limits of §1.8 it's the 200 above instead. |
-| 429 | `too_many_requests` | `{ "retry_after": 50400 }`. One of the two daily caps of §1.8 (an 11th phone number from this IP, or the global cap). Nothing was sent. |
+| 429 | `too_many_requests` | `{ "retry_after": 50400 }`. One of the daily caps of §1.8 (too many different phone numbers from this device or this IP, or the global cap). Nothing was sent. |
 | 503 | `otp_send_failed` | None. **Reserved: not returned today, because sends are queued** (`OtpService` never reports a provider failure to the caller). It stays in the contract, and the app handles it: the provider failed, and the app may retry. |
 
 **How `phone_otps` handles the two purposes:**
